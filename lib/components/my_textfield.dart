@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 
 enum FieldType { password, email, text }
 
@@ -58,7 +59,9 @@ class _MyTextFieldState extends State<MyTextField>
     super.didUpdateWidget(oldWidget);
     if (widget.hasError &&
         (!oldWidget.hasError || widget.errorTick != oldWidget.errorTick)) {
-      _shake.forward(from: 0);
+      if (!MediaQuery.disableAnimationsOf(context)) {
+        _shake.forward(from: 0);
+      }
     }
   }
 
@@ -70,12 +73,14 @@ class _MyTextFieldState extends State<MyTextField>
 
   @override
   Widget build(BuildContext context) {
-    final errorColor = Colors.red.shade400;
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
+    final errorColor = semantic.danger;
     final border = OutlineInputBorder(
       borderSide: widget.hasError
-          ? BorderSide(color: errorColor.withValues(alpha: 0.7), width: 1.4)
-          : BorderSide.none,
-      borderRadius: BorderRadius.circular(10),
+          ? BorderSide(color: errorColor.withValues(alpha: 0.8), width: 1.4)
+          : BorderSide(color: semantic.borderSubtle),
+      borderRadius: BorderRadius.circular(AppRadii.md),
     );
 
     return AnimatedBuilder(
@@ -96,38 +101,46 @@ class _MyTextFieldState extends State<MyTextField>
         textInputAction: widget.textInputAction,
         onFieldSubmitted: widget.onSubmitted,
         autocorrect: widget.fieldType == .text,
-        cursorColor: Colors.blue[900],
+        cursorColor: scheme.primary,
         cursorHeight: 24,
         keyboardType: widget.fieldType == .password
             ? TextInputType.visiblePassword
             : widget.fieldType == .email
             ? TextInputType.emailAddress
             : .text,
-        style: const TextStyle(
-          fontFamily: 'Alexandria',
+        style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
         ),
         decoration: InputDecoration(
-          hint: Text(
-            widget.hintText,
-            style: TextStyle(
-              fontFamily: 'Alexandria',
-              fontSize: 16,
-              color: widget.hasError
-                  ? errorColor.withValues(alpha: 0.7)
-                  : Colors.grey.shade400,
-            ),
+          hintText: widget.hintText,
+          hintStyle: TextStyle(
+            fontSize: 15,
+            color: widget.hasError
+                ? errorColor.withValues(alpha: 0.8)
+                : semantic.textMuted,
           ),
           filled: true,
-          fillColor: widget.hasError ? const Color(0xFFFFF4F4) : Colors.white,
+          fillColor: widget.hasError
+              ? errorColor.withValues(alpha: 0.08)
+              : scheme.surface,
           enabledBorder: border,
-          focusedBorder: border,
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: widget.hasError ? errorColor : scheme.primary,
+              width: 1.8,
+            ),
+            borderRadius: BorderRadius.circular(AppRadii.md),
+          ),
           suffixIcon: widget.fieldType == .password
               ? IconButton(
+                  tooltip: _obscureText
+                      ? 'إظهار كلمة المرور'
+                      : 'إخفاء كلمة المرور',
                   icon: Icon(
-                    color: Colors.grey.shade400,
                     _obscureText ? Icons.visibility : Icons.visibility_off,
+                    color: semantic.textMuted,
                   ),
                   onPressed: () {
                     setState(() => _obscureText = !_obscureText);
@@ -136,7 +149,7 @@ class _MyTextFieldState extends State<MyTextField>
               : null,
         ),
         validator: (val) =>
-            val == null || val.isEmpty ? 'ادخل ${widget.hintText}' : null,
+            val == null || val.isEmpty ? 'أدخل ${widget.hintText}' : null,
       ),
     );
   }

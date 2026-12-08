@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 
 /// In-app toasts styled like the app's own cards, sliding in from the top.
 ///
@@ -166,18 +167,22 @@ class AppToastHost extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       child: Align(
                         alignment: Alignment.topCenter,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.topCenter,
-                          children: [
-                            for (var i = 0; i < items.length; i++)
-                              _ToastCard(
-                                key: ValueKey(items[i].id),
-                                data: items[i],
-                                depth: items.length - 1 - i,
-                                onRemoved: () => controller.remove(items[i].id),
-                              ),
-                          ],
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 460),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            alignment: Alignment.topCenter,
+                            children: [
+                              for (var i = 0; i < items.length; i++)
+                                _ToastCard(
+                                  key: ValueKey(items[i].id),
+                                  data: items[i],
+                                  depth: items.length - 1 - i,
+                                  onRemoved: () =>
+                                      controller.remove(items[i].id),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -244,12 +249,21 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   DateTime? _timerStartedAt;
   double _rawDrag = 0;
   bool _exiting = false;
+  bool _started = false;
   late int _seenBump = widget.data.bump;
 
+  bool get _reduceMotion => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
   @override
-  void initState() {
-    super.initState();
-    _enter.animateWith(SpringSimulation(_spring, 0, 1, 0));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (_reduceMotion) {
+      _enter.value = 1;
+    } else {
+      _enter.animateWith(SpringSimulation(_spring, 0, 1, 0));
+    }
     _startTimer();
   }
 
@@ -260,7 +274,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
       _dismiss();
     } else if (widget.data.bump != _seenBump) {
       _seenBump = widget.data.bump;
-      _bump.forward(from: 0);
+      if (!_reduceMotion) _bump.forward(from: 0);
       _remaining = widget.data.duration;
       _startTimer();
     }
@@ -288,6 +302,12 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     if (_exiting) return;
     _exiting = true;
     _timer?.cancel();
+    if (_reduceMotion) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onRemoved();
+      });
+      return;
+    }
     _enter
         .animateTo(
           0,
@@ -317,6 +337,8 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     final type = widget.data.type;
     final color = type.color;
     final front = widget.depth == 0;
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
 
     final card = Semantics(
       liveRegion: true,
@@ -326,12 +348,12 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
         width: double.infinity,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: scheme.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: semantic.borderSubtle),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),
@@ -339,7 +361,9 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
           ),
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: front ? 1 : 0),
-            duration: const Duration(milliseconds: 220),
+            duration: _reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 220),
             builder: (context, v, child) => Opacity(opacity: v, child: child),
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -349,7 +373,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.1),
+                      color: color.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(type.icon, color: color, size: 22),
@@ -362,11 +386,10 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                       children: [
                         Text(
                           widget.data.title,
-                          style: const TextStyle(
-                            fontFamily: 'Alexandria',
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2D2D2D),
+                            color: scheme.onSurface,
                           ),
                         ),
                         if (widget.data.message != null) ...[
@@ -376,9 +399,8 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontFamily: 'Alexandria',
                               fontSize: 12,
-                              color: Colors.grey.shade600,
+                              color: semantic.textMuted,
                             ),
                           ),
                         ],

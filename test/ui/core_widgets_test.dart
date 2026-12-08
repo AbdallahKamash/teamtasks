@@ -1,0 +1,123 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/components/app_toast.dart';
+import 'package:teamtasks/components/my_textfield.dart';
+import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
+import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/no_workspace_view.dart';
+
+Widget _wrap(Widget child, {bool disableAnimations = false}) {
+  return MaterialApp(
+    theme: AppTheme.light,
+    builder: (context, inner) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        disableAnimations: disableAnimations,
+      ),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: AppToastHost(child: Scaffold(body: inner)),
+      ),
+    ),
+    home: child,
+  );
+}
+
+void main() {
+  group('Core UI widgets', () {
+    testWidgets('AppAvatar renders uppercase initial when URL is empty or invalid', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const Column(
+            children: [
+              AppAvatar(name: 'abdallah', imageUrl: ''),
+              AppAvatar(name: 'سارة', imageUrl: 'not-a-valid-url'),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.text('A'), findsOneWidget);
+      expect(find.text('س'), findsOneWidget);
+      expect(find.byType(Image), findsNothing);
+    });
+
+    testWidgets('AppPrimaryButton disables taps and shows spinner while loading', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _wrap(
+          AppPrimaryButton(
+            label: 'حفظ',
+            isLoading: true,
+            onPressed: () => taps++,
+          ),
+        ),
+      );
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.tap(find.byType(FilledButton));
+      expect(taps, 0);
+    });
+
+    testWidgets('AppBackButton exposes tooltip and invokes callback', (
+      tester,
+    ) async {
+      var popped = false;
+      await tester.pumpWidget(
+        _wrap(AppBackButton(onPressed: () => popped = true)),
+      );
+
+      expect(find.byTooltip('رجوع'), findsOneWidget);
+      await tester.tap(find.byType(IconButton));
+      expect(popped, isTrue);
+    });
+
+    testWidgets('NoWorkspaceView renders CTA and invokes callback', (
+      tester,
+    ) async {
+      var created = false;
+      await tester.pumpWidget(
+        _wrap(NoWorkspaceView(onCreateWorkspace: () => created = true)),
+      );
+
+      expect(find.text('لا توجد مساحة عمل بعد'), findsOneWidget);
+      await tester.tap(find.text('إنشاء مساحة عمل'));
+      expect(created, isTrue);
+    });
+
+    testWidgets('MyTextField password toggle updates tooltip and obscure state', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const MyTextField(hintText: 'كلمة المرور', fieldType: .password),
+          disableAnimations: true,
+        ),
+      );
+
+      expect(find.byTooltip('إظهار كلمة المرور'), findsOneWidget);
+      await tester.tap(find.byTooltip('إظهار كلمة المرور'));
+      await tester.pump();
+      expect(find.byTooltip('إخفاء كلمة المرور'), findsOneWidget);
+    });
+
+    testWidgets('AppToastHost renders with reduced motion and dismisses cleanly', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap(const SizedBox(), disableAnimations: true));
+
+      Toast.success('تم الحفظ', message: 'تم تحديث البيانات');
+      await tester.pump();
+      expect(find.text('تم الحفظ'), findsOneWidget);
+
+      Toast.dismissAll();
+      await tester.pumpAndSettle();
+      expect(find.text('تم الحفظ'), findsNothing);
+    });
+  });
+}
