@@ -6,36 +6,49 @@ import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 
-/// Graceful Arabic fallback scaffold for missing/deleted entities or broken deep links.
+/// Graceful Arabic fallback scaffold for missing/deleted entities or network errors.
 class RouteMissingScreen extends StatelessWidget {
   const RouteMissingScreen({
     super.key,
     required this.message,
     this.icon = Icons.search_off_rounded,
+    this.onRetry,
   });
 
   final String message;
   final IconData icon;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final semantic = context.semanticColors;
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton()),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 56, color: Theme.of(context).colorScheme.outline),
-              const SizedBox(height: 16),
+              Icon(icon, size: 56, color: semantic.textMuted),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 message,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
+              if (onRetry != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.tonalIcon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('إعادة المحاولة'),
+                ),
+              ],
             ],
           ),
         ),
@@ -64,10 +77,17 @@ class TaskRouteLoader extends ConsumerWidget {
     if (task != null) return builder(task);
 
     if (asyncTask.hasError) {
-      return const RouteMissingScreen(message: 'تعذّر تحميل بيانات المهمة.');
+      return RouteMissingScreen(
+        icon: Icons.cloud_off_rounded,
+        message: 'تعذّر تحميل بيانات المهمة.',
+        onRetry: () => ref.invalidate(taskByIdProvider(taskId)),
+      );
     }
     if (asyncTask.isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(leading: const AppBackButton()),
+        body: const FormDetailSkeleton(),
+      );
     }
     return const RouteMissingScreen(message: 'هذه المهمة لم تعد موجودة.');
   }
@@ -93,12 +113,17 @@ class WorkspaceRouteLoader extends ConsumerWidget {
     if (workspace != null) return builder(workspace);
 
     if (asyncWorkspace.hasError) {
-      return const RouteMissingScreen(
+      return RouteMissingScreen(
+        icon: Icons.cloud_off_rounded,
         message: 'تعذّر تحميل مساحة العمل.',
+        onRetry: () => ref.invalidate(workspaceByIdProvider(workspaceId)),
       );
     }
     if (asyncWorkspace.isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(leading: const AppBackButton()),
+        body: const FormDetailSkeleton(),
+      );
     }
     return const RouteMissingScreen(
       message: 'عذراً، مساحة العمل هذه لم تعد موجودة.',
@@ -107,7 +132,7 @@ class WorkspaceRouteLoader extends ConsumerWidget {
 }
 
 /// Resolves a [PendingAssignmentModel] by [assignmentId].
-class InvitationRouteLoader extends ConsumerWidget {
+class InvitationRouteLoader extends ConsumerStatefulWidget {
   const InvitationRouteLoader({
     super.key,
     required this.assignmentId,
@@ -120,16 +145,53 @@ class InvitationRouteLoader extends ConsumerWidget {
   final Widget Function(PendingAssignmentModel assignment) builder;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (initialAssignment != null) return builder(initialAssignment!);
+  ConsumerState<InvitationRouteLoader> createState() =>
+      _InvitationRouteLoaderState();
+}
+
+class _InvitationRouteLoaderState extends ConsumerState<InvitationRouteLoader> {
+  late Future<PendingAssignmentModel?> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
+
+  Future<PendingAssignmentModel?> _load() {
+    if (widget.initialAssignment != null) {
+      return Future.value(widget.initialAssignment);
+    }
+    return ref
+        .read(workspaceRepositoryProvider)
+        .getPendingAssignmentById(widget.assignmentId);
+  }
+
+  void _retry() {
+    setState(() {
+      _future = _load();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.initialAssignment != null) {
+      return widget.builder(widget.initialAssignment!);
+    }
     return FutureBuilder<PendingAssignmentModel?>(
-      future: ref
-          .read(workspaceRepositoryProvider)
-          .getPendingAssignmentById(assignmentId),
+      future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            appBar: AppBar(leading: const AppBackButton()),
+            body: const FormDetailSkeleton(),
+          );
+        }
+        if (snapshot.hasError) {
+          return RouteMissingScreen(
+            icon: Icons.cloud_off_rounded,
+            message: 'تعذّر تحميل تفاصيل الدعوة.',
+            onRetry: _retry,
           );
         }
         final assignment = snapshot.data;
@@ -138,7 +200,7 @@ class InvitationRouteLoader extends ConsumerWidget {
             message: 'عذراً، هذه الدعوة لم تعد صالحة.',
           );
         }
-        return builder(assignment);
+        return widget.builder(assignment);
       },
     );
   }
