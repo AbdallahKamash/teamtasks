@@ -269,20 +269,31 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+            final topPad = AppSpacing.md;
+            final bottomPad = AppSpacing.lg + bottomInset;
+            final minHeight =
+                (constraints.maxHeight - topPad - bottomPad).clamp(
+                  0.0,
+                  double.infinity,
+                );
 
             return SingleChildScrollView(
+              reverse: true,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.md,
+                topPad,
                 AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.xl + bottomInset,
+                bottomPad,
               ),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: formContent,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: minHeight),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: formContent,
+                  ),
                 ),
               ),
             );

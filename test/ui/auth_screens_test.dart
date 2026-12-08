@@ -16,6 +16,7 @@ import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart'
 Widget _wrapAuth(
   Widget child, {
   Size size = const Size(375, 800),
+  EdgeInsets viewInsets = EdgeInsets.zero,
   Locale locale = const Locale('ar'),
   SharedPreferences? prefs,
 }) {
@@ -28,7 +29,11 @@ Widget _wrapAuth(
         final effectiveLocale =
             prefs != null ? ref.watch(effectiveLocaleProvider) : locale;
         return MediaQuery(
-          data: MediaQueryData(size: size, disableAnimations: true),
+          data: MediaQueryData(
+            size: size,
+            viewInsets: viewInsets,
+            disableAnimations: true,
+          ),
           child: MaterialApp(
             locale: effectiveLocale,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -60,7 +65,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AuthScreen fixes Arabic copy, top-aligns form, toggles mode, and validates empty fields', (
+    testWidgets('AuthScreen fixes Arabic copy, bottom-anchors form, toggles mode, and scrolls when keyboard opens', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({
@@ -77,16 +82,15 @@ void main() {
       final authScroll = tester.widget<SingleChildScrollView>(
         find.byType(SingleChildScrollView),
       );
-      expect(authScroll.reverse, isFalse);
+      expect(authScroll.reverse, isTrue);
       expect(
         authScroll.keyboardDismissBehavior,
         ScrollViewKeyboardDismissBehavior.onDrag,
       );
 
       expect(find.text('مرحبًا بعودتك'), findsOneWidget);
-      // Verify the form flows from the top rather than being pinned to the bottom.
-      expect(tester.getTopLeft(find.text('مرحبًا بعودتك')).dy, lessThan(260));
-      expect(find.text('ليس لديك حساب؟'), findsOneWidget);
+      // Verify the form is anchored at the bottom of the viewport.
+      expect(tester.getBottomLeft(find.text('ليس لديك حساب؟')).dy, greaterThan(500));
       expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
       expect(find.textContaining('لديك ليس'), findsNothing);
 
@@ -106,6 +110,19 @@ void main() {
 
       Toast.dismissAll();
       await tester.pumpAndSettle();
+
+      // With a 340px keyboard open on a compact screen, all fields remain reachable via scroll.
+      await tester.pumpWidget(
+        _wrapAuth(
+          const AuthScreen(),
+          prefs: prefs,
+          viewInsets: const EdgeInsets.only(bottom: 340),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('الاسم بالكامل'));
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'إنشاء حساب'));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('AuthScreen switches dynamically between Arabic RTL and English LTR and fits 900px card', (
