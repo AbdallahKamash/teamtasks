@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
@@ -9,7 +11,21 @@ import 'package:teamtasks/models/workspace_model.dart';
 
 part 'workspace_providers.g.dart';
 
-@riverpod
+void _keepWorkspaceStreamCached(Ref ref) {
+  final link = ref.keepAlive();
+  Timer? timer;
+  ref.onCancel(() {
+    timer?.cancel();
+    timer = Timer(const Duration(minutes: 5), link.close);
+  });
+  ref.onResume(() {
+    timer?.cancel();
+    timer = null;
+  });
+  ref.onDispose(() => timer?.cancel());
+}
+
+@Riverpod(keepAlive: true)
 Stream<List<String>> workspaceIds(Ref ref) {
   final auth = ref.watch(
     authStateProvider.select(
@@ -22,7 +38,7 @@ Stream<List<String>> workspaceIds(Ref ref) {
   return ref.watch(workspaceRepositoryProvider).watchWorkspaceIds(uid);
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 Stream<List<WorkspaceModel>> workspaces(Ref ref) {
   final ids = ref.watch(
     workspaceIdsProvider.select(
@@ -74,7 +90,7 @@ class SelectedWorkspaceId extends _$SelectedWorkspaceId {
   }
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 WorkspaceModel? selectedWorkspace(Ref ref) {
   final workspaces = ref.watch(workspacesProvider).value;
   if (workspaces == null || workspaces.isEmpty) return null;
@@ -92,6 +108,9 @@ Stream<List<WorkspaceMemberModel>> workspaceMembers(
   Ref ref,
   String workspaceId,
 ) {
+  _keepWorkspaceStreamCached(ref);
+  final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+  if (uid == null) return Stream.value(const []);
   return ref
       .watch(workspaceRepositoryProvider)
       .watchWorkspaceMembers(workspaceId);
@@ -99,12 +118,15 @@ Stream<List<WorkspaceMemberModel>> workspaceMembers(
 
 @riverpod
 Stream<Map<String, dynamic>> rolePermissions(Ref ref, String workspaceId) {
+  _keepWorkspaceStreamCached(ref);
+  final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+  if (uid == null) return Stream.value(const {});
   return ref
       .watch(workspaceRepositoryProvider)
       .watchRolePermissions(workspaceId);
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 Stream<List<PendingAssignmentModel>> pendingAssignments(Ref ref) {
   final userAsync = ref.watch(authStateProvider);
   return userAsync.when(
@@ -121,10 +143,11 @@ Stream<List<PendingAssignmentModel>> pendingAssignments(Ref ref) {
 
 @riverpod
 Future<WorkspaceModel?> workspaceById(Ref ref, String workspaceId) {
+  _keepWorkspaceStreamCached(ref);
   return ref.watch(workspaceRepositoryProvider).getWorkspaceById(workspaceId);
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 AsyncValue<Permissions> currentUserPermissions(Ref ref) {
   final workspace = ref.watch(selectedWorkspaceProvider);
   final user = ref.watch(authStateProvider).value;

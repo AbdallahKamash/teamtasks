@@ -5,12 +5,12 @@ import 'package:teamtasks/models/user_model.dart';
 
 part 'auth_providers.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 Stream<User?> authState(Ref ref) {
   return ref.watch(authRepositoryProvider).authStateChanges();
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 Stream<UserModel?> currentUserData(Ref ref) {
   final user = ref.watch(authStateProvider).value;
   if (user == null) return Stream.value(null);

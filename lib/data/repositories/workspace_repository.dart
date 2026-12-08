@@ -67,8 +67,33 @@ class WorkspaceRepository {
     ).map((lists) => newestFirst(lists.expand((l) => l)));
   }
 
+  /// Extracts rolePermissions cleanly regardless of map type or legacy keys.
+  static Map<String, dynamic> rolePermissionsFromDoc(
+    Map<String, dynamic>? data,
+  ) {
+    if (data == null) return const {};
+    final perms = data['rolePermissions'] ?? data['permissions'];
+    if (perms is Map<String, dynamic>) return perms;
+    if (perms is Map) {
+      return perms.map((k, v) => MapEntry(k.toString(), v));
+    }
+    return const {};
+  }
+
+  Future<DocumentSnapshot<Map<String, dynamic>>> _getDocCacheThenServer(
+    DocumentReference<Map<String, dynamic>> docRef,
+  ) async {
+    try {
+      final cached = await docRef.get(const GetOptions(source: Source.cache));
+      if (cached.exists && cached.data() != null) return cached;
+    } catch (_) {}
+    return docRef.get(const GetOptions(source: Source.serverAndCache));
+  }
+
   Future<WorkspaceModel?> getWorkspaceById(String id) async {
-    final doc = await _firestore.collection('workspaces').doc(id).get();
+    final doc = await _getDocCacheThenServer(
+      _firestore.collection('workspaces').doc(id),
+    );
     final data = doc.data();
     if (!doc.exists || data == null) return null;
     return WorkspaceModel.fromJson({...data, 'id': doc.id});
@@ -164,28 +189,16 @@ class WorkspaceRepository {
   }
 
   Future<Map<String, dynamic>> getRolePermissions(String workspaceId) async {
-    final doc = await _firestore
-        .collection('workspaces')
-        .doc(workspaceId)
-        .get();
+    final doc = await _getDocCacheThenServer(
+      _firestore.collection('workspaces').doc(workspaceId),
+    );
     if (!doc.exists) return {};
-    final data = doc.data();
-    if (data == null) return {};
-    final perms = data['rolePermissions'] ?? data['permissions'];
-    if (perms is Map<String, dynamic>) return perms;
-    return {};
+    return rolePermissionsFromDoc(doc.data());
   }
 
   Stream<Map<String, dynamic>> watchRolePermissions(String workspaceId) {
     return _firestore.collection('workspaces').doc(workspaceId).snapshots().map(
-      (doc) {
-        if (!doc.exists) return {};
-        final data = doc.data();
-        if (data == null) return {};
-        final perms = data['rolePermissions'] ?? data['permissions'];
-        if (perms is Map<String, dynamic>) return perms;
-        return {};
-      },
+      (doc) => doc.exists ? rolePermissionsFromDoc(doc.data()) : const {},
     );
   }
 
@@ -320,10 +333,9 @@ class WorkspaceRepository {
   }
 
   Future<PendingAssignmentModel?> getPendingAssignmentById(String id) async {
-    final doc = await _firestore
-        .collection('pending_assignments')
-        .doc(id)
-        .get();
+    final doc = await _getDocCacheThenServer(
+      _firestore.collection('pending_assignments').doc(id),
+    );
     final data = doc.data();
     if (!doc.exists || data == null) return null;
     return PendingAssignmentModel.fromJson({...data, 'id': doc.id});

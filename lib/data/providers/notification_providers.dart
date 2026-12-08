@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
@@ -6,14 +7,14 @@ import 'package:teamtasks/models/notification_model.dart';
 
 part 'notification_providers.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 Stream<List<AppNotificationModel>> appNotifications(Ref ref) {
-  final user = ref.watch(authStateProvider).value;
-  if (user == null) return Stream.value(const []);
-  return ref.watch(notificationRepositoryProvider).watchNotifications(user.uid);
+  final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(notificationRepositoryProvider).watchNotifications(uid);
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 int unreadNotificationsCount(Ref ref) {
   final pendingCount = ref.watch(pendingAssignmentsProvider).value?.length ?? 0;
   final unreadAppCount =

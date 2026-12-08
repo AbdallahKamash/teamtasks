@@ -21,7 +21,7 @@ final class AuthStateProvider
         argument: null,
         retry: null,
         name: r'authStateProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -40,7 +40,7 @@ final class AuthStateProvider
   }
 }
 
-String _$authStateHash() => r'2b859ceed8b2ae21b578b156b72dad1777184d06';
+String _$authStateHash() => r'abe931a6d8380e57959015e347e0e6ede49e8ddf';
 
 @ProviderFor(currentUserData)
 final currentUserDataProvider = CurrentUserDataProvider._();
@@ -59,7 +59,7 @@ final class CurrentUserDataProvider
         argument: null,
         retry: null,
         name: r'currentUserDataProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -78,4 +78,4 @@ final class CurrentUserDataProvider
   }
 }
 
-String _$currentUserDataHash() => r'ddc15dacf9538e6ab5cc3499ce2a06f3ae568365';
+String _$currentUserDataHash() => r'944f642e1a66ed645a65ed4b8162a49c30d1c8a7';

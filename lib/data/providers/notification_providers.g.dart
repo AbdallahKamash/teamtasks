@@ -28,7 +28,7 @@ final class AppNotificationsProvider
         argument: null,
         retry: null,
         name: r'appNotificationsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -48,7 +48,7 @@ final class AppNotificationsProvider
   }
 }
 
-String _$appNotificationsHash() => r'0fb3ca3227ecb76b27b18f54f3b4affd9630f91e';
+String _$appNotificationsHash() => r'3bd4a204561aff451d0e791eccd633cb68f8b690';
 
 @ProviderFor(unreadNotificationsCount)
 final unreadNotificationsCountProvider = UnreadNotificationsCountProvider._();
@@ -62,7 +62,7 @@ final class UnreadNotificationsCountProvider
         argument: null,
         retry: null,
         name: r'unreadNotificationsCountProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -90,4 +90,4 @@ final class UnreadNotificationsCountProvider
 }
 
 String _$unreadNotificationsCountHash() =>
-    r'46a838cb9eae39494aefd915c99836313dde628f';
+    r'd09d3175937901dbabe0ed9bd5acb54a6dc24deb';

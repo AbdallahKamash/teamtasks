@@ -26,7 +26,7 @@ final class WorkspaceIdsProvider
         argument: null,
         retry: null,
         name: r'workspaceIdsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -46,7 +46,7 @@ final class WorkspaceIdsProvider
   }
 }
 
-String _$workspaceIdsHash() => r'5d913408643eb69020aa37d5fc857eab9c805a55';
+String _$workspaceIdsHash() => r'5ae27b6b284dccff9a9c7cb0d1edea7121e6a7e9';
 
 @ProviderFor(workspaces)
 final workspacesProvider = WorkspacesProvider._();
@@ -67,7 +67,7 @@ final class WorkspacesProvider
         argument: null,
         retry: null,
         name: r'workspacesProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -87,7 +87,7 @@ final class WorkspacesProvider
   }
 }
 
-String _$workspacesHash() => r'09405788933d28cf561b5e9771445aa1f581b1e2';
+String _$workspacesHash() => r'8d6b77dc1480fbe9434224dd7b3d85eddac70321';
 
 @ProviderFor(SelectedWorkspaceId)
 final selectedWorkspaceIdProvider = SelectedWorkspaceIdProvider._();
@@ -155,7 +155,7 @@ final class SelectedWorkspaceProvider
         argument: null,
         retry: null,
         name: r'selectedWorkspaceProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -182,7 +182,7 @@ final class SelectedWorkspaceProvider
   }
 }
 
-String _$selectedWorkspaceHash() => r'0bc36ff91d17764fa53c56a8a0474ff6de68bf6b';
+String _$selectedWorkspaceHash() => r'47b7fdc84d7fa201315f32d0375c440a190567ee';
 
 @ProviderFor(workspaceMembers)
 final workspaceMembersProvider = WorkspaceMembersFamily._();
@@ -241,7 +241,7 @@ final class WorkspaceMembersProvider
   }
 }
 
-String _$workspaceMembersHash() => r'3c3848e92fa86acff0bd90b8a34e0d4e9334ad55';
+String _$workspaceMembersHash() => r'eb54f594e12fba139112e423b89ff9d2c3f2d5b5';
 
 final class WorkspaceMembersFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<WorkspaceMemberModel>>, String> {
@@ -318,7 +318,7 @@ final class RolePermissionsProvider
   }
 }
 
-String _$rolePermissionsHash() => r'1e09db7137923427a1f2d3164ec17d0e09e6cdbb';
+String _$rolePermissionsHash() => r'889ce483fa15d61a8c6d7a839582dc4a0112f60d';
 
 final class RolePermissionsFamily extends $Family
     with $FunctionalFamilyOverride<Stream<Map<String, dynamic>>, String> {
@@ -357,7 +357,7 @@ final class PendingAssignmentsProvider
         argument: null,
         retry: null,
         name: r'pendingAssignmentsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -378,7 +378,7 @@ final class PendingAssignmentsProvider
 }
 
 String _$pendingAssignmentsHash() =>
-    r'482229740a9365b89bf8d7e6c13963834774f0be';
+    r'7e923a5cd49f1e6bc55e35d6de191d324db30672';
 
 @ProviderFor(workspaceById)
 final workspaceByIdProvider = WorkspaceByIdFamily._();
@@ -435,7 +435,7 @@ final class WorkspaceByIdProvider
   }
 }
 
-String _$workspaceByIdHash() => r'6275f83f0b941f3ebd94108e69def2bfc801dd1a';
+String _$workspaceByIdHash() => r'8a55a24f34451beabacdba0a7678ab53836594a1';
 
 final class WorkspaceByIdFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<WorkspaceModel?>, String> {
@@ -472,7 +472,7 @@ final class CurrentUserPermissionsProvider
         argument: null,
         retry: null,
         name: r'currentUserPermissionsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -501,4 +501,4 @@ final class CurrentUserPermissionsProvider
 }
 
 String _$currentUserPermissionsHash() =>
-    r'1e7592edd41e9b0019553f936385074a68817573';
+    r'f1866dcbc66481d5413dd43a83e48bc15c97f68b';
