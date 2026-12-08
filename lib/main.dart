@@ -75,8 +75,8 @@ Widget buildFriendlyErrorWidget(FlutterErrorDetails details) {
                 Text(
                   l10n.renderErrorFallback,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Alexandria',
+                  style: TextStyle(
+                    fontFamily: AppTheme.fontFamilyForLocale(resolvedLocale),
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
@@ -89,7 +89,7 @@ Widget buildFriendlyErrorWidget(FlutterErrorDetails details) {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'Alexandria',
+                      fontFamily: AppTheme.fontFamilyForLocale(resolvedLocale),
                       fontSize: 11,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -194,8 +194,8 @@ class MyApp extends ConsumerWidget {
         );
       },
       title: 'TeamTasks',
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.lightFor(locale),
+      darkTheme: AppTheme.darkFor(locale),
       themeMode: themeMode,
     );
   }

@@ -8,8 +8,21 @@ import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 abstract final class AppTheme {
   static const Color brandSeed = Color(0xFF7C3AED);
 
-  static ThemeData get light => _buildTheme(
+  /// Returns `Alexandria` for Arabic and `Poppins` for English/other locales.
+  static String fontFamilyForLocale(Locale locale) =>
+      locale.languageCode == 'ar' ? 'Alexandria' : 'Poppins';
+
+  static List<String> _fallbackFor(String primaryFamily) =>
+      primaryFamily == 'Poppins'
+          ? const ['Alexandria']
+          : const ['Poppins'];
+
+  static ThemeData get light => lightFor(const Locale('ar'));
+  static ThemeData get dark => darkFor(const Locale('ar'));
+
+  static ThemeData lightFor(Locale locale) => _buildTheme(
     brightness: Brightness.light,
+    fontFamily: fontFamilyForLocale(locale),
     semantic: AppSemanticColors.light,
     scaffoldBg: const Color(0xFFF5F5F7),
     surface: const Color(0xFFFFFFFF),
@@ -21,8 +34,9 @@ abstract final class AppTheme {
     error: const Color(0xFFDC2626),
   );
 
-  static ThemeData get dark => _buildTheme(
+  static ThemeData darkFor(Locale locale) => _buildTheme(
     brightness: Brightness.dark,
+    fontFamily: fontFamilyForLocale(locale),
     semantic: AppSemanticColors.dark,
     scaffoldBg: const Color(0xFF111217),
     surface: const Color(0xFF1B1D24),
@@ -36,6 +50,7 @@ abstract final class AppTheme {
 
   static ThemeData _buildTheme({
     required Brightness brightness,
+    required String fontFamily,
     required AppSemanticColors semantic,
     required Color scaffoldBg,
     required Color surface,
@@ -46,6 +61,7 @@ abstract final class AppTheme {
     required Color onPrimary,
     required Color error,
   }) {
+    final fontFallback = _fallbackFor(fontFamily);
     final baseScheme = ColorScheme.fromSeed(
       seedColor: brandSeed,
       brightness: brightness,
@@ -63,17 +79,19 @@ abstract final class AppTheme {
 
     final baseTextTheme = ThemeData(
       brightness: brightness,
-      fontFamily: 'Alexandria',
+      fontFamily: fontFamily,
     ).textTheme;
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      fontFamily: 'Alexandria',
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFallback,
       colorScheme: scheme,
       scaffoldBackgroundColor: scaffoldBg,
       textTheme: baseTextTheme.apply(
-        fontFamily: 'Alexandria',
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFallback,
         bodyColor: onSurface,
         displayColor: onSurface,
       ),
@@ -86,7 +104,8 @@ abstract final class AppTheme {
         scrolledUnderElevation: 1,
         centerTitle: true,
         titleTextStyle: TextStyle(
-          fontFamily: 'Alexandria',
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
           fontSize: 18,
           fontWeight: FontWeight.bold,
           color: onSurface,
@@ -122,7 +141,8 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(AppRadii.pill),
         ),
         labelStyle: TextStyle(
-          fontFamily: 'Alexandria',
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: onSurface,
@@ -148,12 +168,14 @@ abstract final class AppTheme {
         filled: true,
         fillColor: surface,
         hintStyle: TextStyle(
-          fontFamily: 'Alexandria',
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
           fontSize: 14,
           color: onSurfaceVariant,
         ),
         labelStyle: TextStyle(
-          fontFamily: 'Alexandria',
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
           fontSize: 13,
           color: onSurfaceVariant,
         ),
@@ -191,8 +213,9 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.md),
           ),
-          textStyle: const TextStyle(
-            fontFamily: 'Alexandria',
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
             fontSize: 15,
             fontWeight: FontWeight.bold,
           ),
@@ -206,8 +229,9 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.md),
           ),
-          textStyle: const TextStyle(
-            fontFamily: 'Alexandria',
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
             fontSize: 15,
             fontWeight: FontWeight.bold,
           ),
@@ -221,8 +245,9 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.md),
           ),
-          textStyle: const TextStyle(
-            fontFamily: 'Alexandria',
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
             fontSize: 15,
             fontWeight: FontWeight.bold,
           ),
@@ -231,8 +256,9 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(44, 44),
-          textStyle: const TextStyle(
-            fontFamily: 'Alexandria',
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -243,7 +269,8 @@ abstract final class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontFamily: 'Alexandria',
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
             fontSize: 12,
             fontWeight: selected ? FontWeight.bold : FontWeight.w500,
             color: selected ? primary : onSurfaceVariant,
@@ -263,13 +290,15 @@ abstract final class AppTheme {
         selectedIconTheme: IconThemeData(color: primary, size: 24),
         unselectedIconTheme: IconThemeData(color: onSurfaceVariant, size: 24),
         selectedLabelTextStyle: TextStyle(
-          fontFamily: 'Alexandria',
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: primary,
         ),
         unselectedLabelTextStyle: TextStyle(
-          fontFamily: 'Alexandria',
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
           fontSize: 12,
           color: onSurfaceVariant,
         ),

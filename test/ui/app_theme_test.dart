@@ -28,6 +28,18 @@ void main() {
       expect(light.bottomSheetTheme.showDragHandle, isTrue);
       expect(dark.bottomSheetTheme.showDragHandle, isTrue);
       expect(light.scrollbarTheme.radius, const Radius.circular(AppRadii.pill));
+      expect(AppTheme.fontFamilyForLocale(const Locale('ar')), 'Alexandria');
+      expect(AppTheme.fontFamilyForLocale(const Locale('en')), 'Poppins');
+      expect(
+        AppTheme.lightFor(const Locale('en')).textTheme.bodyMedium?.fontFamily,
+        'Poppins',
+      );
+      expect(
+        AppTheme.darkFor(
+          const Locale('en'),
+        ).appBarTheme.titleTextStyle?.fontFamily,
+        'Poppins',
+      );
     });
 
     testWidgets('buildFriendlyErrorWidget renders Arabic fallback without throwing', (
