@@ -1,97 +1,101 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:teamtasks/workspace/workspace_prov.dart';
-class BottomNavbar extends ConsumerWidget {
+
+/// Shared destination metadata for [BottomNavbar] and [NavigationRail].
+class HomeDestination {
+  const HomeDestination({
+    required this.branchIndex,
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+    this.enabled = true,
+  });
+
+  final int branchIndex;
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+  final bool enabled;
+
+  static List<HomeDestination> buildList({
+    required bool hasWorkspaces,
+    required bool canEditWorkspace,
+  }) {
+    return [
+      const HomeDestination(
+        branchIndex: 0,
+        label: 'مهامي',
+        icon: Icons.task_alt_outlined,
+        selectedIcon: Icons.task_alt_rounded,
+      ),
+      HomeDestination(
+        branchIndex: 1,
+        label: 'المُسندة',
+        icon: Icons.assignment_ind_outlined,
+        selectedIcon: Icons.assignment_ind_rounded,
+        enabled: hasWorkspaces,
+      ),
+      HomeDestination(
+        branchIndex: 2,
+        label: 'السجل',
+        icon: Icons.history_outlined,
+        selectedIcon: Icons.history_rounded,
+        enabled: hasWorkspaces,
+      ),
+      if (canEditWorkspace)
+        const HomeDestination(
+          branchIndex: 3,
+          label: 'المساحة',
+          icon: Icons.tune_outlined,
+          selectedIcon: Icons.tune_rounded,
+        ),
+    ];
+  }
+}
+
+/// Material 3 Bottom Navigation Bar for compact screens (< 720dp).
+class BottomNavbar extends StatelessWidget {
   const BottomNavbar({
     super.key,
     required this.currentIndex,
+    required this.hasWorkspaces,
+    required this.canEditWorkspace,
     required this.onSelectTab,
   });
 
   final int currentIndex;
+  final bool hasWorkspaces;
+  final bool canEditWorkspace;
   final ValueChanged<int> onSelectTab;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final perm = ref.watch(currentUserPermissionsProvider);
-    final workspacesAsync = ref.watch(workspacesProvider);
-
-    final bool hasWorkspaces = workspacesAsync.when(
-      data: (workspaces) => workspaces.isNotEmpty,
-      loading: () => false,
-      error: (_, _) => false,
+  Widget build(BuildContext context) {
+    final destinations = HomeDestination.buildList(
+      hasWorkspaces: hasWorkspaces,
+      canEditWorkspace: canEditWorkspace,
     );
+    final selectedPos = destinations
+        .indexWhere((d) => d.branchIndex == currentIndex)
+        .clamp(0, destinations.length - 1);
 
-    final bool editWorkspace = perm.when(
-      data: (perms) => perms.workspace.edit,
-      loading: () => false,
-      error: (_, _) => false,
-    );
-
-    return Container(
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.shade300,
-            blurRadius: 1,
-            spreadRadius: 0,
-            offset: const Offset(0, -2),
+    return NavigationBar(
+      selectedIndex: selectedPos,
+      onDestinationSelected: (pos) {
+        final dest = destinations[pos];
+        if (!dest.enabled) return;
+        HapticFeedback.selectionClick();
+        onSelectTab(dest.branchIndex);
+      },
+      destinations: [
+        for (final dest in destinations)
+          NavigationDestination(
+            icon: Icon(dest.icon),
+            selectedIcon: Icon(dest.selectedIcon),
+            label: dest.label,
+            enabled: dest.enabled,
+            tooltip: dest.label,
           ),
-        ],
-      ),
-      child: BottomNavigationBar(
-        backgroundColor: Colors.grey.shade200,
-        currentIndex: currentIndex >= (editWorkspace ? 4 : 3)
-            ? 0
-            : currentIndex,
-        onTap: (index) {
-          if (index != 0 && !hasWorkspaces) {
-            return;
-          }
-          if (index == 3 && !editWorkspace) {
-            return;
-          }
-          onSelectTab(index);
-        },
-        type: BottomNavigationBarType.fixed,
-        elevation: 0,
-        selectedItemColor: Colors.grey.shade900,
-        unselectedItemColor: Colors.grey.shade400,
-        selectedFontSize: 12,
-        unselectedFontSize: 12,
-        showUnselectedLabels: false,
-        showSelectedLabels: false,
-        iconSize: 32,
-        items: [
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.task_alt_rounded),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.assignment_ind_rounded,
-              color: !hasWorkspaces ? Colors.grey.shade300 : null,
-            ),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.history_rounded,
-              color: !hasWorkspaces ? Colors.grey.shade300 : null,
-            ),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.settings_rounded,
-              color: !hasWorkspaces || !editWorkspace
-                  ? Colors.grey.shade300
-                  : null,
-            ),
-            label: '',
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

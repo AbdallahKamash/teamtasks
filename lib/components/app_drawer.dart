@@ -1,143 +1,208 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/features/home/view_models/home_shell_view_model.dart';
 
-import '../auth/auth_prov.dart';
-import '../router/router.dart';
+class AppDrawer extends ConsumerWidget {
+  const AppDrawer({
+    super.key,
+    this.currentIndex = 0,
+    this.onSelectTab,
+  });
 
-class AppDrawer extends ConsumerStatefulWidget {
-  const AppDrawer({super.key});
+  final int currentIndex;
+  final ValueChanged<int>? onSelectTab;
 
   @override
-  ConsumerState<AppDrawer> createState() => _AppDrawerState();
-}
-
-class _AppDrawerState extends ConsumerState<AppDrawer> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final userAsync = ref.watch(currentUserDataProvider);
-    final router = ref.read(routerProvider);
+    final shell = ref.watch(homeShellProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
+
+    void goTab(int index) {
+      Navigator.of(context).pop();
+      onSelectTab?.call(index);
+    }
+
+    void pushRoute(String path) {
+      Navigator.of(context).pop();
+      context.push(path);
+    }
+
     return Drawer(
-      child: userAsync.when(
-        data: (user) => Container(
-          color: Colors.grey.shade200,
-          child: SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 24),
-
-                if (user != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: Colors.purple.shade100,
-                          backgroundImage:
-                              user.pfp != null && user.pfp!.isNotEmpty
-                              ? NetworkImage(user.pfp!)
-                              : null,
-                          child: user.pfp == null || user.pfp!.isEmpty
-                              ? Text(
-                                  user.displayName.isNotEmpty
-                                      ? user.displayName[0].toUpperCase()
-                                      : 'U',
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.purple,
-                                  ),
-                                )
-                              : null,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                user.displayName,
-                                style: const TextStyle(
-                                  fontFamily: 'Alexandria',
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Text(
-                                user.email,
-                                style: TextStyle(
-                                  fontFamily: 'Alexandria',
-                                  fontSize: 12,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+      backgroundColor: scheme.surface,
+      child: SafeArea(
+        child: userAsync.when(
+          data: (user) => Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    AppAvatar(
+                      name: user?.displayName ?? 'مستخدم',
+                      imageUrl: user?.pfp,
+                      radius: 26,
                     ),
-                  ),
-
-                  const SizedBox(height: 16),
-                  Divider(height: 0, color: Colors.grey.shade300),
-                ],
-
-                Expanded(
-                  child: ListView(
-                    padding: EdgeInsets.zero,
-                    children: const [
-                      ListTile(
-                        leading: Icon(Icons.description_outlined),
-                        title: Text(
-                          'Page 1',
-                          style: TextStyle(fontFamily: 'Alexandria'),
-                        ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user?.displayName ?? 'مستخدم',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                          if (user?.email != null && user!.email.isNotEmpty)
+                            Text(
+                              user.email,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(color: semantic.textMuted),
+                            ),
+                        ],
                       ),
-                      ListTile(
-                        leading: Icon(Icons.description_outlined),
-                        title: Text(
-                          'Page 2',
-                          style: TextStyle(fontFamily: 'Alexandria'),
-                        ),
-                      ),
-                      ListTile(
-                        leading: Icon(Icons.description_outlined),
-                        title: Text(
-                          'Page 3',
-                          style: TextStyle(fontFamily: 'Alexandria'),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-
-                Divider(height: 1, color: Colors.grey.shade300),
-
-                ListTile(
-                  leading: const Icon(Icons.settings_outlined),
-                  title: const Text(
-                    'Settings',
-                    style: TextStyle(fontFamily: 'Alexandria'),
+              ),
+              const Divider(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.xs,
                   ),
-                  onTap: () {
-                    // Close the drawer as Settings pushes, so it is never left
-                    // open underneath a page or a logout.
-                    Scaffold.of(context).closeDrawer();
-                    router.push('/settings');
-                  },
+                  children: [
+                    _DrawerNavTile(
+                      icon: Icons.task_alt_rounded,
+                      label: 'مهامي',
+                      selected: currentIndex == 0,
+                      onTap: () => goTab(0),
+                    ),
+                    _DrawerNavTile(
+                      icon: Icons.assignment_ind_rounded,
+                      label: 'المهام التي أسندتها',
+                      selected: currentIndex == 1,
+                      enabled: shell.hasWorkspaces,
+                      onTap: () => goTab(1),
+                    ),
+                    _DrawerNavTile(
+                      icon: Icons.history_rounded,
+                      label: 'سجل المهام',
+                      selected: currentIndex == 2,
+                      enabled: shell.hasWorkspaces,
+                      onTap: () => goTab(2),
+                    ),
+                    if (shell.canEditWorkspace)
+                      _DrawerNavTile(
+                        icon: Icons.tune_rounded,
+                        label: 'إعدادات مساحة العمل',
+                        selected: currentIndex == 3,
+                        onTap: () => goTab(3),
+                      ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                      child: Divider(),
+                    ),
+                    _DrawerNavTile(
+                      icon: Icons.notifications_outlined,
+                      label: 'التنبيهات',
+                      trailing: shell.unreadCount > 0
+                          ? Badge.count(count: shell.unreadCount)
+                          : null,
+                      onTap: () => pushRoute(AppRoutes.notifications),
+                    ),
+                    _DrawerNavTile(
+                      icon: Icons.add_business_outlined,
+                      label: 'إضافة مساحة عمل جديدة',
+                      onTap: () => pushRoute(AppRoutes.addWorkspace),
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 8),
-              ],
+              ),
+              const Divider(),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                child: _DrawerNavTile(
+                  icon: Icons.settings_outlined,
+                  label: 'الإعدادات',
+                  onTap: () => pushRoute(AppRoutes.settings),
+                ),
+              ),
+            ],
+          ),
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Text(
+                'تعذّر تحميل بيانات الحساب',
+                style: TextStyle(color: semantic.textMuted),
+              ),
             ),
           ),
         ),
-        loading: () => Container(
-          color: Colors.grey.shade200,
-          child: const Center(child: CircularProgressIndicator()),
-        ),
-        error: (e, s) => Center(child: Text('Error: $e')),
       ),
+    );
+  }
+}
+
+class _DrawerNavTile extends StatelessWidget {
+  const _DrawerNavTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+    this.enabled = true,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+  final bool enabled;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+      ),
+      selected: selected,
+      enabled: enabled,
+      selectedTileColor: scheme.primary.withValues(alpha: 0.1),
+      selectedColor: scheme.primary,
+      leading: Icon(icon),
+      title: Text(
+        label,
+        style: TextStyle(
+          fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+        ),
+      ),
+      trailing: trailing,
+      onTap: enabled ? onTap : null,
     );
   }
 }

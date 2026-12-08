@@ -1,167 +1,159 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:teamtasks/components/app_drawer.dart';
 import 'package:teamtasks/components/bottom_navbar.dart';
 import 'package:teamtasks/components/workspace_swapper.dart';
-import 'package:teamtasks/workspace/workspace_prov.dart';
-import 'package:teamtasks/router/router.dart';
-import '../../components/app_drawer.dart';
+import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/ui/features/home/view_models/home_shell_view_model.dart';
 
-class MainPage extends ConsumerStatefulWidget {
+class MainPage extends ConsumerWidget {
   const MainPage({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
+  static const double _wideBreakpoint = 720;
+
   @override
-  ConsumerState<MainPage> createState() => _MainPageState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shell = ref.watch(homeShellProvider);
 
-class _MainPageState extends ConsumerState<MainPage> {
-  @override
-  Widget build(BuildContext context) {
-    final perm = ref.watch(currentUserPermissionsProvider);
-
-    final bool editWorkspace = perm.when(
-      data: (perms) => perms.workspace.edit,
-      loading: () => false,
-      error: (_, _) => false,
-    );
-
-    final bool addTasks = perm.when(
-      data: (perms) => perms.tasks.add,
-      loading: () => false,
-      error: (_, _) => false,
-    );
-
-    // If the workspace-settings tab disappears (permission lost), fall back to
-    // tab 0 cleanly.
-    final requestedIndex = widget.navigationShell.currentIndex;
-    final currentIndex = (!editWorkspace && requestedIndex >= 3)
-        ? 0
-        : requestedIndex;
+    final requestedIndex = navigationShell.currentIndex;
+    final currentIndex =
+        (!shell.canEditWorkspace && requestedIndex >= 3) ? 0 : requestedIndex;
     if (currentIndex != requestedIndex) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.navigationShell.goBranch(0);
+        if (context.mounted) navigationShell.goBranch(0);
       });
     }
+
+    void selectTab(int index) {
+      navigationShell.goBranch(
+        index,
+        initialLocation: index == currentIndex,
+      );
+    }
+
+    final destinations = HomeDestination.buildList(
+      hasWorkspaces: shell.hasWorkspaces,
+      canEditWorkspace: shell.canEditWorkspace,
+    );
+    final selectedRailPos = destinations
+        .indexWhere((d) => d.branchIndex == currentIndex)
+        .clamp(0, destinations.length - 1);
+
+    final showFab =
+        shell.canAddTasks && (currentIndex == 0 || currentIndex == 1);
 
     return PopScope(
       canPop: currentIndex == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && currentIndex != 0) {
-          widget.navigationShell.goBranch(0);
+          selectTab(0);
         }
       },
-      child: Scaffold(
-        drawerEnableOpenDragGesture: false,
-        backgroundColor: Colors.grey.shade200,
-        bottomNavigationBar: BottomNavbar(
-          currentIndex: currentIndex,
-          onSelectTab: (index) => widget.navigationShell.goBranch(
-            index,
-            initialLocation: index == currentIndex,
-          ),
-        ),
-        floatingActionButton: addTasks
-            ? _buildFloatingActionButton(currentIndex)
-            : null,
-        appBar: AppBar(
-          surfaceTintColor: Colors.transparent,
-          actions: [_buildNotificationStack()],
-          backgroundColor: Colors.grey.shade200,
-          shadowColor: Colors.grey.shade50,
-          elevation: 1,
-          leadingWidth: 50,
-          leading: Builder(
-            builder: (context) {
-              return IconButton(
-                padding: const EdgeInsets.all(8),
-                icon: Icon(Icons.menu_rounded, color: Colors.grey.shade600),
-                onPressed: () => Scaffold.of(context).openDrawer(),
-              );
-            },
-          ),
-          title: const WorkspaceSwapper(),
-        ),
-        drawer: const AppDrawer(),
-        body: widget.navigationShell,
-      ),
-    );
-  }
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= _wideBreakpoint;
 
-  Widget _buildNotificationStack() {
-    final pendingAssignmentsAsync = ref.watch(pendingAssignmentsProvider);
-
-    return pendingAssignmentsAsync.when(
-      data: (assignments) {
-        final hasNotifications = assignments.isNotEmpty;
-
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            IconButton(
-              icon: Icon(
-                hasNotifications
-                    ? Icons.notifications_active_rounded
-                    : Icons.notifications_none_rounded,
-                color: hasNotifications ? Colors.purple : Colors.grey.shade600,
-              ),
-              onPressed: () {
-                ref.read(routerProvider).push('/notifications');
-              },
+          return Scaffold(
+            drawerEnableOpenDragGesture: false,
+            drawer: AppDrawer(
+              currentIndex: currentIndex,
+              onSelectTab: selectTab,
             ),
-            if (hasNotifications)
-              Positioned(
-                top: 12,
-                right: 12,
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    color: Colors.red,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.white, width: 1.5),
-                  ),
-                  constraints: const BoxConstraints(
-                    minWidth: 12,
-                    minHeight: 12,
-                  ),
+            appBar: AppBar(
+              elevation: 0,
+              scrolledUnderElevation: 1,
+              leadingWidth: 52,
+              leading: Builder(
+                builder: (ctx) => IconButton(
+                  tooltip: 'القائمة',
+                  icon: const Icon(Icons.menu_rounded),
+                  onPressed: () => Scaffold.of(ctx).openDrawer(),
                 ),
               ),
-          ],
-        );
-      },
-      loading: () => IconButton(
-        icon: Icon(
-          Icons.notifications_none_rounded,
-          color: Colors.grey.shade600,
-        ),
-        onPressed: null,
-      ),
-      error: (_, _) => IconButton(
-        icon: Icon(
-          Icons.notifications_none_rounded,
-          color: Colors.grey.shade600,
-        ),
-        onPressed: null,
+              title: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: const WorkspaceSwapper(),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'التنبيهات',
+                  onPressed: () => context.push(AppRoutes.notifications),
+                  icon: Badge.count(
+                    count: shell.unreadCount,
+                    isLabelVisible: shell.unreadCount > 0,
+                    child: Icon(
+                      shell.unreadCount > 0
+                          ? Icons.notifications_active_rounded
+                          : Icons.notifications_none_rounded,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
+            ),
+            bottomNavigationBar: isWide
+                ? null
+                : BottomNavbar(
+                    currentIndex: currentIndex,
+                    hasWorkspaces: shell.hasWorkspaces,
+                    canEditWorkspace: shell.canEditWorkspace,
+                    onSelectTab: selectTab,
+                  ),
+            floatingActionButton: !isWide && showFab
+                ? FloatingActionButton(
+                    tooltip: 'إضافة مهمة',
+                    onPressed: () => context.push(AppRoutes.addTask),
+                    child: const Icon(Icons.add_rounded, size: 30),
+                  )
+                : null,
+            body: isWide
+                ? Row(
+                    children: [
+                      NavigationRail(
+                        selectedIndex: selectedRailPos,
+                        labelType: NavigationRailLabelType.all,
+                        leading: showFab
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: FloatingActionButton(
+                                  elevation: 0,
+                                  tooltip: 'إضافة مهمة',
+                                  onPressed: () =>
+                                      context.push(AppRoutes.addTask),
+                                  child: const Icon(Icons.add_rounded),
+                                ),
+                              )
+                            : null,
+                        onDestinationSelected: (pos) {
+                          final dest = destinations[pos];
+                          if (!dest.enabled) return;
+                          HapticFeedback.selectionClick();
+                          selectTab(dest.branchIndex);
+                        },
+                        destinations: [
+                          for (final dest in destinations)
+                            NavigationRailDestination(
+                              icon: Icon(dest.icon),
+                              selectedIcon: Icon(dest.selectedIcon),
+                              label: Text(dest.label),
+                              disabled: !dest.enabled,
+                            ),
+                        ],
+                      ),
+                      const VerticalDivider(width: 1),
+                      Expanded(child: navigationShell),
+                    ],
+                  )
+                : navigationShell,
+          );
+        },
       ),
     );
-  }
-
-  Widget? _buildFloatingActionButton(int currentIndex) {
-    final selectedWorkspace = ref.watch(selectedWorkspaceProvider);
-    if ((currentIndex == 0 || currentIndex == 1) && selectedWorkspace != null) {
-      return Directionality(
-        textDirection: TextDirection.rtl,
-        child: FloatingActionButton(
-          onPressed: () {
-            ref.read(routerProvider).push('/add-task');
-          },
-          backgroundColor: Colors.grey.shade200,
-          elevation: 1,
-          child: Icon(Icons.add_rounded, color: Colors.grey.shade700, size: 36),
-        ),
-      );
-    }
-    return null;
   }
 }

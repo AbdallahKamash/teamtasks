@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../models/workspace_model.dart';
-import '../workspace/workspace_prov.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/color_utils.dart';
 import 'package:teamtasks/ui/core/widgets/marquee_text.dart';
-import '../router/router.dart';
 
 class WorkspaceSwapper extends ConsumerStatefulWidget {
   const WorkspaceSwapper({super.key});
@@ -14,26 +16,21 @@ class WorkspaceSwapper extends ConsumerStatefulWidget {
 }
 
 class _WorkspaceSwapperState extends ConsumerState<WorkspaceSwapper>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   bool _expanded = false;
-
   final LayerLink _layerLink = LayerLink();
-
-  /// Hosts the dropdown in the Overlay *just above this route's entry*
-  /// (unlike a raw OverlayEntry, which floats above every route), so pushed
-  /// pages and auth transitions always cover it.
   final OverlayPortalController _portal = OverlayPortalController();
   Size _targetSize = Size.zero;
 
-  late final AnimationController _controller;
+  late final AnimationController _controller = AnimationController(
+    duration: AppDurations.fast,
+    vsync: this,
+  );
 
   @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 100),
-      vsync: this,
-    );
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   void _toggleDropdown() {
@@ -45,20 +42,35 @@ class _WorkspaceSwapperState extends ConsumerState<WorkspaceSwapper>
   }
 
   void _openDropdown() {
-    _targetSize = (context.findRenderObject()! as RenderBox).size;
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+    _targetSize = renderBox.size;
     _portal.show();
-    _controller.forward();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
     setState(() => _expanded = true);
   }
 
   Future<void> _closeDropdown() async {
     if (!_portal.isShowing) return;
     if (mounted) setState(() => _expanded = false);
-    await _controller.reverse();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 0;
+    } else {
+      await _controller.reverse();
+    }
     if (mounted && !_expanded) _portal.hide();
   }
 
-  Widget _buildDropdown(List<WorkspaceModel> workspaces) {
+  Widget _buildDropdown(
+    List<WorkspaceModel> workspaces,
+    WorkspaceModel? selected,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
     final size = _targetSize;
 
     return Stack(
@@ -82,27 +94,43 @@ class _WorkspaceSwapperState extends ConsumerState<WorkspaceSwapper>
                   parent: _controller,
                   curve: Curves.easeOut,
                 ),
-                axisAlignment: -1,
+                alignment: Alignment.topCenter,
                 child: Container(
+                  constraints: const BoxConstraints(maxHeight: 280),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
+                    color: scheme.surface,
                     borderRadius: const BorderRadius.vertical(
-                      bottom: Radius.circular(12),
+                      bottom: Radius.circular(AppRadii.md),
                     ),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: 8),
-                      for (final workspace in workspaces)
-                        _workspaceItem(workspace),
-                      if (workspaces.length > 1)
-                        Divider(height: 0, color: Colors.grey.shade300),
-                      if (workspaces.length > 1) const SizedBox(height: 8),
-                      _addWorkspace(hasWorkspaces: workspaces.isNotEmpty),
-                      const SizedBox(height: 8),
+                    border: Border.all(color: semantic.borderSubtle),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
                     ],
+                  ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final workspace in workspaces)
+                          if (workspace.id != selected?.id)
+                            _workspaceItem(workspace),
+                        if (workspaces.length > 1)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: AppSpacing.xxs,
+                            ),
+                            child: Divider(),
+                          ),
+                        _addWorkspaceTile(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -117,176 +145,235 @@ class _WorkspaceSwapperState extends ConsumerState<WorkspaceSwapper>
   Widget build(BuildContext context) {
     final workspacesAsync = ref.watch(workspacesProvider);
     final selected = ref.watch(selectedWorkspaceProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
 
-    return OverlayPortal(
-      controller: _portal,
-      overlayChildBuilder: (_) =>
-          _buildDropdown(workspacesAsync.value ?? const <WorkspaceModel>[]),
-      child: workspacesAsync.when(
-        loading: _loading,
-        error: (_, _) => _error(),
-        data: (workspaces) {
-          return CompositedTransformTarget(
-            link: _layerLink,
-            child: GestureDetector(
-              onTap: _toggleDropdown,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 100),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  border: Border.all(color: Colors.grey.shade300),
-                  borderRadius: _expanded
-                      ? const BorderRadius.vertical(top: Radius.circular(12))
-                      : BorderRadius.circular(12),
+    return PopScope(
+      canPop: !_expanded,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _expanded) _closeDropdown();
+      },
+      child: OverlayPortal(
+        controller: _portal,
+        overlayChildBuilder: (_) => _buildDropdown(
+          workspacesAsync.value ?? const <WorkspaceModel>[],
+          selected,
+        ),
+        child: workspacesAsync.when(
+          loading: () => _loading(scheme),
+          error: (_, _) => _error(semantic),
+          data: (workspaces) {
+            if (selected == null) {
+              return Material(
+                color: semantic.surfaceSubtle,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                  side: BorderSide(color: semantic.borderSubtle),
                 ),
-                child: selected == null
-                    ? _addWorkspace()
-                    : Row(
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.only(left: 8),
-                            height: 20,
-                            width: 20,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(5),
-                              color: _hexToColor(selected.color),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                  onTap: () => context.push(AppRoutes.addWorkspace),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: MarqueeText(
+                            text: 'إضافة مساحة عمل جديدة',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
+                        ),
+                        Icon(
+                          Icons.add_rounded,
+                          size: 20,
+                          color: scheme.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            final radius = _expanded
+                ? const BorderRadius.vertical(top: Radius.circular(AppRadii.md))
+                : BorderRadius.circular(AppRadii.md);
+
+            return Semantics(
+              button: true,
+              label: 'تبديل مساحة العمل: ${selected.name}',
+              child: CompositedTransformTarget(
+                link: _layerLink,
+                child: Material(
+                  color: semantic.surfaceSubtle,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: radius,
+                    side: BorderSide(color: semantic.borderSubtle),
+                  ),
+                  child: InkWell(
+                    borderRadius: radius,
+                    onTap: _toggleDropdown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            height: 22,
+                            width: 22,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              color: ColorUtils.parseHexColor(selected.color),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
                           Expanded(
                             child: MarqueeText(
                               text: selected.name,
-                              style: const TextStyle(
-                                fontFamily: 'Alexandria',
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
+                                color: scheme.onSurface,
                               ),
                             ),
                           ),
                           AnimatedRotation(
                             turns: _expanded ? -0.25 : 0,
-                            duration: const Duration(milliseconds: 100),
-                            child: const Icon(
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : AppDurations.fast,
+                            child: Icon(
                               Icons.arrow_forward_ios_rounded,
-                              size: 12,
+                              size: 13,
+                              color: semantic.textMuted,
                             ),
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _workspaceItem(WorkspaceModel workspace) {
-    final selected = ref.read(selectedWorkspaceProvider);
-    final selectedNotifier = ref.read(selectedWorkspaceIdProvider.notifier);
-    if (workspace.id == selected?.id) return const SizedBox.shrink();
-
     return InkWell(
       onTap: () async {
-        await selectedNotifier.select(workspace.id);
-        _closeDropdown();
+        await ref.read(selectedWorkspaceIdProvider.notifier).select(workspace.id);
+        await _closeDropdown();
       },
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-          child: Row(
-            children: [
-              Container(
-                margin: const EdgeInsets.only(left: 8),
-                height: 20,
-                width: 20,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  color: _hexToColor(workspace.color),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: 10,
+        ),
+        child: Row(
+          children: [
+            Container(
+              height: 22,
+              width: 22,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                color: ColorUtils.parseHexColor(workspace.color),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: MarqueeText(
+                text: workspace.name,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              Expanded(
-                child: MarqueeText(
-                  text: workspace.name,
-                  style: const TextStyle(
-                    fontFamily: 'Alexandria',
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _addWorkspace({bool hasWorkspaces = true}) {
+  Widget _addWorkspaceTile() {
     return InkWell(
-      onTap: () {
-        _closeDropdown();
-        ref.read(routerProvider).push('/add-workspace');
+      onTap: () async {
+        await _closeDropdown();
+        if (mounted) context.push(AppRoutes.addWorkspace);
       },
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(hasWorkspaces ? 8 : 0, 0, 8, 0),
-          child: Row(
-            children: const [
-              Expanded(
-                child: MarqueeText(
-                  text: 'إضافة مساحة عمل جديدة',
-                  style: TextStyle(
-                    fontFamily: 'Alexandria',
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: 10,
+        ),
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'إضافة مساحة عمل جديدة',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
               ),
-              Icon(Icons.add_rounded, size: 20),
-            ],
-          ),
+            ),
+            Icon(
+              Icons.add_rounded,
+              size: 20,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _loading() => Container(
-    height: 45,
+  Widget _loading(ColorScheme scheme) => Container(
+    height: 44,
     decoration: BoxDecoration(
-      color: Colors.grey.shade200,
-      borderRadius: BorderRadius.circular(12),
+      color: scheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(AppRadii.md),
     ),
     child: const Center(
       child: SizedBox(
-        height: 20,
-        width: 20,
+        height: 18,
+        width: 18,
         child: CircularProgressIndicator(strokeWidth: 2),
       ),
     ),
   );
 
-  Widget _error() => Container(
-    height: 45,
-    decoration: BoxDecoration(
-      color: Colors.red.shade50,
-      borderRadius: BorderRadius.circular(12),
+  Widget _error(AppSemanticColors semantic) => InkWell(
+    borderRadius: BorderRadius.circular(AppRadii.md),
+    onTap: () => ref.invalidate(workspacesProvider),
+    child: Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: semantic.danger.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppRadii.md),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.refresh_rounded, size: 16, color: semantic.danger),
+          const SizedBox(width: 6),
+          Text(
+            'تعذّر التحميل',
+            style: TextStyle(fontSize: 12, color: semantic.danger),
+          ),
+        ],
+      ),
     ),
-    child: const Center(child: Text('Error', style: TextStyle(fontSize: 10))),
   );
-
-  Color _hexToColor(String hex) {
-    final buffer = StringBuffer();
-    if (hex.length == 6 || hex.length == 7) buffer.write('ff');
-    buffer.write(hex.replaceFirst('#', ''));
-    return Color(int.parse(buffer.toString(), radix: 16));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 }
