@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/workspace_model.dart';
 import '../workspace/workspace_prov.dart';
-import '../screens/auth/marquee_text.dart';
+import 'package:teamtasks/ui/core/widgets/marquee_text.dart';
 import '../router/router.dart';
 
 class WorkspaceSwapper extends ConsumerStatefulWidget {
