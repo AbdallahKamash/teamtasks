@@ -1,5 +1,5 @@
 name: teamtasks
-description: "A new Flutter project."
+description: "A collaborative team workspace and task management app built with Flutter and Firebase."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
@@ -46,7 +46,6 @@ dependencies:
   cloud_firestore: ^7.2.0
   go_router: ^18.1.4
   shared_preferences: ^2.5.4
-  dropdown_button2: ^4.0.0
   intl: ^0.20.3
   rxdart: ^0.28.0
   flutter_colorpicker: ^1.1.0
@@ -97,9 +96,6 @@ flutter:
     - family: Alexandria
       fonts:
         - asset: assets/fonts/Alexandria.ttf
-          weight: 400
-        - asset: assets/fonts/Alexandria.ttf
-          weight: 900
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package

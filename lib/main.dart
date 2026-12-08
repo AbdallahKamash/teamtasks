@@ -71,7 +71,7 @@ class MyApp extends ConsumerWidget {
         textDirection: TextDirection.rtl,
         child: AppToastHost(child: AuthCurtainHost(child: child!)),
       ),
-      title: 'Animated Riverpod Routing',
+      title: 'TeamTasks',
       theme: ThemeData(
         fontFamily: 'Alexandria',
         useMaterial3: true,
