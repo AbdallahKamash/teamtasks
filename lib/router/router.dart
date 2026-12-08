@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/auth/auth_prov.dart';
+import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/components/fade_through_indexed_stack.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/task_model.dart';

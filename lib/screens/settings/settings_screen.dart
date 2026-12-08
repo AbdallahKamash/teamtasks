@@ -1,10 +1,15 @@
-import 'dart:ui' as ui;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:teamtasks/auth/auth_prov.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
+import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_transition.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
+import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/features/settings/view_models/settings_view_model.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -15,42 +20,25 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _showLogoutConfirmation() async {
+    final danger = context.semanticColors.danger;
     final ok = await showAppDialog<bool>(
       context: context,
-      builder: (dialogContext) => Directionality(
-        textDirection: ui.TextDirection.rtl,
-        child: AlertDialog(
-          title: const Text(
-            'تسجيل الخروج',
-            style: TextStyle(
-              fontFamily: 'Alexandria',
-              fontWeight: FontWeight.bold,
-            ),
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تسجيل الخروج'),
+        content: const Text('هل أنت متأكد أنك تريد تسجيل الخروج؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('إلغاء'),
           ),
-          content: const Text(
-            'هل أنت متأكد أنك تريد تسجيل الخروج؟',
-            style: TextStyle(fontFamily: 'Alexandria'),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: danger),
+            child: const Text('تسجيل الخروج'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text(
-                'إلغاء',
-                style: TextStyle(fontFamily: 'Alexandria', color: Colors.grey),
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text(
-                'تسجيل الخروج',
-                style: TextStyle(fontFamily: 'Alexandria', color: Colors.red),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
-    // AuthTransition owns the whole logout: curtain, stack swap, then signOut.
     if (ok == true && mounted) {
       await ref.read(authTransitionProvider).signOut();
     }
@@ -59,147 +47,138 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final userAsync = ref.watch(currentUserDataProvider);
+    final themeMode = ref.watch(settingsViewModelProvider);
+    final vm = ref.read(settingsViewModelProvider.notifier);
+    final theme = Theme.of(context);
+    final semantic = context.semanticColors;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: Colors.grey.shade100,
-        shadowColor: Colors.grey.shade50,
-        elevation: 0,
-        title: const Text(
-          'الإعدادات',
-          style: TextStyle(
-            fontSize: 18,
-            fontFamily: 'Alexandria',
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
+        leading: const AppBackButton(),
+        title: const Text('الإعدادات'),
+      ),
+      body: SafeArea(
+        child: userAsync.when(
+          data: (user) {
+            if (user == null) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.lg),
+                  child: Text('تعذّر العثور على بيانات الحساب.'),
+                ),
+              );
+            }
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: AppAvatar(
+                          name: user.displayName,
+                          imageUrl: user.pfp,
+                          radius: 50,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        user.displayName,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        user.email,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: semantic.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'مظهر التطبيق',
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              SegmentedButton<ThemeMode>(
+                                segments: const [
+                                  ButtonSegment(
+                                    value: ThemeMode.light,
+                                    label: Text('فاتح'),
+                                    icon: Icon(Icons.light_mode_outlined),
+                                  ),
+                                  ButtonSegment(
+                                    value: ThemeMode.system,
+                                    label: Text('النظام'),
+                                    icon: Icon(Icons.brightness_auto_outlined),
+                                  ),
+                                  ButtonSegment(
+                                    value: ThemeMode.dark,
+                                    label: Text('داكن'),
+                                    icon: Icon(Icons.dark_mode_outlined),
+                                  ),
+                                ],
+                                selected: {themeMode},
+                                onSelectionChanged: (modes) {
+                                  if (modes.isNotEmpty) {
+                                    vm.setThemeMode(modes.first);
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppOutlinedButton(
+                        label: 'تعديل بيانات الحساب',
+                        icon: Icons.edit_outlined,
+                        onPressed: () =>
+                            ref.read(routerProvider).push(AppRoutes.editProfile),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppDangerButton(
+                        label: 'تسجيل الخروج',
+                        icon: Icons.logout_rounded,
+                        onPressed: _showLogoutConfirmation,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'تعذّر تحميل بيانات الإعدادات.',
+                  style: TextStyle(color: semantic.danger),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                TextButton.icon(
+                  onPressed: () => ref.invalidate(currentUserDataProvider),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('إعادة المحاولة'),
+                ),
+              ],
+            ),
           ),
         ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
-          onPressed: () {
-            ref.read(routerProvider).pop();
-          },
-        ),
-      ),
-      body: userAsync.when(
-        data: (user) {
-          if (user == null) return const Center(child: Text('User not found'));
-
-          return Directionality(
-            textDirection: ui.TextDirection.rtl,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Column(
-                      children: [
-                        CircleAvatar(
-                          radius: 50,
-                          backgroundColor: Colors.purple.shade50,
-                          backgroundImage:
-                              user.pfp != null && user.pfp!.isNotEmpty
-                              ? NetworkImage(user.pfp!)
-                              : null,
-                          child: user.pfp == null || user.pfp!.isEmpty
-                              ? Text(
-                                  user.displayName.isNotEmpty
-                                      ? user.displayName[0].toUpperCase()
-                                      : 'U',
-                                  style: TextStyle(
-                                    fontSize: 40,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.purple.shade300,
-                                  ),
-                                )
-                              : null,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          user.displayName,
-                          style: const TextStyle(
-                            fontFamily: 'Alexandria',
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          user.email,
-                          style: TextStyle(
-                            fontFamily: 'Alexandria',
-                            fontSize: 14,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () =>
-                          ref.read(routerProvider).push('/edit-profile'),
-                      icon: const Icon(Icons.edit_outlined, size: 20),
-                      label: const Text(
-                        'تعديل بيانات الحساب',
-                        style: TextStyle(
-                          fontFamily: 'Alexandria',
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.purple,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(color: Colors.purple.shade100),
-                        ),
-                        elevation: 0,
-                      ),
-                    ),
-                  ),
-
-                  const Spacer(),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: TextButton.icon(
-                      onPressed: _showLogoutConfirmation,
-                      icon: const Icon(Icons.logout, color: Colors.red),
-                      label: const Text(
-                        'تسجيل الخروج',
-                        style: TextStyle(
-                          fontFamily: 'Alexandria',
-                          color: Colors.red,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: Colors.red, width: 1),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                ],
-              ),
-            ),
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, s) => Center(child: Text('Error: $e')),
       ),
     );
   }

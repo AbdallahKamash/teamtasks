@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/auth/auth_prov.dart';
+import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/motion.dart';
@@ -112,7 +112,7 @@ class AuthTransition {
       _clearTransientUi();
       _router.go('/'); // the only navigation; the gate keeps it at '/'
       await _settle((p) => p == '/'); // authenticated routes disposed
-      await _ref.read(authRepoProvider).signOut();
+      await _ref.read(authRepositoryProvider).signOut();
     } catch (e) {
       failure = e;
     } finally {

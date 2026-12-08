@@ -1,11 +1,15 @@
-import 'dart:ui' as ui;
-import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:teamtasks/auth/auth_prov.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
+import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/unsaved_changes_guard.dart';
+import 'package:teamtasks/ui/features/settings/view_models/edit_profile_view_model.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -15,17 +19,9 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
-  late TextEditingController _displayNameController;
-  late TextEditingController _pfpController;
-  DateTime? _selectedDob;
-  bool _isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _displayNameController = TextEditingController();
-    _pfpController = TextEditingController();
-  }
+  final _displayNameController = TextEditingController();
+  final _pfpController = TextEditingController();
+  bool _seeded = false;
 
   @override
   void dispose() {
@@ -34,265 +30,198 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     super.dispose();
   }
 
-  void _initializeControllers(UserModel user) {
-    if (_displayNameController.text.isEmpty) {
-      _displayNameController.text = user.displayName;
-    }
-    if (_pfpController.text.isEmpty && user.pfp != null) {
-      _pfpController.text = user.pfp!;
-    }
-    _selectedDob ??= user.dob;
+  void _seedOnce(UserModel user, EditProfileViewModel vm) {
+    if (_seeded) return;
+    _seeded = true;
+    _displayNameController.text = user.displayName;
+    _pfpController.text = user.pfp ?? '';
+    Future.microtask(() {
+      if (mounted) vm.initFromUser(user);
+    });
   }
 
-  Future<void> _updateProfile() async {
-    if (_isLoading) return;
-    setState(() => _isLoading = true);
-    try {
-      final authRepo = ref.read(authRepoProvider);
-
-      final String pfpValue = _pfpController.text.trim().isNotEmpty
-          ? _pfpController.text.trim()
-          : "";
-
-      await authRepo.updateUserMetadata(
-        displayName: _displayNameController.text.trim(),
-        pfp: pfpValue,
-        dob: _selectedDob,
-      );
-      _pfpController.text = pfpValue;
-      if (mounted) {
-        Toast.success('تم تحديث الملف الشخصي');
-        ref.read(routerProvider).pop();
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+  Future<void> _pickDob(EditProfileUiState uiState, EditProfileViewModel vm) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: uiState.selectedDob ?? DateTime(2000),
+      firstDate: DateTime(1950),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && mounted) {
+      vm.setDob(picked);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final userAsync = ref.watch(currentUserDataProvider);
+    final uiState = ref.watch(editProfileViewModelProvider);
+    final vm = ref.read(editProfileViewModelProvider.notifier);
+    final theme = Theme.of(context);
+    final semantic = context.semanticColors;
 
-    return Scaffold(
-      backgroundColor: Colors.grey.shade100,
-      appBar: AppBar(
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: Colors.grey.shade100,
-        shadowColor: Colors.grey.shade50,
-        elevation: 0,
-        title: const Text(
-          'تعديل الملف الشخصي',
-          style: TextStyle(
-            fontSize: 18,
-            fontFamily: 'Alexandria',
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
+    return UnsavedChangesGuard(
+      hasUnsavedChanges: uiState.dirty,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          title: const Text('تعديل الملف الشخصي'),
         ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
-          onPressed: () => ref.read(routerProvider).pop(),
-        ),
-      ),
-      body: userAsync.when(
-        data: (user) {
-          if (user == null) return const Center(child: Text('User not found'));
-          _initializeControllers(user);
+        body: SafeArea(
+          child: userAsync.when(
+            data: (user) {
+              if (user == null) {
+                return const Center(
+                  child: Text('تعذّر العثور على بيانات الحساب.'),
+                );
+              }
+              _seedOnce(user, vm);
 
-          return Directionality(
-            textDirection: ui.TextDirection.rtl,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'المعلومات الشخصية',
-                    style: TextStyle(
-                      fontFamily: 'Alexandria',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    label: 'الاسم بالكامل',
-                    controller: _displayNameController,
-                    icon: Icons.person_outline,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildTextField(
-                    label: 'رابط الصورة الشخصية',
-                    controller: _pfpController,
-                    icon: Icons.image_outlined,
-                    hint: 'اتركه فارغاً لحذف الصورة',
-                  ),
-                  const SizedBox(height: 16),
-                  _buildDatePicker(),
-                  const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _updateProfile,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purple,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+              final effectivePreviewName = uiState.initialized
+                  ? uiState.displayNamePreview
+                  : user.displayName;
+              final effectivePreviewPfp = uiState.initialized
+                  ? uiState.pfpPreviewUrl
+                  : (user.pfp ?? '');
+              final effectiveDob = uiState.initialized
+                  ? uiState.selectedDob
+                  : user.dob;
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: AppAvatar(
+                            name: effectivePreviewName.trim().isEmpty
+                                ? user.displayName
+                                : effectivePreviewName,
+                            imageUrl: effectivePreviewPfp,
+                            radius: 44,
+                          ),
                         ),
-                        elevation: 0,
-                        disabledBackgroundColor: Colors.purple.withValues(
-                          alpha: 0.6,
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
+                          'المعلومات الشخصية',
+                          style: theme.textTheme.titleMedium,
                         ),
-                      ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
+                        const SizedBox(height: AppSpacing.md),
+                        TextField(
+                          controller: _displayNameController,
+                          enabled: !uiState.isSaving,
+                          onChanged: vm.onDisplayNameChanged,
+                          decoration: const InputDecoration(
+                            labelText: 'الاسم بالكامل',
+                            prefixIcon: Icon(Icons.person_outline_rounded),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        TextField(
+                          controller: _pfpController,
+                          enabled: !uiState.isSaving,
+                          keyboardType: TextInputType.url,
+                          onChanged: vm.onPfpChanged,
+                          decoration: const InputDecoration(
+                            labelText: 'رابط الصورة الشخصية',
+                            hintText: 'اتركه فارغاً لحذف الصورة',
+                            prefixIcon: Icon(Icons.image_outlined),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          'تاريخ الميلاد',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: semantic.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        InputDecorator(
+                          decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xxs,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.calendar_today_outlined,
+                            ),
+                            suffixIcon: effectiveDob != null
+                                ? IconButton(
+                                    tooltip: 'مسح التاريخ',
+                                    onPressed: uiState.isSaving
+                                        ? null
+                                        : vm.clearSelectedDob,
+                                    icon: const Icon(Icons.clear_rounded),
+                                  )
+                                : null,
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(AppRadii.sm),
+                            onTap: uiState.isSaving
+                                ? null
+                                : () => _pickDob(uiState, vm),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.sm,
                               ),
-                            )
-                          : const Text(
-                              'حفظ التغييرات',
-                              style: TextStyle(
-                                fontFamily: 'Alexandria',
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                              child: Text(
+                                effectiveDob != null
+                                    ? DateFormat('yyyy/MM/dd')
+                                        .format(effectiveDob)
+                                    : 'اختر تاريخ الميلاد',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: effectiveDob == null
+                                      ? semantic.textMuted
+                                      : null,
+                                ),
                               ),
                             ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        AppPrimaryButton(
+                          label: 'حفظ التغييرات',
+                          isLoading: uiState.isSaving,
+                          onPressed: () async {
+                            final ok = await vm.save(
+                              displayName: _displayNameController.text,
+                              pfpUrl: _pfpController.text,
+                            );
+                            if (ok && context.mounted) {
+                              ref.read(routerProvider).pop();
+                            }
+                          },
+                        ),
+                      ],
                     ),
+                  ),
+                ),
+              );
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'تعذّر تحميل بيانات الحساب.',
+                    style: TextStyle(color: semantic.danger),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  TextButton.icon(
+                    onPressed: () => ref.invalidate(currentUserDataProvider),
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('إعادة المحاولة'),
                   ),
                 ],
               ),
             ),
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, s) => Center(child: Text('Error: $e')),
+          ),
+        ),
       ),
-    );
-  }
-
-  Widget _buildTextField({
-    required String label,
-    required TextEditingController controller,
-    required IconData icon,
-    String? hint,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Alexandria',
-            fontSize: 14,
-            color: Colors.grey.shade700,
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            prefixIcon: Icon(icon, color: Colors.purple.shade300),
-            hintText: hint,
-            hintStyle: const TextStyle(fontFamily: 'Alexandria', fontSize: 12),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
-          ),
-          style: const TextStyle(fontFamily: 'Alexandria', fontSize: 16),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDatePicker() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'تاريخ الميلاد',
-          style: TextStyle(
-            fontFamily: 'Alexandria',
-            fontSize: 14,
-            color: Colors.grey.shade700,
-          ),
-        ),
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: _selectedDob ?? DateTime(2000),
-              firstDate: DateTime(1950),
-              lastDate: DateTime.now(),
-              builder: (context, child) {
-                return Theme(
-                  data: Theme.of(context).copyWith(
-                    colorScheme: const ColorScheme.light(
-                      primary: Colors.purple,
-                      onPrimary: Colors.white,
-                      onSurface: Colors.black,
-                    ),
-                    textButtonTheme: TextButtonThemeData(
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.purple,
-                        textStyle: const TextStyle(fontFamily: 'Alexandria'),
-                      ),
-                    ),
-                  ),
-                  child: Directionality(
-                    textDirection: ui.TextDirection.rtl,
-                    child: child!,
-                  ),
-                );
-              },
-            );
-            if (picked != null) {
-              setState(() => _selectedDob = picked);
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.calendar_today_outlined,
-                  color: Colors.purple.shade300,
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  _selectedDob != null
-                      ? DateFormat('yyyy/MM/dd').format(_selectedDob!)
-                      : 'اختر تاريخ الميلاد',
-                  style: const TextStyle(
-                    fontFamily: 'Alexandria',
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
