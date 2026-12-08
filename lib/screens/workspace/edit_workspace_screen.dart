@@ -7,6 +7,7 @@ import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/screens/workspace/delete_confirmation_dialog.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
@@ -28,6 +29,9 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _logoUrlController;
+  final _nameFocus = FocusNode();
+  final _descriptionFocus = FocusNode();
+  final _logoUrlFocus = FocusNode();
 
   @override
   void initState() {
@@ -46,10 +50,29 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
     _nameController.dispose();
     _descriptionController.dispose();
     _logoUrlController.dispose();
+    _nameFocus.dispose();
+    _descriptionFocus.dispose();
+    _logoUrlFocus.dispose();
     super.dispose();
   }
 
+  Future<void> _submitSave(EditWorkspaceViewModel vm) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final ok = await vm.save(
+      name: _nameController.text,
+      description: _descriptionController.text,
+      logoUrl: _logoUrlController.text,
+    );
+    if (ok) {
+      AppHaptics.medium();
+      if (mounted) {
+        ref.read(routerProvider).pop();
+      }
+    }
+  }
+
   Future<void> _confirmDelete(EditWorkspaceViewModel vm) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (_) =>
@@ -59,6 +82,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
 
     final deleted = await vm.deleteWorkspace();
     if (!deleted || !mounted) return;
+    AppHaptics.medium();
     final router = ref.read(routerProvider);
     router.canPop() ? router.pop() : router.go(AppRoutes.home);
   }
@@ -88,7 +112,13 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
         ),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
@@ -109,6 +139,9 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                     const SizedBox(height: AppSpacing.lg),
                     TextField(
                       controller: _nameController,
+                      focusNode: _nameFocus,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _descriptionFocus.requestFocus(),
                       enabled: !uiState.isBusy,
                       onChanged: vm.updateNamePreview,
                       decoration: const InputDecoration(
@@ -119,6 +152,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                     const SizedBox(height: AppSpacing.md),
                     TextField(
                       controller: _descriptionController,
+                      focusNode: _descriptionFocus,
                       enabled: !uiState.isBusy,
                       maxLines: 3,
                       maxLength: 250,
@@ -132,6 +166,11 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                     const SizedBox(height: AppSpacing.md),
                     TextField(
                       controller: _logoUrlController,
+                      focusNode: _logoUrlFocus,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) {
+                        if (!uiState.isBusy) _submitSave(vm);
+                      },
                       enabled: !uiState.isBusy,
                       keyboardType: TextInputType.url,
                       onChanged: vm.updateLogoPreview,
@@ -157,16 +196,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                     AppPrimaryButton(
                       label: 'حفظ التغييرات',
                       isLoading: uiState.isBusy,
-                      onPressed: () async {
-                        final ok = await vm.save(
-                          name: _nameController.text,
-                          description: _descriptionController.text,
-                          logoUrl: _logoUrlController.text,
-                        );
-                        if (ok && context.mounted) {
-                          ref.read(routerProvider).pop();
-                        }
-                      },
+                      onPressed: () => _submitSave(vm),
                     ),
                     if (canDelete) ...[
                       const SizedBox(height: AppSpacing.md),

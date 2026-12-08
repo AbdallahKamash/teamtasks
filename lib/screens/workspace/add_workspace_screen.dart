@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/unsaved_changes_guard.dart';
@@ -18,11 +19,15 @@ class AddWorkspaceScreen extends ConsumerStatefulWidget {
 class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _descriptionFocus = FocusNode();
 
   @override
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
+    _nameFocus.dispose();
+    _descriptionFocus.dispose();
     super.dispose();
   }
 
@@ -42,7 +47,13 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
         ),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
@@ -56,6 +67,9 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
                     const SizedBox(height: AppSpacing.md),
                     TextField(
                       controller: _nameController,
+                      focusNode: _nameFocus,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _descriptionFocus.requestFocus(),
                       enabled: !uiState.isSubmitting,
                       onChanged: (_) => vm.markDirty(),
                       decoration: const InputDecoration(
@@ -66,6 +80,7 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
                     const SizedBox(height: AppSpacing.md),
                     TextField(
                       controller: _descriptionController,
+                      focusNode: _descriptionFocus,
                       enabled: !uiState.isSubmitting,
                       maxLines: 3,
                       maxLength: 250,
@@ -94,14 +109,18 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
                       label: 'إنشاء',
                       isLoading: uiState.isSubmitting,
                       onPressed: () async {
+                        FocusManager.instance.primaryFocus?.unfocus();
                         final ok = await vm.submit(
                           name: _nameController.text,
                           description: _descriptionController.text,
                         );
-                        if (ok && context.mounted) {
-                          _nameController.clear();
-                          _descriptionController.clear();
-                          ref.read(routerProvider).pop();
+                        if (ok) {
+                          AppHaptics.medium();
+                          if (context.mounted) {
+                            _nameController.clear();
+                            _descriptionController.clear();
+                            ref.read(routerProvider).pop();
+                          }
                         }
                       },
                     ),

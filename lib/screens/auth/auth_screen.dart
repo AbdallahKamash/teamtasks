@@ -5,6 +5,7 @@ import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/my_textfield.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/features/auth/view_models/auth_view_model.dart';
@@ -65,8 +66,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       );
     }
     if (focusField != null && mounted) {
+      AppHaptics.light();
       _focusFor(focusField).requestFocus();
     } else if (mounted) {
+      AppHaptics.medium();
       FocusScope.of(context).unfocus();
     }
   }
@@ -129,7 +132,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           builder: (context, constraints) {
             return SingleChildScrollView(
               reverse: true,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                0,
+                AppSpacing.md,
+                MediaQuery.viewPaddingOf(context).bottom,
+              ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Center(

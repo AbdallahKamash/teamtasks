@@ -116,6 +116,21 @@ void main() {
 
       expect(find.text('تعديل مساحة العمل'), findsOneWidget);
       expect(find.text('حذف مساحة العمل'), findsOneWidget);
+      final editScroll = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      expect(
+        editScroll.keyboardDismissBehavior,
+        ScrollViewKeyboardDismissBehavior.onDrag,
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).textInputAction,
+        TextInputAction.next,
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).textInputAction,
+        TextInputAction.done,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -136,6 +151,17 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('إضافة مساحة عمل'), findsOneWidget);
+      final addScroll = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      expect(
+        addScroll.keyboardDismissBehavior,
+        ScrollViewKeyboardDismissBehavior.onDrag,
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).textInputAction,
+        TextInputAction.next,
+      );
       expect(tester.takeException(), isNull);
     });
 

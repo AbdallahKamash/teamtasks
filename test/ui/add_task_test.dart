@@ -93,6 +93,20 @@ void main() {
 
       expect(find.text('تعديل المهمة'), findsOneWidget);
       expect(find.text('مهمة قديمة'), findsOneWidget);
+      final scroll = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      expect(
+        scroll.keyboardDismissBehavior,
+        ScrollViewKeyboardDismissBehavior.onDrag,
+      );
+      final titleField = tester.widget<TextField>(
+        find.descendant(
+          of: find.byType(TextFormField).first,
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(titleField.textInputAction, TextInputAction.next);
       expect(tester.takeException(), isNull);
     });
   });

@@ -49,6 +49,14 @@ void main() {
 
       await tester.pumpWidget(_wrapAuth(const AuthScreen()));
 
+      final authScroll = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      expect(
+        authScroll.keyboardDismissBehavior,
+        ScrollViewKeyboardDismissBehavior.onDrag,
+      );
+
       expect(find.text('مرحبًا بعودتك'), findsOneWidget);
       expect(find.text('ليس لديك حساب؟'), findsOneWidget);
       expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
@@ -82,8 +90,19 @@ void main() {
       await tester.pumpWidget(
         _wrapAuth(const ForgotPasswordScreen(), size: const Size(667, 375)),
       );
+      await tester.pump();
       expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
       expect(find.text('إرسال الرابط'), findsOneWidget);
+
+      final scrollView = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      expect(
+        scrollView.keyboardDismissBehavior,
+        ScrollViewKeyboardDismissBehavior.onDrag,
+      );
+      final editable = tester.widget<EditableText>(find.byType(EditableText));
+      expect(editable.autofocus, isTrue);
       expect(tester.takeException(), isNull);
     });
   });

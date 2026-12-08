@@ -538,6 +538,7 @@ class _InviteCard extends StatelessWidget {
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.done,
               enabled: !uiState.isInviting,
               decoration: const InputDecoration(
                 labelText: 'البريد الإلكتروني',

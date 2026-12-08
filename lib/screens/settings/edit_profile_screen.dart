@@ -1,13 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/core/widgets/unsaved_changes_guard.dart';
 import 'package:teamtasks/ui/features/settings/view_models/edit_profile_view_model.dart';
 
@@ -21,12 +23,16 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _displayNameController = TextEditingController();
   final _pfpController = TextEditingController();
+  final _displayNameFocus = FocusNode();
+  final _pfpFocus = FocusNode();
   bool _seeded = false;
 
   @override
   void dispose() {
     _displayNameController.dispose();
     _pfpController.dispose();
+    _displayNameFocus.dispose();
+    _pfpFocus.dispose();
     super.dispose();
   }
 
@@ -41,6 +47,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Future<void> _pickDob(EditProfileUiState uiState, EditProfileViewModel vm) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
       initialDate: uiState.selectedDob ?? DateTime(2000),
@@ -48,7 +55,22 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       lastDate: DateTime.now(),
     );
     if (picked != null && mounted) {
+      AppHaptics.selection();
       vm.setDob(picked);
+    }
+  }
+
+  Future<void> _submitSave(EditProfileViewModel vm) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final ok = await vm.save(
+      displayName: _displayNameController.text,
+      pfpUrl: _pfpController.text,
+    );
+    if (ok) {
+      AppHaptics.medium();
+      if (mounted) {
+        ref.read(routerProvider).pop();
+      }
     }
   }
 
@@ -88,7 +110,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   : user.dob;
 
               return SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg + MediaQuery.viewPaddingOf(context).bottom,
+                ),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 560),
@@ -112,6 +140,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         const SizedBox(height: AppSpacing.md),
                         TextField(
                           controller: _displayNameController,
+                          focusNode: _displayNameFocus,
+                          textInputAction: TextInputAction.next,
+                          onSubmitted: (_) => _pfpFocus.requestFocus(),
                           enabled: !uiState.isSaving,
                           onChanged: vm.onDisplayNameChanged,
                           decoration: const InputDecoration(
@@ -122,6 +153,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         const SizedBox(height: AppSpacing.md),
                         TextField(
                           controller: _pfpController,
+                          focusNode: _pfpFocus,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) {
+                            if (!uiState.isSaving) _submitSave(vm);
+                          },
                           enabled: !uiState.isSaving,
                           keyboardType: TextInputType.url,
                           onChanged: vm.onPfpChanged,
@@ -169,8 +205,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               ),
                               child: Text(
                                 effectiveDob != null
-                                    ? DateFormat('yyyy/MM/dd')
-                                        .format(effectiveDob)
+                                    ? DisplayFormatters.formatDate(effectiveDob)
                                     : 'اختر تاريخ الميلاد',
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: effectiveDob == null
@@ -185,15 +220,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         AppPrimaryButton(
                           label: 'حفظ التغييرات',
                           isLoading: uiState.isSaving,
-                          onPressed: () async {
-                            final ok = await vm.save(
-                              displayName: _displayNameController.text,
-                              pfpUrl: _pfpController.text,
-                            );
-                            if (ok && context.mounted) {
-                              ref.read(routerProvider).pop();
-                            }
-                          },
+                          onPressed: () => _submitSave(vm),
                         ),
                       ],
                     ),
@@ -201,7 +228,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ),
               );
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const FormDetailSkeleton(),
             error: (_, _) => Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

@@ -18,6 +18,7 @@ class MyTextField extends StatefulWidget {
     this.onChanged,
     this.textInputAction,
     this.onSubmitted,
+    this.autofocus = false,
   });
 
   final String hintText;
@@ -35,6 +36,7 @@ class MyTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
 
   @override
   State<MyTextField> createState() => _MyTextFieldState();
@@ -95,6 +97,7 @@ class _MyTextFieldState extends State<MyTextField>
         textDirection: widget.fieldType == .text ? .rtl : .ltr,
         controller: widget.controller,
         focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
         obscureText: _obscureText,
         autofillHints: widget.autofillHints,
         onChanged: widget.onChanged,

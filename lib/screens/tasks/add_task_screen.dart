@@ -7,6 +7,7 @@ import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/unsaved_changes_guard.dart';
@@ -28,11 +29,15 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
   );
   late final TextEditingController _descriptionController =
       TextEditingController(text: widget.task?.description ?? '');
+  final _titleFocus = FocusNode();
+  final _descriptionFocus = FocusNode();
 
   @override
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _titleFocus.dispose();
+    _descriptionFocus.dispose();
     super.dispose();
   }
 
@@ -84,7 +89,13 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
         ),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md + MediaQuery.viewPaddingOf(context).bottom,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
@@ -102,6 +113,9 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                       const SizedBox(height: AppSpacing.md),
                       TextFormField(
                         controller: _titleController,
+                        focusNode: _titleFocus,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) => _descriptionFocus.requestFocus(),
                         onChanged: (_) => vm.markDirty(),
                         decoration: const InputDecoration(
                           labelText: 'عنوان المهمة',
@@ -116,6 +130,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                       const SizedBox(height: AppSpacing.md),
                       TextFormField(
                         controller: _descriptionController,
+                        focusNode: _descriptionFocus,
                         onChanged: (_) => vm.markDirty(),
                         maxLines: 5,
                         decoration: const InputDecoration(
@@ -185,14 +200,21 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         label: isEditing ? 'حفظ التعديلات' : 'حفظ المهمة',
                         isLoading: ui.isSubmitting,
                         onPressed: () async {
-                          if (!_formKey.currentState!.validate()) return;
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          if (!_formKey.currentState!.validate()) {
+                            AppHaptics.light();
+                            return;
+                          }
                           final ok = await vm.submit(
                             title: _titleController.text,
                             description: _descriptionController.text,
                             eligibleAssignees: eligibleAssignees,
                           );
-                          if (ok && context.mounted) {
-                            context.pop();
+                          if (ok) {
+                            AppHaptics.medium();
+                            if (context.mounted) {
+                              context.pop();
+                            }
                           }
                         },
                       ),

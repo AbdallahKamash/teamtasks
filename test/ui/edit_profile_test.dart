@@ -116,6 +116,21 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('1998/05/12'), findsOneWidget);
+      final scroll = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      expect(
+        scroll.keyboardDismissBehavior,
+        ScrollViewKeyboardDismissBehavior.onDrag,
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).textInputAction,
+        TextInputAction.next,
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).textInputAction,
+        TextInputAction.done,
+      );
       await tester.tap(find.byTooltip('مسح التاريخ'));
       await tester.pump();
       expect(find.text('اختر تاريخ الميلاد'), findsOneWidget);

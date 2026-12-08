@@ -2,6 +2,7 @@ import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
 
 const List<Color> kWorkspacePresetColors = [
@@ -32,6 +33,8 @@ class WorkspaceColorPicker extends StatelessWidget {
       ColorUtils.colorToHex(a) == ColorUtils.colorToHex(b);
 
   void _openDialog(BuildContext context) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    AppHaptics.selection();
     Color picked = selectedColor;
     showAppDialog(
       context: context,
@@ -55,6 +58,7 @@ class WorkspaceColorPicker extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
+              AppHaptics.selection();
               onColorSelected(picked);
               Navigator.of(dialogContext).pop();
             },
@@ -84,7 +88,12 @@ class WorkspaceColorPicker extends StatelessWidget {
             label: 'لون مساحة العمل',
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadii.pill),
-              onTap: enabled ? () => onColorSelected(color) : null,
+              onTap: enabled
+                  ? () {
+                      AppHaptics.selection();
+                      onColorSelected(color);
+                    }
+                  : null,
               child: Container(
                 width: 48,
                 height: 48,
