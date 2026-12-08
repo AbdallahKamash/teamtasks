@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/components/my_textfield.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
@@ -118,6 +120,49 @@ void main() {
       Toast.dismissAll();
       await tester.pumpAndSettle();
       expect(find.text('تم الحفظ'), findsNothing);
+    });
+
+    test('DisplayFormatters & orPlaceholder guard null, literal null, and blank text', () {
+      String? missing;
+      String? literalNull = 'null';
+      String? valid = '  فريق التصميم  ';
+
+      expect(missing.orPlaceholder(), '-');
+      expect(literalNull.orPlaceholder('غير محدد'), 'غير محدد');
+      expect('   '.orPlaceholder(), '-');
+      expect(valid.orPlaceholder(), 'فريق التصميم');
+
+      final now = DateTime(2026, 4, 10, 12, 30);
+      expect(DisplayFormatters.formatRelative(now.subtract(const Duration(minutes: 5)), now: now), 'منذ 5 دقيقة');
+      expect(DisplayFormatters.formatDate(now), '2026/04/10');
+      expect(DisplayFormatters.formatCount(1250), '1,250');
+    });
+
+    test('AppHaptics helpers execute safely in test environment', () async {
+      await AppHaptics.selection();
+      await AppHaptics.light();
+      await AppHaptics.medium();
+    });
+
+    testWidgets('AppAvatar reserves explicit bounds and shows broken icon fallback on HTTP failure', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const Center(
+            child: AppAvatar(
+              name: 'عبدالله',
+              imageUrl: 'https://example.com/avatar.png',
+              radius: 30,
+            ),
+          ),
+        ),
+      );
+      final box = tester.getSize(find.byType(AppAvatar));
+      expect(box, const Size(60, 60));
+
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
     });
   });
 }
