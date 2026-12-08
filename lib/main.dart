@@ -1,5 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
@@ -10,8 +8,9 @@ import 'package:teamtasks/auth/auth_prov.dart';
 import 'package:teamtasks/auth/shared_pref_provider.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/auth_transition.dart';
-import 'package:teamtasks/router/motion.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/features/settings/view_models/theme_mode_provider.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -53,6 +52,7 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    final themeMode = ref.watch(appThemeModeProvider);
 
     // Clear toasts when the session ends outside AuthTransition (e.g. token
     // revoked remotely); AuthTransition clears them itself on logout.
@@ -72,25 +72,9 @@ class MyApp extends ConsumerWidget {
         child: AppToastHost(child: AuthCurtainHost(child: child!)),
       ),
       title: 'TeamTasks',
-      theme: ThemeData(
-        fontFamily: 'Alexandria',
-        useMaterial3: true,
-        splashFactory: NoSplash.splashFactory,
-        highlightColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        splashColor: Colors.transparent,
-        // A builders map replaces all defaults, so iOS/macOS are listed too.
-        // Routes use CupertinoPage on iOS; this covers stray MaterialPages.
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: <TargetPlatform, PageTransitionsBuilder>{
-            TargetPlatform.android: ZoomPageTransitionsBuilder(
-              backgroundColor: AppMotion.surface,
-            ),
-            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-            TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          },
-        ),
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
     );
   }
 }
