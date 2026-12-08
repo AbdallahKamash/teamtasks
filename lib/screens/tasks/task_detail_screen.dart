@@ -1,17 +1,26 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/components/app_dialog.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../models/task_model.dart';
-import '../../workspace/workspace_prov.dart';
-import '../../models/workspace_member_model.dart';
-import '../../auth/auth_prov.dart';
-import '../../router/router.dart';
+import 'package:teamtasks/components/app_toast.dart';
+import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/task_providers.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/domain/models/task_enums.dart';
+import 'package:teamtasks/models/task_model.dart';
+import 'package:teamtasks/models/workspace_member_model.dart';
+import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
+import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 
 class TaskDetailScreen extends ConsumerStatefulWidget {
-  final TaskModel task;
   const TaskDetailScreen({super.key, required this.task});
+
+  final TaskModel task;
 
   @override
   ConsumerState<TaskDetailScreen> createState() => _TaskDetailScreenState();
@@ -20,436 +29,334 @@ class TaskDetailScreen extends ConsumerStatefulWidget {
 class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   final _reasonCtrl = TextEditingController();
 
-  String _getStatusLabel(String status) {
-    switch (status) {
-      case 'assigned':
-        return 'مُعينة';
-      case 'submitted_for_review':
-        return 'قيد المراجعة';
-      case 'completed':
-        return 'منتهية';
-      case 'rejected':
-        return 'مرفوضة';
-      default:
-        return status;
-    }
-  }
-
-  String _getTypeLabel(String type) {
-    switch (type) {
-      case 'very_urgent':
-        return 'عاجلة جداً';
-      case 'urgent':
-        return 'عاجلة';
-      case 'suggestion':
-        return 'اقتراح';
-      default:
-        return 'عادية';
-    }
-  }
-
-  Color _getPriorityColor(String type) {
-    switch (type) {
-      case 'very_urgent':
-        return Colors.red.shade600;
-      case 'urgent':
-        return Colors.orange.shade600;
-      case 'suggestion':
-        return Colors.blue.shade400;
-      default:
-        return Colors.grey.shade500;
-    }
-  }
-
   @override
   void dispose() {
     _reasonCtrl.dispose();
     super.dispose();
   }
 
+  String _formatDateTime(DateTime dt) {
+    final local = dt.toLocal();
+    final hh = local.hour.toString().padLeft(2, '0');
+    final mm = local.minute.toString().padLeft(2, '0');
+    return '${local.year}/${local.month}/${local.day} · $hh:$mm';
+  }
+
+  DateTime? _parseMetaDate(Map<String, dynamic>? meta, String key) {
+    final raw = meta?[key];
+    if (raw is! String || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
+  String _memberName(List<WorkspaceMemberModel> members, String? uid) {
+    if (uid == null || uid.isEmpty) return 'غير محدد';
+    final match = members.where((m) => m.uid == uid).firstOrNull;
+    if (match != null && match.displayName.trim().isNotEmpty) {
+      return match.displayName;
+    }
+    return 'عضو غير متاح';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final task = widget.task;
-    final currentUser = ref.read(authRepoProvider).currentUser;
-    final workspace = ref.read(selectedWorkspaceProvider);
+    final task = ref.watch(taskByIdProvider(widget.task.id)).value ?? widget.task;
+    final currentUser = ref.watch(authStateProvider).value;
+    final workspace = ref.watch(selectedWorkspaceProvider);
+    final members = workspace == null
+        ? const <WorkspaceMemberModel>[]
+        : (ref.watch(workspaceMembersProvider(workspace.id)).value ??
+            const <WorkspaceMemberModel>[]);
+    final uiState = ref.watch(taskDetailViewModelProvider(task.id));
+    final vm = ref.read(taskDetailViewModelProvider(task.id).notifier);
+
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = context.semanticColors;
+    final statusColor = task.taskStatus.color(context);
+    final priorityColor = task.priority.color(context);
+    final rejectionReason = TaskDetailViewModel.rejectionReasonOf(task);
+    final canSubmit = TaskDetailViewModel.canCurrentUserSubmit(
+      task,
+      currentUser?.uid,
+    );
+    final canReview = TaskDetailViewModel.canCurrentUserReview(
+      task,
+      currentUser?.uid,
+    );
+
+    final submittedAt = _parseMetaDate(task.meta, 'lastSubmittedAt');
+    final completedAt = _parseMetaDate(task.meta, 'completedAt');
+    final rejectedAt = _parseMetaDate(task.meta, 'rejectedAt');
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(
           task.title,
-          style: const TextStyle(
-            fontFamily: 'Alexandria',
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
-        backgroundColor: Colors.white,
-        elevation: 1,
-        foregroundColor: Colors.grey.shade800,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: Colors.grey.shade600),
-          onPressed: () => ref.read(routerProvider).pop(),
-        ),
-        actions: [_buildActions(task)],
+        actions: [_buildActions(task, uiState.isBusy)],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withValues(alpha: 0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        'التفاصيل',
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          fontFamily: 'Alexandria',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey.shade700,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (rejectionReason != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: semantic.danger.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                        border: Border.all(
+                          color: semantic.danger.withValues(alpha: 0.4),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        task.description,
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          fontFamily: 'Alexandria',
-                          fontSize: 13,
-                          color: Colors.grey.shade700,
-                          height: 1.6,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        textDirection: TextDirection.rtl,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'النوع',
-                                textDirection: TextDirection.rtl,
-                                style: TextStyle(
-                                  fontFamily: 'Alexandria',
-                                  fontSize: 12,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _getPriorityColor(
-                                    task.type,
-                                  ).withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  _getTypeLabel(task.type),
-                                  style: TextStyle(
-                                    fontFamily: 'Alexandria',
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: _getPriorityColor(task.type),
+                          Icon(
+                            Icons.report_problem_rounded,
+                            color: semantic.danger,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'سبب الرفض',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: semantic.danger,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
+                                const SizedBox(height: AppSpacing.xxs),
+                                Text(
+                                  rejectionReason,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              _TagPill(
+                                label: task.priority.label,
+                                color: priorityColor,
+                              ),
+                              _TagPill(
+                                label: task.taskStatus.label,
+                                color: statusColor,
                               ),
                             ],
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            'التفاصيل',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: semantic.textMuted,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          SelectableText(
+                            task.description.trim().isEmpty
+                                ? 'لا يوجد وصف إضافي لهذه المهمة.'
+                                : task.description,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              height: 1.6,
+                            ),
+                          ),
+                          Divider(
+                            height: AppSpacing.lg,
+                            color: semantic.borderSubtle,
+                          ),
+                          Wrap(
+                            spacing: AppSpacing.lg,
+                            runSpacing: AppSpacing.sm,
                             children: [
-                              Text(
-                                'الحالة',
-                                textDirection: TextDirection.rtl,
-                                style: TextStyle(
-                                  fontFamily: 'Alexandria',
-                                  fontSize: 12,
-                                  color: Colors.grey.shade600,
-                                ),
+                              _MetaItem(
+                                icon: Icons.person_outline_rounded,
+                                label: 'المنشئ',
+                                value: _memberName(members, task.creatorId),
                               ),
-                              const SizedBox(height: 4),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.purple.shade50,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  _getStatusLabel(task.status),
-                                  style: TextStyle(
-                                    fontFamily: 'Alexandria',
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.purple.shade700,
-                                  ),
-                                ),
+                              _MetaItem(
+                                icon: Icons.assignment_ind_outlined,
+                                label: 'المسند إليه حالياً',
+                                value: _memberName(members, task.assigneeId),
                               ),
+                              _MetaItem(
+                                icon: Icons.calendar_today_rounded,
+                                label: 'تاريخ الإنشاء',
+                                value: _formatDateTime(task.createdAt),
+                              ),
+                              if (submittedAt != null)
+                                _MetaItem(
+                                  icon: Icons.upload_file_rounded,
+                                  label: 'آخر تسليم',
+                                  value: _formatDateTime(submittedAt),
+                                ),
+                              if (rejectedAt != null)
+                                _MetaItem(
+                                  icon: Icons.cancel_outlined,
+                                  label: 'تاريخ الرفض',
+                                  value: _formatDateTime(rejectedAt),
+                                ),
+                              if (completedAt != null)
+                                _MetaItem(
+                                  icon: Icons.task_alt_rounded,
+                                  label: 'تاريخ الاكتمال',
+                                  value: _formatDateTime(completedAt),
+                                ),
                             ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const SizedBox(height: 20),
-                if (task.status != 'completed')
-                  ElevatedButton(
-                    onPressed: () async {
-                      // mark as finished -> submit to next reviewer
-                      if (workspace == null) return;
-                      final members = await ref
-                          .read(workspaceRepoProvider)
-                          .getWorkspaceMembers(workspace.id);
-
-                      WorkspaceMemberModel? currentMember;
-                      try {
-                        currentMember = members.firstWhere(
-                          (m) => m.uid == currentUser?.uid,
-                        );
-                      } catch (_) {
-                        currentMember = null;
-                      }
-
-                      String? parentRole;
-                      if (currentMember != null && workspace.scheme != null) {
-                        parentRole = workspace.scheme![currentMember.roleId];
-                      } else {
-                        parentRole = null;
-                      }
-
-                      if (parentRole == null) {
-                        // no parent role -> complete
-                        await ref
-                            .read(workspaceRepoProvider)
-                            .approveTask(task: task);
-                        if (!context.mounted) return;
-                        Toast.success('تم إنهاء المهمة');
-                        ref.read(routerProvider).pop();
-                        return;
-                      }
-
-                      // find any member with parentRole
-                      WorkspaceMemberModel? reviewer;
-                      try {
-                        reviewer = members.firstWhere(
-                          (m) => m.roleId == parentRole,
-                        );
-                      } catch (_) {
-                        reviewer = null;
-                      }
-
-                      if (reviewer == null) {
-                        // no reviewer found, mark completed
-                        await ref
-                            .read(workspaceRepoProvider)
-                            .approveTask(task: task);
-                        if (!context.mounted) return;
-                        Toast.success('تم إنهاء المهمة');
-                        ref.read(routerProvider).pop();
-                        return;
-                      }
-
-                      await ref
-                          .read(workspaceRepoProvider)
-                          .submitTaskForReview(
-                            task: task,
-                            reviewerId: reviewer.uid,
-                            reviewerRoleId: parentRole,
-                          );
-                      if (!context.mounted) return;
-                      Toast.success('تم إرسال المهمة للمراجعة');
-                      ref.read(routerProvider).pop();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purple.shade400,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      'وضع علامة كمنتهية (أرسل للمراجعة)',
-                      style: TextStyle(
-                        fontFamily: 'Alexandria',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
                     ),
                   ),
-                const SizedBox(height: 20),
-                if (currentUser != null &&
-                    task.status == 'submitted_for_review' &&
-                    currentUser.uid == task.assigneeId) ...[
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withValues(alpha: 0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                  if (canSubmit) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    AppPrimaryButton(
+                      label: task.taskStatus == TaskStatus.rejected
+                          ? 'إعادة إرسال للمراجعة'
+                          : 'وضع علامة كمنتهية (أرسل للمراجعة)',
+                      icon: Icons.send_rounded,
+                      isLoading: uiState.isBusy,
+                      onPressed: () async {
+                        final ok = await vm.submitForReviewOrComplete(task);
+                        if (ok && context.mounted) {
+                          ref.read(routerProvider).pop();
+                        }
+                      },
                     ),
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'قرار المراجع',
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                            fontFamily: 'Alexandria',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey.shade700,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _reasonCtrl,
-                          textDirection: TextDirection.rtl,
-                          maxLines: 4,
-                          decoration: InputDecoration(
-                            labelText: 'ملاحظات (إذا رفضت)',
-                            labelStyle: TextStyle(
-                              fontFamily: 'Alexandria',
-                              color: Colors.grey.shade600,
-                            ),
-                            filled: true,
-                            fillColor: Colors.grey.shade50,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(
-                                color: Colors.grey.shade300,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(
-                                color: Colors.grey.shade300,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(
-                                color: Colors.purple.shade400,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                          style: const TextStyle(fontFamily: 'Alexandria'),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
+                  ],
+                  if (canReview) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: () async {
-                                  // Approve
-                                  await ref
-                                      .read(workspaceRepoProvider)
-                                      .approveTask(task: task);
-                                  if (!context.mounted) return;
-                                  Toast.success('تمت الموافقة على المهمة');
-                                  ref.read(routerProvider).pop();
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green.shade500,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: const Text(
-                                  'موافقة',
-                                  style: TextStyle(
-                                    fontFamily: 'Alexandria',
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                            Text(
+                              'قرار المراجع',
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            TextField(
+                              controller: _reasonCtrl,
+                              maxLines: 4,
+                              enabled: !uiState.isBusy,
+                              decoration: const InputDecoration(
+                                labelText: 'ملاحظات (عند الرفض)',
+                                alignLabelWithHint: true,
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: () async {
-                                  final reason = _reasonCtrl.text.trim();
-                                  final returnAssignee = task.creatorId;
-                                  await ref
-                                      .read(workspaceRepoProvider)
-                                      .rejectTask(
-                                        task: task,
-                                        reason: reason,
-                                        returnAssigneeId: returnAssignee,
-                                      );
-                                  if (!context.mounted) return;
-                                  Toast.info('تم رفض المهمة');
-                                  ref.read(routerProvider).pop();
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red.shade500,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
+                            const SizedBox(height: AppSpacing.md),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final approveBtn = FilledButton.icon(
+                                  onPressed: uiState.isBusy
+                                      ? null
+                                      : () async {
+                                          final ok = await vm.approveTask(task);
+                                          if (ok && context.mounted) {
+                                            ref.read(routerProvider).pop();
+                                          }
+                                        },
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: semantic.success,
+                                    foregroundColor: Colors.white,
                                   ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: const Text(
-                                  'رفض',
-                                  style: TextStyle(
-                                    fontFamily: 'Alexandria',
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
+                                  icon: const Icon(Icons.check_rounded, size: 20),
+                                  label: const Text('موافقة'),
+                                );
+                                final rejectBtn = AppDangerButton(
+                                  label: 'رفض',
+                                  icon: Icons.close_rounded,
+                                  isLoading: uiState.isBusy,
+                                  onPressed: () async {
+                                    final ok = await vm.rejectTask(
+                                      task,
+                                      _reasonCtrl.text,
+                                    );
+                                    if (ok && context.mounted) {
+                                      ref.read(routerProvider).pop();
+                                    }
+                                  },
+                                );
+                                if (constraints.maxWidth < 340) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      approveBtn,
+                                      const SizedBox(height: AppSpacing.xs),
+                                      rejectBtn,
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    Expanded(child: approveBtn),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(child: rejectBtn),
+                                  ],
+                                );
+                              },
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
+                  if (!canSubmit &&
+                      !canReview &&
+                      task.taskStatus.isPendingReview) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest.withValues(
+                          alpha: 0.5,
+                        ),
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.hourglass_top_rounded,
+                            color: semantic.warning,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          const Expanded(
+                            child: Text('هذه المهمة بانتظار قرار المراجع.'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -457,68 +364,71 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     );
   }
 
-  Widget _buildActions(TaskModel task) {
+  Widget _buildActions(TaskModel task, bool isBusy) {
     final permsAsync = ref.watch(currentUserPermissionsProvider);
+    final semantic = context.semanticColors;
 
     return permsAsync.when(
       data: (perms) {
         return Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             if (perms.tasks.edit)
               IconButton(
-                icon: const Icon(Icons.edit_rounded, color: Colors.blue),
-                onPressed: () =>
-                    ref.read(routerProvider).push('/add-task', extra: task),
+                tooltip: 'تعديل المهمة',
+                icon: Icon(Icons.edit_rounded, color: semantic.info),
+                onPressed: isBusy
+                    ? null
+                    : () => ref
+                        .read(routerProvider)
+                        .push(AppRoutes.editTask(task.id), extra: task),
               ),
-            if (task.status == 'completed' && perms.tasks.add)
+            if (task.taskStatus.isCompleted && perms.tasks.add)
               IconButton(
-                icon: const Icon(Icons.redo_rounded, color: Colors.green),
-                onPressed: () => _showReassignDialog(task),
+                tooltip: 'إعادة إسناد المهمة',
+                icon: Icon(Icons.redo_rounded, color: semantic.success),
+                onPressed: isBusy ? null : () => _showReassignDialog(task),
               ),
             if (perms.tasks.delete)
               IconButton(
-                icon: const Icon(Icons.delete_rounded, color: Colors.red),
-                onPressed: () => _confirmDelete(task),
+                tooltip: 'حذف المهمة',
+                icon: Icon(Icons.delete_rounded, color: semantic.danger),
+                onPressed: isBusy ? null : () => _confirmDelete(task),
               ),
           ],
         );
       },
-      loading: () => const SizedBox(),
-      error: (_, _) => const SizedBox(),
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
     );
   }
 
   void _confirmDelete(TaskModel task) {
+    final danger = context.semanticColors.danger;
     showAppDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(
-          'حذف المهمة',
-          style: TextStyle(fontFamily: 'Alexandria'),
-        ),
+        title: const Text('حذف المهمة'),
         content: const Text(
           'هل أنت متأكد من حذف هذه المهمة؟ لا يمكن التراجع عن هذا الإجراء.',
-          style: TextStyle(fontFamily: 'Alexandria'),
-          textDirection: TextDirection.rtl,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text(
-              'إلغاء',
-              style: TextStyle(fontFamily: 'Alexandria'),
-            ),
+            child: const Text('إلغاء'),
           ),
           TextButton(
             onPressed: () async {
               Navigator.of(dialogContext).pop();
-              await ref.read(workspaceRepoProvider).deleteTask(task.id);
-              if (mounted) ref.read(routerProvider).pop();
+              final ok = await ref
+                  .read(taskDetailViewModelProvider(task.id).notifier)
+                  .deleteTask(task.id);
+              if (ok && mounted) {
+                ref.read(routerProvider).pop();
+              }
             },
-            child: const Text(
-              'حذف',
-              style: TextStyle(fontFamily: 'Alexandria', color: Colors.red),
-            ),
+            style: TextButton.styleFrom(foregroundColor: danger),
+            child: const Text('حذف'),
           ),
         ],
       ),
@@ -527,55 +437,11 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
   Future<void> _showReassignDialog(TaskModel task) async {
     final workspace = ref.read(selectedWorkspaceProvider);
-    final currentUser = ref.read(authRepoProvider).currentUser;
-
-    if (workspace == null || currentUser == null) return;
+    if (workspace == null) return;
 
     try {
-      // Get all members
-      final members = await ref
-          .read(workspaceRepoProvider)
-          .getWorkspaceMembers(workspace.id);
-
-      // Get current member
-      final currentMember = members.firstWhere(
-        (m) => m.uid == currentUser.uid,
-        orElse: () => members.isNotEmpty
-            ? members.first
-            : WorkspaceMemberModel(
-                uid: '',
-                email: '',
-                displayName: '',
-                joinedAt: DateTime.now(),
-              ),
-      );
-
-      if (currentMember.uid.isEmpty) return;
-
-      // Get descendant roles (people under current user's authority)
-      final currentRoleId = currentMember.roleId;
-      Set<String> descendantRoles = {};
-      if (currentRoleId != null) {
-        final scheme = workspace.scheme ?? {};
-        final allRoleIds = workspace.roles?.keys.toList() ?? [];
-        for (final roleId in allRoleIds) {
-          var cur = roleId;
-          while (true) {
-            final parent = scheme[cur];
-            if (parent == null) break;
-            if (parent == currentRoleId) {
-              descendantRoles.add(roleId);
-            }
-            cur = parent;
-          }
-        }
-      }
-
-      // Filter members to only those with descendant roles
-      final eligibleMembers = members
-          .where((m) => m.roleId != null && descendantRoles.contains(m.roleId))
-          .toList();
-
+      final vm = ref.read(taskDetailViewModelProvider(task.id).notifier);
+      final eligibleMembers = await vm.loadEligibleReassignMembers(workspace);
       if (!mounted) return;
 
       if (eligibleMembers.isEmpty) {
@@ -586,132 +452,112 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         return;
       }
 
-      // Find the current assignee in eligible members (default selection)
       final defaultIndex = eligibleMembers.indexWhere(
         (m) => m.uid == task.assigneeId,
       );
-
-      String? selectedUid = defaultIndex >= 0
+      String selectedUid = defaultIndex >= 0
           ? eligibleMembers[defaultIndex].uid
           : eligibleMembers.first.uid;
 
       showAppDialog(
         context: context,
         builder: (dialogContext) {
+          var isSubmitting = false;
           return StatefulBuilder(
-            builder: (dialogContext, setState) => AlertDialog(
-              title: const Text(
-                'إعادة إسناد المهمة',
-                style: TextStyle(fontFamily: 'Alexandria'),
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  textDirection: TextDirection.rtl,
-                  children: [
-                    const Text(
-                      'اختر الشخص الذي تريد إعادة إسناد المهمة إليه:',
-                      style: TextStyle(fontFamily: 'Alexandria'),
-                      textDirection: TextDirection.rtl,
-                    ),
-                    const SizedBox(height: 16),
-                    ...eligibleMembers.map((member) {
-                      final roleName =
-                          workspace.roles?[member.roleId] ?? 'بدون مسمى';
-                      final isSelected = selectedUid == member.uid;
+            builder: (dialogContext, setDialogState) => AlertDialog(
+              title: const Text('إعادة إسناد المهمة'),
+              content: SizedBox(
+                width: 400,
+                child: SingleChildScrollView(
+                  child: RadioGroup<String>(
+                    groupValue: selectedUid,
+                    onChanged: (value) {
+                      if (isSubmitting || value == null) return;
+                      setDialogState(() => selectedUid = value);
+                    },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'اختر الشخص الذي تريد إعادة إسناد المهمة إليه:',
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        ...eligibleMembers.map((member) {
+                          final roleName =
+                              workspace.roles?[member.roleId] ?? 'بدون مسمى';
+                          final isSelected = selectedUid == member.uid;
+                          final scheme = Theme.of(dialogContext).colorScheme;
 
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: isSelected
-                                ? Colors.purple.shade400
-                                : Colors.grey.shade300,
-                            width: isSelected ? 2 : 1,
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          color: isSelected
-                              ? Colors.purple.shade50
-                              : Colors.white,
-                        ),
-                        child: RadioListTile<String>(
-                          title: Text(
-                            member.displayName,
-                            style: const TextStyle(
-                              fontFamily: 'Alexandria',
-                              fontWeight: FontWeight.w600,
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: isSelected
+                                    ? scheme.primary
+                                    : scheme.outlineVariant,
+                                width: isSelected ? 2 : 1,
+                              ),
+                              borderRadius: BorderRadius.circular(AppRadii.sm),
+                              color: isSelected
+                                  ? scheme.primaryContainer.withValues(
+                                      alpha: 0.35,
+                                    )
+                                  : null,
                             ),
-                            textDirection: TextDirection.rtl,
-                          ),
-                          subtitle: Text(
-                            roleName,
-                            style: const TextStyle(fontFamily: 'Alexandria'),
-                            textDirection: TextDirection.rtl,
-                          ),
-                          value: member.uid,
-                          groupValue: selectedUid,
-                          onChanged: (value) {
-                            setState(() {
-                              selectedUid = value;
-                            });
-                          },
-                        ),
-                      );
-                    }),
-                  ],
+                            child: RadioListTile<String>(
+                              value: member.uid,
+                              secondary: AppAvatar(
+                                name: member.displayName,
+                                imageUrl: member.pfp,
+                                radius: 18,
+                              ),
+                              title: Text(
+                                member.displayName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: Text(roleName),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text(
-                    'إلغاء',
-                    style: TextStyle(fontFamily: 'Alexandria'),
-                  ),
+                  onPressed: isSubmitting
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('إلغاء'),
                 ),
-                ElevatedButton(
-                  onPressed: () async {
-                    if (selectedUid == null) return;
-
-                    try {
-                      // Update task to reassign it
-                      final updatedTask = task.copyWith(
-                        status: 'assigned',
-                        assigneeId: selectedUid,
-                        workerId: null,
-                      );
-
-                      await ref
-                          .read(workspaceRepoProvider)
-                          .updateTask(task.id, {
-                            'status': 'assigned',
-                            'assigneeId': selectedUid,
-                            'workerId': null,
-                          });
-
-                      if (!dialogContext.mounted) return;
-                      Navigator.of(dialogContext).pop(); // Close dialog
-                      if (!mounted) return;
-                      ref.read(routerProvider).pop(); // Close task detail
-                      Toast.success('تم إعادة إسناد المهمة');
-                    } catch (e) {
-                      if (!context.mounted) return;
-                      debugPrint('$e');
-                      Toast.error(
-                        'تعذّر إعادة إسناد المهمة',
-                        message: describeAuthError(e).message,
-                      );
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade500,
-                    foregroundColor: Colors.white,
-                  ),
-                  child: const Text(
-                    'إسناد',
-                    style: TextStyle(fontFamily: 'Alexandria'),
-                  ),
+                FilledButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          setDialogState(() => isSubmitting = true);
+                          final ok = await vm.reassignTask(
+                            task: task,
+                            newAssigneeId: selectedUid,
+                          );
+                          if (!dialogContext.mounted) return;
+                          if (ok) {
+                            Navigator.of(dialogContext).pop();
+                            if (mounted) ref.read(routerProvider).pop();
+                          } else {
+                            setDialogState(() => isSubmitting = false);
+                          }
+                        },
+                  child: isSubmitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('إسناد'),
                 ),
               ],
             ),
@@ -720,8 +566,73 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      debugPrint('$e');
+      debugPrint('reassign dialog load error: $e');
       Toast.error('تعذّر تحميل الأعضاء', message: describeAuthError(e).message);
     }
+  }
+}
+
+class _TagPill extends StatelessWidget {
+  const _TagPill({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+      ),
+    );
+  }
+}
+
+class _MetaItem extends StatelessWidget {
+  const _MetaItem({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final semantic = context.semanticColors;
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: semantic.textMuted),
+        const SizedBox(width: 6),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: semantic.textMuted,
+              ),
+            ),
+            Text(value, style: theme.textTheme.bodySmall),
+          ],
+        ),
+      ],
+    );
   }
 }
