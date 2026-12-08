@@ -1,34 +1,15 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'auth_repo.dart';
-import '../models/user_model.dart';
+import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/repositories/auth_repository.dart';
+
+export 'package:teamtasks/data/providers/auth_providers.dart';
+export 'package:teamtasks/data/providers/repository_providers.dart'
+    show fbAuthProvider, fbFirestoreProvider, authRepositoryProvider;
 
 part 'auth_prov.g.dart';
 
+/// Legacy alias retained while feature screens migrate to MVVM ViewModels.
 @riverpod
-FirebaseAuth fbAuth(Ref ref) {
-  return FirebaseAuth.instance;
-}
-
-@riverpod
-FirebaseFirestore fbFirestore(Ref ref) {
-  return FirebaseFirestore.instance;
-}
-
-@riverpod
-AuthRepo authRepo(Ref ref) {
-  return AuthRepo(ref.watch(fbAuthProvider), ref.watch(fbFirestoreProvider));
-}
-
-@riverpod
-Stream<User?> authState(Ref ref) {
-  return ref.watch(authRepoProvider).authStateChanges();
-}
-
-@riverpod
-Stream<UserModel?> currentUserData(Ref ref) {
-  final user = ref.watch(authStateProvider).value;
-  if (user == null) return Stream.value(null);
-  return ref.watch(authRepoProvider).getUserDataStream(user.uid);
+AuthRepository authRepo(Ref ref) {
+  return ref.watch(authRepositoryProvider);
 }
