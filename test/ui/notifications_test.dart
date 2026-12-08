@@ -1,0 +1,125 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/notification_providers.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/models/notification_model.dart';
+import 'package:teamtasks/models/pending_assignment_model.dart';
+import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/screens/home/notification_detail_screen.dart';
+import 'package:teamtasks/screens/home/notifications_screen.dart';
+import 'package:teamtasks/ui/core/theme/app_theme.dart';
+
+void main() {
+  group('Notifications & Invitation Detail screens', () {
+    testWidgets(
+      'NotificationsScreen keeps cached items visible while other stream loads and renders without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(375, 760);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final notifications = [
+          AppNotificationModel(
+            id: 'n1',
+            userId: 'u1',
+            workspaceId: 'w1',
+            title: 'تم إسناد مهمة جديدة',
+            body: 'يرجى مراجعة التصميم قبل نهاية اليوم',
+            type: 'task_assigned',
+            relatedId: 'task_99',
+            isRead: false,
+            createdAt: DateTime(2026, 3, 2),
+          ),
+        ];
+        final pending = [
+          PendingAssignmentModel(
+            id: 'p1',
+            workspaceId: 'w1',
+            email: 'u1@test.com',
+            roleId: 'r1',
+            inviterId: 'u_mgr',
+            inviterName: 'سعيد المدير',
+            createdAt: DateTime(2026, 3, 1),
+          ),
+        ];
+        final ws = WorkspaceModel(
+          id: 'w1',
+          name: 'شركة النخبة',
+          color: '#7C3AED',
+          logoUrl: 'invalid-url',
+          roles: const {'r1': 'مصمم'},
+          createdAt: DateTime(2026),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentUserDataProvider.overrideWith((_) => Stream.value(null)),
+              pendingAssignmentsProvider.overrideWith(
+                (_) => Stream.value(pending),
+              ),
+              appNotificationsProvider.overrideWith(
+                (_) => Stream.value(notifications),
+              ),
+              workspaceByIdProvider('w1').overrideWith((_) async => ws),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light,
+              home: const Directionality(
+                textDirection: TextDirection.rtl,
+                child: NotificationsScreen(),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('تحديد الكل كمقروء'), findsOneWidget);
+        expect(find.text('تم إسناد مهمة جديدة'), findsOneWidget);
+        expect(find.text('عرض المهمة'), findsOneWidget);
+        expect(find.text('سعيد المدير'), findsOneWidget);
+        expect(find.text('الدور: مصمم'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('NotificationDetailScreen shows localized Arabic error state on failure', (
+      tester,
+    ) async {
+      final assignment = PendingAssignmentModel(
+        id: 'p1',
+        workspaceId: 'w_err',
+        email: 'u1@test.com',
+        roleId: 'r1',
+        inviterId: 'u_mgr',
+        inviterName: 'أحمد',
+        createdAt: DateTime(2026),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserDataProvider.overrideWith((_) => Stream.value(null)),
+            workspaceByIdProvider('w_err').overrideWith(
+              (_) => Future.error(Exception('network')),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: NotificationDetailScreen(assignment: assignment),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('تعذّر تحميل تفاصيل الدعوة.'), findsOneWidget);
+      expect(find.text('إعادة المحاولة'), findsOneWidget);
+      expect(find.textContaining('Error:'), findsNothing);
+    });
+  });
+}

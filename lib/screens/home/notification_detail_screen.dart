@@ -1,15 +1,21 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:teamtasks/auth/auth_prov.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
-import 'package:teamtasks/workspace/workspace_prov.dart';
+import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/color_utils.dart';
+import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
+import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/features/notifications/view_models/invitation_detail_view_model.dart';
 
 class NotificationDetailScreen extends ConsumerWidget {
-  final PendingAssignmentModel assignment;
-
   const NotificationDetailScreen({super.key, required this.assignment});
+
+  final PendingAssignmentModel assignment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -17,253 +23,201 @@ class NotificationDetailScreen extends ConsumerWidget {
     final workspaceAsync = ref.watch(
       workspaceByIdProvider(assignment.workspaceId),
     );
+    final isProcessing = ref.watch(
+      invitationDetailViewModelProvider(assignment.id),
+    );
+    final vm = ref.read(
+      invitationDetailViewModelProvider(assignment.id).notifier,
+    );
+    final theme = Theme.of(context);
+    final semantic = context.semanticColors;
 
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: Colors.grey.shade100,
-        shadowColor: Colors.grey.shade50,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
-          onPressed: () => ref.read(routerProvider).pop(),
-        ),
+        leading: const AppBackButton(),
+        title: const Text('تفاصيل الدعوة'),
       ),
-      body: workspaceAsync.when(
-        data: (workspace) {
-          if (workspace == null) {
-            return const Center(
-              child: Text('عذراً، مساحة العمل هذه لم تعد موجودة'),
-            );
-          }
+      body: SafeArea(
+        child: workspaceAsync.when(
+          data: (workspace) {
+            if (workspace == null) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.lg),
+                  child: Text('عذراً، مساحة العمل هذه لم تعد موجودة'),
+                ),
+              );
+            }
 
-          final roleTitle =
-              workspace.roles?[assignment.roleId] ?? assignment.roleId;
+            final roleTitle =
+                workspace.roles?[assignment.roleId] ?? assignment.roleId;
+            final wsColor = ColorUtils.parseHexColor(workspace.color);
 
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                children: [
-                  const SizedBox(height: 20),
-                  Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      color: _hexToColor(workspace.color),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: _hexToColor(
-                            workspace.color,
-                          ).withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: wsColor.withValues(alpha: 0.28),
+                                blurRadius: 20,
+                                offset: const Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: AppAvatar(
+                            name: workspace.name,
+                            imageUrl: workspace.logoUrl,
+                            radius: 56,
+                            backgroundColor: wsColor,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        workspace.name,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (workspace.description != null &&
+                          workspace.description!.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          workspace.description!,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: semantic.textMuted,
+                            height: 1.5,
+                          ),
                         ),
                       ],
-                    ),
-                    child: Center(
-                      child: workspace.logoUrl != null
-                          ? ClipOval(
-                              child: Image.network(
-                                workspace.logoUrl!,
-                                fit: BoxFit.cover,
-                                width: 120,
-                                height: 120,
-                              ),
-                            )
-                          : Text(
-                              workspace.name.isEmpty
-                                  ? ''
-                                  : workspace.name[0].toUpperCase(),
-                              style: const TextStyle(
-                                fontSize: 48,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Alexandria',
-                              ),
-                            ),
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  Text(
-                    workspace.name,
-                    style: const TextStyle(
-                      fontFamily: 'Alexandria',
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  if (workspace.description != null &&
-                      workspace.description!.isNotEmpty) ...[
-                    Text(
-                      workspace.description!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Alexandria',
-                        fontSize: 16,
-                        color: Colors.grey.shade600,
-                        height: 1.5,
+                      Divider(
+                        height: AppSpacing.xl,
+                        color: semantic.borderSubtle,
                       ),
+                      _DetailRow(
+                        label: 'المرسل',
+                        value: assignment.inviterName,
+                        icon: Icons.person_outline_rounded,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _DetailRow(
+                        label: 'الدور المقترح',
+                        value: roleTitle,
+                        icon: Icons.badge_outlined,
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      AppPrimaryButton(
+                        label: 'قبول الانضمام',
+                        isLoading: isProcessing,
+                        onPressed: () async {
+                          final ok = await vm.accept(assignment);
+                          if (ok && context.mounted) {
+                            ref.read(routerProvider).go(AppRoutes.home);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppDangerButton(
+                        label: 'رفض الدعوة',
+                        isLoading: isProcessing,
+                        onPressed: () async {
+                          final ok = await vm.reject(assignment.id);
+                          if (ok && context.mounted) {
+                            ref.read(routerProvider).pop();
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.error_outline_rounded,
+                    size: 56,
+                    color: semantic.danger,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  const Text('تعذّر تحميل تفاصيل الدعوة.'),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextButton.icon(
+                    onPressed: () => ref.invalidate(
+                      workspaceByIdProvider(assignment.workspaceId),
                     ),
-                    const SizedBox(height: 32),
-                  ],
-                  const Divider(),
-                  const SizedBox(height: 24),
-                  _buildDetailRow(
-                    context,
-                    label: 'المرسل',
-                    value: assignment.inviterName,
-                    icon: Icons.person_outline,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('إعادة المحاولة'),
                   ),
-                  const SizedBox(height: 16),
-                  _buildDetailRow(
-                    context,
-                    label: 'الدور المقترح',
-                    value: roleTitle,
-                    icon: Icons.badge_outlined,
-                  ),
-                  const SizedBox(height: 48),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => _accept(context, ref),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purple,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'قبول الانضمام',
-                        style: TextStyle(
-                          fontFamily: 'Alexandria',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () => _reject(context, ref),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red,
-                        side: const BorderSide(color: Colors.red, width: 1.5),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'رفض الدعوة',
-                        style: TextStyle(
-                          fontFamily: 'Alexandria',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
                 ],
               ),
             ),
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, s) => Center(child: Text('Error: $e')),
+          ),
+        ),
       ),
     );
   }
+}
 
-  Widget _buildDetailRow(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required IconData icon,
-  }) {
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final semantic = context.semanticColors;
+    final theme = Theme.of(context);
     return Row(
       children: [
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: Colors.grey.shade100,
-            borderRadius: BorderRadius.circular(10),
+            color: semantic.surfaceSubtle,
+            borderRadius: BorderRadius.circular(AppRadii.sm),
           ),
-          child: Icon(icon, color: Colors.grey.shade700, size: 20),
+          child: Icon(icon, color: semantic.textMuted, size: 20),
         ),
-        const SizedBox(width: 16),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Alexandria',
-                fontSize: 12,
-                color: Colors.grey.shade500,
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: semantic.textMuted,
+                ),
               ),
-            ),
-            Text(
-              value,
-              style: const TextStyle(
-                fontFamily: 'Alexandria',
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+              Text(value, style: theme.textTheme.titleMedium),
+            ],
+          ),
         ),
       ],
     );
-  }
-
-  Future<void> _accept(BuildContext context, WidgetRef ref) async {
-    final user = ref.read(fbAuthProvider).currentUser;
-    if (user == null) return;
-
-    final userData = ref.read(currentUserDataProvider).value;
-
-    await ref
-        .read(workspaceRepoProvider)
-        .acceptAssignment(
-          assignment,
-          user.uid,
-          userData?.displayName ?? user.displayName,
-          user.email,
-        );
-
-    if (context.mounted) {
-      // One reverse slide straight back to home (detail + list both close).
-      ref.read(routerProvider).go('/home');
-      Toast.success('تم قبول الدعوة بنجاح');
-    }
-  }
-
-  Future<void> _reject(BuildContext context, WidgetRef ref) async {
-    await ref.read(workspaceRepoProvider).rejectAssignment(assignment.id);
-    if (context.mounted) {
-      ref.read(routerProvider).pop();
-      Toast.info('تم رفض الدعوة');
-    }
-  }
-
-  Color _hexToColor(String hex) {
-    try {
-      final buffer = StringBuffer();
-      if (hex.length == 6 || hex.length == 7) buffer.write('ff');
-      buffer.write(hex.replaceFirst('#', ''));
-      return Color(int.parse(buffer.toString(), radix: 16));
-    } catch (e) {
-      return Colors.grey;
-    }
   }
 }
