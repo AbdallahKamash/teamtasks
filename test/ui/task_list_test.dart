@@ -8,6 +8,8 @@ import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/screens/home/components/task_view.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/home/view_models/tasks_list_view_model.dart';
 
 void main() {
@@ -120,10 +122,9 @@ void main() {
         ),
       );
 
-      // Compact 375px phone
       tester.view.physicalSize = const Size(375, 800);
       tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.reset);
 
       await tester.pumpWidget(buildApp(const Size(375, 800)));
       await tester.pumpAndSettle();
@@ -138,6 +139,7 @@ void main() {
       expect(find.text('مهمة عاجلة جداً لتجهيز الواجهة الأمامية'), findsNothing);
 
       // Reset to 'الكل' and test wide 900px grid layout
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'الكل'));
       await tester.tap(find.widgetWithText(ChoiceChip, 'الكل'));
       await tester.pumpAndSettle();
 
@@ -146,7 +148,111 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('مهمة عاجلة جداً لتجهيز الواجهة الأمامية'), findsOneWidget);
       expect(find.text('اقتراح تحسين الأداء'), findsOneWidget);
+      expect(find.byType(AppAvatar), findsWidgets);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows TaskListSkeleton on initial load and retry CTA on error', (
+      tester,
+    ) async {
+      var retried = false;
+
+      Widget wrap(AsyncValue<List<TaskModel>> asyncTasks) => ProviderScope(
+        overrides: [authStateProvider.overrideWith((_) => Stream.value(null))],
+        child: MediaQuery(
+          data: const MediaQueryData(size: Size(375, 800), disableAnimations: true),
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(
+                body: TaskView(
+                  listKey: 'state_list',
+                  tasks: asyncTasks,
+                  title: 'مهامي',
+                  workspaceName: 'فريق التطوير',
+                  emptyMessage: 'فارغ',
+                  emptyIcon: Icons.task_alt,
+                  onRetry: () => retried = true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(wrap(const AsyncLoading()));
+      await tester.pump();
+      expect(find.byType(TaskListSkeleton), findsOneWidget);
+
+      await tester.pumpWidget(
+        wrap(AsyncError(Exception('network'), StackTrace.empty)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('تعذّر تحميل المهام'), findsOneWidget);
+      await tester.tap(find.text('إعادة المحاولة'));
+      await tester.pump();
+      expect(retried, isTrue);
+    });
+
+    testWidgets('triggers onRefresh callback via pull-to-refresh', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(375, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      var refreshed = false;
+      final task = TaskModel(
+        id: 't1',
+        workspaceId: 'w1',
+        title: 'مهمة اختبار التحديث',
+        description: 'وصف',
+        type: 'normal',
+        assigneeId: 'u1',
+        workerId: 'u1',
+        creatorId: 'u0',
+        status: 'assigned',
+        createdAt: DateTime(2026, 5, 1),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authStateProvider.overrideWith((_) => Stream.value(null)),
+            selectedWorkspaceProvider.overrideWithValue(null),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(
+                body: TaskView(
+                  listKey: 'refresh_list',
+                  tasks: AsyncData([task]),
+                  title: 'مهامي',
+                  workspaceName: 'فريق',
+                  emptyMessage: 'فارغ',
+                  emptyIcon: Icons.task_alt,
+                  onRefresh: () async {
+                    refreshed = true;
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RefreshIndicator), findsOneWidget);
+      await tester.timedDrag(
+        find.byType(ListView),
+        const Offset(0, 450),
+        const Duration(milliseconds: 400),
+      );
+      await tester.pumpAndSettle();
+      expect(refreshed, isTrue);
     });
   });
 }

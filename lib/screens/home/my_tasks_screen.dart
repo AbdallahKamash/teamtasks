@@ -6,6 +6,7 @@ import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/screens/home/components/task_view.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/core/widgets/no_workspace_view.dart';
 import 'package:teamtasks/ui/features/home/view_models/tasks_list_view_model.dart';
 
@@ -24,8 +25,14 @@ class MyTasksScreen extends ConsumerWidget {
     }
 
     if (currentUser == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const TaskListSkeleton();
     }
+
+    Future<void> handleRefresh() => triggerTaskRefresh(
+      ref,
+      selectedWorkspace.id,
+      () => ref.invalidate(assignedTasksProvider(selectedWorkspace.id)),
+    );
 
     return TaskView(
       listKey: 'my_${selectedWorkspace.id}',
@@ -35,6 +42,8 @@ class MyTasksScreen extends ConsumerWidget {
       emptyMessage: 'لا توجد مهام مخصصة لك حالياً',
       emptyIcon: Icons.task_alt_rounded,
       highlightPendingReview: true,
+      onRefresh: handleRefresh,
+      onRetry: handleRefresh,
       filter: (tasks) =>
           TasksListViewModel.filterMyTasks(tasks, currentUser.uid),
     );

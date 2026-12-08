@@ -1,15 +1,32 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/services/network_status_service.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/core/utils/display_formatters.dart';
+import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/home/view_models/tasks_list_view_model.dart';
+
+/// Triggers haptic feedback, re-checks network status, and invalidates
+/// workspace task and member streams cleanly without blocking offline UI.
+Future<void> triggerTaskRefresh(
+  WidgetRef ref,
+  String workspaceId,
+  VoidCallback invalidateTasks,
+) async {
+  AppHaptics.light();
+  invalidateTasks();
+  ref.invalidate(workspaceMembersProvider(workspaceId));
+  await ref.read(networkStatusProvider.notifier).recheck();
+}
 
 class TaskView extends ConsumerStatefulWidget {
   const TaskView({
@@ -22,6 +39,9 @@ class TaskView extends ConsumerStatefulWidget {
     required this.emptyIcon,
     this.filter,
     this.highlightPendingReview = false,
+    this.onRefresh,
+    this.onRetry,
+    this.scrollController,
   });
 
   final String listKey;
@@ -32,6 +52,9 @@ class TaskView extends ConsumerStatefulWidget {
   final IconData emptyIcon;
   final List<TaskModel> Function(List<TaskModel>)? filter;
   final bool highlightPendingReview;
+  final Future<void> Function()? onRefresh;
+  final VoidCallback? onRetry;
+  final ScrollController? scrollController;
 
   @override
   ConsumerState<TaskView> createState() => _TaskViewState();
@@ -39,11 +62,26 @@ class TaskView extends ConsumerStatefulWidget {
 
 class _TaskViewState extends ConsumerState<TaskView> {
   late final TextEditingController _searchCtrl = TextEditingController();
+  final GlobalKey _allChipKey = GlobalKey();
+  late final Map<TaskPriority, GlobalKey> _priorityChipKeys = {
+    for (final p in TaskPriority.values) p: GlobalKey(),
+  };
 
   @override
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  void _scrollChipIntoView(GlobalKey key, bool reduceMotion) {
+    final chipCtx = key.currentContext;
+    if (chipCtx == null) return;
+    Scrollable.ensureVisible(
+      chipCtx,
+      duration: reduceMotion ? Duration.zero : AppDurations.fast,
+      curve: Curves.easeOutCubic,
+      alignment: 0.3,
+    );
   }
 
   @override
@@ -94,6 +132,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
             ),
             child: TextField(
               controller: _searchCtrl,
+              textInputAction: TextInputAction.search,
               onChanged: vm.setSearchQuery,
               decoration: InputDecoration(
                 hintText: 'ابحث في المهام...',
@@ -116,69 +155,120 @@ class _TaskViewState extends ConsumerState<TaskView> {
           ),
           SizedBox(
             height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: ChoiceChip(
-                    label: const Text('الكل'),
-                    selected: ui.priorityFilter == null,
-                    onSelected: (_) => vm.setPriorityFilter(null),
-                  ),
-                ),
-                for (final p in TaskPriority.values)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: ChoiceChip(
-                      label: Text(p.label),
-                      selected: ui.priorityFilter == p,
-                      onSelected: (_) => vm.setPriorityFilter(p),
+            child: Builder(
+              builder: (context) {
+                final reduce = MediaQuery.disableAnimationsOf(context);
+                final textDir = Directionality.of(context);
+                return ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => const LinearGradient(
+                    begin: AlignmentDirectional.centerStart,
+                    end: AlignmentDirectional.centerEnd,
+                    colors: [
+                      Colors.white,
+                      Colors.white,
+                      Colors.transparent,
+                    ],
+                    stops: [0.0, 0.92, 1.0],
+                  ).createShader(bounds, textDirection: textDir),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: ChoiceChip(
+                            key: _allChipKey,
+                            label: const Text('الكل'),
+                            selected: ui.priorityFilter == null,
+                            onSelected: (_) {
+                              AppHaptics.selection();
+                              vm.setPriorityFilter(null);
+                              _scrollChipIntoView(_allChipKey, reduce);
+                            },
+                          ),
+                        ),
+                        for (final p in TaskPriority.values)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 8),
+                            child: ChoiceChip(
+                              key: _priorityChipKeys[p],
+                              label: Text(p.label),
+                              selected: ui.priorityFilter == p,
+                              onSelected: (_) {
+                                AppHaptics.selection();
+                                vm.setPriorityFilter(p);
+                                _scrollChipIntoView(_priorityChipKeys[p]!, reduce);
+                              },
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-              ],
+                );
+              },
             ),
           ),
           Expanded(
             child: Builder(
               builder: (context) {
+                final reduce = MediaQuery.disableAnimationsOf(context);
                 final value = widget.tasks.value;
+                final Widget content;
                 if (value == null) {
                   if (widget.tasks.hasError) {
-                    return _buildEmptyState(
+                    content = _buildEmptyState(
                       context,
-                      'تعذّر تحميل المهام',
-                      Icons.cloud_off_rounded,
+                      key: const ValueKey('error'),
+                      message: 'تعذّر تحميل المهام',
+                      icon: Icons.cloud_off_rounded,
+                      showRetry: true,
                     );
+                  } else {
+                    content = const TaskListSkeleton(key: ValueKey('loading'));
                   }
-                  return const Center(child: CircularProgressIndicator());
+                } else {
+                  final baseTasks = widget.filter != null
+                      ? widget.filter!(value)
+                      : value;
+                  if (baseTasks.isEmpty) {
+                    content = _buildEmptyState(
+                      context,
+                      key: const ValueKey('empty'),
+                      message: widget.emptyMessage,
+                      icon: widget.emptyIcon,
+                    );
+                  } else {
+                    final filtered = TasksListViewModel.applyFilters(
+                      baseTasks,
+                      query: ui.searchQuery,
+                      priority: ui.priorityFilter,
+                    );
+                    if (filtered.isEmpty) {
+                      content = _buildEmptyState(
+                        context,
+                        key: const ValueKey('no_match'),
+                        message: 'لا توجد مهام مطابقة للبحث أو التصفية',
+                        icon: Icons.filter_list_off_rounded,
+                      );
+                    } else {
+                      content = KeyedSubtree(
+                        key: const ValueKey('list'),
+                        child: _buildGroupedList(context, filtered, ui, vm),
+                      );
+                    }
+                  }
                 }
 
-                final baseTasks =
-                    widget.filter != null ? widget.filter!(value) : value;
-                if (baseTasks.isEmpty) {
-                  return _buildEmptyState(
-                    context,
-                    widget.emptyMessage,
-                    widget.emptyIcon,
-                  );
-                }
-
-                final filtered = TasksListViewModel.applyFilters(
-                  baseTasks,
-                  query: ui.searchQuery,
-                  priority: ui.priorityFilter,
+                return AnimatedSwitcher(
+                  duration: reduce ? Duration.zero : AppDurations.fast,
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: content,
                 );
-                if (filtered.isEmpty) {
-                  return _buildEmptyState(
-                    context,
-                    'لا توجد مهام مطابقة للبحث أو التصفية',
-                    Icons.filter_list_off_rounded,
-                  );
-                }
-
-                return _buildGroupedList(context, filtered, ui, vm);
               },
             ),
           ),
@@ -187,26 +277,77 @@ class _TaskViewState extends ConsumerState<TaskView> {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, String message, IconData icon) {
+  Widget _buildEmptyState(
+    BuildContext context, {
+    Key? key,
+    required String message,
+    required IconData icon,
+    bool showRetry = false,
+  }) {
     final semantic = context.semanticColors;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 64, color: semantic.textMuted.withValues(alpha: 0.45)),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: semantic.textMuted),
+    final retryHandler = widget.onRetry ??
+        (widget.onRefresh != null ? () => widget.onRefresh!() : null);
+
+    final body = LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          controller: widget.scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg + MediaQuery.viewPaddingOf(context).bottom,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - AppSpacing.lg * 2).clamp(
+                0.0,
+                double.infinity,
+              ),
             ),
-          ],
-        ),
-      ),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 64,
+                    color: semantic.textMuted.withValues(alpha: 0.45),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: semantic.textMuted,
+                        ),
+                  ),
+                  if (showRetry && retryHandler != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    OutlinedButton.icon(
+                      onPressed: retryHandler,
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: const Text('إعادة المحاولة'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (widget.onRefresh == null) {
+      return KeyedSubtree(key: key, child: body);
+    }
+
+    return RefreshIndicator.adaptive(
+      key: key,
+      onRefresh: widget.onRefresh!,
+      child: body,
     );
   }
 
@@ -265,13 +406,17 @@ class _TaskViewState extends ConsumerState<TaskView> {
         final columns = constraints.maxWidth >= 1080
             ? 3
             : (constraints.maxWidth >= 700 ? 2 : 1);
+        final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(
+        final list = ListView(
+          controller: widget.scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.md,
             AppSpacing.xs,
             AppSpacing.md,
-            88,
+            88 + bottomInset,
           ),
           children: [
             if (awaitingMyReview.isNotEmpty)
@@ -330,6 +475,12 @@ class _TaskViewState extends ConsumerState<TaskView> {
                 onToggle: () => vm.toggleSection('completed'),
               ),
           ],
+        );
+
+        if (widget.onRefresh == null) return list;
+        return RefreshIndicator.adaptive(
+          onRefresh: widget.onRefresh!,
+          child: list,
         );
       },
     );
@@ -467,7 +618,10 @@ class TaskItem extends ConsumerWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(AppRoutes.taskDetail(task.id), extra: task),
+        onTap: () {
+          AppHaptics.light();
+          context.push(AppRoutes.taskDetail(task.id), extra: task);
+        },
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -478,7 +632,7 @@ class TaskItem extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      task.title,
+                      task.title.orPlaceholder('مهمة بدون عنوان'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -509,7 +663,7 @@ class TaskItem extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               SizedBox(
-                height: 18,
+                height: 22,
                 child: membersAsync.when(
                   data: (members) {
                     final assignee = members
@@ -517,26 +671,43 @@ class TaskItem extends ConsumerWidget {
                         .firstOrNull;
                     if (assignee == null) return const SizedBox.shrink();
                     final roleName =
-                        workspace?.roles?[assignee.roleId] ?? 'بدون دور';
-                    return Text(
-                      '${assignee.displayName} - $roleName',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w500,
-                      ),
+                        workspace?.roles?[assignee.roleId].orPlaceholder(
+                          'بدون دور',
+                        ) ??
+                        'بدون دور';
+                    return Row(
+                      children: [
+                        AppAvatar(
+                          name: assignee.displayName,
+                          imageUrl: assignee.pfp,
+                          radius: 10,
+                          backgroundColor: scheme.primaryContainer,
+                          foregroundColor: scheme.onPrimaryContainer,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${assignee.displayName.orPlaceholder('عضو')} · $roleName',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
                     );
                   },
                   loading: () => const SizedBox.shrink(),
                   error: (_, _) => const SizedBox.shrink(),
                 ),
               ),
-              if (task.description.isNotEmpty) ...[
+              if (task.description.trim().isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  task.description,
+                  task.description.orPlaceholder(),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -573,7 +744,7 @@ class TaskItem extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    intl.DateFormat('yyyy/MM/dd HH:mm').format(task.createdAt),
+                    DisplayFormatters.formatDateTime(task.createdAt),
                     style: TextStyle(
                       fontSize: 11,
                       color: semantic.textMuted,

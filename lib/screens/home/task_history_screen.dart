@@ -6,6 +6,7 @@ import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/screens/home/components/task_view.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/core/widgets/no_workspace_view.dart';
 
 class TaskHistoryScreen extends ConsumerWidget {
@@ -23,8 +24,14 @@ class TaskHistoryScreen extends ConsumerWidget {
     }
 
     if (currentUser == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const TaskListSkeleton();
     }
+
+    Future<void> handleRefresh() => triggerTaskRefresh(
+      ref,
+      selectedWorkspace.id,
+      () => ref.invalidate(taskHistoryProvider(selectedWorkspace.id)),
+    );
 
     return TaskView(
       listKey: 'history_${selectedWorkspace.id}',
@@ -33,6 +40,8 @@ class TaskHistoryScreen extends ConsumerWidget {
       workspaceName: selectedWorkspace.name,
       emptyMessage: 'سجل المهام فارغ',
       emptyIcon: Icons.history_rounded,
+      onRefresh: handleRefresh,
+      onRetry: handleRefresh,
     );
   }
 }

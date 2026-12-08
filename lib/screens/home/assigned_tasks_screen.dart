@@ -6,6 +6,7 @@ import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/screens/home/components/task_view.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/core/widgets/no_workspace_view.dart';
 
 class AssignedTasksScreen extends ConsumerWidget {
@@ -23,8 +24,14 @@ class AssignedTasksScreen extends ConsumerWidget {
     }
 
     if (currentUser == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const TaskListSkeleton();
     }
+
+    Future<void> handleRefresh() => triggerTaskRefresh(
+      ref,
+      selectedWorkspace.id,
+      () => ref.invalidate(createdTasksProvider(selectedWorkspace.id)),
+    );
 
     return TaskView(
       listKey: 'assigned_${selectedWorkspace.id}',
@@ -33,6 +40,8 @@ class AssignedTasksScreen extends ConsumerWidget {
       workspaceName: selectedWorkspace.name,
       emptyMessage: 'لم تقم بإسناد أي مهام بعد',
       emptyIcon: Icons.assignment_ind_rounded,
+      onRefresh: handleRefresh,
+      onRetry: handleRefresh,
       filter: (tasks) =>
           tasks.where((t) => !t.taskStatus.isCompleted).toList(),
     );
