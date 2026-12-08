@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 
 class DeleteConfirmationDialog extends StatefulWidget {
-  final String workspaceName;
-
   const DeleteConfirmationDialog({super.key, required this.workspaceName});
+
+  final String workspaceName;
 
   @override
   State<DeleteConfirmationDialog> createState() =>
@@ -11,14 +12,13 @@ class DeleteConfirmationDialog extends StatefulWidget {
 }
 
 class _DeleteConfirmationDialogState extends State<DeleteConfirmationDialog> {
-  late TextEditingController _controller;
+  late final TextEditingController _controller;
   bool _isMatch = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController();
-    _controller.addListener(_checkMatch);
+    _controller = TextEditingController()..addListener(_checkMatch);
   }
 
   @override
@@ -28,72 +28,53 @@ class _DeleteConfirmationDialogState extends State<DeleteConfirmationDialog> {
   }
 
   void _checkMatch() {
-    setState(() {
-      _isMatch = _controller.text.trim() == widget.workspaceName;
-    });
+    final matches = _controller.text.trim() == widget.workspaceName.trim();
+    if (matches != _isMatch) {
+      setState(() => _isMatch = matches);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final danger = context.semanticColors.danger;
+    final theme = Theme.of(context);
+
     return AlertDialog(
-      title: const Text(
-        'هل أنت متأكد؟',
-        style: TextStyle(fontFamily: 'Alexandria', fontWeight: FontWeight.bold),
-        textAlign: TextAlign.center,
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text(
-            'هذا الإجراء لا يمكن التراجع عنه. سيتم حذف مساحة العمل وكل البيانات المرتبطة بها نهائياً.',
-            style: TextStyle(fontFamily: 'Alexandria'),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'للتحقق، يرجى كتابة "${widget.workspaceName}" أدناه:',
-            style: const TextStyle(
-              fontFamily: 'Alexandria',
-              fontWeight: FontWeight.w500,
+      title: const Text('هل أنت متأكد؟', textAlign: TextAlign.center),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'هذا الإجراء لا يمكن التراجع عنه. سيتم حذف مساحة العمل وكل البيانات المرتبطة بها نهائياً.',
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _controller,
-            decoration: InputDecoration(
-              hintText: widget.workspaceName,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'للتحقق، يرجى كتابة "${widget.workspaceName}" أدناه:',
+              style: theme.textTheme.titleSmall,
+              textAlign: TextAlign.center,
             ),
-            style: const TextStyle(fontFamily: 'Alexandria'),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.xs),
+            TextField(
+              controller: _controller,
+              decoration: InputDecoration(hintText: widget.workspaceName),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text(
-            'إلغاء',
-            style: TextStyle(fontFamily: 'Alexandria', color: Colors.grey),
-          ),
+          child: const Text('إلغاء'),
         ),
-        ElevatedButton(
+        FilledButton(
           onPressed: _isMatch ? () => Navigator.of(context).pop(true) : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
-            disabledBackgroundColor: Colors.red.withValues(alpha: 0.3),
+          style: FilledButton.styleFrom(
+            backgroundColor: danger,
             foregroundColor: Colors.white,
           ),
-          child: const Text(
-            'حذف نهائي',
-            style: TextStyle(fontFamily: 'Alexandria'),
-          ),
+          child: const Text('حذف نهائي'),
         ),
       ],
     );

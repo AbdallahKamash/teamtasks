@@ -1,7 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:teamtasks/workspace/workspace_prov.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/color_utils.dart';
+import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/no_workspace_view.dart';
 
 class WorkspaceSettings extends ConsumerWidget {
   const WorkspaceSettings({super.key});
@@ -9,185 +15,101 @@ class WorkspaceSettings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedWorkspace = ref.watch(selectedWorkspaceProvider);
+    if (selectedWorkspace == null) {
+      return const SafeArea(child: NoWorkspaceView());
+    }
+
+    final perms = ref.watch(currentUserPermissionsProvider).value;
+    final canEditWorkspace =
+        perms == null || perms.workspace.edit || perms.workspace.delete;
+    final canManageRoles =
+        perms == null ||
+        perms.roles.add ||
+        perms.roles.edit ||
+        perms.roles.delete;
+    final canManageUsers =
+        perms == null ||
+        perms.people.add ||
+        perms.people.edit ||
+        perms.people.delete;
+
+    final theme = Theme.of(context);
+    final semantic = context.semanticColors;
+    final wsColor = ColorUtils.parseHexColor(selectedWorkspace.color);
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: selectedWorkspace == null
-            ? Center(
-                child: Text(
-                  'لا يوجد مساحة عمل \n قم بإضافة مساحة عمل جديدة من الأعلى',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.grey.shade500,
-                    fontFamily: 'Alexandria',
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: AppAvatar(
+                    name: selectedWorkspace.name,
+                    imageUrl: selectedWorkspace.logoUrl,
+                    radius: 52,
+                    backgroundColor: wsColor,
+                    foregroundColor: Colors.white,
                   ),
                 ),
-              )
-            : SingleChildScrollView(
-                child: Column(
-                  children: [
-                    const SizedBox(height: 24),
-
-                    Container(
-                      width: 100,
-                      height: 100,
-                      decoration: BoxDecoration(
-                        color: _hexToColor(selectedWorkspace.color),
-                        shape: BoxShape.circle,
-                        image: selectedWorkspace.logoUrl != null
-                            ? DecorationImage(
-                                image: NetworkImage(selectedWorkspace.logoUrl!),
-                                fit: BoxFit.cover,
-                                onError: (_, _) {},
-                              )
-                            : null,
-                      ),
-                      child: selectedWorkspace.logoUrl == null
-                          ? Center(
-                              child: Text(
-                                selectedWorkspace.name.isEmpty
-                                    ? ''
-                                    : selectedWorkspace.name[0].toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 40,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'Alexandria',
-                                ),
-                              ),
-                            )
-                          : null,
-                    ),
-                    const SizedBox(height: 24),
-
-                    Text(
-                      selectedWorkspace.name,
-                      style: const TextStyle(
-                        fontFamily: 'Alexandria',
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    if (selectedWorkspace.description != null) ...[
-                      const SizedBox(height: 12),
-
-                      Text(
-                        selectedWorkspace.description!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Alexandria',
-                          fontSize: 14,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 48),
-
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          ref
-                              .read(routerProvider)
-                              .push(
-                                '/edit-workspace',
-                                extra: selectedWorkspace,
-                              );
-                        },
-                        icon: const Icon(Icons.edit),
-                        label: const Text(
-                          'تعديل مساحة العمل',
-                          style: TextStyle(
-                            fontFamily: 'Alexandria',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purple,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          ref
-                              .read(routerProvider)
-                              .push(
-                                '/edit-workspace-scheme',
-                                extra: selectedWorkspace,
-                              );
-                        },
-                        icon: const Icon(Icons.account_tree),
-                        label: const Text(
-                          'تعديل الهيكل التنظيمي',
-                          style: TextStyle(
-                            fontFamily: 'Alexandria',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.purple,
-                          side: const BorderSide(color: Colors.purple),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          ref
-                              .read(routerProvider)
-                              .push(
-                                '/workspace-users',
-                                extra: selectedWorkspace.id,
-                              );
-                        },
-                        icon: const Icon(Icons.people_outline),
-                        label: const Text(
-                          'الأعضاء والصلاحيات',
-                          style: TextStyle(
-                            fontFamily: 'Alexandria',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.purple,
-                          side: const BorderSide(color: Colors.purple),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  selectedWorkspace.name,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
+                if (selectedWorkspace.description != null &&
+                    selectedWorkspace.description!.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    selectedWorkspace.description!,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: semantic.textMuted,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                if (canEditWorkspace) ...[
+                  AppPrimaryButton(
+                    label: 'تعديل مساحة العمل',
+                    icon: Icons.edit_rounded,
+                    onPressed: () => ref.read(routerProvider).push(
+                          AppRoutes.editWorkspace(selectedWorkspace.id),
+                          extra: selectedWorkspace,
+                        ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (canManageRoles) ...[
+                  AppOutlinedButton(
+                    label: 'تعديل الهيكل التنظيمي',
+                    icon: Icons.account_tree_rounded,
+                    onPressed: () => ref.read(routerProvider).push(
+                          AppRoutes.editWorkspaceScheme(selectedWorkspace.id),
+                          extra: selectedWorkspace,
+                        ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (canManageUsers)
+                  AppOutlinedButton(
+                    label: 'الأعضاء والصلاحيات',
+                    icon: Icons.people_outline_rounded,
+                    onPressed: () => ref.read(routerProvider).push(
+                          AppRoutes.workspaceUsers(selectedWorkspace.id),
+                        ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
-  }
-
-  Color _hexToColor(String hex) {
-    try {
-      final buffer = StringBuffer();
-      if (hex.length == 6 || hex.length == 7) buffer.write('ff');
-      buffer.write(hex.replaceFirst('#', ''));
-      return Color(int.parse(buffer.toString(), radix: 16));
-    } catch (e) {
-      return Colors.grey;
-    }
   }
 }
