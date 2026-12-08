@@ -1,11 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:teamtasks/router/router.dart';
-import 'package:teamtasks/auth/auth_prov.dart';
-import 'package:teamtasks/router/auth_transition.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import '../../components/app_toast.dart';
-import '../../components/my_textfield.dart';
+import 'package:teamtasks/components/my_textfield.dart';
+import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
+import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/features/auth/view_models/auth_view_model.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -15,443 +17,255 @@ class AuthScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
-  final displayNameController = TextEditingController();
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-  final confirmPasswordController = TextEditingController();
+  final _displayNameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  final _confirmPasswordCtrl = TextEditingController();
 
-  final displayNameFocus = FocusNode();
-  final emailFocus = FocusNode();
-  final passwordFocus = FocusNode();
-  final confirmPasswordFocus = FocusNode();
-
-  bool _isLoading = false;
-
-  bool _isSignup = false;
-
-  Set<AuthField> _fieldErrors = {};
-  int _errorTick = 0;
+  final _displayNameFocus = FocusNode();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+  final _confirmPasswordFocus = FocusNode();
 
   @override
   void dispose() {
-    displayNameController.dispose();
-    emailController.dispose();
-    passwordController.dispose();
-    confirmPasswordController.dispose();
-    displayNameFocus.dispose();
-    emailFocus.dispose();
-    passwordFocus.dispose();
-    confirmPasswordFocus.dispose();
+    _displayNameCtrl.dispose();
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
+    _confirmPasswordCtrl.dispose();
+    _displayNameFocus.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
+    _confirmPasswordFocus.dispose();
     super.dispose();
   }
 
   FocusNode _focusFor(AuthField field) => switch (field) {
-    AuthField.name => displayNameFocus,
-    AuthField.email => emailFocus,
-    AuthField.password => passwordFocus,
-    AuthField.confirmPassword => confirmPasswordFocus,
+    AuthField.name => _displayNameFocus,
+    AuthField.email => _emailFocus,
+    AuthField.password => _passwordFocus,
+    AuthField.confirmPassword => _confirmPasswordFocus,
   };
 
-  /// Highlights + shakes [failure.fields] and shows the failure as a toast.
-  void _fail(AuthFailure failure, {ToastType type = ToastType.error}) {
-    setState(() {
-      _fieldErrors = failure.fields;
-      _errorTick++;
-    });
-    if (failure.fields.isNotEmpty) {
-      final first = AuthField.values.firstWhere(failure.fields.contains);
-      _focusFor(first).requestFocus();
-    }
-    Toast.show(failure.title, message: failure.message, type: type);
-  }
-
-  void _clearError(AuthField field) {
-    if (_fieldErrors.contains(field)) {
-      setState(() => _fieldErrors = {..._fieldErrors}..remove(field));
-    }
-  }
-
-  void _toggleMode() {
-    setState(() {
-      _isSignup = !_isSignup;
-      _fieldErrors = {};
-    });
-  }
-
-  Future<void> _signUp() async {
-    if (_isLoading) return;
-    final displayName = displayNameController.text.trim();
-    final email = emailController.text.trim();
-    final password = passwordController.text.trim();
-    final confirmPassword = confirmPasswordController.text.trim();
-
-    final missing = [
-      if (displayName.isEmpty) AuthField.name,
-      if (email.isEmpty) AuthField.email,
-      if (password.isEmpty) AuthField.password,
-      if (confirmPassword.isEmpty) AuthField.confirmPassword,
-    ];
-    if (missing.isNotEmpty) {
-      return _fail(missingFields(missing), type: ToastType.warning);
-    }
-    if (displayName.length < 2) {
-      return _fail(
-        const AuthFailure(
-          'الاسم قصير جدًا',
-          'أدخل اسمك الكامل ليتعرّف عليك فريقك.',
-          {AuthField.name},
-        ),
-        type: ToastType.warning,
+  Future<void> _submit() async {
+    final vm = ref.read(authViewModelProvider.notifier);
+    final isSignup = ref.read(authViewModelProvider).isSignup;
+    final AuthField? focusField;
+    if (isSignup) {
+      focusField = await vm.submitSignUp(
+        displayName: _displayNameCtrl.text,
+        email: _emailCtrl.text,
+        password: _passwordCtrl.text,
+        confirmPassword: _confirmPasswordCtrl.text,
+      );
+    } else {
+      focusField = await vm.submitLogin(
+        email: _emailCtrl.text,
+        password: _passwordCtrl.text,
       );
     }
-    if (!isValidEmail(email)) return _fail(invalidEmailFailure);
-    if (password.length < 6) {
-      return _fail(
-        const AuthFailure(
-          'كلمة المرور قصيرة',
-          'يجب أن تتكون من 6 أحرف على الأقل.',
-          {AuthField.password},
-        ),
-        type: ToastType.warning,
-      );
-    }
-    if (password != confirmPassword) {
-      return _fail(
-        const AuthFailure(
-          'كلمتا المرور غير متطابقتين',
-          'أعد كتابة كلمة المرور في حقل التأكيد.',
-          {AuthField.confirmPassword},
-        ),
-      );
-    }
-
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _isLoading = true;
-      _fieldErrors = {};
-    });
-
-    try {
-      final repo = ref.read(authRepoProvider);
-      // Holds the redirect until the profile is written, then swaps to
-      // /verify behind the curtain.
-      final ran = await ref
-          .read(authTransitionProvider)
-          .signIn(
-            () => repo.signUp(
-              email: email,
-              password: password,
-              displayName: displayName,
-            ),
-          );
-      if (!ran) return; // another auth transition is already running
-      Toast.success('تم إنشاء حسابك', message: 'أرسلنا رابط التحقق إلى $email');
-    } catch (e) {
-      debugPrint(e.toString());
-      if (mounted) _fail(describeAuthError(e));
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  Future<void> _login() async {
-    if (_isLoading) return;
-    final email = emailController.text.trim();
-    final password = passwordController.text.trim();
-
-    final missing = [
-      if (email.isEmpty) AuthField.email,
-      if (password.isEmpty) AuthField.password,
-    ];
-    if (missing.isNotEmpty) {
-      return _fail(missingFields(missing), type: ToastType.warning);
-    }
-    if (!isValidEmail(email)) return _fail(invalidEmailFailure);
-
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _isLoading = true;
-      _fieldErrors = {};
-    });
-
-    try {
-      final repo = ref.read(authRepoProvider);
-      final ran = await ref
-          .read(authTransitionProvider)
-          .signIn(() => repo.signIn(email: email, password: password));
-      if (!ran) return; // another auth transition is already running
-      final user = repo.currentUser;
-      if (user != null && !user.emailVerified) {
-        Toast.info(
-          'أكّد بريدك الإلكتروني',
-          message: 'افتح رابط التحقق المرسل إلى $email للمتابعة.',
-        );
-      } else {
-        final name = user?.displayName;
-        Toast.success(
-          'تم تسجيل الدخول',
-          message: name != null && name.isNotEmpty
-              ? 'أهلًا بعودتك، $name'
-              : 'أهلًا بعودتك',
-        );
-      }
-    } catch (e) {
-      if (mounted) _fail(describeAuthError(e));
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+    if (focusField != null && mounted) {
+      _focusFor(focusField).requestFocus();
+    } else if (mounted) {
+      FocusScope.of(context).unfocus();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final ui = ref.watch(authViewModelProvider);
+    final vm = ref.read(authViewModelProvider.notifier);
+    final theme = Theme.of(context);
+    final semantic = context.semanticColors;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final sizeDur = reduce ? Duration.zero : const Duration(milliseconds: 350);
+    final fadeDur = reduce ? Duration.zero : const Duration(milliseconds: 250);
+
+    final nameField = ui.isSignup
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: MyTextField(
+              hintText: 'الاسم بالكامل',
+              controller: _displayNameCtrl,
+              hasError: ui.fieldErrors.contains(AuthField.name),
+              errorTick: ui.errorTick,
+              onChanged: (_) => vm.clearFieldError(AuthField.name),
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) => _emailFocus.requestFocus(),
+              focusNode: _displayNameFocus,
+              autofillHints: const [AutofillHints.name],
+            ),
+          )
+        : const SizedBox.shrink();
+
+    final confirmField = ui.isSignup
+        ? Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: MyTextField(
+              hintText: 'تأكيد كلمة المرور',
+              fieldType: .password,
+              controller: _confirmPasswordCtrl,
+              hasError: ui.fieldErrors.contains(AuthField.confirmPassword),
+              errorTick: ui.errorTick,
+              onChanged: (_) => vm.clearFieldError(AuthField.confirmPassword),
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              focusNode: _confirmPasswordFocus,
+              autofillHints: const [AutofillHints.password],
+            ),
+          )
+        : const SizedBox.shrink();
+
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: Colors.grey.shade100,
-        shadowColor: Colors.grey.shade50,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
-          onPressed: () {
-            final router = ref.read(routerProvider);
-            router.canPop() ? router.pop() : router.go('/');
-          },
+        leading: AppBackButton(
+          onPressed: () => context.canPop()
+              ? context.pop()
+              : context.go(AppRoutes.launch),
         ),
       ),
-      body: Container(
-        constraints: BoxConstraints(
-          minHeight: MediaQuery.of(context).size.height,
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SingleChildScrollView(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
               reverse: true,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AutofillGroup(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          _isSignup ? 'إنشاء حساب   ' : 'مرحبًا بعودتك ',
-                          style: const TextStyle(
-                            fontFamily: 'Alexandria',
-                            fontSize: 40,
-                            fontVariations: [FontVariation('wght', 700)],
+                        AutofillGroup(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                ui.isSignup ? 'إنشاء حساب' : 'مرحبًا بعودتك',
+                                style: theme.textTheme.headlineLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                ui.isSignup
+                                    ? 'أنشئ حسابك لإدارة مهام فريقك'
+                                    : 'سجّل الدخول للمتابعة',
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: semantic.textMuted,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              if (reduce)
+                                nameField
+                              else
+                                AnimatedSize(
+                                  duration: sizeDur,
+                                  curve: Curves.easeOutCubic,
+                                  child: AnimatedOpacity(
+                                    duration: fadeDur,
+                                    opacity: ui.isSignup ? 1 : 0,
+                                    child: nameField,
+                                  ),
+                                ),
+                              MyTextField(
+                                hintText: 'البريد الإلكتروني',
+                                fieldType: .email,
+                                controller: _emailCtrl,
+                                hasError:
+                                    ui.fieldErrors.contains(AuthField.email),
+                                errorTick: ui.errorTick,
+                                onChanged: (_) =>
+                                    vm.clearFieldError(AuthField.email),
+                                textInputAction: TextInputAction.next,
+                                onSubmitted: (_) =>
+                                    _passwordFocus.requestFocus(),
+                                focusNode: _emailFocus,
+                                autofillHints: const [AutofillHints.email],
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              MyTextField(
+                                hintText: 'كلمة المرور',
+                                fieldType: .password,
+                                controller: _passwordCtrl,
+                                hasError:
+                                    ui.fieldErrors.contains(AuthField.password),
+                                errorTick: ui.errorTick,
+                                onChanged: (_) =>
+                                    vm.clearFieldError(AuthField.password),
+                                textInputAction: ui.isSignup
+                                    ? TextInputAction.next
+                                    : TextInputAction.done,
+                                onSubmitted: (_) => ui.isSignup
+                                    ? _confirmPasswordFocus.requestFocus()
+                                    : _submit(),
+                                focusNode: _passwordFocus,
+                                autofillHints: const [AutofillHints.password],
+                              ),
+                              if (reduce)
+                                confirmField
+                              else
+                                AnimatedSize(
+                                  duration: sizeDur,
+                                  curve: Curves.easeOutCubic,
+                                  child: AnimatedOpacity(
+                                    duration: fadeDur,
+                                    opacity: ui.isSignup ? 1 : 0,
+                                    child: confirmField,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _isSignup
-                              ? 'أنشئ حسابك لحفظ حالتك في السحابة'
-                              : 'سجّل الدخول للمتابعة',
-                          style: const TextStyle(
-                            fontFamily: 'Alexandria',
-                            color: Colors.grey,
-                            fontSize: 16,
-                            fontVariations: [FontVariation('wght', 400)],
+                        const SizedBox(height: AppSpacing.xxs),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextButton(
+                            onPressed: ui.isLoading
+                                ? null
+                                : () => context.push(AppRoutes.forgotPassword),
+                            child: const Text('نسيت كلمة المرور؟'),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 400),
-                          curve: Curves.easeOutCubic,
-                          child: AnimatedOpacity(
-                            duration: const Duration(milliseconds: 300),
-                            opacity: _isSignup ? 1 : 0,
-                            child: AnimatedSlide(
-                              duration: const Duration(milliseconds: 400),
-                              offset: _isSignup
-                                  ? Offset.zero
-                                  : const Offset(0, -0.1),
-                              curve: Curves.easeOutCubic,
-                              child: _isSignup
-                                  ? MyTextField(
-                                      hintText: 'الاسم بالكامل',
-                                      controller: displayNameController,
-                                      hasError: _fieldErrors.contains(
-                                        AuthField.name,
-                                      ),
-                                      errorTick: _errorTick,
-                                      onChanged: (_) =>
-                                          _clearError(AuthField.name),
-                                      textInputAction: TextInputAction.next,
-                                      onSubmitted: (_) =>
-                                          emailFocus.requestFocus(),
-                                      focusNode: displayNameFocus,
-                                      autofillHints: const [AutofillHints.name],
-                                    )
-                                  : const SizedBox.shrink(),
+                        const SizedBox(height: AppSpacing.xs),
+                        AppPrimaryButton(
+                          label: ui.isSignup ? 'إنشاء حساب' : 'تسجيل الدخول',
+                          isLoading: ui.isLoading,
+                          onPressed: _submit,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              ui.isSignup
+                                  ? 'لديك حساب بالفعل؟'
+                                  : 'ليس لديك حساب؟',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: semantic.textMuted,
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        MyTextField(
-                          hintText: 'البريد الإلكتروني',
-                          fieldType: .email,
-                          controller: emailController,
-                          hasError: _fieldErrors.contains(AuthField.email),
-                          errorTick: _errorTick,
-                          onChanged: (_) => _clearError(AuthField.email),
-                          textInputAction: TextInputAction.next,
-                          onSubmitted: (_) => passwordFocus.requestFocus(),
-                          focusNode: emailFocus,
-                          autofillHints: const [AutofillHints.email],
-                        ),
-                        const SizedBox(height: 16),
-                        MyTextField(
-                          hintText: 'كلمة المرور',
-                          fieldType: .password,
-                          controller: passwordController,
-                          hasError: _fieldErrors.contains(AuthField.password),
-                          errorTick: _errorTick,
-                          onChanged: (_) => _clearError(AuthField.password),
-                          textInputAction: _isSignup
-                              ? TextInputAction.next
-                              : TextInputAction.done,
-                          onSubmitted: (_) => _isSignup
-                              ? confirmPasswordFocus.requestFocus()
-                              : _login(),
-                          focusNode: passwordFocus,
-                          autofillHints: const [AutofillHints.password],
-                        ),
-                        const SizedBox(height: 16),
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 400),
-                          curve: Curves.easeOutCubic,
-                          child: AnimatedOpacity(
-                            duration: const Duration(milliseconds: 300),
-                            opacity: _isSignup ? 1 : 0,
-                            child: AnimatedSlide(
-                              duration: const Duration(milliseconds: 400),
-                              offset: _isSignup
-                                  ? Offset.zero
-                                  : const Offset(0, -0.1),
-                              curve: Curves.easeOutCubic,
-                              child: _isSignup
-                                  ? MyTextField(
-                                      hintText: 'تأكيد كلمة المرور',
-                                      fieldType: .password,
-                                      controller: confirmPasswordController,
-                                      hasError: _fieldErrors.contains(
-                                        AuthField.confirmPassword,
-                                      ),
-                                      errorTick: _errorTick,
-                                      onChanged: (_) => _clearError(
-                                        AuthField.confirmPassword,
-                                      ),
-                                      textInputAction: TextInputAction.done,
-                                      onSubmitted: (_) => _signUp(),
-                                      focusNode: confirmPasswordFocus,
-                                      autofillHints: const [
-                                        AutofillHints.password,
-                                      ],
-                                    )
-                                  : const SizedBox.shrink(),
+                            TextButton(
+                              onPressed: ui.isLoading ? null : vm.toggleMode,
+                              child: Text(
+                                ui.isSignup ? 'سجّل دخولك' : 'أنشئ حسابك',
+                              ),
                             ),
-                          ),
+                          ],
                         ),
+                        const SizedBox(height: AppSpacing.lg),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      Spacer(),
-                      GestureDetector(
-                        onTap: () {
-                          ref.read(routerProvider).push('/forgot-password');
-                        },
-                        child: Text(
-                          'نسيت كلمة السر؟',
-                          style: TextStyle(
-                            fontFamily: 'Alexandria',
-                            fontWeight: .bold,
-                            fontSize: 12,
-                            color: Colors.blueAccent.shade700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  GestureDetector(
-                    onTap: () {
-                      _isSignup ? _signUp() : _login();
-                    },
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      child: Container(
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.purple,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Center(
-                          child: _isLoading
-                              ? Center(
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 5,
-
-                                    valueColor: AlwaysStoppedAnimation(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : Text(
-                                  _isSignup ? 'إنشاء حساب' : 'تسجيل الدخول',
-                                  key: ValueKey(_isSignup),
-                                  style: const TextStyle(
-                                    fontFamily: 'Alexandria',
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        'لديك ${_isSignup ? '' : 'ليس '}حساب؟  ',
-                        style: TextStyle(
-                          fontFamily: 'Alexandria',
-                          fontSize: 12,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: _toggleMode,
-                        child: Text(
-                          _isSignup ? 'سجل دخولك' : 'أنشئ حسابك',
-                          style: TextStyle(
-                            fontFamily: 'Alexandria',
-                            fontWeight: .bold,
-                            fontSize: 12,
-                            color: Colors.blueAccent.shade700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

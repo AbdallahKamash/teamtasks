@@ -1,83 +1,80 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 
-class LaunchScreen extends ConsumerWidget {
+class LaunchScreen extends StatelessWidget {
   const LaunchScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = context.semanticColors;
+
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const Spacer(),
-              const Icon(
-                Icons.rocket_launch_rounded,
-                size: 120,
-                color: Colors.purple,
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'TeamTasks',
-                style: TextStyle(
-                  fontFamily: 'Alexandria',
-                  fontSize: 42,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                  letterSpacing: -1,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'إنجاز المهام، معاً',
-                style: TextStyle(
-                  fontFamily: 'Alexandria',
-                  fontSize: 18,
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: () {
-                  ref.read(routerProvider).push('/auth');
-                },
-                child: Container(
-                  height: 54,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.purple,
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.purple.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (constraints.maxHeight - AppSpacing.lg * 2).clamp(
+                    0.0,
+                    double.infinity,
                   ),
-                  child: const Center(
-                    child: Text(
-                      'ابدأ الآن',
-                      style: TextStyle(
-                        fontFamily: 'Alexandria',
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const SizedBox(height: AppSpacing.xl),
+                        Column(
+                          children: [
+                            Icon(
+                              Icons.rocket_launch_rounded,
+                              size: 112,
+                              color: scheme.primary,
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            Text(
+                              'TeamTasks',
+                              textDirection: TextDirection.ltr,
+                              style: theme.textTheme.displaySmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              'إنجاز المهام، معاً',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: semantic.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: AppSpacing.xxl,
+                            bottom: AppSpacing.md,
+                          ),
+                          child: AppPrimaryButton(
+                            label: 'ابدأ الآن',
+                            onPressed: () => context.push(AppRoutes.auth),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
