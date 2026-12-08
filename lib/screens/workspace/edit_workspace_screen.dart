@@ -400,7 +400,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
   void _showColorPickerDialog() {
     showAppDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         Color pickedColor = _selectedColor;
         return AlertDialog(
           title: const Text(
@@ -425,7 +425,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                 'إلغاء',
                 style: TextStyle(fontFamily: 'Alexandria'),
               ),
-              onPressed: () => ref.read(routerProvider).pop(),
+              onPressed: () => Navigator.of(dialogContext).pop(),
             ),
             TextButton(
               child: const Text(
@@ -437,7 +437,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
               ),
               onPressed: () {
                 setState(() => _selectedColor = pickedColor);
-                ref.read(routerProvider).pop();
+                Navigator.of(dialogContext).pop();
               },
             ),
           ],

@@ -491,7 +491,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   void _confirmDelete(TaskModel task) {
     showAppDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text(
           'حذف المهمة',
           style: TextStyle(fontFamily: 'Alexandria'),
@@ -503,7 +503,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => ref.read(routerProvider).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text(
               'إلغاء',
               style: TextStyle(fontFamily: 'Alexandria'),
@@ -511,9 +511,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           ),
           TextButton(
             onPressed: () async {
-              ref.read(routerProvider).pop();
+              Navigator.of(dialogContext).pop();
               await ref.read(workspaceRepoProvider).deleteTask(task.id);
-              ref.read(routerProvider).pop();
+              if (mounted) ref.read(routerProvider).pop();
             },
             child: const Text(
               'حذف',
@@ -597,9 +597,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
       showAppDialog(
         context: context,
-        builder: (context) {
+        builder: (dialogContext) {
           return StatefulBuilder(
-            builder: (context, setState) => AlertDialog(
+            builder: (dialogContext, setState) => AlertDialog(
               title: const Text(
                 'إعادة إسناد المهمة',
                 style: TextStyle(fontFamily: 'Alexandria'),
@@ -664,7 +664,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () => ref.read(routerProvider).pop(),
+                  onPressed: () => Navigator.of(dialogContext).pop(),
                   child: const Text(
                     'إلغاء',
                     style: TextStyle(fontFamily: 'Alexandria'),
@@ -690,8 +690,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                             'workerId': null,
                           });
 
-                      if (!context.mounted) return;
-                      ref.read(routerProvider).pop(); // Close dialog
+                      if (!dialogContext.mounted) return;
+                      Navigator.of(dialogContext).pop(); // Close dialog
+                      if (!mounted) return;
                       ref.read(routerProvider).pop(); // Close task detail
                       Toast.success('تم إعادة إسناد المهمة');
                     } catch (e) {

@@ -1,19 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../router/router.dart';
 
-class DeleteConfirmationDialog extends ConsumerStatefulWidget {
+class DeleteConfirmationDialog extends StatefulWidget {
   final String workspaceName;
 
   const DeleteConfirmationDialog({super.key, required this.workspaceName});
 
   @override
-  ConsumerState<DeleteConfirmationDialog> createState() =>
+  State<DeleteConfirmationDialog> createState() =>
       _DeleteConfirmationDialogState();
 }
 
-class _DeleteConfirmationDialogState
-    extends ConsumerState<DeleteConfirmationDialog> {
+class _DeleteConfirmationDialogState extends State<DeleteConfirmationDialog> {
   late TextEditingController _controller;
   bool _isMatch = false;
 
@@ -80,14 +77,14 @@ class _DeleteConfirmationDialogState
       ),
       actions: [
         TextButton(
-          onPressed: () => ref.read(routerProvider).pop(false),
+          onPressed: () => Navigator.of(context).pop(false),
           child: const Text(
             'إلغاء',
             style: TextStyle(fontFamily: 'Alexandria', color: Colors.grey),
           ),
         ),
         ElevatedButton(
-          onPressed: _isMatch ? () => ref.read(routerProvider).pop(true) : null,
+          onPressed: _isMatch ? () => Navigator.of(context).pop(true) : null,
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.red,
             disabledBackgroundColor: Colors.red.withValues(alpha: 0.3),

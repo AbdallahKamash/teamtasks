@@ -77,8 +77,6 @@ class _AuthCurtainHostState extends State<AuthCurtainHost>
 
   Future<void> _reveal(CurtainReveal kind) async {
     _spinnerTimer?.cancel();
-    // Keep absorbing input until the reveal finishes: a tap during the fade
-    // would otherwise reach a screen whose transition is still settling.
     setState(() {
       _spinner = false;
       _scaleFrom = kind == CurtainReveal.enterApp
@@ -104,16 +102,17 @@ class _AuthCurtainHostState extends State<AuthCurtainHost>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final Widget curtain = IgnorePointer(
-      ignoring: !_blocking, // pass-through while revealing
+      ignoring: !_blocking,
       child: AbsorbPointer(
-        // swallow every tap while covering
         child: BlockSemantics(
           blocking: _blocking,
           child: FadeTransition(
             opacity: _c,
             child: ColoredBox(
-              color: AppMotion.surface,
+              color: theme.scaffoldBackgroundColor,
               child: _spinner
                   ? const Center(child: CircularProgressIndicator.adaptive())
                   : const SizedBox.expand(),
@@ -134,7 +133,8 @@ class _AuthCurtainHostState extends State<AuthCurtainHost>
           builder: (context, child) =>
               Offstage(offstage: _c.isDismissed && !_blocking, child: child),
           child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle.dark,
+            value:
+                isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
             child: curtain,
           ),
         ),

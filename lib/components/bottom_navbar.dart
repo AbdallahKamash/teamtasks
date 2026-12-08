@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:teamtasks/workspace/workspace_prov.dart';
-import '../nav_prov.dart';
-
 class BottomNavbar extends ConsumerWidget {
-  const BottomNavbar({super.key});
+  const BottomNavbar({
+    super.key,
+    required this.currentIndex,
+    required this.onSelectTab,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onSelectTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentIndex = ref.watch(navIndexProvider);
     final perm = ref.watch(currentUserPermissionsProvider);
     final workspacesAsync = ref.watch(workspacesProvider);
 
@@ -47,7 +51,7 @@ class BottomNavbar extends ConsumerWidget {
           if (index == 3 && !editWorkspace) {
             return;
           }
-          ref.read(navIndexProvider.notifier).setIndex(index);
+          onSelectTab(index);
         },
         type: BottomNavigationBarType.fixed,
         elevation: 0,

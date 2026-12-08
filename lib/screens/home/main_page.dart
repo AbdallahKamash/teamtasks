@@ -1,19 +1,16 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:teamtasks/components/bottom_navbar.dart';
-import 'package:teamtasks/components/fade_through_indexed_stack.dart';
 import 'package:teamtasks/components/workspace_swapper.dart';
-import 'package:teamtasks/screens/home/my_tasks_screen.dart';
-import 'package:teamtasks/screens/home/assigned_tasks_screen.dart';
-import 'package:teamtasks/screens/home/task_history_screen.dart';
-import 'package:teamtasks/screens/home/workspace_settings.dart';
 import 'package:teamtasks/workspace/workspace_prov.dart';
 import 'package:teamtasks/router/router.dart';
 import '../../components/app_drawer.dart';
-import '../../nav_prov.dart';
 
 class MainPage extends ConsumerStatefulWidget {
-  const MainPage({super.key});
+  const MainPage({super.key, required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
 
   @override
   ConsumerState<MainPage> createState() => _MainPageState();
@@ -37,50 +34,57 @@ class _MainPageState extends ConsumerState<MainPage> {
     );
 
     // If the workspace-settings tab disappears (permission lost), fall back to
-    // tab 0 in this same build so the tabs fade once, straight to tab 0.
-    final requestedIndex = ref.watch(navIndexProvider);
+    // tab 0 cleanly.
+    final requestedIndex = widget.navigationShell.currentIndex;
     final currentIndex = (!editWorkspace && requestedIndex >= 3)
         ? 0
         : requestedIndex;
     if (currentIndex != requestedIndex) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(navIndexProvider.notifier).setIndex(0);
+        if (mounted) widget.navigationShell.goBranch(0);
       });
     }
 
-    return Scaffold(
-      drawerEnableOpenDragGesture: false,
-      backgroundColor: Colors.grey.shade200,
-      bottomNavigationBar: const BottomNavbar(),
-      floatingActionButton: addTasks ? _buildFloatingActionButton() : null,
-      appBar: AppBar(
-        surfaceTintColor: Colors.transparent,
-        actions: [_buildNotificationStack()],
+    return PopScope(
+      canPop: currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && currentIndex != 0) {
+          widget.navigationShell.goBranch(0);
+        }
+      },
+      child: Scaffold(
+        drawerEnableOpenDragGesture: false,
         backgroundColor: Colors.grey.shade200,
-        shadowColor: Colors.grey.shade50,
-        elevation: 1,
-        leadingWidth: 50,
-        leading: Builder(
-          builder: (context) {
-            return IconButton(
-              padding: const EdgeInsets.all(8),
-              icon: Icon(Icons.menu_rounded, color: Colors.grey.shade600),
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            );
-          },
+        bottomNavigationBar: BottomNavbar(
+          currentIndex: currentIndex,
+          onSelectTab: (index) => widget.navigationShell.goBranch(
+            index,
+            initialLocation: index == currentIndex,
+          ),
         ),
-        title: const WorkspaceSwapper(),
-      ),
-      drawer: const AppDrawer(),
-      // Tabs fade through (no sideways sweep) and keep their state.
-      body: FadeThroughIndexedStack(
-        index: currentIndex,
-        children: [
-          const MyTasksScreen(),
-          const AssignedTasksScreen(),
-          const TaskHistoryScreen(),
-          if (editWorkspace) const WorkspaceSettings(),
-        ],
+        floatingActionButton: addTasks
+            ? _buildFloatingActionButton(currentIndex)
+            : null,
+        appBar: AppBar(
+          surfaceTintColor: Colors.transparent,
+          actions: [_buildNotificationStack()],
+          backgroundColor: Colors.grey.shade200,
+          shadowColor: Colors.grey.shade50,
+          elevation: 1,
+          leadingWidth: 50,
+          leading: Builder(
+            builder: (context) {
+              return IconButton(
+                padding: const EdgeInsets.all(8),
+                icon: Icon(Icons.menu_rounded, color: Colors.grey.shade600),
+                onPressed: () => Scaffold.of(context).openDrawer(),
+              );
+            },
+          ),
+          title: const WorkspaceSwapper(),
+        ),
+        drawer: const AppDrawer(),
+        body: widget.navigationShell,
       ),
     );
   }
@@ -143,8 +147,7 @@ class _MainPageState extends ConsumerState<MainPage> {
     );
   }
 
-  Widget? _buildFloatingActionButton() {
-    final currentIndex = ref.watch(navIndexProvider);
+  Widget? _buildFloatingActionButton(int currentIndex) {
     final selectedWorkspace = ref.watch(selectedWorkspaceProvider);
     if ((currentIndex == 0 || currentIndex == 1) && selectedWorkspace != null) {
       return Directionality(

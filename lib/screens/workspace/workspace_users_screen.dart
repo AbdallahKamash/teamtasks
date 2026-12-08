@@ -216,7 +216,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
 
     final confirm = await showAppDialog<bool>(
       context: context,
-      builder: (context) => Directionality(
+      builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           title: const Text(
@@ -229,14 +229,14 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => ref.read(routerProvider).pop(false),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text(
                 'إلغاء',
                 style: TextStyle(fontFamily: 'Alexandria'),
               ),
             ),
             TextButton(
-              onPressed: () => ref.read(routerProvider).pop(true),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
               style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: const Text(
                 'حذف',
@@ -858,14 +858,14 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
   }
 }
 
-class _RoleSelectionDialog extends ConsumerWidget {
+class _RoleSelectionDialog extends StatelessWidget {
   final String? currentRoleId;
   final Map<String, String> roles;
 
   const _RoleSelectionDialog({this.currentRoleId, required this.roles});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
@@ -880,7 +880,7 @@ class _RoleSelectionDialog extends ConsumerWidget {
           width: double.maxFinite,
           child: RadioGroup<String?>(
             groupValue: currentRoleId,
-            onChanged: (val) => ref.read(routerProvider).pop(val),
+            onChanged: (val) => Navigator.of(context).pop(val),
             child: ListView.builder(
               shrinkWrap: true,
               itemCount: roles.length + 1,
@@ -892,7 +892,7 @@ class _RoleSelectionDialog extends ConsumerWidget {
                       style: TextStyle(fontFamily: 'Alexandria'),
                     ),
                     leading: Radio<String?>(value: null),
-                    onTap: () => ref.read(routerProvider).pop(null),
+                    onTap: () => Navigator.of(context).pop(null),
                   );
                 }
                 final entry = roles.entries.elementAt(index - 1);
@@ -902,7 +902,7 @@ class _RoleSelectionDialog extends ConsumerWidget {
                     style: const TextStyle(fontFamily: 'Alexandria'),
                   ),
                   leading: Radio<String?>(value: entry.key),
-                  onTap: () => ref.read(routerProvider).pop(entry.key),
+                  onTap: () => Navigator.of(context).pop(entry.key),
                 );
               },
             ),
@@ -910,7 +910,7 @@ class _RoleSelectionDialog extends ConsumerWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => ref.read(routerProvider).pop(currentRoleId),
+            onPressed: () => Navigator.of(context).pop(currentRoleId),
             child: const Text(
               'إلغاء',
               style: TextStyle(fontFamily: 'Alexandria'),

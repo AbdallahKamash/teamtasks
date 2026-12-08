@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,24 +7,58 @@ import 'auth_curtain.dart';
 import 'motion.dart';
 
 bool _isCupertino(BuildContext context) {
+  if (kIsWeb) return false;
   final TargetPlatform p = Theme.of(context).platform;
   return p == TargetPlatform.iOS || p == TargetPlatform.macOS;
 }
 
-/// Standard hierarchical page: native iOS push (parallax, dim, edge swipe)
-/// or the theme's Android transition (Zoom).
+bool _isDesktopOrWeb(BuildContext context) {
+  if (kIsWeb) return true;
+  final TargetPlatform p = Theme.of(context).platform;
+  return p == TargetPlatform.windows || p == TargetPlatform.linux;
+}
+
+/// Standard hierarchical page:
+/// - iOS / macOS: native Cupertino push (parallax, dim, edge swipe-back)
+/// - Android: Material page transition (Zoom)
+/// - Web / Desktop: crisp fade-through transition (honoring reduced motion)
 Page<void> pushPage(BuildContext context, GoRouterState state, Widget child) {
-  return _isCupertino(context)
-      ? CupertinoPage<void>(
-          key: state.pageKey,
-          name: state.matchedLocation,
-          child: child,
-        )
-      : MaterialPage<void>(
-          key: state.pageKey,
-          name: state.matchedLocation,
-          child: child,
+  if (_isCupertino(context)) {
+    return CupertinoPage<void>(
+      key: state.pageKey,
+      name: state.matchedLocation,
+      child: child,
+    );
+  }
+  if (_isDesktopOrWeb(context)) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final duration = reduce ? Duration.zero : AppMotion.desktopPage;
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      name: state.matchedLocation,
+      child: child,
+      transitionDuration: duration,
+      reverseTransitionDuration: duration,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        if (reduce) return child;
+        return FadeTransition(
+          opacity: animation.drive(CurveTween(curve: Curves.easeOutCubic)),
+          child: ScaleTransition(
+            scale: animation.drive(
+              Tween<double>(begin: 0.985, end: 1.0)
+                  .chain(CurveTween(curve: Curves.easeOutCubic)),
+            ),
+            child: child,
+          ),
         );
+      },
+    );
+  }
+  return MaterialPage<void>(
+    key: state.pageKey,
+    name: state.matchedLocation,
+    child: child,
+  );
 }
 
 enum RootEntrance { forward, backward }
@@ -36,8 +71,10 @@ Page<void> rootPage(
   GoRouterState state,
   Widget child, {
   required RootEntrance entrance,
-  Color backdrop = AppMotion.surface,
+  Color? backdrop,
 }) {
+  final Color resolvedBackdrop =
+      backdrop ?? Theme.of(context).scaffoldBackgroundColor;
   final bool reduce = MediaQuery.disableAnimationsOf(context);
   final Duration duration = AuthCurtain.isCovered
       ? Duration.zero
@@ -55,7 +92,7 @@ Page<void> rootPage(
     reverseTransitionDuration: duration,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       return ColoredBox(
-        color: backdrop,
+        color: resolvedBackdrop,
         child: FadeTransition(
           opacity: animation.drive(CurveTween(curve: AppMotion.rootFade)),
           child: ScaleTransition(
