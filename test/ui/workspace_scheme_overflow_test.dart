@@ -5,6 +5,7 @@ import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/screens/workspace/edit_workspace_scheme_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_scheme_view_model.dart';
 
 void main() {
@@ -98,5 +99,28 @@ void main() {
         expect(container.read(provider).roles.containsKey('r_admin'), isTrue);
       },
     );
+
+    testWidgets('shows FormDetailSkeleton while role permissions load', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            rolePermissionsProvider('w1').overrideWith(
+              (_) => const Stream.empty(),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: EditWorkspaceSchemeScreen(workspace: workspace),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(FormDetailSkeleton), findsOneWidget);
+    });
   });
 }

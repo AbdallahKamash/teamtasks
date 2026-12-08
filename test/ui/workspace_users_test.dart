@@ -7,6 +7,7 @@ import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/screens/workspace/workspace_users_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_scheme_view_model.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_users_view_model.dart';
 
@@ -117,6 +118,35 @@ void main() {
       expect(find.text('الكل'), findsOneWidget);
       expect(find.text('بدون مسمى'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows MembersListSkeleton while workspace members are loading', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authStateProvider.overrideWith((_) => Stream.value(null)),
+            workspacesProvider.overrideWith((_) => Stream.value([workspace])),
+            workspaceMembersProvider('w1').overrideWith(
+              (_) => const Stream.empty(),
+            ),
+            rolePermissionsProvider('w1').overrideWith((_) => Stream.value(allPerms)),
+            currentUserPermissionsProvider.overrideWithValue(
+              AsyncData(emptyPermissions()),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: WorkspaceUsersScreen(workspaceId: 'w1'),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(MembersListSkeleton), findsOneWidget);
     });
   });
 }

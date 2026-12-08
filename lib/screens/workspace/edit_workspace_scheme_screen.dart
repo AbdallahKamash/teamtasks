@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/core/widgets/unsaved_changes_guard.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_scheme_view_model.dart';
 
@@ -149,7 +151,7 @@ class _EditWorkspaceSchemeScreenState
     required AppSemanticColors semantic,
   }) {
     if (uiState.isLoadingPermissions) {
-      return const Center(child: CircularProgressIndicator());
+      return const FormDetailSkeleton();
     }
 
     if (uiState.loadError != null) {
@@ -166,9 +168,12 @@ class _EditWorkspaceSchemeScreenState
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.sm),
-              TextButton.icon(
-                onPressed: vm.loadPermissions,
-                icon: const Icon(Icons.refresh_rounded),
+              OutlinedButton.icon(
+                onPressed: () {
+                  AppHaptics.light();
+                  vm.loadPermissions();
+                },
+                icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('إعادة المحاولة'),
               ),
             ],
@@ -199,9 +204,18 @@ class _EditWorkspaceSchemeScreenState
       );
     }
 
-    return ListView.builder(
-      itemCount: roleEntries.length,
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+    return RefreshIndicator.adaptive(
+      onRefresh: () {
+        AppHaptics.light();
+        return vm.loadPermissions();
+      },
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        itemCount: roleEntries.length,
+        padding: EdgeInsets.only(
+          bottom: AppSpacing.lg + MediaQuery.viewPaddingOf(context).bottom,
+        ),
       itemBuilder: (context, index) {
         final entry = roleEntries[index];
         final roleId = entry.key;
@@ -397,6 +411,7 @@ class _EditWorkspaceSchemeScreenState
           ),
         );
       },
+      ),
     );
   }
 }

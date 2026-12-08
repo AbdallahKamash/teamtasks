@@ -4,15 +4,19 @@ import 'package:teamtasks/components/app_dialog.dart';
 import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/services/network_status_service.dart';
 import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_users_view_model.dart';
 
 class WorkspaceUsersScreen extends ConsumerStatefulWidget {
@@ -36,11 +40,20 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
     super.dispose();
   }
 
+  Future<void> _refresh() async {
+    AppHaptics.light();
+    ref.invalidate(workspacesProvider);
+    ref.invalidate(workspaceMembersProvider(widget.workspaceId));
+    ref.invalidate(rolePermissionsProvider(widget.workspaceId));
+    await ref.read(networkStatusProvider.notifier).recheck();
+  }
+
   Future<void> _confirmAndRemoveMember({
     required WorkspaceMemberModel member,
     required List<WorkspaceMemberModel> members,
     required Map<String, dynamic> rolePermissions,
   }) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final currentUid = ref.read(authStateProvider).value?.uid ?? '';
     final isSelf = member.uid == currentUid;
     final isLastAdmin = WorkspaceUsersViewModel.isLastAdminMember(
@@ -99,6 +112,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
     required List<WorkspaceMemberModel> members,
     required Map<String, dynamic> rolePermissions,
   }) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final newRole = await showAppDialog<String?>(
       context: context,
       builder: (_) => _RoleSelectionDialog(
@@ -165,8 +179,13 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
-                child: CustomScrollView(
-                  slivers: [
+                child: RefreshIndicator.adaptive(
+                  onRefresh: _refresh,
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
                     if (perms.people.add)
                       SliverToBoxAdapter(
                         child: Padding(
@@ -312,7 +331,9 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                             itemBuilder: (context, index) {
                               final member = filtered[index];
                               final roleName =
-                                  roles[member.roleId] ?? 'بدون مسمى';
+                                  roles[member.roleId].orPlaceholder(
+                                'بدون مسمى',
+                              );
                               final isAdmin = WorkspaceUsersViewModel
                                   .roleHasAllAdminPermissions(
                                 member.roleId,
@@ -343,8 +364,8 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                           ),
                         );
                       },
-                      loading: () => const SliverFillRemaining(
-                        child: Center(child: CircularProgressIndicator()),
+                      loading: () => const SliverToBoxAdapter(
+                        child: MembersListSkeleton(),
                       ),
                       error: (_, _) => SliverFillRemaining(
                         child: Center(
@@ -355,11 +376,10 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                                 'تعذّر تحميل الأعضاء',
                                 style: TextStyle(color: semantic.danger),
                               ),
-                              TextButton.icon(
-                                onPressed: () => ref.invalidate(
-                                  workspaceMembersProvider(widget.workspaceId),
-                                ),
-                                icon: const Icon(Icons.refresh_rounded),
+                              const SizedBox(height: AppSpacing.xs),
+                              OutlinedButton.icon(
+                                onPressed: _refresh,
+                                icon: const Icon(Icons.refresh_rounded, size: 18),
                                 label: const Text('إعادة المحاولة'),
                               ),
                             ],
@@ -367,28 +387,42 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                         ),
                       ),
                     ),
-                    const SliverToBoxAdapter(
-                      child: SizedBox(height: AppSpacing.xl),
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height:
+                            AppSpacing.xl +
+                            MediaQuery.viewPaddingOf(context).bottom,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-        );
+        ),
+      );
       },
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          title: const Text('أعضاء مساحة العمل'),
+        ),
+        body: const MembersListSkeleton(),
+      ),
       error: (_, _) => Scaffold(
-        appBar: AppBar(leading: const AppBackButton()),
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          title: const Text('أعضاء مساحة العمل'),
+        ),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text('تعذّر تحميل بيانات مساحة العمل'),
-              TextButton.icon(
-                onPressed: () => ref.invalidate(workspacesProvider),
-                icon: const Icon(Icons.refresh_rounded),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton.icon(
+                onPressed: _refresh,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('إعادة المحاولة'),
               ),
             ],

@@ -10,6 +10,7 @@ import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/screens/home/notification_detail_screen.dart';
 import 'package:teamtasks/screens/home/notifications_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 
 void main() {
   group('Notifications & Invitation Detail screens', () {
@@ -120,6 +121,55 @@ void main() {
       expect(find.text('تعذّر تحميل تفاصيل الدعوة.'), findsOneWidget);
       expect(find.text('إعادة المحاولة'), findsOneWidget);
       expect(find.textContaining('Error:'), findsNothing);
+    });
+
+    testWidgets('NotificationsScreen shows NotificationListSkeleton on initial load and retry CTA on error', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('loading'),
+          overrides: [
+            currentUserDataProvider.overrideWith((_) => Stream.value(null)),
+            pendingAssignmentsProvider.overrideWith((_) => const Stream.empty()),
+            appNotificationsProvider.overrideWith((_) => const Stream.empty()),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: NotificationsScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(NotificationListSkeleton), findsOneWidget);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('error'),
+          overrides: [
+            currentUserDataProvider.overrideWith((_) => Stream.value(null)),
+            pendingAssignmentsProvider.overrideWith(
+              (_) => Stream.error(Exception('offline')),
+            ),
+            appNotificationsProvider.overrideWith(
+              (_) => Stream.error(Exception('offline')),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: NotificationsScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('تعذّر تحميل التنبيهات حالياً'), findsOneWidget);
+      expect(find.text('إعادة المحاولة'), findsOneWidget);
     });
   });
 }

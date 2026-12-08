@@ -12,6 +12,8 @@ import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
@@ -35,13 +37,6 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     super.dispose();
   }
 
-  String _formatDateTime(DateTime dt) {
-    final local = dt.toLocal();
-    final hh = local.hour.toString().padLeft(2, '0');
-    final mm = local.minute.toString().padLeft(2, '0');
-    return '${local.year}/${local.month}/${local.day} · $hh:$mm';
-  }
-
   DateTime? _parseMetaDate(Map<String, dynamic>? meta, String key) {
     final raw = meta?[key];
     if (raw is! String || raw.isEmpty) return null;
@@ -51,8 +46,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   String _memberName(List<WorkspaceMemberModel> members, String? uid) {
     if (uid == null || uid.isEmpty) return 'غير محدد';
     final match = members.where((m) => m.uid == uid).firstOrNull;
-    if (match != null && match.displayName.trim().isNotEmpty) {
-      return match.displayName;
+    if (match != null) {
+      return match.displayName.orPlaceholder('عضو غير متاح');
     }
     return 'عضو غير متاح';
   }
@@ -92,7 +87,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(
-          task.title,
+          task.title.orPlaceholder('تفاصيل المهمة'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -100,7 +95,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md + MediaQuery.viewPaddingOf(context).bottom,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
@@ -208,25 +209,33 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               _MetaItem(
                                 icon: Icons.calendar_today_rounded,
                                 label: 'تاريخ الإنشاء',
-                                value: _formatDateTime(task.createdAt),
+                                value: DisplayFormatters.formatDateTime(
+                                  task.createdAt,
+                                ),
                               ),
                               if (submittedAt != null)
                                 _MetaItem(
                                   icon: Icons.upload_file_rounded,
                                   label: 'آخر تسليم',
-                                  value: _formatDateTime(submittedAt),
+                                  value: DisplayFormatters.formatDateTime(
+                                    submittedAt,
+                                  ),
                                 ),
                               if (rejectedAt != null)
                                 _MetaItem(
                                   icon: Icons.cancel_outlined,
                                   label: 'تاريخ الرفض',
-                                  value: _formatDateTime(rejectedAt),
+                                  value: DisplayFormatters.formatDateTime(
+                                    rejectedAt,
+                                  ),
                                 ),
                               if (completedAt != null)
                                 _MetaItem(
                                   icon: Icons.task_alt_rounded,
                                   label: 'تاريخ الاكتمال',
-                                  value: _formatDateTime(completedAt),
+                                  value: DisplayFormatters.formatDateTime(
+                                    completedAt,
+                                  ),
                                 ),
                             ],
                           ),
@@ -243,9 +252,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       icon: Icons.send_rounded,
                       isLoading: uiState.isBusy,
                       onPressed: () async {
+                        FocusManager.instance.primaryFocus?.unfocus();
                         final ok = await vm.submitForReviewOrComplete(task);
-                        if (ok && context.mounted) {
-                          ref.read(routerProvider).pop();
+                        if (ok) {
+                          AppHaptics.medium();
+                          if (context.mounted) {
+                            ref.read(routerProvider).pop();
+                          }
                         }
                       },
                     ),
@@ -279,9 +292,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                                   onPressed: uiState.isBusy
                                       ? null
                                       : () async {
+                                          FocusManager.instance.primaryFocus
+                                              ?.unfocus();
                                           final ok = await vm.approveTask(task);
-                                          if (ok && context.mounted) {
-                                            ref.read(routerProvider).pop();
+                                          if (ok) {
+                                            AppHaptics.medium();
+                                            if (context.mounted) {
+                                              ref.read(routerProvider).pop();
+                                            }
                                           }
                                         },
                                   style: FilledButton.styleFrom(
@@ -296,12 +314,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                                   icon: Icons.close_rounded,
                                   isLoading: uiState.isBusy,
                                   onPressed: () async {
+                                    FocusManager.instance.primaryFocus
+                                        ?.unfocus();
                                     final ok = await vm.rejectTask(
                                       task,
                                       _reasonCtrl.text,
                                     );
-                                    if (ok && context.mounted) {
-                                      ref.read(routerProvider).pop();
+                                    if (ok) {
+                                      AppHaptics.medium();
+                                      if (context.mounted) {
+                                        ref.read(routerProvider).pop();
+                                      }
                                     }
                                   },
                                 );
@@ -404,6 +427,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   }
 
   void _confirmDelete(TaskModel task) {
+    FocusManager.instance.primaryFocus?.unfocus();
     final danger = context.semanticColors.danger;
     showAppDialog(
       context: context,
@@ -423,8 +447,11 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
               final ok = await ref
                   .read(taskDetailViewModelProvider(task.id).notifier)
                   .deleteTask(task.id);
-              if (ok && mounted) {
-                ref.read(routerProvider).pop();
+              if (ok) {
+                AppHaptics.medium();
+                if (mounted) {
+                  ref.read(routerProvider).pop();
+                }
               }
             },
             style: TextButton.styleFrom(foregroundColor: danger),
@@ -436,6 +463,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   }
 
   Future<void> _showReassignDialog(TaskModel task) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final workspace = ref.read(selectedWorkspaceProvider);
     if (workspace == null) return;
 
@@ -545,6 +573,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                           );
                           if (!dialogContext.mounted) return;
                           if (ok) {
+                            AppHaptics.medium();
                             Navigator.of(dialogContext).pop();
                             if (mounted) ref.read(routerProvider).pop();
                           } else {
