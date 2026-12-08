@@ -50,24 +50,17 @@ class VerifyEmailScreen extends ConsumerWidget {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Container(
-                                width: 88,
-                                height: 88,
-                                decoration: BoxDecoration(
-                                  color: scheme.primaryContainer,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.mark_email_read_outlined,
-                                  size: 44,
-                                  color: scheme.primary,
-                                ),
+                              Icon(
+                                Icons.mark_email_read_outlined,
+                                size: 100,
+                                color: scheme.primary,
                               ),
-                              const SizedBox(height: AppSpacing.lg),
+                              const SizedBox(height: AppSpacing.xl),
                               Text(
                                 l10n.verifyEmailTitle,
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.headlineMedium?.copyWith(
+                                  fontSize: 28,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

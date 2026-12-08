@@ -92,9 +92,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         ? Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: MyTextField(
-              labelText: l10n.authFullNameHint,
               hintText: l10n.authFullNameHint,
-              prefixIcon: Icons.person_outline_rounded,
               controller: _displayNameCtrl,
               hasError: ui.fieldErrors.contains(AuthField.name),
               errorTick: ui.errorTick,
@@ -111,9 +109,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         ? Padding(
             padding: const EdgeInsets.only(top: AppSpacing.md),
             child: MyTextField(
-              labelText: l10n.authConfirmPasswordHint,
               hintText: l10n.authConfirmPasswordHint,
-              prefixIcon: Icons.lock_outline_rounded,
               fieldType: .password,
               controller: _confirmPasswordCtrl,
               hasError: ui.fieldErrors.contains(AuthField.confirmPassword),
@@ -131,38 +127,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(AppRadii.md),
-            ),
-            child: Icon(
-              ui.isSignup
-                  ? Icons.person_add_outlined
-                  : Icons.lock_open_rounded,
-              color: scheme.primary,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
         Text(
           ui.isSignup ? l10n.authSignUpTitle : l10n.authSignInTitle,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+          style: theme.textTheme.displaySmall?.copyWith(
+            fontSize: 38,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: 12),
         Text(
           ui.isSignup ? l10n.authSignUpSubtitle : l10n.authSignInSubtitle,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: semantic.textMuted,
+            fontSize: 16,
+            fontWeight: FontWeight.w400,
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: 20),
         AutofillGroup(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -181,9 +162,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                 ),
               MyTextField(
-                labelText: l10n.authEmailHint,
-                hintText: 'name@example.com',
-                prefixIcon: Icons.email_outlined,
+                hintText: l10n.authEmailHint,
                 fieldType: .email,
                 controller: _emailCtrl,
                 hasError: ui.fieldErrors.contains(AuthField.email),
@@ -196,9 +175,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               MyTextField(
-                labelText: l10n.authPasswordHint,
                 hintText: l10n.authPasswordHint,
-                prefixIcon: Icons.lock_outline_rounded,
                 fieldType: .password,
                 controller: _passwordCtrl,
                 hasError: ui.fieldErrors.contains(AuthField.password),
@@ -228,23 +205,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xxs),
+        const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton(
             onPressed: ui.isLoading
                 ? null
                 : () => context.push(AppRoutes.forgotPassword),
+            style: TextButton.styleFrom(
+              foregroundColor: scheme.primary,
+              textStyle: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             child: Text(l10n.authForgotPasswordLink),
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: 8),
         AppPrimaryButton(
           label: ui.isSignup ? l10n.authSignUpButton : l10n.authSignInButton,
           isLoading: ui.isLoading,
           onPressed: _submit,
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: 12),
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -285,42 +268,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 600;
             final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
             return SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                isWide ? AppSpacing.xl : AppSpacing.sm,
-                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
                 AppSpacing.xl + bottomInset,
               ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: isWide
-                      ? (constraints.maxHeight - AppSpacing.xl * 2).clamp(
-                          0.0,
-                          double.infinity,
-                        )
-                      : 0.0,
-                ),
-                child: Align(
-                  alignment: isWide ? Alignment.center : Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 460),
-                    child: isWide
-                        ? Container(
-                            padding: const EdgeInsets.all(AppSpacing.xl),
-                            decoration: BoxDecoration(
-                              color: semantic.surfaceElevated,
-                              borderRadius: BorderRadius.circular(AppRadii.xl),
-                              border: Border.all(color: semantic.borderSubtle),
-                            ),
-                            child: formContent,
-                          )
-                        : formContent,
-                  ),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: formContent,
                 ),
               ),
             );

@@ -45,26 +45,19 @@ class LaunchScreen extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const SizedBox(height: AppSpacing.lg),
-                            Container(
-                              width: 88,
-                              height: 88,
-                              decoration: BoxDecoration(
-                                color: scheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(26),
-                              ),
-                              child: Icon(
-                                Icons.task_alt_rounded,
-                                size: 48,
-                                color: scheme.primary,
-                              ),
+                            Icon(
+                              Icons.rocket_launch_rounded,
+                              size: 120,
+                              color: scheme.primary,
                             ),
                             const SizedBox(height: AppSpacing.lg),
                             Text(
                               l10n.appName,
                               textDirection: TextDirection.ltr,
-                              style: theme.textTheme.displaySmall?.copyWith(
+                              style: theme.textTheme.displayMedium?.copyWith(
+                                fontSize: 42,
                                 fontWeight: FontWeight.bold,
-                                letterSpacing: -0.5,
+                                letterSpacing: -1,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
@@ -72,7 +65,9 @@ class LaunchScreen extends StatelessWidget {
                               l10n.appTagline,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.titleMedium?.copyWith(
+                                fontSize: 18,
                                 color: semantic.textMuted,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
                           ],
@@ -85,14 +80,26 @@ class LaunchScreen extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.only(
                             top: AppSpacing.xl,
-                            bottom: AppSpacing.sm,
+                            bottom: AppSpacing.md,
                           ),
-                          child: AppPrimaryButton(
-                            label: l10n.getStarted,
-                            onPressed: () {
-                              AppHaptics.light();
-                              context.push(AppRoutes.auth);
-                            },
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: scheme.primary.withValues(alpha: 0.28),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: AppPrimaryButton(
+                              label: l10n.getStarted,
+                              onPressed: () {
+                                AppHaptics.light();
+                                context.push(AppRoutes.auth);
+                              },
+                            ),
                           ),
                         ),
                       ),

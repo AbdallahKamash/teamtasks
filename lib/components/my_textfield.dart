@@ -88,9 +88,9 @@ class _MyTextFieldState extends State<MyTextField>
     final errorColor = semantic.danger;
     final border = OutlineInputBorder(
       borderSide: widget.hasError
-          ? BorderSide(color: errorColor.withValues(alpha: 0.8), width: 1.4)
-          : BorderSide(color: semantic.borderSubtle),
-      borderRadius: BorderRadius.circular(AppRadii.md),
+          ? BorderSide(color: errorColor.withValues(alpha: 0.7), width: 1.4)
+          : BorderSide.none,
+      borderRadius: BorderRadius.circular(10),
     );
 
     final isBiDiLtrInput = widget.fieldType != .text;
@@ -120,14 +120,15 @@ class _MyTextFieldState extends State<MyTextField>
         autocorrect: widget.fieldType == .text,
         enableSuggestions: widget.fieldType == .text,
         cursorColor: scheme.primary,
+        cursorHeight: 24,
         keyboardType: widget.fieldType == .password
             ? TextInputType.visiblePassword
             : widget.fieldType == .email
             ? TextInputType.emailAddress
             : .text,
         style: TextStyle(
-          fontSize: 15.5,
-          fontWeight: FontWeight.w600,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
           color: scheme.onSurface,
         ),
         decoration: InputDecoration(
@@ -140,24 +141,19 @@ class _MyTextFieldState extends State<MyTextField>
             vertical: 16,
           ),
           hintStyle: TextStyle(
-            fontSize: 14.5,
+            fontSize: 16,
             fontWeight: FontWeight.w400,
             color: widget.hasError
-                ? errorColor.withValues(alpha: 0.8)
-                : semantic.textMuted,
+                ? errorColor.withValues(alpha: 0.7)
+                : semantic.textMuted.withValues(alpha: 0.7),
           ),
           filled: true,
           fillColor: widget.hasError
               ? errorColor.withValues(alpha: 0.08)
               : scheme.surface,
+          border: border,
           enabledBorder: border,
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-              color: widget.hasError ? errorColor : scheme.primary,
-              width: 1.8,
-            ),
-            borderRadius: BorderRadius.circular(AppRadii.md),
-          ),
+          focusedBorder: border,
           prefixIcon: widget.prefixIcon != null
               ? Icon(
                   widget.prefixIcon,
@@ -172,10 +168,9 @@ class _MyTextFieldState extends State<MyTextField>
                       : l10n.authHidePasswordTooltip,
                   icon: Icon(
                     _obscureText
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                    color: semantic.textMuted,
-                    size: 20,
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                    color: semantic.textMuted.withValues(alpha: 0.75),
                   ),
                   onPressed: () {
                     setState(() => _obscureText = !_obscureText);

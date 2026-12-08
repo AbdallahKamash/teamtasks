@@ -50,44 +50,30 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final ui = ref.watch(forgotPasswordViewModelProvider);
     final vm = ref.read(forgotPasswordViewModelProvider.notifier);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final semantic = context.semanticColors;
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(AppRadii.md),
-            ),
-            child: Icon(Icons.lock_reset_rounded, color: scheme.primary),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
         Text(
           l10n.forgotPasswordTitle,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+          style: theme.textTheme.headlineLarge?.copyWith(
+            fontSize: 32,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: 12),
         Text(
           l10n.forgotPasswordSubtitle,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: semantic.textMuted,
+            fontSize: 16,
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: 28),
         MyTextField(
-          labelText: l10n.authEmailHint,
-          hintText: 'name@example.com',
-          prefixIcon: Icons.email_outlined,
+          hintText: l10n.authEmailHint,
           fieldType: .email,
           controller: _emailCtrl,
           focusNode: _emailFocus,
@@ -99,13 +85,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           textInputAction: TextInputAction.send,
           onSubmitted: (_) => _submit(),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: 24),
         AppPrimaryButton(
           label: l10n.forgotPasswordSendButton,
           isLoading: ui.isLoading,
           onPressed: _submit,
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: 16),
         Center(
           child: TextButton(
             onPressed: ui.isLoading ? null : () => context.pop(),
@@ -126,48 +112,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ],
       ),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 600;
-            final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-
-            return SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                isWide ? AppSpacing.xl : AppSpacing.sm,
-                AppSpacing.lg,
-                AppSpacing.xl + bottomInset,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: isWide
-                      ? (constraints.maxHeight - AppSpacing.xl * 2).clamp(
-                          0.0,
-                          double.infinity,
-                        )
-                      : 0.0,
-                ),
-                child: Align(
-                  alignment: isWide ? Alignment.center : Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 460),
-                    child: isWide
-                        ? Container(
-                            padding: const EdgeInsets.all(AppSpacing.xl),
-                            decoration: BoxDecoration(
-                              color: semantic.surfaceElevated,
-                              borderRadius: BorderRadius.circular(AppRadii.xl),
-                              border: Border.all(color: semantic.borderSubtle),
-                            ),
-                            child: content,
-                          )
-                        : content,
-                  ),
-                ),
-              ),
-            );
-          },
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.xl + MediaQuery.viewPaddingOf(context).bottom,
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: content,
+            ),
+          ),
         ),
       ),
     );
