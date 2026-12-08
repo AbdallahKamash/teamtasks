@@ -1,8 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../auth/auth_prov.dart';
-import '../../../workspace/workspace_prov.dart';
-import 'components/task_view.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/task_providers.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/screens/home/components/task_view.dart';
+import 'package:teamtasks/ui/core/widgets/no_workspace_view.dart';
+import 'package:teamtasks/ui/features/home/view_models/tasks_list_view_model.dart';
 
 class MyTasksScreen extends ConsumerWidget {
   const MyTasksScreen({super.key});
@@ -13,7 +18,9 @@ class MyTasksScreen extends ConsumerWidget {
     final currentUser = ref.watch(authStateProvider).value;
 
     if (selectedWorkspace == null) {
-      return _buildNoWorkspaceView();
+      return NoWorkspaceView(
+        onCreateWorkspace: () => context.push(AppRoutes.addWorkspace),
+      );
     }
 
     if (currentUser == null) {
@@ -21,49 +28,15 @@ class MyTasksScreen extends ConsumerWidget {
     }
 
     return TaskView(
+      listKey: 'my_${selectedWorkspace.id}',
       tasks: ref.watch(assignedTasksProvider(selectedWorkspace.id)),
       title: 'مهامي',
       workspaceName: selectedWorkspace.name,
       emptyMessage: 'لا توجد مهام مخصصة لك حالياً',
       emptyIcon: Icons.task_alt_rounded,
-      filter: (tasks) {
-        return tasks
-            .where(
-              (t) =>
-                  (t.workerId == currentUser.uid || t.workerId == null) &&
-                  t.status != 'completed',
-            )
-            .toList();
-      },
-    );
-  }
-
-  Widget _buildNoWorkspaceView() {
-    return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.workspace_premium_rounded,
-              size: 64,
-              color: Colors.grey.shade400,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'لا يوجد مساحة عمل\nقم بإضافة مساحة عمل جديدة من الأعلى',
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontFamily: 'Alexandria',
-                fontSize: 14,
-              ),
-            ),
-          ],
-        ),
-      ),
+      highlightPendingReview: true,
+      filter: (tasks) =>
+          TasksListViewModel.filterMyTasks(tasks, currentUser.uid),
     );
   }
 }
