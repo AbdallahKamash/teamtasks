@@ -1,5 +1,5 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 
 /// Shared destination metadata for [BottomNavbar] and [NavigationRail].
 class HomeDestination {
@@ -83,7 +83,7 @@ class BottomNavbar extends StatelessWidget {
       onDestinationSelected: (pos) {
         final dest = destinations[pos];
         if (!dest.enabled) return;
-        HapticFeedback.selectionClick();
+        AppHaptics.selection();
         onSelectTab(dest.branchIndex);
       },
       destinations: [

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,10 +6,33 @@ import 'package:teamtasks/components/bottom_navbar.dart';
 import 'package:teamtasks/components/workspace_swapper.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/connection_status_banner.dart';
 import 'package:teamtasks/ui/features/home/view_models/home_shell_view_model.dart';
 
-class MainPage extends ConsumerWidget {
+/// Exposes per-branch [ScrollController]s so re-tapping an active destination
+/// smoothly scrolls the visible branch list back to the top.
+class HomeScrollScope extends InheritedWidget {
+  const HomeScrollScope({
+    super.key,
+    required this.controllers,
+    required super.child,
+  });
+
+  final Map<int, ScrollController> controllers;
+
+  static ScrollController? controllerOf(BuildContext context, int branchIndex) {
+    final scope = context.dependOnInheritedWidgetOfExactType<HomeScrollScope>();
+    return scope?.controllers[branchIndex];
+  }
+
+  @override
+  bool updateShouldNotify(HomeScrollScope oldWidget) =>
+      controllers != oldWidget.controllers;
+}
+
+class MainPage extends ConsumerStatefulWidget {
   const MainPage({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
@@ -18,22 +40,58 @@ class MainPage extends ConsumerWidget {
   static const double _wideBreakpoint = 720;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainPage> createState() => _MainPageState();
+}
+
+class _MainPageState extends ConsumerState<MainPage> {
+  late final Map<int, ScrollController> _branchControllers = {
+    for (var i = 0; i < 4; i++) i: ScrollController(),
+  };
+
+  @override
+  void dispose() {
+    for (final controller in _branchControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _scrollBranchToTop(int index) {
+    final ctrl = _branchControllers[index];
+    if (ctrl == null || !ctrl.hasClients || ctrl.offset <= 0) return;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    if (reduce) {
+      ctrl.jumpTo(0);
+    } else {
+      ctrl.animateTo(
+        0,
+        duration: AppDurations.medium,
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final shell = ref.watch(homeShellProvider);
 
-    final requestedIndex = navigationShell.currentIndex;
+    final requestedIndex = widget.navigationShell.currentIndex;
     final currentIndex =
         (!shell.canEditWorkspace && requestedIndex >= 3) ? 0 : requestedIndex;
     if (currentIndex != requestedIndex) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) navigationShell.goBranch(0);
+        if (context.mounted) widget.navigationShell.goBranch(0);
       });
     }
 
     void selectTab(int index) {
-      navigationShell.goBranch(
+      final isReselect = index == currentIndex;
+      if (isReselect) {
+        _scrollBranchToTop(index);
+      }
+      widget.navigationShell.goBranch(
         index,
-        initialLocation: index == currentIndex,
+        initialLocation: isReselect,
       );
     }
 
@@ -48,6 +106,11 @@ class MainPage extends ConsumerWidget {
     final showFab =
         shell.canAddTasks && (currentIndex == 0 || currentIndex == 1);
 
+    final shellContent = HomeScrollScope(
+      controllers: _branchControllers,
+      child: widget.navigationShell,
+    );
+
     return PopScope(
       canPop: currentIndex == 0,
       onPopInvokedWithResult: (didPop, _) {
@@ -57,7 +120,7 @@ class MainPage extends ConsumerWidget {
       },
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= _wideBreakpoint;
+          final isWide = constraints.maxWidth >= MainPage._wideBreakpoint;
 
           return Scaffold(
             drawerEnableOpenDragGesture: false,
@@ -73,7 +136,10 @@ class MainPage extends ConsumerWidget {
                 builder: (ctx) => IconButton(
                   tooltip: 'القائمة',
                   icon: const Icon(Icons.menu_rounded),
-                  onPressed: () => Scaffold.of(ctx).openDrawer(),
+                  onPressed: () {
+                    AppHaptics.selection();
+                    Scaffold.of(ctx).openDrawer();
+                  },
                 ),
               ),
               title: ConstrainedBox(
@@ -83,7 +149,10 @@ class MainPage extends ConsumerWidget {
               actions: [
                 IconButton(
                   tooltip: 'التنبيهات',
-                  onPressed: () => context.push(AppRoutes.notifications),
+                  onPressed: () {
+                    AppHaptics.selection();
+                    context.push(AppRoutes.notifications);
+                  },
                   icon: Badge.count(
                     count: shell.unreadCount,
                     isLabelVisible: shell.unreadCount > 0,
@@ -108,7 +177,10 @@ class MainPage extends ConsumerWidget {
             floatingActionButton: !isWide && showFab
                 ? FloatingActionButton(
                     tooltip: 'إضافة مهمة',
-                    onPressed: () => context.push(AppRoutes.addTask),
+                    onPressed: () {
+                      AppHaptics.light();
+                      context.push(AppRoutes.addTask);
+                    },
                     child: const Icon(Icons.add_rounded, size: 30),
                   )
                 : null,
@@ -134,8 +206,10 @@ class MainPage extends ConsumerWidget {
                                       child: FloatingActionButton(
                                         elevation: 0,
                                         tooltip: 'إضافة مهمة',
-                                        onPressed: () =>
-                                            context.push(AppRoutes.addTask),
+                                        onPressed: () {
+                                          AppHaptics.light();
+                                          context.push(AppRoutes.addTask);
+                                        },
                                         child: const Icon(Icons.add_rounded),
                                       ),
                                     )
@@ -143,7 +217,7 @@ class MainPage extends ConsumerWidget {
                               onDestinationSelected: (pos) {
                                 final dest = destinations[pos];
                                 if (!dest.enabled) return;
-                                HapticFeedback.selectionClick();
+                                AppHaptics.selection();
                                 selectTab(dest.branchIndex);
                               },
                               destinations: [
@@ -157,10 +231,10 @@ class MainPage extends ConsumerWidget {
                               ],
                             ),
                             const VerticalDivider(width: 1),
-                            Expanded(child: navigationShell),
+                            Expanded(child: shellContent),
                           ],
                         )
-                      : navigationShell,
+                      : shellContent,
                 ),
               ],
             ),

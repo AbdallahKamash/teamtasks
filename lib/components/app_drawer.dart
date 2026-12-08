@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/home/view_models/home_shell_view_model.dart';
 
 class AppDrawer extends ConsumerWidget {
@@ -25,11 +28,13 @@ class AppDrawer extends ConsumerWidget {
     final semantic = context.semanticColors;
 
     void goTab(int index) {
+      AppHaptics.selection();
       Navigator.of(context).pop();
       onSelectTab?.call(index);
     }
 
     void pushRoute(String path) {
+      AppHaptics.selection();
       Navigator.of(context).pop();
       context.push(path);
     }
@@ -60,7 +65,8 @@ class AppDrawer extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            user?.displayName ?? 'مستخدم',
+                            user?.displayName.orPlaceholder('مستخدم') ??
+                                'مستخدم',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context)
@@ -150,7 +156,7 @@ class AppDrawer extends ConsumerWidget {
               ),
             ],
           ),
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const _DrawerLoadingSkeleton(),
           error: (_, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -203,6 +209,60 @@ class _DrawerNavTile extends StatelessWidget {
       ),
       trailing: trailing,
       onTap: enabled ? onTap : null,
+    );
+  }
+}
+
+class _DrawerLoadingSkeleton extends StatelessWidget {
+  const _DrawerLoadingSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              AppSkeletonBox(width: 52, height: 52, isCircle: true),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppSkeletonBox(width: 120, height: 15),
+                    SizedBox(height: 8),
+                    AppSkeletonBox(width: 164, height: 11),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(),
+        Expanded(
+          child: ListView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(AppSpacing.md),
+            itemCount: 5,
+            itemBuilder: (_, _) => const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.md),
+              child: Row(
+                children: [
+                  AppSkeletonBox(width: 22, height: 22, borderRadius: 6),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(child: AppSkeletonBox(height: 14)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

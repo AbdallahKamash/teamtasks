@@ -6,6 +6,7 @@ import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/screens/home/components/task_view.dart';
+import 'package:teamtasks/screens/home/main_page.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/core/widgets/no_workspace_view.dart';
 import 'package:teamtasks/ui/features/home/view_models/tasks_list_view_model.dart';
@@ -44,6 +45,7 @@ class MyTasksScreen extends ConsumerWidget {
       highlightPendingReview: true,
       onRefresh: handleRefresh,
       onRetry: handleRefresh,
+      scrollController: HomeScrollScope.controllerOf(context, 0),
       filter: (tasks) =>
           TasksListViewModel.filterMyTasks(tasks, currentUser.uid),
     );

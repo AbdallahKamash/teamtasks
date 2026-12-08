@@ -6,6 +6,7 @@ import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/screens/home/components/task_view.dart';
+import 'package:teamtasks/screens/home/main_page.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/core/widgets/no_workspace_view.dart';
 
@@ -42,6 +43,7 @@ class AssignedTasksScreen extends ConsumerWidget {
       emptyIcon: Icons.assignment_ind_rounded,
       onRefresh: handleRefresh,
       onRetry: handleRefresh,
+      scrollController: HomeScrollScope.controllerOf(context, 1),
       filter: (tasks) =>
           tasks.where((t) => !t.taskStatus.isCompleted).toList(),
     );
