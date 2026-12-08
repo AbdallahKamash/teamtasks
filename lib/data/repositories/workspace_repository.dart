@@ -211,20 +211,24 @@ class WorkspaceRepository {
     });
   }
 
+  static const Duration _readTimeout = Duration(seconds: 12);
+
   Future<UserModel?> getUserByEmail(String email) async {
     final normalized = email.trim().toLowerCase();
     var querySnapshot = await _firestore
         .collection('users')
         .where('email', isEqualTo: normalized)
         .limit(1)
-        .get();
+        .get()
+        .timeout(_readTimeout);
 
     if (querySnapshot.docs.isEmpty && normalized != email.trim()) {
       querySnapshot = await _firestore
           .collection('users')
           .where('email', isEqualTo: email.trim())
           .limit(1)
-          .get();
+          .get()
+          .timeout(_readTimeout);
     }
 
     if (querySnapshot.docs.isEmpty) return null;
@@ -235,7 +239,7 @@ class WorkspaceRepository {
   Future<void> addPendingAssignment(PendingAssignmentModel assignment) async {
     final docRef = _firestore.collection('pending_assignments').doc();
     final assignmentWithId = assignment.copyWith(id: docRef.id);
-    await docRef.set(assignmentWithId.toJson());
+    await docRef.set(assignmentWithId.toJson()).timeout(_readTimeout);
   }
 
   Future<bool> isUserPending(String workspaceId, String email) async {
@@ -244,7 +248,8 @@ class WorkspaceRepository {
         .where('workspaceId', isEqualTo: workspaceId)
         .where('email', isEqualTo: email.trim().toLowerCase())
         .limit(1)
-        .get();
+        .get()
+        .timeout(_readTimeout);
     return snapshot.docs.isNotEmpty;
   }
 
@@ -257,7 +262,8 @@ class WorkspaceRepository {
         .where('workspaceId', isEqualTo: workspaceId)
         .where('roleId', isEqualTo: roleId)
         .count()
-        .get();
+        .get()
+        .timeout(_readTimeout);
     return snapshot.count ?? 0;
   }
 
@@ -271,7 +277,8 @@ class WorkspaceRepository {
         .collection('members')
         .where('roleId', isEqualTo: roleId)
         .count()
-        .get();
+        .get()
+        .timeout(_readTimeout);
     return snapshot.count ?? 0;
   }
 
@@ -417,7 +424,8 @@ class WorkspaceRepository {
         .collection('workspaces')
         .doc(workspaceId)
         .collection('members')
-        .get();
+        .get()
+        .timeout(_readTimeout);
     return snapshot.docs
         .map(
           (doc) =>

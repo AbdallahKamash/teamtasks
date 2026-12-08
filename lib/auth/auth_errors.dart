@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:firebase_auth/firebase_auth.dart';
 
 enum AuthField { name, email, password, confirmPassword }
@@ -97,6 +100,20 @@ AuthFailure describeAuthError(Object error) {
     }
   }
 
+  if (error is TimeoutException) {
+    return const AuthFailure(
+      'انتهت مهلة الاتصال',
+      'الاتصال غير مستقر حالياً، يرجى التحقق من الشبكة والمحاولة مجدداً.',
+    );
+  }
+
+  if (error is SocketException) {
+    return const AuthFailure(
+      'لا يوجد اتصال',
+      'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
+    );
+  }
+
   if (error is FirebaseException) {
     if (error.code == 'permission-denied') {
       return const AuthFailure(
@@ -104,10 +121,12 @@ AuthFailure describeAuthError(Object error) {
         'ليست لديك صلاحية الوصول إلى قاعدة البيانات.',
       );
     }
-    if (error.code == 'unavailable') {
+    if (error.code == 'unavailable' ||
+        error.code == 'deadline-exceeded' ||
+        error.code == 'aborted') {
       return const AuthFailure(
-        'الخدمة غير متاحة',
-        'تعذّر الاتصال بالخادم. حاول مرة أخرى بعد قليل.',
+        'اتصال الشبكة غير مستقر',
+        'تعذّر الوصول للخادم حالياً. سيتم المزامنة تلقائياً عند تحسن الاتصال.',
       );
     }
   }

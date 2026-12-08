@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_drawer.dart';
 import 'package:teamtasks/components/bottom_navbar.dart';
 import 'package:teamtasks/components/workspace_swapper.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/ui/core/widgets/connection_status_banner.dart';
 import 'package:teamtasks/ui/features/home/view_models/home_shell_view_model.dart';
 
 class MainPage extends ConsumerWidget {
@@ -110,47 +112,58 @@ class MainPage extends ConsumerWidget {
                     child: const Icon(Icons.add_rounded, size: 30),
                   )
                 : null,
-            body: isWide
-                ? Row(
-                    children: [
-                      NavigationRail(
-                        selectedIndex: selectedRailPos,
-                        labelType: NavigationRailLabelType.all,
-                        leading: showFab
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 8,
-                                ),
-                                child: FloatingActionButton(
-                                  elevation: 0,
-                                  tooltip: 'إضافة مهمة',
-                                  onPressed: () =>
-                                      context.push(AppRoutes.addTask),
-                                  child: const Icon(Icons.add_rounded),
-                                ),
-                              )
-                            : null,
-                        onDestinationSelected: (pos) {
-                          final dest = destinations[pos];
-                          if (!dest.enabled) return;
-                          HapticFeedback.selectionClick();
-                          selectTab(dest.branchIndex);
-                        },
-                        destinations: [
-                          for (final dest in destinations)
-                            NavigationRailDestination(
-                              icon: Icon(dest.icon),
-                              selectedIcon: Icon(dest.selectedIcon),
-                              label: Text(dest.label),
-                              disabled: !dest.enabled,
+            body: Column(
+              children: [
+                ConnectionStatusBanner(
+                  onRetry: () {
+                    ref.invalidate(workspacesProvider);
+                  },
+                ),
+                Expanded(
+                  child: isWide
+                      ? Row(
+                          children: [
+                            NavigationRail(
+                              selectedIndex: selectedRailPos,
+                              labelType: NavigationRailLabelType.all,
+                              leading: showFab
+                                  ? Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      child: FloatingActionButton(
+                                        elevation: 0,
+                                        tooltip: 'إضافة مهمة',
+                                        onPressed: () =>
+                                            context.push(AppRoutes.addTask),
+                                        child: const Icon(Icons.add_rounded),
+                                      ),
+                                    )
+                                  : null,
+                              onDestinationSelected: (pos) {
+                                final dest = destinations[pos];
+                                if (!dest.enabled) return;
+                                HapticFeedback.selectionClick();
+                                selectTab(dest.branchIndex);
+                              },
+                              destinations: [
+                                for (final dest in destinations)
+                                  NavigationRailDestination(
+                                    icon: Icon(dest.icon),
+                                    selectedIcon: Icon(dest.selectedIcon),
+                                    label: Text(dest.label),
+                                    disabled: !dest.enabled,
+                                  ),
+                              ],
                             ),
-                        ],
-                      ),
-                      const VerticalDivider(width: 1),
-                      Expanded(child: navigationShell),
-                    ],
-                  )
-                : navigationShell,
+                            const VerticalDivider(width: 1),
+                            Expanded(child: navigationShell),
+                          ],
+                        )
+                      : navigationShell,
+                ),
+              ],
+            ),
           );
         },
       ),

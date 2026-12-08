@@ -7,6 +7,7 @@ import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
+import 'package:teamtasks/data/services/network_status_service.dart';
 
 part 'repository_providers.g.dart';
 
@@ -67,5 +68,14 @@ TaskRepository taskRepository(Ref ref) {
   return TaskRepository(
     ref.watch(fbFirestoreProvider),
     ref.watch(notificationRepositoryProvider),
+    onSnapshotMetadata: ({
+      required bool isFromCache,
+      required bool hasPendingWrites,
+    }) {
+      ref.read(networkStatusProvider.notifier).reportSnapshotMetadata(
+            isFromCache: isFromCache,
+            hasPendingWrites: hasPendingWrites,
+          );
+    },
   );
 }

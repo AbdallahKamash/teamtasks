@@ -6,10 +6,20 @@ import 'package:teamtasks/models/task_model.dart';
 
 /// Handles task CRUD, real-time queries, and review lifecycle transitions.
 class TaskRepository {
-  TaskRepository(this._firestore, this._notifications);
+  TaskRepository(
+    this._firestore,
+    this._notifications, {
+    this.onSnapshotMetadata,
+  });
 
   final FirebaseFirestore _firestore;
   final NotificationRepository _notifications;
+  final void Function({
+    required bool isFromCache,
+    required bool hasPendingWrites,
+  })? onSnapshotMetadata;
+
+  static const Duration _readTimeout = Duration(seconds: 12);
 
   Stream<List<TaskModel>> watchAssignedTasks(
     String workspaceId,
@@ -19,12 +29,16 @@ class TaskRepository {
         .collection('tasks')
         .where('workspaceId', isEqualTo: workspaceId)
         .where('assigneeId', isEqualTo: userId)
-        .snapshots()
-        .map(
-          (snap) => snap.docs
+        .snapshots(includeMetadataChanges: onSnapshotMetadata != null)
+        .map((snap) {
+          onSnapshotMetadata?.call(
+            isFromCache: snap.metadata.isFromCache,
+            hasPendingWrites: snap.metadata.hasPendingWrites,
+          );
+          return snap.docs
               .map((d) => TaskModel.fromJson({...d.data(), 'id': d.id}))
-              .toList(),
-        );
+              .toList();
+        });
   }
 
   Stream<List<TaskModel>> watchCreatedTasks(
@@ -83,7 +97,11 @@ class TaskRepository {
   }
 
   Future<TaskModel?> getTaskById(String taskId) async {
-    final doc = await _firestore.collection('tasks').doc(taskId).get();
+    final doc = await _firestore
+        .collection('tasks')
+        .doc(taskId)
+        .get()
+        .timeout(_readTimeout);
     final data = doc.data();
     if (!doc.exists || data == null) return null;
     return TaskModel.fromJson({...data, 'id': doc.id});
