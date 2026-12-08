@@ -6,6 +6,7 @@ import 'package:teamtasks/data/repositories/auth_repository.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
+import 'package:teamtasks/data/services/local_cache_service.dart';
 
 part 'repository_providers.g.dart';
 
@@ -15,6 +16,17 @@ SharedPreferences sharedPreferences(Ref ref) {
   throw UnimplementedError(
     'sharedPreferencesProvider must be overridden in main()',
   );
+}
+
+@Riverpod(keepAlive: true)
+LocalCacheService localCacheService(Ref ref) {
+  SharedPreferences? prefs;
+  try {
+    prefs = ref.watch(sharedPreferencesProvider);
+  } catch (_) {
+    prefs = null;
+  }
+  return LocalCacheService(prefs);
 }
 
 /// SharedPreferences key constants.

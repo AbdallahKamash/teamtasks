@@ -110,6 +110,10 @@ class AuthTransition {
       FocusManager.instance.primaryFocus?.unfocus();
       await AuthCurtain.cover();
       _clearTransientUi();
+      final uid = _ref.read(authRepositoryProvider).currentUser?.uid;
+      if (uid != null) {
+        unawaited(_ref.read(localCacheServiceProvider).clearForUser(uid));
+      }
       _router.go('/'); // the only navigation; the gate keeps it at '/'
       await _settle((p) => p == '/'); // authenticated routes disposed
       await _ref.read(authRepositoryProvider).signOut();

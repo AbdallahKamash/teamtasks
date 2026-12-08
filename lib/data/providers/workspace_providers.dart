@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/services/local_cache_service.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
@@ -40,6 +41,8 @@ Stream<List<String>> workspaceIds(Ref ref) {
 
 @Riverpod(keepAlive: true)
 Stream<List<WorkspaceModel>> workspaces(Ref ref) {
+  final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+  final cache = ref.watch(localCacheServiceProvider);
   final ids = ref.watch(
     workspaceIdsProvider.select(
       (a) => (key: a.value?.join('|'), error: a.error),
@@ -49,10 +52,17 @@ Stream<List<WorkspaceModel>> workspaces(Ref ref) {
   if (key == null) {
     final error = ids.error;
     if (error != null) return Stream.error(error);
-    return const Stream.empty();
+    final cached = uid == null ? null : cache.readWorkspaces(uid);
+    return cached != null ? Stream.value(cached) : const Stream.empty();
   }
   final list = key.isEmpty ? const <String>[] : key.split('|');
-  return ref.watch(workspaceRepositoryProvider).watchWorkspacesByIds(list);
+  final live = ref.watch(workspaceRepositoryProvider).watchWorkspacesByIds(list);
+  if (uid == null) return live;
+  return LocalCacheService.staleWhileRevalidate<List<WorkspaceModel>>(
+    readCached: () => cache.readWorkspaces(uid),
+    writeCache: (data) => cache.saveWorkspaces(uid, data),
+    live: live,
+  );
 }
 
 @Riverpod(keepAlive: true)

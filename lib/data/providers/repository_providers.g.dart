@@ -60,6 +60,53 @@ final class SharedPreferencesProvider
 
 String _$sharedPreferencesHash() => r'd8a123f8131dddc25218cf0b7e15eff43b58543c';
 
+@ProviderFor(localCacheService)
+final localCacheServiceProvider = LocalCacheServiceProvider._();
+
+final class LocalCacheServiceProvider
+    extends
+        $FunctionalProvider<
+          LocalCacheService,
+          LocalCacheService,
+          LocalCacheService
+        >
+    with $Provider<LocalCacheService> {
+  LocalCacheServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'localCacheServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$localCacheServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<LocalCacheService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  LocalCacheService create(Ref ref) {
+    return localCacheService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LocalCacheService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LocalCacheService>(value),
+    );
+  }
+}
+
+String _$localCacheServiceHash() => r'caee2f4432541edd7d0df5fc86da82aa98740f7d';
+
 @ProviderFor(fbAuth)
 final fbAuthProvider = FbAuthProvider._();
 
