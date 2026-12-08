@@ -6,7 +6,7 @@
     "background_color": "#F5F5F5",
     "theme_color": "#7C3AED",
     "description": "A collaborative team workspace and task management app.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

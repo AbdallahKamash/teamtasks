@@ -90,15 +90,14 @@
 - **Workspace Settings** — workspace configuration panel (permission-gated)
 
 ### 🎨 UI / UX
-- **Arabic-First RTL Layout** — full right-to-left support throughout the app
-- **Custom Typography** — Alexandria font family
-- **Animated Page Transitions** — slide transitions with configurable direction via `GoRouter`
-- **Workspace Swapper Animation** — expand/collapse overlay with smooth size transitions
-- **Bottom Navigation Bar** — 4-tab navigation (My Tasks, Assigned, History, Settings)
-- **Floating Action Button** — context-aware FAB for task creation
-- **App Drawer** — side navigation with user info and workspace actions
-- **Marquee Text** — auto-scrolling text for long workspace names
-- **Material 3 Design** — `useMaterial3: true` with refined splash and highlight behavior
+- **Arabic-First RTL Layout** — native right-to-left typography and card layout without directional overrides
+- **Light & Dark Material 3 Themes** — accessible WCAG AA color contrast tokens with system, light, and dark theme switching
+- **Adaptive Navigation** — `StatefulShellRoute` tabs switching automatically between `NavigationBar` (< 720dp) and `NavigationRail` (>= 720dp)
+- **Custom Typography** — Alexandria variable font family
+- **Smooth Page Transitions & Motion Safety** — platform-aware GoRouter transitions honoring `MediaQuery.disableAnimationsOf`
+- **Workspace Swapper Animation** — keyboard- and back-safe overlay dropdown
+- **Marquee Text** — ambient-direction, text-scaler-aware scrolling text for long workspace names
+- **Deep-Link Safe Routes** — parameterized ID routes (`/tasks/:taskId`, `/workspace/:workspaceId/members`, etc.) backed by stream loaders
 
 ---
 
@@ -113,28 +112,28 @@
 | **Backend** | [Firebase](https://firebase.google.com) (Auth, Cloud Firestore) |
 | **Reactive Streams** | [RxDart](https://pub.dev/packages/rxdart) (`switchMap`, `combineLatest`) |
 | **Local Storage** | [SharedPreferences](https://pub.dev/packages/shared_preferences) |
-| **UI Utilities** | [dropdown_button2](https://pub.dev/packages/dropdown_button2), [flutter_colorpicker](https://pub.dev/packages/flutter_colorpicker), [intl](https://pub.dev/packages/intl) |
+| **UI Utilities** | [flutter_colorpicker](https://pub.dev/packages/flutter_colorpicker), [intl](https://pub.dev/packages/intl) |
 | **Platforms** | Android, iOS, macOS, Web |
 
 ---
 
 ## 🏗️ Architecture
 
-TeamTasks follows a **feature-first** architecture with a clear separation of concerns:
+TeamTasks follows a **clean MVVM** architecture organized across `data/`, `domain/`, and `ui/` layers:
 
 ```
 ┌───────────────────────────────────────────┐
 │                 UI Layer                  │
-│  (Screens, Components, Widgets)           │
+│  (Screens, Core Widgets, Theme Tokens)    │
 ├───────────────────────────────────────────┤
-│            State Management               │
-│  (Riverpod Providers + Notifiers)         │
+│              ViewModel Layer              │
+│  (Riverpod Feature Notifiers & UI State)  │
 ├───────────────────────────────────────────┤
-│            Repository Layer               │
-│  (AuthRepo, WorkspaceRepo)                │
+│               Domain Layer                │
+│  (Enums, HierarchyService, Validation)    │
 ├───────────────────────────────────────────┤
-│              Data Layer                   │
-│  (Freezed Models, JSON Serialization)     │
+│                Data Layer                 │
+│  (Repositories, Riverpod Stream Providers)│
 ├───────────────────────────────────────────┤
 │          Firebase Services                │
 │  (Firebase Auth, Cloud Firestore)         │
@@ -142,11 +141,11 @@ TeamTasks follows a **feature-first** architecture with a clear separation of co
 ```
 
 ### Key Patterns
-- **Repository Pattern** — `AuthRepo` and `WorkspaceRepo` encapsulate all Firebase interactions
-- **Code Generation** — Freezed for immutable data classes + Riverpod Generator for type-safe providers
-- **Reactive Streams** — Real-time Firestore `snapshots()` piped through RxDart operators for complex queries
-- **GoRouter + Auth Redirect** — Centralized redirect logic handles auth state, email verification, and route guarding
-- **Permission-Gated UI** — Widgets observe `currentUserPermissionsProvider` to show/hide features dynamically
+- **MVVM Separation** — screens stay lean and declarative while Riverpod `@riverpod` ViewModels own validation, busy flags, and mutations
+- **Split Repositories & Batching** — `AuthRepository`, `WorkspaceRepository`, `TaskRepository`, and `NotificationRepository` with atomic multi-collection commits
+- **Cycle-Safe Hierarchy** — `HierarchyService` handles arbitrary N-node role graphs with visited-set loop prevention
+- **GoRouter + `StatefulShellRoute`** — persistent multi-tab shell with parameterized deep links and unsaved-changes route guards
+- **Permission-Gated UI** — widgets observe `currentUserPermissionsProvider` to enforce workspace/role/member RBAC dynamically
 
 ---
 
@@ -276,74 +275,31 @@ TeamTasks follows a **feature-first** architecture with a clear separation of co
 
 ```
 lib/
-├── main.dart                          # App entry point, Firebase init, theming
+├── main.dart                          # App entry point, Firebase init, Light/Dark M3 theme
 ├── firebase_options.dart              # Auto-generated Firebase config (gitignored)
-├── nav_prov.dart                      # Bottom navigation index provider
 │
-├── auth/                              # Authentication layer
-│   ├── auth_repo.dart                 # Firebase Auth + Firestore user operations
-│   ├── auth_prov.dart                 # Auth state providers
-│   ├── login_ctrl.dart                # Login controller (Riverpod)
-│   ├── signup_ctrl.dart               # Sign-up controller (Riverpod)
-│   └── shared_pref_provider.dart      # SharedPreferences provider
+├── auth/
+│   └── auth_errors.dart               # Localized Firebase Auth & Firestore error mapping
 │
-├── models/                            # Data models
-│   ├── user_model.dart                # User (Freezed + TimestampConverter)
-│   ├── workspace_model.dart           # Workspace (Freezed)
-│   ├── workspace_member_model.dart    # Workspace member (Freezed)
-│   ├── task_model.dart                # Task with lifecycle statuses
-│   ├── notification_model.dart        # In-app notification
-│   ├── pending_assignment_model.dart  # Workspace invitation (Freezed)
-│   └── permissions_model.dart         # Nested RBAC permissions
+├── data/
+│   ├── repositories/                  # Auth, Workspace, Task, Notification repositories
+│   ├── providers/                     # Riverpod repository & reactive stream providers
+│   └── services/                      # Chunked Firestore batch commit helper
 │
-├── workspace/                         # Workspace business logic
-│   ├── workspace_repo.dart            # All Firestore workspace/task/notification operations
-│   └── workspace_prov.dart            # Workspace, member, permission, and task providers
+├── domain/
+│   ├── models/                        # Typed TaskPriority, TaskStatus, NotificationType enums
+│   └── services/                      # HierarchyService & ValidationService
 │
-├── router/                            # Navigation
-│   ├── router.dart                    # GoRouter config with auth redirect + all routes
-│   └── router_ani.dart                # Custom slide page transitions
+├── models/                            # Freezed & Firestore data models
 │
-├── components/                        # Reusable UI components
-│   ├── app_drawer.dart                # Side navigation drawer
-│   ├── bottom_navbar.dart             # Bottom navigation bar (permission-aware)
-│   ├── my_textfield.dart              # Custom styled text field
-│   ├── workspace_button.dart          # Workspace action button
-│   └── workspace_swapper.dart         # Animated workspace switcher overlay
+├── router/                            # Navigation (`AppRoutes`, `StatefulShellRoute`, loaders)
 │
-└── screens/                           # Application screens
-    ├── auth/
-    │   ├── launch_screen.dart         # Splash / launch screen
-    │   ├── auth_screen.dart           # Login & sign-up form
-    │   ├── verify_email_screen.dart   # Email verification flow
-    │   ├── forgot_password_screen.dart # Password reset
-    │   └── marquee_text.dart          # Auto-scrolling text widget
-    │
-    ├── home/
-    │   ├── main_page.dart             # Main scaffold with PageView + AppBar
-    │   ├── my_tasks_screen.dart       # Current user's worker tasks
-    │   ├── assigned_tasks_screen.dart # Tasks assigned by current user
-    │   ├── task_history_screen.dart   # Completed tasks history
-    │   ├── workspace_settings.dart    # Workspace config panel
-    │   ├── notifications_screen.dart  # All notifications + pending invitations
-    │   ├── notification_detail_screen.dart # Individual notification/invitation detail
-    │   └── components/
-    │       └── task_view.dart         # Shared task list/card view component
-    │
-    ├── tasks/
-    │   ├── add_task_screen.dart       # Create / edit task form
-    │   └── task_detail_screen.dart    # Task detail with lifecycle actions
-    │
-    ├── workspace/
-    │   ├── add_workspace_screen.dart           # Create new workspace
-    │   ├── edit_workspace_screen.dart          # Edit workspace details
-    │   ├── edit_workspace_scheme_screen.dart   # Configure roles & permissions
-    │   ├── workspace_users_screen.dart         # Manage workspace members
-    │   └── delete_confirmation_dialog.dart     # Reusable delete confirmation
-    │
-    └── settings/
-        ├── settings_screen.dart       # App settings & account actions
-        └── edit_profile_screen.dart   # Edit user profile
+├── ui/
+│   ├── core/                          # Design tokens, Light/Dark AppTheme, shared widgets
+│   └── features/                      # Feature MVVM ViewModels & shared feature widgets
+│
+├── components/                        # Shared navigation/shell & form/toast/dialog widgets
+└── screens/                           # Feature Views wired to MVVM ViewModels
 ```
 
 ---
