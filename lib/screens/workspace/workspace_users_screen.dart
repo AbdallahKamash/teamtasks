@@ -5,6 +5,7 @@ import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -54,6 +55,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
     required Map<String, dynamic> rolePermissions,
   }) async {
     FocusManager.instance.primaryFocus?.unfocus();
+    final l10n = context.l10n;
     final currentUid = ref.read(authStateProvider).value?.uid ?? '';
     final isSelf = member.uid == currentUid;
     final isLastAdmin = WorkspaceUsersViewModel.isLastAdminMember(
@@ -64,10 +66,8 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
 
     if (isLastAdmin) {
       Toast.warning(
-        isSelf ? 'لا يمكنك حذف نفسك' : 'لا يمكن حذف هذا العضو',
-        message: isSelf
-            ? 'أنت الأدمن الوحيد في مساحة العمل.'
-            : 'يجب أن يبقى أدمن واحد على الأقل في مساحة العمل.',
+        isSelf ? l10n.cannotRemoveSelfTitle : l10n.cannotRemoveMemberTitle,
+        message: isSelf ? l10n.onlyAdminSelfMessage : l10n.keepOneAdminMessage,
       );
       return;
     }
@@ -76,17 +76,17 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
     final confirm = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('حذف عضو'),
-        content: Text('هل أنت متأكد من حذف ${member.displayName} من مساحة العمل؟'),
+        title: Text(l10n.removeMemberTitle),
+        content: Text(l10n.removeMemberConfirm(member.displayName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.cancelLabel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(foregroundColor: danger),
-            child: const Text('حذف'),
+            child: Text(l10n.deleteLabel),
           ),
         ],
       ),
@@ -147,6 +147,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
     final vm = ref.read(
       workspaceUsersViewModelProvider(widget.workspaceId).notifier,
     );
+    final l10n = context.l10n;
     final semantic = context.semanticColors;
 
     return workspacesAsync.when(
@@ -158,9 +159,9 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
           return Scaffold(
             appBar: AppBar(
               leading: const AppBackButton(),
-              title: const Text('أعضاء مساحة العمل'),
+              title: Text(l10n.workspaceUsersTitle),
             ),
-            body: const Center(child: Text('لم يتم العثور على مساحة العمل')),
+            body: Center(child: Text(l10n.workspaceNotFound)),
           );
         }
 
@@ -173,7 +174,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
         return Scaffold(
           appBar: AppBar(
             leading: const AppBackButton(),
-            title: const Text('أعضاء مساحة العمل'),
+            title: Text(l10n.workspaceUsersTitle),
           ),
           body: SafeArea(
             child: Center(
@@ -221,7 +222,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'قائمة الأعضاء',
+                                  l10n.workspaceUsersListTitle,
                                   style:
                                       Theme.of(context).textTheme.titleMedium,
                                 ),
@@ -233,8 +234,8 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                                   ),
                                   label: Text(
                                     uiState.filterRoleId == null
-                                        ? 'تصفية'
-                                        : 'تصفية (مفعّل)',
+                                        ? l10n.filterLabel
+                                        : l10n.filterActiveLabel,
                                   ),
                                 ),
                               ],
@@ -244,11 +245,11 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                               controller: _searchController,
                               onChanged: vm.setSearchQuery,
                               decoration: InputDecoration(
-                                hintText: 'ابحث بالاسم أو البريد الإلكتروني...',
+                                hintText: l10n.workspaceUsersSearchHint,
                                 prefixIcon: const Icon(Icons.search_rounded),
                                 suffixIcon: uiState.searchQuery.isNotEmpty
                                     ? IconButton(
-                                        tooltip: 'مسح البحث',
+                                        tooltip: l10n.searchClearTooltip,
                                         onPressed: () {
                                           _searchController.clear();
                                           vm.setSearchQuery('');
@@ -265,7 +266,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                                 runSpacing: AppSpacing.xs,
                                 children: [
                                   FilterChip(
-                                    label: const Text('الكل'),
+                                    label: Text(l10n.allLabel),
                                     selected: uiState.filterRoleId == null,
                                     onSelected: (_) => vm.setFilterRole(null),
                                   ),
@@ -282,7 +283,9 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                                     ),
                                   ),
                                   FilterChip(
-                                    label: const Text('بدون مسمى'),
+                                    label: Text(
+                                      l10n.workspaceUsersUnassignedFilter,
+                                    ),
                                     selected: uiState.filterRoleId ==
                                         unassignedRoleFilter,
                                     onSelected: (_) => vm.setFilterRole(
@@ -312,7 +315,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                             hasScrollBody: false,
                             child: Center(
                               child: Text(
-                                'لم يتم العثور على أعضاء',
+                                l10n.workspaceUsersNoneFound,
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodyMedium
@@ -332,7 +335,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                               final member = filtered[index];
                               final roleName =
                                   roles[member.roleId].orPlaceholder(
-                                'بدون مسمى',
+                                l10n.workspaceUsersUnassignedFilter,
                               );
                               final isAdmin = WorkspaceUsersViewModel
                                   .roleHasAllAdminPermissions(
@@ -373,14 +376,14 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'تعذّر تحميل الأعضاء',
+                                l10n.workspaceUsersLoadError,
                                 style: TextStyle(color: semantic.danger),
                               ),
                               const SizedBox(height: AppSpacing.xs),
                               OutlinedButton.icon(
                                 onPressed: _refresh,
                                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                                label: const Text('إعادة المحاولة'),
+                                label: Text(l10n.retryLabel),
                               ),
                             ],
                           ),
@@ -405,25 +408,25 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
       loading: () => Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: const Text('أعضاء مساحة العمل'),
+          title: Text(l10n.workspaceUsersTitle),
         ),
         body: const MembersListSkeleton(),
       ),
       error: (_, _) => Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: const Text('أعضاء مساحة العمل'),
+          title: Text(l10n.workspaceUsersTitle),
         ),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('تعذّر تحميل بيانات مساحة العمل'),
+              Text(l10n.workspaceDataLoadError),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
                 onPressed: _refresh,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('إعادة المحاولة'),
+                label: Text(l10n.retryLabel),
               ),
             ],
           ),
@@ -454,6 +457,7 @@ class _InviteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final semantic = context.semanticColors;
@@ -472,13 +476,13 @@ class _InviteCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'لا يوجد أدوار في مساحة العمل هذه',
+                l10n.workspaceNoRolesTitle,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'يجب إعداد هيكل الأدوار (مثل: مدير، موظف) قبل دعوة الآخرين.',
+                l10n.workspaceNoRolesSubtitle,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: semantic.textMuted,
@@ -488,7 +492,7 @@ class _InviteCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 Consumer(
                   builder: (context, ref, _) => AppPrimaryButton(
-                    label: 'إعداد الأدوار والهيكل',
+                    label: l10n.workspaceSetupRolesButton,
                     onPressed: () => ref.read(routerProvider).push(
                           AppRoutes.editWorkspaceScheme(workspace.id),
                           extra: workspace,
@@ -528,7 +532,7 @@ class _InviteCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    'دعوة عضو جديد',
+                    l10n.inviteMemberTitle,
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
@@ -538,11 +542,13 @@ class _InviteCard extends StatelessWidget {
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
+              textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
               textInputAction: TextInputAction.done,
               enabled: !uiState.isInviting,
-              decoration: const InputDecoration(
-                labelText: 'البريد الإلكتروني',
-                prefixIcon: Icon(Icons.email_outlined),
+              decoration: InputDecoration(
+                labelText: l10n.authFieldEmail,
+                prefixIcon: const Icon(Icons.email_outlined),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -558,14 +564,14 @@ class _InviteCard extends StatelessWidget {
                   )
                   .toList(),
               onChanged: uiState.isInviting ? null : vm.setInviteRole,
-              decoration: const InputDecoration(
-                labelText: 'تعيين الدور',
-                prefixIcon: Icon(Icons.work_outline_rounded),
+              decoration: InputDecoration(
+                labelText: l10n.inviteRoleLabel,
+                prefixIcon: const Icon(Icons.work_outline_rounded),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             AppPrimaryButton(
-              label: 'إرسال الدعوة',
+              label: l10n.inviteSendButton,
               isLoading: uiState.isInviting,
               onPressed: () async {
                 final ok = await vm.inviteUser(
@@ -606,6 +612,7 @@ class _MemberCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semanticColors;
 
@@ -661,7 +668,7 @@ class _MemberCard extends StatelessWidget {
                 if (isAdmin)
                   _BadgePill(
                     icon: Icons.admin_panel_settings_rounded,
-                    label: 'أدمن',
+                    label: l10n.schemeAdminBadge,
                     color: semantic.warning,
                   ),
               ],
@@ -683,7 +690,7 @@ class _MemberCard extends StatelessWidget {
                                 ),
                               )
                             : const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('تعديل الدور'),
+                        label: Text(l10n.editRoleLabel),
                       ),
                     ),
                   if (canEditRole && canRemove)
@@ -697,7 +704,7 @@ class _MemberCard extends StatelessWidget {
                         backgroundColor:
                             semantic.danger.withValues(alpha: 0.12),
                       ),
-                      tooltip: 'حذف العضو',
+                      tooltip: l10n.removeMemberTooltip,
                     ),
                 ],
               ),
@@ -757,8 +764,9 @@ class _RoleSelectionDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('تغيير الدور'),
+      title: Text(l10n.changeRoleDialogTitle),
       content: SizedBox(
         width: 360,
         child: RadioGroup<String?>(
@@ -770,7 +778,7 @@ class _RoleSelectionDialog extends StatelessWidget {
             itemBuilder: (dialogContext, index) {
               if (index == 0) {
                 return ListTile(
-                  title: const Text('بدون مسمى'),
+                  title: Text(l10n.workspaceUsersUnassignedFilter),
                   leading: const Radio<String?>(value: null),
                   onTap: () => Navigator.of(dialogContext).pop(null),
                 );
@@ -788,7 +796,7 @@ class _RoleSelectionDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(currentRoleId),
-          child: const Text('إلغاء'),
+          child: Text(l10n.cancelLabel),
         ),
       ],
     );

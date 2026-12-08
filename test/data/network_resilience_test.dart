@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/widgets/connection_status_banner.dart';
 
@@ -71,25 +73,25 @@ void main() {
             connectivityProbeProvider.overrideWithValue(() async => false),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(
-                body: Consumer(
-                  builder: (context, ref, _) {
-                    return Column(
-                      children: [
-                        ConnectionStatusBanner(onRetry: () => retried = true),
-                        ElevatedButton(
-                          onPressed: () => ref
-                              .read(networkStatusProvider.notifier)
-                              .reportNetworkFailure(),
-                          child: const Text('simulate'),
-                        ),
-                      ],
-                    );
-                  },
-                ),
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) {
+                  return Column(
+                    children: [
+                      ConnectionStatusBanner(onRetry: () => retried = true),
+                      ElevatedButton(
+                        onPressed: () => ref
+                            .read(networkStatusProvider.notifier)
+                            .reportNetworkFailure(),
+                        child: const Text('simulate'),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),

@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -81,11 +83,11 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: AddTaskScreen(task: staleTask),
-            ),
+            home: AddTaskScreen(task: staleTask),
           ),
         ),
       );

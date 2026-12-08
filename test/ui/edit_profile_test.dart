@@ -6,11 +6,14 @@ import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/screens/settings/edit_profile_screen.dart';
 import 'package:teamtasks/screens/settings/settings_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/features/settings/view_models/edit_profile_view_model.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/settings/view_models/theme_mode_provider.dart';
 
 void main() {
@@ -74,15 +77,15 @@ void main() {
             currentUserDataProvider.overrideWith((_) => Stream.value(user)),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Consumer(
-                builder: (context, ref, _) {
-                  capturedRef = ref;
-                  return const SettingsScreen();
-                },
-              ),
+            home: Consumer(
+              builder: (context, ref, _) {
+                capturedRef = ref;
+                return const SettingsScreen();
+              },
             ),
           ),
         ),
@@ -95,6 +98,7 @@ void main() {
       expect(find.text('الإصدار 1.0.0 (1)'), findsOneWidget);
       expect(find.text('مسح الذاكرة المؤقتة'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('داكن'));
       await tester.tap(find.text('داكن'));
       await tester.pumpAndSettle();
 
@@ -111,11 +115,11 @@ void main() {
             currentUserDataProvider.overrideWith((_) => Stream.value(user)),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: const Directionality(
-              textDirection: TextDirection.rtl,
-              child: EditProfileScreen(),
-            ),
+            home: const EditProfileScreen(),
           ),
         ),
       );
@@ -159,11 +163,11 @@ void main() {
             currentUserDataProvider.overrideWith((_) => Stream.value(user)),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            builder: (context, child) => Directionality(
-              textDirection: TextDirection.rtl,
-              child: AppToastHost(child: child!),
-            ),
+            builder: (context, child) => AppToastHost(child: child!),
             home: const SettingsScreen(),
           ),
         ),
@@ -181,6 +185,49 @@ void main() {
       expect(cache.readUser('u1'), isNull);
       Toast.dismissAll();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('SettingsScreen switches language dynamically from Arabic to English LTR', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        SharedPrefKeys.localeMode: 'ar',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            currentUserDataProvider.overrideWith((_) => Stream.value(user)),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) {
+              final locale = ref.watch(effectiveLocaleProvider);
+              return MaterialApp(
+                locale: locale,
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: kAppLocalizationDelegates,
+                theme: AppTheme.light,
+                home: const SettingsScreen(),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('الإعدادات'), findsOneWidget);
+      expect(find.text('لغة التطبيق'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('English'));
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Language'), findsOneWidget);
+      expect(prefs.getString(SharedPrefKeys.localeMode), 'en');
+      expect(tester.takeException(), isNull);
     });
   });
 }

@@ -7,6 +7,8 @@ import 'package:teamtasks/components/workspace_swapper.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
@@ -54,12 +56,11 @@ Widget _hostApp({
         ),
     ],
     child: MaterialApp.router(
+      locale: const Locale('ar'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: kAppLocalizationDelegates,
       theme: AppTheme.light,
       routerConfig: router,
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child!,
-      ),
     ),
   );
 }

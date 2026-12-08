@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/screens/home/components/task_view.dart';
 import 'package:teamtasks/screens/home/main_page.dart';
@@ -34,12 +35,13 @@ class TaskHistoryScreen extends ConsumerWidget {
       () => ref.invalidate(taskHistoryProvider(selectedWorkspace.id)),
     );
 
+    final l10n = context.l10n;
     return TaskView(
       listKey: 'history_${selectedWorkspace.id}',
       tasks: ref.watch(taskHistoryProvider(selectedWorkspace.id)),
-      title: 'سجل المهام',
+      title: l10n.navHistoryFull,
       workspaceName: selectedWorkspace.name,
-      emptyMessage: 'سجل المهام فارغ',
+      emptyMessage: l10n.taskHistoryEmpty,
       emptyIcon: Icons.history_rounded,
       onRefresh: handleRefresh,
       onRetry: handleRefresh,

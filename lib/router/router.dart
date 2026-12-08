@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/components/fade_through_indexed_stack.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -73,7 +74,7 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
     errorPageBuilder: (context, state) => pushPage(
       context,
       state,
-      const RouteMissingScreen(message: 'الصفحة المطلوبة غير موجودة.'),
+      RouteMissingScreen(message: context.l10n.routeMissingDefault),
     ),
     // Synchronous on purpose: refresh()/go() then update the location in the
     // same call, which AuthTransition relies on.
@@ -291,7 +292,7 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
             return pushPage(
               context,
               state,
-              const RouteMissingScreen(message: 'معرّف مساحة العمل غير صالح.'),
+              RouteMissingScreen(message: context.l10n.routeMissingWorkspaceId),
             );
           }
           return pushPage(
@@ -334,8 +335,8 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
             state,
             workspace != null
                 ? EditWorkspaceScreen(workspace: workspace)
-                : const RouteMissingScreen(
-                    message: 'تعذّر فتح إعدادات مساحة العمل.',
+                : RouteMissingScreen(
+                    message: context.l10n.routeErrorWorkspaceSettings,
                   ),
           );
         },
@@ -352,8 +353,8 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
             state,
             workspace != null
                 ? EditWorkspaceSchemeScreen(workspace: workspace)
-                : const RouteMissingScreen(
-                    message: 'تعذّر فتح الهيكل التنظيمي.',
+                : RouteMissingScreen(
+                    message: context.l10n.routeErrorWorkspaceScheme,
                   ),
           );
         },
@@ -370,8 +371,8 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
             state,
             workspaceId != null && workspaceId.isNotEmpty
                 ? WorkspaceUsersScreen(workspaceId: workspaceId)
-                : const RouteMissingScreen(
-                    message: 'تعذّر تحميل قائمة الأعضاء.',
+                : RouteMissingScreen(
+                    message: context.l10n.routeErrorWorkspaceUsers,
                   ),
           );
         },
@@ -388,8 +389,8 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
             state,
             assignment != null
                 ? NotificationDetailScreen(assignment: assignment)
-                : const RouteMissingScreen(
-                    message: 'عذراً، هذه الدعوة لم تعد صالحة.',
+                : RouteMissingScreen(
+                    message: context.l10n.invitationInvalidError,
                   ),
           );
         },
@@ -405,8 +406,8 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
             state,
             task != null
                 ? TaskDetailScreen(task: task)
-                : const RouteMissingScreen(
-                    message: 'عذراً، هذه المهمة لم تعد موجودة.',
+                : RouteMissingScreen(
+                    message: context.l10n.routeMissingTask,
                   ),
           );
         },

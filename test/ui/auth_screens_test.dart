@@ -1,24 +1,44 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/components/app_toast.dart';
+import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/screens/auth/auth_screen.dart';
 import 'package:teamtasks/screens/auth/forgot_password_screen.dart';
 import 'package:teamtasks/screens/auth/launch_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/widgets/language_toggle_button.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
-Widget _wrapAuth(Widget child, {Size size = const Size(375, 800)}) {
+Widget _wrapAuth(
+  Widget child, {
+  Size size = const Size(375, 800),
+  Locale locale = const Locale('ar'),
+  SharedPreferences? prefs,
+}) {
   return ProviderScope(
-    child: MediaQuery(
-      data: MediaQueryData(size: size, disableAnimations: true),
-      child: MaterialApp(
-        theme: AppTheme.light,
-        builder: (context, inner) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: AppToastHost(child: inner!),
-        ),
-        home: child,
-      ),
+    overrides: [
+      if (prefs != null) sharedPreferencesProvider.overrideWithValue(prefs),
+    ],
+    child: Consumer(
+      builder: (context, ref, _) {
+        final effectiveLocale =
+            prefs != null ? ref.watch(effectiveLocaleProvider) : locale;
+        return MediaQuery(
+          data: MediaQueryData(size: size, disableAnimations: true),
+          child: MaterialApp(
+            locale: effectiveLocale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
+            theme: AppTheme.light,
+            builder: (context, inner) => AppToastHost(child: inner!),
+            home: child,
+          ),
+        );
+      },
     ),
   );
 }
@@ -40,24 +60,32 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AuthScreen fixes Arabic copy, toggles mode, and validates empty fields', (
+    testWidgets('AuthScreen fixes Arabic copy, top-aligns form, toggles mode, and validates empty fields', (
       tester,
     ) async {
+      SharedPreferences.setMockInitialValues({
+        SharedPrefKeys.localeMode: 'ar',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
       tester.view.physicalSize = const Size(375, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(_wrapAuth(const AuthScreen()));
+      await tester.pumpWidget(_wrapAuth(const AuthScreen(), prefs: prefs));
 
       final authScroll = tester.widget<SingleChildScrollView>(
         find.byType(SingleChildScrollView),
       );
+      expect(authScroll.reverse, isFalse);
       expect(
         authScroll.keyboardDismissBehavior,
         ScrollViewKeyboardDismissBehavior.onDrag,
       );
 
       expect(find.text('مرحبًا بعودتك'), findsOneWidget);
+      // Verify the form flows from the top rather than being pinned to the bottom.
+      expect(tester.getTopLeft(find.text('مرحبًا بعودتك')).dy, lessThan(260));
       expect(find.text('ليس لديك حساب؟'), findsOneWidget);
       expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
       expect(find.textContaining('لديك ليس'), findsNothing);
@@ -78,6 +106,45 @@ void main() {
 
       Toast.dismissAll();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('AuthScreen switches dynamically between Arabic RTL and English LTR and fits 900px card', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        SharedPrefKeys.localeMode: 'ar',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      tester.view.physicalSize = const Size(900, 760);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        _wrapAuth(
+          const AuthScreen(),
+          size: const Size(900, 760),
+          prefs: prefs,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('مرحبًا بعودتك'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('مرحبًا بعودتك'))),
+        TextDirection.rtl,
+      );
+
+      // Tap quick language toggle pill to switch live to English LTR
+      await tester.tap(find.byType(LanguageToggleButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('Welcome back'))),
+        TextDirection.ltr,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('ForgotPasswordScreen fits landscape without overflow', (

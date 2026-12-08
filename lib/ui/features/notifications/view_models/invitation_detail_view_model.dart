@@ -5,6 +5,7 @@ import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'invitation_detail_view_model.g.dart';
 
@@ -19,6 +20,7 @@ class InvitationDetailViewModel extends _$InvitationDetailViewModel {
     if (user == null) return false;
     final userData = ref.read(currentUserDataProvider).value;
 
+    final l10n = ref.read(appLocalizationsProvider);
     state = true;
     try {
       await ref.read(workspaceRepositoryProvider).acceptAssignment(
@@ -28,11 +30,14 @@ class InvitationDetailViewModel extends _$InvitationDetailViewModel {
             user.email,
             pfp: userData?.pfp ?? user.photoURL,
           );
-      Toast.success('تم قبول الدعوة بنجاح');
+      Toast.success(l10n.invitationAcceptedToast);
       return true;
     } catch (e) {
       debugPrint('invitation accept error: $e');
-      Toast.error('تعذّر قبول الدعوة', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.invitationAcceptErrorToast,
+        message: describeAuthError(e, l10n).message,
+      );
       return false;
     } finally {
       if (ref.mounted) state = false;
@@ -41,14 +46,18 @@ class InvitationDetailViewModel extends _$InvitationDetailViewModel {
 
   Future<bool> reject(String assignmentId) async {
     if (state) return false;
+    final l10n = ref.read(appLocalizationsProvider);
     state = true;
     try {
       await ref.read(workspaceRepositoryProvider).rejectAssignment(assignmentId);
-      Toast.info('تم رفض الدعوة');
+      Toast.info(l10n.invitationRejectedToast);
       return true;
     } catch (e) {
       debugPrint('invitation reject error: $e');
-      Toast.error('تعذّر رفض الدعوة', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.invitationRejectErrorToast,
+        message: describeAuthError(e, l10n).message,
+      );
       return false;
     } finally {
       if (ref.mounted) state = false;

@@ -7,6 +7,8 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
@@ -43,13 +45,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     return DateTime.tryParse(raw);
   }
 
-  String _memberName(List<WorkspaceMemberModel> members, String? uid) {
-    if (uid == null || uid.isEmpty) return 'غير محدد';
+  String _memberName(
+    AppLocalizations l10n,
+    List<WorkspaceMemberModel> members,
+    String? uid,
+  ) {
+    if (uid == null || uid.isEmpty) return l10n.taskDetailUnassigned;
     final match = members.where((m) => m.uid == uid).firstOrNull;
     if (match != null) {
-      return match.displayName.orPlaceholder('عضو غير متاح');
+      return match.displayName.orPlaceholder(l10n.taskDetailMemberUnavailable);
     }
-    return 'عضو غير متاح';
+    return l10n.taskDetailMemberUnavailable;
   }
 
   @override
@@ -64,6 +70,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     final uiState = ref.watch(taskDetailViewModelProvider(task.id));
     final vm = ref.read(taskDetailViewModelProvider(task.id).notifier);
 
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final semantic = context.semanticColors;
@@ -87,7 +94,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(
-          task.title.orPlaceholder('تفاصيل المهمة'),
+          task.title.orPlaceholder(l10n.taskDetailTitleFallback),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -131,7 +138,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'سبب الرفض',
+                                  l10n.taskDetailRejectionReasonTitle,
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     color: semantic.danger,
                                     fontWeight: FontWeight.w700,
@@ -163,18 +170,18 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               _TagPill(
-                                label: task.priority.label,
+                                label: task.priority.localizedLabel(l10n),
                                 color: priorityColor,
                               ),
                               _TagPill(
-                                label: task.taskStatus.label,
+                                label: task.taskStatus.localizedLabel(l10n),
                                 color: statusColor,
                               ),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
                           Text(
-                            'التفاصيل',
+                            l10n.taskDetailSectionDetails,
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: semantic.textMuted,
                             ),
@@ -182,7 +189,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                           const SizedBox(height: AppSpacing.xs),
                           SelectableText(
                             task.description.trim().isEmpty
-                                ? 'لا يوجد وصف إضافي لهذه المهمة.'
+                                ? l10n.taskDetailNoDescription
                                 : task.description,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               height: 1.6,
@@ -198,17 +205,21 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                             children: [
                               _MetaItem(
                                 icon: Icons.person_outline_rounded,
-                                label: 'المنشئ',
-                                value: _memberName(members, task.creatorId),
+                                label: l10n.taskDetailCreator,
+                                value: _memberName(l10n, members, task.creatorId),
                               ),
                               _MetaItem(
                                 icon: Icons.assignment_ind_outlined,
-                                label: 'المسند إليه حالياً',
-                                value: _memberName(members, task.assigneeId),
+                                label: l10n.taskDetailCurrentAssignee,
+                                value: _memberName(
+                                  l10n,
+                                  members,
+                                  task.assigneeId,
+                                ),
                               ),
                               _MetaItem(
                                 icon: Icons.calendar_today_rounded,
-                                label: 'تاريخ الإنشاء',
+                                label: l10n.taskDetailCreatedAt,
                                 value: DisplayFormatters.formatDateTime(
                                   task.createdAt,
                                 ),
@@ -216,7 +227,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               if (submittedAt != null)
                                 _MetaItem(
                                   icon: Icons.upload_file_rounded,
-                                  label: 'آخر تسليم',
+                                  label: l10n.taskDetailLastSubmitted,
                                   value: DisplayFormatters.formatDateTime(
                                     submittedAt,
                                   ),
@@ -224,7 +235,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               if (rejectedAt != null)
                                 _MetaItem(
                                   icon: Icons.cancel_outlined,
-                                  label: 'تاريخ الرفض',
+                                  label: l10n.taskDetailRejectedAt,
                                   value: DisplayFormatters.formatDateTime(
                                     rejectedAt,
                                   ),
@@ -232,7 +243,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               if (completedAt != null)
                                 _MetaItem(
                                   icon: Icons.task_alt_rounded,
-                                  label: 'تاريخ الاكتمال',
+                                  label: l10n.taskDetailCompletedAt,
                                   value: DisplayFormatters.formatDateTime(
                                     completedAt,
                                   ),
@@ -247,8 +258,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     const SizedBox(height: AppSpacing.md),
                     AppPrimaryButton(
                       label: task.taskStatus == TaskStatus.rejected
-                          ? 'إعادة إرسال للمراجعة'
-                          : 'وضع علامة كمنتهية (أرسل للمراجعة)',
+                          ? l10n.taskDetailResubmitReview
+                          : l10n.taskDetailMarkCompleteReview,
                       icon: Icons.send_rounded,
                       isLoading: uiState.isBusy,
                       onPressed: () async {
@@ -272,7 +283,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              'قرار المراجع',
+                              l10n.taskDetailReviewerDecision,
                               style: theme.textTheme.titleSmall,
                             ),
                             const SizedBox(height: AppSpacing.sm),
@@ -280,8 +291,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               controller: _reasonCtrl,
                               maxLines: 4,
                               enabled: !uiState.isBusy,
-                              decoration: const InputDecoration(
-                                labelText: 'ملاحظات (عند الرفض)',
+                              decoration: InputDecoration(
+                                labelText: l10n.taskDetailNotesLabel,
                                 alignLabelWithHint: true,
                               ),
                             ),
@@ -307,10 +318,10 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                                     foregroundColor: Colors.white,
                                   ),
                                   icon: const Icon(Icons.check_rounded, size: 20),
-                                  label: const Text('موافقة'),
+                                  label: Text(l10n.taskDetailApproveButton),
                                 );
                                 final rejectBtn = AppDangerButton(
-                                  label: 'رفض',
+                                  label: l10n.taskDetailRejectButton,
                                   icon: Icons.close_rounded,
                                   isLoading: uiState.isBusy,
                                   onPressed: () async {
@@ -371,8 +382,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                             color: semantic.warning,
                           ),
                           const SizedBox(width: AppSpacing.sm),
-                          const Expanded(
-                            child: Text('هذه المهمة بانتظار قرار المراجع.'),
+                          Expanded(
+                            child: Text(l10n.taskDetailAwaitingReviewerNote),
                           ),
                         ],
                       ),
@@ -388,6 +399,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   }
 
   Widget _buildActions(TaskModel task, bool isBusy) {
+    final l10n = context.l10n;
     final permsAsync = ref.watch(currentUserPermissionsProvider);
     final semantic = context.semanticColors;
 
@@ -398,7 +410,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           children: [
             if (perms.tasks.edit)
               IconButton(
-                tooltip: 'تعديل المهمة',
+                tooltip: l10n.taskDetailEditTooltip,
                 icon: Icon(Icons.edit_rounded, color: semantic.info),
                 onPressed: isBusy
                     ? null
@@ -408,13 +420,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
               ),
             if (task.taskStatus.isCompleted && perms.tasks.add)
               IconButton(
-                tooltip: 'إعادة إسناد المهمة',
+                tooltip: l10n.taskDetailReassignTooltip,
                 icon: Icon(Icons.redo_rounded, color: semantic.success),
                 onPressed: isBusy ? null : () => _showReassignDialog(task),
               ),
             if (perms.tasks.delete)
               IconButton(
-                tooltip: 'حذف المهمة',
+                tooltip: l10n.taskDetailDeleteTooltip,
                 icon: Icon(Icons.delete_rounded, color: semantic.danger),
                 onPressed: isBusy ? null : () => _confirmDelete(task),
               ),
@@ -428,18 +440,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
   void _confirmDelete(TaskModel task) {
     FocusManager.instance.primaryFocus?.unfocus();
+    final l10n = context.l10n;
     final danger = context.semanticColors.danger;
     showAppDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('حذف المهمة'),
-        content: const Text(
-          'هل أنت متأكد من حذف هذه المهمة؟ لا يمكن التراجع عن هذا الإجراء.',
-        ),
+        title: Text(l10n.taskDetailDeleteTitle),
+        content: Text(l10n.taskDetailDeleteMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('إلغاء'),
+            child: Text(l10n.cancelLabel),
           ),
           TextButton(
             onPressed: () async {
@@ -455,7 +466,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
               }
             },
             style: TextButton.styleFrom(foregroundColor: danger),
-            child: const Text('حذف'),
+            child: Text(l10n.deleteLabel),
           ),
         ],
       ),
@@ -464,6 +475,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
   Future<void> _showReassignDialog(TaskModel task) async {
     FocusManager.instance.primaryFocus?.unfocus();
+    final l10n = context.l10n;
     final workspace = ref.read(selectedWorkspaceProvider);
     if (workspace == null) return;
 
@@ -474,8 +486,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
       if (eligibleMembers.isEmpty) {
         Toast.warning(
-          'لا يوجد أعضاء متاحون',
-          message: 'لا توجد أشخاص يمكنك إسناد المهام إليهم.',
+          l10n.taskDetailNoMembersTitle,
+          message: l10n.taskDetailNoMembersMessage,
         );
         return;
       }
@@ -493,7 +505,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           var isSubmitting = false;
           return StatefulBuilder(
             builder: (dialogContext, setDialogState) => AlertDialog(
-              title: const Text('إعادة إسناد المهمة'),
+              title: Text(l10n.taskDetailReassignTitle),
               content: SizedBox(
                 width: 400,
                 child: SingleChildScrollView(
@@ -507,13 +519,11 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'اختر الشخص الذي تريد إعادة إسناد المهمة إليه:',
-                        ),
+                        Text(l10n.taskDetailReassignPrompt),
                         const SizedBox(height: AppSpacing.md),
                         ...eligibleMembers.map((member) {
                           final roleName =
-                              workspace.roles?[member.roleId] ?? 'بدون مسمى';
+                              workspace.roles?[member.roleId] ?? l10n.noRole;
                           final isSelected = selectedUid == member.uid;
                           final scheme = Theme.of(dialogContext).colorScheme;
 
@@ -560,7 +570,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   onPressed: isSubmitting
                       ? null
                       : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('إلغاء'),
+                  child: Text(l10n.cancelLabel),
                 ),
                 FilledButton(
                   onPressed: isSubmitting
@@ -586,7 +596,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('إسناد'),
+                      : Text(l10n.taskDetailAssignAction),
                 ),
               ],
             ),
@@ -596,7 +606,10 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       debugPrint('reassign dialog load error: $e');
-      Toast.error('تعذّر تحميل الأعضاء', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.taskDetailMembersLoadError,
+        message: describeAuthError(e, l10n).message,
+      );
     }
   }
 }

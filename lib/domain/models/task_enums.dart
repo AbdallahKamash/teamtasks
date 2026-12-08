@@ -1,3 +1,5 @@
+import 'package:teamtasks/l10n/app_localizations.dart';
+
 /// Typed priority levels for tasks stored in Firestore.
 enum TaskPriority {
   normal('normal', 'عادية'),
@@ -9,6 +11,13 @@ enum TaskPriority {
 
   final String value;
   final String label;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    TaskPriority.normal => l10n.priorityNormal,
+    TaskPriority.suggestion => l10n.prioritySuggestion,
+    TaskPriority.urgent => l10n.priorityUrgent,
+    TaskPriority.veryUrgent => l10n.priorityVeryUrgent,
+  };
 
   static TaskPriority fromValue(String? raw) {
     for (final priority in values) {
@@ -30,6 +39,14 @@ enum TaskStatus {
 
   final String value;
   final String label;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    TaskStatus.assigned => l10n.statusAssigned,
+    TaskStatus.submittedForReview => l10n.statusSubmittedForReview,
+    TaskStatus.underReview => l10n.statusUnderReview,
+    TaskStatus.completed => l10n.statusCompleted,
+    TaskStatus.rejected => l10n.statusRejected,
+  };
 
   bool get isCompleted => this == completed;
   bool get isPendingReview =>

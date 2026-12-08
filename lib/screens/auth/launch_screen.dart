@@ -1,14 +1,18 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/language_toggle_button.dart';
 
 class LaunchScreen extends StatelessWidget {
   const LaunchScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final semantic = context.semanticColors;
@@ -26,23 +30,37 @@ class LaunchScreen extends StatelessWidget {
                     double.infinity,
                   ),
                 ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 460),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const SizedBox(height: AppSpacing.xl),
-                        Column(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: LanguageToggleButton(),
+                    ),
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.rocket_launch_rounded,
-                              size: 112,
-                              color: scheme.primary,
+                            const SizedBox(height: AppSpacing.lg),
+                            Container(
+                              width: 88,
+                              height: 88,
+                              decoration: BoxDecoration(
+                                color: scheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(26),
+                              ),
+                              child: Icon(
+                                Icons.task_alt_rounded,
+                                size: 48,
+                                color: scheme.primary,
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.lg),
                             Text(
-                              'TeamTasks',
+                              l10n.appName,
                               textDirection: TextDirection.ltr,
                               style: theme.textTheme.displaySmall?.copyWith(
                                 fontWeight: FontWeight.bold,
@@ -51,26 +69,35 @@ class LaunchScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
-                              'إنجاز المهام، معاً',
+                              l10n.appTagline,
+                              textAlign: TextAlign.center,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: semantic.textMuted,
                               ),
                             ),
                           ],
                         ),
-                        Padding(
+                      ),
+                    ),
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Padding(
                           padding: const EdgeInsets.only(
-                            top: AppSpacing.xxl,
-                            bottom: AppSpacing.md,
+                            top: AppSpacing.xl,
+                            bottom: AppSpacing.sm,
                           ),
                           child: AppPrimaryButton(
-                            label: 'ابدأ الآن',
-                            onPressed: () => context.push(AppRoutes.auth),
+                            label: l10n.getStarted,
+                            onPressed: () {
+                              AppHaptics.light();
+                              context.push(AppRoutes.auth);
+                            },
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             );

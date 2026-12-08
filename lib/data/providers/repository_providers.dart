@@ -39,6 +39,8 @@ abstract final class SharedPrefKeys {
 
   static const String themeMode = 'app_theme_mode';
 
+  static const String localeMode = 'app_locale_mode';
+
   static String verifyLastSentFor(String uid) => 'verify_last_sent_time_$uid';
 }
 

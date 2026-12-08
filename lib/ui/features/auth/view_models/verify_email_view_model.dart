@@ -6,6 +6,7 @@ import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/router/auth_transition.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'verify_email_view_model.g.dart';
 
@@ -132,14 +133,15 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
             );
       }
       if (!silent) {
+        final l10n = ref.read(appLocalizationsProvider);
         Toast.success(
-          'تم إعادة الإرسال',
-          message: 'أرسلنا رابط تحقق جديدًا إلى بريدك.',
+          l10n.verifyEmailResentTitle,
+          message: l10n.verifyEmailResentMessage,
         );
       }
     } catch (e) {
       if (!silent) {
-        final failure = describeAuthError(e);
+        final failure = describeAuthError(e, ref.read(appLocalizationsProvider));
         Toast.error(failure.title, message: failure.message);
       }
     }
@@ -168,20 +170,25 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
         _pollTimer?.cancel();
         final arrived = await ref.read(authTransitionProvider).enterApp();
         if (arrived) {
-          Toast.success('تم تأكيد بريدك', message: 'كل شيء جاهز، لنبدأ!');
+          final l10n = ref.read(appLocalizationsProvider);
+          Toast.success(
+            l10n.verifyEmailSuccessTitle,
+            message: l10n.verifyEmailSuccessMessage,
+          );
         } else if (ref.mounted) {
           _leaving = false;
           _startPolling();
         }
       } else if (manual) {
+        final l10n = ref.read(appLocalizationsProvider);
         Toast.info(
-          'لم يتم التأكيد بعد',
-          message: 'افتح رابط التحقق في بريدك الإلكتروني ثم حاول مجددًا.',
+          l10n.verifyEmailNotYetTitle,
+          message: l10n.verifyEmailNotYetMessage,
         );
       }
     } catch (e) {
       if (manual) {
-        final failure = describeAuthError(e);
+        final failure = describeAuthError(e, ref.read(appLocalizationsProvider));
         Toast.error(failure.title, message: failure.message);
       }
     } finally {

@@ -5,6 +5,7 @@ import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_transition.dart';
 import 'package:teamtasks/router/router.dart';
@@ -14,6 +15,7 @@ import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/settings/view_models/settings_view_model.dart';
 
 const String kAppVersionLabel = '1.0.0 (1)';
@@ -27,21 +29,20 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _confirmClearCache() async {
+    final l10n = context.l10n;
     final confirm = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('مسح الذاكرة المؤقتة'),
-        content: const Text(
-          'سيتم حذف البيانات المخزنة محلياً وإعادة تحميلها من الخادم عند الحاجة.',
-        ),
+        title: Text(l10n.clearCacheDialogTitle),
+        content: Text(l10n.clearCacheDialogMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.cancelLabel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('مسح'),
+            child: Text(l10n.clearCacheConfirmButton),
           ),
         ],
       ),
@@ -50,27 +51,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(localCacheServiceProvider).clearAll();
     AppHaptics.medium();
     Toast.success(
-      'تم مسح الذاكرة المؤقتة',
-      message: 'ستُحدَّث البيانات تلقائياً عند الاتصال.',
+      l10n.clearCacheSuccessTitle,
+      message: l10n.clearCacheSuccessMessage,
     );
   }
 
   Future<void> _showLogoutConfirmation() async {
+    final l10n = context.l10n;
     final danger = context.semanticColors.danger;
     final ok = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('تسجيل الخروج'),
-        content: const Text('هل أنت متأكد أنك تريد تسجيل الخروج؟'),
+        title: Text(l10n.logoutConfirmTitle),
+        content: Text(l10n.logoutConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.cancelLabel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(foregroundColor: danger),
-            child: const Text('تسجيل الخروج'),
+            child: Text(l10n.logoutButton),
           ),
         ],
       ),
@@ -82,8 +84,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final userAsync = ref.watch(currentUserDataProvider);
     final themeMode = ref.watch(settingsViewModelProvider);
+    final localePref = ref.watch(appLocaleModeProvider);
     final vm = ref.read(settingsViewModelProvider.notifier);
     final theme = Theme.of(context);
     final semantic = context.semanticColors;
@@ -91,26 +95,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: const Text('الإعدادات'),
+        title: Text(l10n.settingsTitle),
       ),
       body: SafeArea(
         child: userAsync.when(
           data: (user) {
             if (user == null) {
-              return const Center(
+              return Center(
                 child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.lg),
-                  child: Text('تعذّر العثور على بيانات الحساب.'),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Text(l10n.accountNotFoundMessage),
                 ),
               );
             }
 
             final status = ref.watch(networkStatusProvider);
             final (statusText, statusColor) = switch (status) {
-              AppConnectionStatus.online => ('متصل بالخادم', semantic.success),
-              AppConnectionStatus.syncing => ('جارٍ المزامنة...', semantic.info),
-              AppConnectionStatus.offline => ('غير متصل (وضع محلي)', semantic.warning),
-              AppConnectionStatus.degraded => ('اتصال بطيء', semantic.warning),
+              AppConnectionStatus.online => (l10n.statusConnected, semantic.success),
+              AppConnectionStatus.syncing => (l10n.statusSyncing, semantic.info),
+              AppConnectionStatus.offline => (l10n.statusOffline, semantic.warning),
+              AppConnectionStatus.degraded => (l10n.statusSlow, semantic.warning),
             };
 
             return SingleChildScrollView(
@@ -157,26 +161,70 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'مظهر التطبيق',
+                                l10n.languageSectionTitle,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              SegmentedButton<AppLocalePreference>(
+                                segments: [
+                                  ButtonSegment(
+                                    value: AppLocalePreference.system,
+                                    label: Text(l10n.languageSystem),
+                                    icon: const Icon(Icons.translate_rounded),
+                                  ),
+                                  ButtonSegment(
+                                    value: AppLocalePreference.arabic,
+                                    label: Text(l10n.languageArabic),
+                                  ),
+                                  ButtonSegment(
+                                    value: AppLocalePreference.english,
+                                    label: Text(l10n.languageEnglish),
+                                  ),
+                                ],
+                                selected: {localePref},
+                                onSelectionChanged: (prefs) {
+                                  if (prefs.isNotEmpty) {
+                                    AppHaptics.selection();
+                                    ref
+                                        .read(appLocaleModeProvider.notifier)
+                                        .setLocaleMode(prefs.first);
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                l10n.settingsThemeTitle,
                                 style: theme.textTheme.titleSmall,
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               SegmentedButton<ThemeMode>(
-                                segments: const [
+                                segments: [
                                   ButtonSegment(
                                     value: ThemeMode.light,
-                                    label: Text('فاتح'),
-                                    icon: Icon(Icons.light_mode_outlined),
+                                    label: Text(l10n.themeLight),
+                                    icon: const Icon(Icons.light_mode_outlined),
                                   ),
                                   ButtonSegment(
                                     value: ThemeMode.system,
-                                    label: Text('النظام'),
-                                    icon: Icon(Icons.brightness_auto_outlined),
+                                    label: Text(l10n.themeSystem),
+                                    icon: const Icon(
+                                      Icons.brightness_auto_outlined,
+                                    ),
                                   ),
                                   ButtonSegment(
                                     value: ThemeMode.dark,
-                                    label: Text('داكن'),
-                                    icon: Icon(Icons.dark_mode_outlined),
+                                    label: Text(l10n.themeDark),
+                                    icon: const Icon(Icons.dark_mode_outlined),
                                   ),
                                 ],
                                 selected: {themeMode},
@@ -198,7 +246,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'الحالة والتطبيق',
+                                l10n.settingsStatusAppTitle,
                                 style: theme.textTheme.titleSmall,
                               ),
                               const SizedBox(height: AppSpacing.sm),
@@ -220,7 +268,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     ),
                                   ),
                                   Text(
-                                    'الإصدار $kAppVersionLabel',
+                                    l10n.appVersionLabel(kAppVersionLabel),
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: semantic.textMuted,
                                     ),
@@ -229,7 +277,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               AppOutlinedButton(
-                                label: 'مسح الذاكرة المؤقتة',
+                                label: l10n.clearCacheButton,
                                 icon: Icons.cleaning_services_outlined,
                                 onPressed: _confirmClearCache,
                               ),
@@ -239,14 +287,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppOutlinedButton(
-                        label: 'تعديل بيانات الحساب',
+                        label: l10n.editProfileButton,
                         icon: Icons.edit_outlined,
                         onPressed: () =>
                             ref.read(routerProvider).push(AppRoutes.editProfile),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppDangerButton(
-                        label: 'تسجيل الخروج',
+                        label: l10n.logoutButton,
                         icon: Icons.logout_rounded,
                         onPressed: _showLogoutConfirmation,
                       ),
@@ -262,14 +310,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'تعذّر تحميل بيانات الإعدادات.',
+                  l10n.settingsLoadError,
                   style: TextStyle(color: semantic.danger),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 TextButton.icon(
                   onPressed: () => ref.invalidate(currentUserDataProvider),
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('إعادة المحاولة'),
+                  label: Text(l10n.retryLabel),
                 ),
               ],
             ),

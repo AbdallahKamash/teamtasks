@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/route_loaders.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
@@ -13,16 +15,16 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: kAppLocalizationDelegates,
           theme: AppTheme.light,
-          home: const Directionality(
-            textDirection: TextDirection.rtl,
-            child: Scaffold(
-              body: Column(
-                children: [
-                  WorkspaceTriggerSkeleton(),
-                  Expanded(child: TaskListSkeleton()),
-                ],
-              ),
+          home: const Scaffold(
+            body: Column(
+              children: [
+                WorkspaceTriggerSkeleton(),
+                Expanded(child: TaskListSkeleton()),
+              ],
             ),
           ),
         ),
@@ -33,13 +35,13 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: kAppLocalizationDelegates,
           theme: AppTheme.dark,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: child!,
-            ),
+            child: child!,
           ),
           home: const Scaffold(body: NotificationListSkeleton()),
         ),
@@ -58,13 +60,13 @@ void main() {
             taskByIdProvider('t1').overrideWith((_) => const Stream.empty()),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: TaskRouteLoader(
-                taskId: 't1',
-                builder: (_) => const SizedBox(),
-              ),
+            home: TaskRouteLoader(
+              taskId: 't1',
+              builder: (_) => const SizedBox(),
             ),
           ),
         ),
@@ -81,13 +83,13 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: TaskRouteLoader(
-                taskId: 't1',
-                builder: (_) => const SizedBox(),
-              ),
+            home: TaskRouteLoader(
+              taskId: 't1',
+              builder: (_) => const SizedBox(),
             ),
           ),
         ),

@@ -1,6 +1,9 @@
+import 'dart:ui';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
@@ -361,6 +364,7 @@ class WorkspaceRepository {
     String? displayName,
     String? email, {
     String? pfp,
+    String? fallbackDisplayName,
   }) async {
     var resolvedPfp = (pfp != null && pfp.trim().isNotEmpty) ? pfp.trim() : null;
     if (resolvedPfp == null) {
@@ -374,7 +378,9 @@ class WorkspaceRepository {
     final member = WorkspaceMemberModel(
       uid: userId,
       email: email ?? assignment.email,
-      displayName: displayName ?? 'مستخدم',
+      displayName: displayName ??
+          fallbackDisplayName ??
+          lookupAppLocalizations(const Locale('ar')).defaultUserName,
       pfp: resolvedPfp,
       joinedAt: DateTime.now(),
       roleId: assignment.roleId,

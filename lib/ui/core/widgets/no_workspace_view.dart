@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 
@@ -12,6 +13,7 @@ class NoWorkspaceView extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final semantic = context.semanticColors;
+    final l10n = context.l10n;
 
     return Center(
       child: SingleChildScrollView(
@@ -36,7 +38,7 @@ class NoWorkspaceView extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'لا توجد مساحة عمل بعد',
+                l10n.noWorkspaceTitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
@@ -44,7 +46,7 @@ class NoWorkspaceView extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'أنشئ مساحة عمل جديدة للبدء في تنظيم المهام ودعوة فريقك.',
+                l10n.noWorkspaceSubtitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
@@ -53,7 +55,7 @@ class NoWorkspaceView extends StatelessWidget {
               if (onCreateWorkspace != null) ...[
                 const SizedBox(height: AppSpacing.lg),
                 AppPrimaryButton(
-                  label: 'إنشاء مساحة عمل',
+                  label: l10n.noWorkspaceButton,
                   icon: Icons.add_rounded,
                   onPressed: onCreateWorkspace,
                 ),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
@@ -100,6 +101,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
         (p) => p.value?.workspace.delete ?? false,
       ),
     );
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semanticColors;
 
@@ -108,7 +110,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: const Text('تعديل مساحة العمل'),
+          title: Text(l10n.editWorkspaceTitle),
         ),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -144,9 +146,9 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                       onSubmitted: (_) => _descriptionFocus.requestFocus(),
                       enabled: !uiState.isBusy,
                       onChanged: vm.updateNamePreview,
-                      decoration: const InputDecoration(
-                        labelText: 'اسم مساحة العمل',
-                        hintText: 'مثلاً: مشروعي الجديد',
+                      decoration: InputDecoration(
+                        labelText: l10n.workspaceNameLabel,
+                        hintText: l10n.workspaceNameHint,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -157,9 +159,9 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                       maxLines: 3,
                       maxLength: 250,
                       onChanged: (_) => vm.markDirty(),
-                      decoration: const InputDecoration(
-                        labelText: 'وصف مساحة العمل (اختياري)',
-                        hintText: 'وصف قصير...',
+                      decoration: InputDecoration(
+                        labelText: l10n.workspaceDescriptionLabel,
+                        hintText: l10n.workspaceDescriptionShortHint,
                         alignLabelWithHint: true,
                       ),
                     ),
@@ -167,6 +169,8 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                     TextField(
                       controller: _logoUrlController,
                       focusNode: _logoUrlFocus,
+                      textDirection: TextDirection.ltr,
+                      textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) {
                         if (!uiState.isBusy) _submitSave(vm);
@@ -174,14 +178,15 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                       enabled: !uiState.isBusy,
                       keyboardType: TextInputType.url,
                       onChanged: vm.updateLogoPreview,
-                      decoration: const InputDecoration(
-                        labelText: 'رابط الشعار (اختياري)',
+                      decoration: InputDecoration(
+                        labelText: l10n.workspaceLogoUrlLabel,
                         hintText: 'https://example.com/logo.png',
+                        hintTextDirection: TextDirection.ltr,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      'لون مساحة العمل',
+                      l10n.workspaceColorLabel,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: semantic.textMuted,
                       ),
@@ -194,14 +199,14 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     AppPrimaryButton(
-                      label: 'حفظ التغييرات',
+                      label: l10n.saveChanges,
                       isLoading: uiState.isBusy,
                       onPressed: () => _submitSave(vm),
                     ),
                     if (canDelete) ...[
                       const SizedBox(height: AppSpacing.md),
                       AppDangerButton(
-                        label: 'حذف مساحة العمل',
+                        label: l10n.deleteWorkspaceButton,
                         icon: Icons.delete_forever_rounded,
                         isLoading: uiState.isBusy,
                         onPressed: () => _confirmDelete(vm),

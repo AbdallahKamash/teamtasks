@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
@@ -76,6 +77,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final userAsync = ref.watch(currentUserDataProvider);
     final uiState = ref.watch(editProfileViewModelProvider);
     final vm = ref.read(editProfileViewModelProvider.notifier);
@@ -87,14 +89,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: const Text('تعديل الملف الشخصي'),
+          title: Text(l10n.editProfileTitle),
         ),
         body: SafeArea(
           child: userAsync.when(
             data: (user) {
               if (user == null) {
-                return const Center(
-                  child: Text('تعذّر العثور على بيانات الحساب.'),
+                return Center(
+                  child: Text(l10n.accountNotFoundMessage),
                 );
               }
               _seedOnce(user, vm);
@@ -134,7 +136,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Text(
-                          'المعلومات الشخصية',
+                          l10n.personalInfoHeading,
                           style: theme.textTheme.titleMedium,
                         ),
                         const SizedBox(height: AppSpacing.md),
@@ -145,15 +147,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           onSubmitted: (_) => _pfpFocus.requestFocus(),
                           enabled: !uiState.isSaving,
                           onChanged: vm.onDisplayNameChanged,
-                          decoration: const InputDecoration(
-                            labelText: 'الاسم بالكامل',
-                            prefixIcon: Icon(Icons.person_outline_rounded),
+                          decoration: InputDecoration(
+                            labelText: l10n.profileFullNameLabel,
+                            prefixIcon: const Icon(Icons.person_outline_rounded),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
                         TextField(
                           controller: _pfpController,
                           focusNode: _pfpFocus,
+                          textDirection: TextDirection.ltr,
+                          textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) {
                             if (!uiState.isSaving) _submitSave(vm);
@@ -161,15 +165,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           enabled: !uiState.isSaving,
                           keyboardType: TextInputType.url,
                           onChanged: vm.onPfpChanged,
-                          decoration: const InputDecoration(
-                            labelText: 'رابط الصورة الشخصية',
-                            hintText: 'اتركه فارغاً لحذف الصورة',
-                            prefixIcon: Icon(Icons.image_outlined),
+                          decoration: InputDecoration(
+                            labelText: l10n.profileAvatarUrlLabel,
+                            hintText: l10n.profileAvatarUrlHint,
+                            prefixIcon: const Icon(Icons.image_outlined),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
                         Text(
-                          'تاريخ الميلاد',
+                          l10n.profileDobLabel,
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: semantic.textMuted,
                           ),
@@ -186,7 +190,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             ),
                             suffixIcon: effectiveDob != null
                                 ? IconButton(
-                                    tooltip: 'مسح التاريخ',
+                                    tooltip: l10n.profileClearDobTooltip,
                                     onPressed: uiState.isSaving
                                         ? null
                                         : vm.clearSelectedDob,
@@ -206,7 +210,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               child: Text(
                                 effectiveDob != null
                                     ? DisplayFormatters.formatDate(effectiveDob)
-                                    : 'اختر تاريخ الميلاد',
+                                    : l10n.profileSelectDob,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: effectiveDob == null
                                       ? semantic.textMuted
@@ -218,7 +222,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         AppPrimaryButton(
-                          label: 'حفظ التغييرات',
+                          label: l10n.saveChanges,
                           isLoading: uiState.isSaving,
                           onPressed: () => _submitSave(vm),
                         ),
@@ -234,14 +238,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'تعذّر تحميل بيانات الحساب.',
+                    l10n.settingsLoadError,
                     style: TextStyle(color: semantic.danger),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   TextButton.icon(
                     onPressed: () => ref.invalidate(currentUserDataProvider),
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('إعادة المحاولة'),
+                    label: Text(l10n.retryLabel),
                   ),
                 ],
               ),

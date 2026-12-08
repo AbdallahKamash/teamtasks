@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/notification_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/notification_model.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -67,11 +69,11 @@ void main() {
               workspaceByIdProvider('w1').overrideWith((_) async => ws),
             ],
             child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
               theme: AppTheme.light,
-              home: const Directionality(
-                textDirection: TextDirection.rtl,
-                child: NotificationsScreen(),
-              ),
+              home: const NotificationsScreen(),
             ),
           ),
         );
@@ -108,11 +110,11 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: NotificationDetailScreen(assignment: assignment),
-            ),
+            home: NotificationDetailScreen(assignment: assignment),
           ),
         ),
       );
@@ -135,11 +137,11 @@ void main() {
             appNotificationsProvider.overrideWith((_) => const Stream.empty()),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: const Directionality(
-              textDirection: TextDirection.rtl,
-              child: NotificationsScreen(),
-            ),
+            home: const NotificationsScreen(),
           ),
         ),
       );
@@ -159,11 +161,11 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: const Directionality(
-              textDirection: TextDirection.rtl,
-              child: NotificationsScreen(),
-            ),
+            home: const NotificationsScreen(),
           ),
         ),
       );

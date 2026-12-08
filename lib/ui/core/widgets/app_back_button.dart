@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 
-/// Consistent, RTL-aware AppBar back button with >=48dp hit area and tooltip.
+/// Consistent, direction-aware AppBar back button with >=48dp hit area and tooltip.
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key, this.onPressed});
 
@@ -13,7 +14,7 @@ class AppBackButton extends StatelessWidget {
         platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
 
     return IconButton(
-      tooltip: 'رجوع',
+      tooltip: context.l10n.backTooltip,
       icon: Icon(
         isApple ? Icons.arrow_back_ios_new_rounded : Icons.arrow_back_rounded,
       ),

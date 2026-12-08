@@ -10,6 +10,7 @@ import 'package:teamtasks/domain/services/hierarchy_service.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'task_detail_view_model.g.dart';
 
@@ -80,6 +81,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     final user = ref.read(authStateProvider).value;
     if (workspace == null || user == null) return false;
 
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
       final members = await ref
@@ -97,8 +99,11 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
           : members.where((m) => m.roleId == parentRole).firstOrNull;
 
       if (parentRole == null || reviewer == null) {
-        await ref.read(taskRepositoryProvider).approveTask(task: task);
-        Toast.success('تم إنهاء المهمة');
+        await ref.read(taskRepositoryProvider).approveTask(
+              task: task,
+              l10n: l10n,
+            );
+        Toast.success(l10n.taskCompletedToast);
         return true;
       }
 
@@ -106,12 +111,16 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
             task: task,
             reviewerId: reviewer.uid,
             reviewerRoleId: parentRole,
+            l10n: l10n,
           );
-      Toast.success('تم إرسال المهمة للمراجعة');
+      Toast.success(l10n.taskSubmittedToast);
       return true;
     } catch (e) {
       debugPrint('submitForReviewOrComplete error: $e');
-      Toast.error('تعذّر تحديث المهمة', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.taskUpdateErrorToast,
+        message: describeAuthError(e, l10n).message,
+      );
       return false;
     } finally {
       if (ref.mounted) state = state.copyWith(isBusy: false);
@@ -120,16 +129,20 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
 
   Future<bool> approveTask(TaskModel task) async {
     if (state.isBusy) return false;
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
-      await ref.read(taskRepositoryProvider).approveTask(task: task);
-      Toast.success('تمت الموافقة على المهمة');
+      await ref.read(taskRepositoryProvider).approveTask(
+            task: task,
+            l10n: l10n,
+          );
+      Toast.success(l10n.taskApprovedToast);
       return true;
     } catch (e) {
       debugPrint('approveTask error: $e');
       Toast.error(
-        'تعذّر الموافقة على المهمة',
-        message: describeAuthError(e).message,
+        l10n.taskApproveErrorToast,
+        message: describeAuthError(e, l10n).message,
       );
       return false;
     } finally {
@@ -139,18 +152,23 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
 
   Future<bool> rejectTask(TaskModel task, String reason) async {
     if (state.isBusy) return false;
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
       await ref.read(taskRepositoryProvider).rejectTask(
             task: task,
             reason: reason.trim(),
             returnAssigneeId: task.workerId ?? task.creatorId,
+            l10n: l10n,
           );
-      Toast.info('تم رفض المهمة');
+      Toast.info(l10n.taskRejectedToast);
       return true;
     } catch (e) {
       debugPrint('rejectTask error: $e');
-      Toast.error('تعذّر رفض المهمة', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.taskRejectErrorToast,
+        message: describeAuthError(e, l10n).message,
+      );
       return false;
     } finally {
       if (ref.mounted) state = state.copyWith(isBusy: false);
@@ -159,14 +177,18 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
 
   Future<bool> deleteTask(String taskId) async {
     if (state.isBusy) return false;
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
       await ref.read(taskRepositoryProvider).deleteTask(taskId);
-      Toast.success('تم حذف المهمة');
+      Toast.success(l10n.taskDeletedToast);
       return true;
     } catch (e) {
       debugPrint('deleteTask error: $e');
-      Toast.error('تعذّر حذف المهمة', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.taskDeleteErrorToast,
+        message: describeAuthError(e, l10n).message,
+      );
       return false;
     } finally {
       if (ref.mounted) state = state.copyWith(isBusy: false);
@@ -192,6 +214,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     required String newAssigneeId,
   }) async {
     if (state.isBusy) return false;
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
       await ref.read(taskRepositoryProvider).updateTask(task.id, {
@@ -204,13 +227,13 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
           'reassignedAt': DateTime.now().toIso8601String(),
         },
       });
-      Toast.success('تم إعادة إسناد المهمة');
+      Toast.success(l10n.taskReassignedToast);
       return true;
     } catch (e) {
       debugPrint('reassignTask error: $e');
       Toast.error(
-        'تعذّر إعادة إسناد المهمة',
-        message: describeAuthError(e).message,
+        l10n.taskReassignErrorToast,
+        message: describeAuthError(e, l10n).message,
       );
       return false;
     } finally {

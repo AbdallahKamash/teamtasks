@@ -5,6 +5,7 @@ import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/models/user_model.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'edit_profile_view_model.g.dart';
 
@@ -90,16 +91,17 @@ class EditProfileViewModel extends _$EditProfileViewModel {
     required String pfpUrl,
   }) async {
     if (state.isSaving) return false;
+    final l10n = ref.read(appLocalizationsProvider);
 
-    final nameError = ValidationService.validateDisplayName(displayName);
+    final nameError = ValidationService.validateDisplayName(displayName, l10n);
     if (nameError != null) {
-      Toast.warning('بيانات غير صالحة', message: nameError);
+      Toast.warning(l10n.invalidDataTitle, message: nameError);
       return false;
     }
 
-    final urlError = ValidationService.validateOptionalHttpUrl(pfpUrl);
+    final urlError = ValidationService.validateOptionalHttpUrl(pfpUrl, l10n);
     if (urlError != null) {
-      Toast.warning('رابط غير صالح', message: urlError);
+      Toast.warning(l10n.invalidUrlToastTitle, message: urlError);
       return false;
     }
 
@@ -114,14 +116,14 @@ class EditProfileViewModel extends _$EditProfileViewModel {
       if (ref.mounted) {
         state = state.copyWith(isSaving: false, dirty: false);
       }
-      Toast.success('تم تحديث الملف الشخصي');
+      Toast.success(l10n.profileUpdatedToast);
       return true;
     } catch (e) {
       debugPrint('updateProfile error: $e');
       if (ref.mounted) state = state.copyWith(isSaving: false);
       Toast.error(
-        'تعذّر تحديث الملف الشخصي',
-        message: describeAuthError(e).message,
+        l10n.profileUpdateErrorToast,
+        message: describeAuthError(e, l10n).message,
       );
       return false;
     }

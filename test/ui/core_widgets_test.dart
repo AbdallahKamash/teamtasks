@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/components/my_textfield.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/display_formatters.dart';
@@ -10,17 +12,21 @@ import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/no_workspace_view.dart';
 
-Widget _wrap(Widget child, {bool disableAnimations = false}) {
+Widget _wrap(
+  Widget child, {
+  bool disableAnimations = false,
+  Locale locale = const Locale('ar'),
+}) {
   return MaterialApp(
+    locale: locale,
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: kAppLocalizationDelegates,
     theme: AppTheme.light,
     builder: (context, inner) => MediaQuery(
       data: MediaQuery.of(context).copyWith(
         disableAnimations: disableAnimations,
       ),
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: AppToastHost(child: Scaffold(body: inner)),
-      ),
+      child: AppToastHost(child: Scaffold(body: inner)),
     ),
     home: child,
   );
@@ -106,6 +112,32 @@ void main() {
       await tester.tap(find.byTooltip('إظهار كلمة المرور'));
       await tester.pump();
       expect(find.byTooltip('إخفاء كلمة المرور'), findsOneWidget);
+    });
+
+    testWidgets('MyTextField keeps BiDi email alignment clean in RTL and LTR', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const MyTextField(hintText: 'البريد', fieldType: .email),
+          locale: const Locale('ar'),
+        ),
+      );
+      final rtlEmail = tester.widget<TextField>(find.byType(TextField));
+      expect(rtlEmail.textDirection, TextDirection.ltr);
+      expect(rtlEmail.textAlign, TextAlign.right);
+      expect(rtlEmail.decoration?.hintTextDirection, TextDirection.rtl);
+
+      await tester.pumpWidget(
+        _wrap(
+          const MyTextField(hintText: 'Email', fieldType: .email),
+          locale: const Locale('en'),
+        ),
+      );
+      final ltrEmail = tester.widget<TextField>(find.byType(TextField));
+      expect(ltrEmail.textDirection, TextDirection.ltr);
+      expect(ltrEmail.textAlign, TextAlign.left);
+      expect(ltrEmail.decoration?.hintTextDirection, TextDirection.ltr);
     });
 
     testWidgets('AppToastHost renders with reduced motion and dismisses cleanly', (

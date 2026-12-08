@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
@@ -41,6 +42,7 @@ class _EditWorkspaceSchemeScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final uiState = ref.watch(
       workspaceSchemeViewModelProvider(widget.workspace),
     );
@@ -57,7 +59,7 @@ class _EditWorkspaceSchemeScreenState
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: const Text('تعديل الهيكل التنظيمي'),
+          title: Text(l10n.schemeScreenTitle),
         ),
         body: SafeArea(
           child: Center(
@@ -69,7 +71,7 @@ class _EditWorkspaceSchemeScreenState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'إضافة مسمى وظيفي جديد',
+                      l10n.schemeAddRoleLabel,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: semantic.textMuted,
                       ),
@@ -82,8 +84,8 @@ class _EditWorkspaceSchemeScreenState
                             controller: _titleController,
                             textInputAction: TextInputAction.done,
                             onSubmitted: (_) => _handleAddRole(),
-                            decoration: const InputDecoration(
-                              hintText: 'أدخل المسمى الوظيفي (مثال: مدير)',
+                            decoration: InputDecoration(
+                              hintText: l10n.schemeAddRoleHint,
                             ),
                           ),
                         ),
@@ -94,14 +96,14 @@ class _EditWorkspaceSchemeScreenState
                           child: IconButton.filledTonal(
                             onPressed: uiState.isBusy ? null : _handleAddRole,
                             icon: const Icon(Icons.add_rounded),
-                            tooltip: 'إضافة',
+                            tooltip: l10n.addLabel,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      'المسميات والعلاقات',
+                      l10n.schemeRolesSection,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: semantic.textMuted,
                       ),
@@ -119,7 +121,7 @@ class _EditWorkspaceSchemeScreenState
                     ),
                     const SizedBox(height: AppSpacing.md),
                     AppPrimaryButton(
-                      label: 'حفظ التغييرات',
+                      label: l10n.saveChanges,
                       isLoading: uiState.isSaving,
                       onPressed: uiState.isLoadingPermissions ||
                               uiState.loadError != null ||
@@ -150,6 +152,7 @@ class _EditWorkspaceSchemeScreenState
     required ColorScheme scheme,
     required AppSemanticColors semantic,
   }) {
+    final l10n = context.l10n;
     if (uiState.isLoadingPermissions) {
       return const FormDetailSkeleton();
     }
@@ -174,7 +177,7 @@ class _EditWorkspaceSchemeScreenState
                   vm.loadPermissions();
                 },
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('إعادة المحاولة'),
+                label: Text(l10n.retryLabel),
               ),
             ],
           ),
@@ -194,7 +197,7 @@ class _EditWorkspaceSchemeScreenState
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'لا يوجد مسميات وظيفية بعد',
+              l10n.schemeEmptyRoles,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: semantic.textMuted,
                   ),
@@ -270,7 +273,7 @@ class _EditWorkspaceSchemeScreenState
                               borderRadius: BorderRadius.circular(AppRadii.pill),
                             ),
                             child: Text(
-                              'أدمن',
+                              l10n.schemeAdminBadge,
                               style: Theme.of(context)
                                   .textTheme
                                   .labelSmall
@@ -282,7 +285,7 @@ class _EditWorkspaceSchemeScreenState
                           ),
                         ),
                       IconButton(
-                        tooltip: 'حذف الدور',
+                        tooltip: l10n.schemeDeleteRoleTooltip,
                         onPressed:
                             uiState.isBusy ? null : () => vm.removeRole(roleId),
                         icon: Icon(
@@ -316,13 +319,13 @@ class _EditWorkspaceSchemeScreenState
                       DropdownButtonFormField<String?>(
                         initialValue: safeManagerId,
                         isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'يتبع لـ',
+                        decoration: InputDecoration(
+                          labelText: l10n.schemeReportsToLabel,
                         ),
                         items: [
-                          const DropdownMenuItem<String?>(
+                          DropdownMenuItem<String?>(
                             value: null,
-                            child: Text('— (لا أحد)'),
+                            child: Text(l10n.schemeNoManagerOption),
                           ),
                           ...possibleManagers.map(
                             (m) => DropdownMenuItem<String?>(
@@ -341,8 +344,8 @@ class _EditWorkspaceSchemeScreenState
                       const SizedBox(height: AppSpacing.xs),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('تحديد الكل (أدمن)'),
-                        subtitle: const Text('منح جميع الأذونات لهذا المسمى'),
+                        title: Text(l10n.schemeSelectAllAdmin),
+                        subtitle: Text(l10n.schemeSelectAllAdminSubtitle),
                         value: isFullAdmin,
                         onChanged: uiState.isBusy
                             ? null
@@ -351,55 +354,55 @@ class _EditWorkspaceSchemeScreenState
                       Divider(color: semantic.borderSubtle),
                       const SizedBox(height: AppSpacing.xs),
                       _PermissionSection(
-                        title: 'المهام',
+                        title: l10n.permCategoryTasks,
                         perms: rolePerms,
-                        items: const [
-                          ('tasks_add', 'إضافة'),
-                          ('tasks_edit', 'تعديل'),
-                          ('tasks_delete', 'حذف'),
+                        items: [
+                          ('tasks_add', l10n.permActionAdd),
+                          ('tasks_edit', l10n.permActionEdit),
+                          ('tasks_delete', l10n.permActionDelete),
                         ],
                         onChanged: (key, val) =>
                             vm.setPermission(roleId, key, val),
                       ),
                       _PermissionSection(
-                        title: 'الرسائل',
+                        title: l10n.permCategoryMessages,
                         perms: rolePerms,
-                        items: const [
-                          ('messages_add', 'إضافة'),
-                          ('messages_edit', 'تعديل'),
-                          ('messages_delete', 'حذف'),
+                        items: [
+                          ('messages_add', l10n.permActionAdd),
+                          ('messages_edit', l10n.permActionEdit),
+                          ('messages_delete', l10n.permActionDelete),
                         ],
                         onChanged: (key, val) =>
                             vm.setPermission(roleId, key, val),
                       ),
                       _PermissionSection(
-                        title: 'مساحة العمل',
+                        title: l10n.permCategoryWorkspace,
                         perms: rolePerms,
-                        items: const [
-                          ('workspace_edit', 'تعديل'),
-                          ('workspace_delete', 'حذف'),
+                        items: [
+                          ('workspace_edit', l10n.permActionEdit),
+                          ('workspace_delete', l10n.permActionDelete),
                         ],
                         onChanged: (key, val) =>
                             vm.setPermission(roleId, key, val),
                       ),
                       _PermissionSection(
-                        title: 'المسميات',
+                        title: l10n.permCategoryRoles,
                         perms: rolePerms,
-                        items: const [
-                          ('roles_add', 'إضافة'),
-                          ('roles_edit', 'تعديل'),
-                          ('roles_delete', 'حذف'),
+                        items: [
+                          ('roles_add', l10n.permActionAdd),
+                          ('roles_edit', l10n.permActionEdit),
+                          ('roles_delete', l10n.permActionDelete),
                         ],
                         onChanged: (key, val) =>
                             vm.setPermission(roleId, key, val),
                       ),
                       _PermissionSection(
-                        title: 'الأشخاص',
+                        title: l10n.permCategoryPeople,
                         perms: rolePerms,
-                        items: const [
-                          ('people_add', 'إضافة'),
-                          ('people_edit', 'تعديل'),
-                          ('people_delete', 'حذف'),
+                        items: [
+                          ('people_add', l10n.permActionAdd),
+                          ('people_edit', l10n.permActionEdit),
+                          ('people_delete', l10n.permActionDelete),
                         ],
                         onChanged: (key, val) =>
                             vm.setPermission(roleId, key, val),

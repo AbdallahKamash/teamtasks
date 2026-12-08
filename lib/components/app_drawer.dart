@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
@@ -22,6 +23,7 @@ class AppDrawer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final userAsync = ref.watch(currentUserDataProvider);
     final shell = ref.watch(homeShellProvider);
     final scheme = Theme.of(context).colorScheme;
@@ -55,7 +57,7 @@ class AppDrawer extends ConsumerWidget {
                 child: Row(
                   children: [
                     AppAvatar(
-                      name: user?.displayName ?? 'مستخدم',
+                      name: user?.displayName ?? l10n.defaultUserName,
                       imageUrl: user?.pfp,
                       radius: 26,
                     ),
@@ -65,8 +67,10 @@ class AppDrawer extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            user?.displayName.orPlaceholder('مستخدم') ??
-                                'مستخدم',
+                            user?.displayName.orPlaceholder(
+                                  l10n.defaultUserName,
+                                ) ??
+                                l10n.defaultUserName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context)
@@ -100,20 +104,20 @@ class AppDrawer extends ConsumerWidget {
                   children: [
                     _DrawerNavTile(
                       icon: Icons.task_alt_rounded,
-                      label: 'مهامي',
+                      label: l10n.navMyTasks,
                       selected: currentIndex == 0,
                       onTap: () => goTab(0),
                     ),
                     _DrawerNavTile(
                       icon: Icons.assignment_ind_rounded,
-                      label: 'المهام التي أسندتها',
+                      label: l10n.navAssignedFull,
                       selected: currentIndex == 1,
                       enabled: shell.hasWorkspaces,
                       onTap: () => goTab(1),
                     ),
                     _DrawerNavTile(
                       icon: Icons.history_rounded,
-                      label: 'سجل المهام',
+                      label: l10n.navHistoryFull,
                       selected: currentIndex == 2,
                       enabled: shell.hasWorkspaces,
                       onTap: () => goTab(2),
@@ -121,7 +125,7 @@ class AppDrawer extends ConsumerWidget {
                     if (shell.canEditWorkspace)
                       _DrawerNavTile(
                         icon: Icons.tune_rounded,
-                        label: 'إعدادات مساحة العمل',
+                        label: l10n.navWorkspaceFull,
                         selected: currentIndex == 3,
                         onTap: () => goTab(3),
                       ),
@@ -131,7 +135,7 @@ class AppDrawer extends ConsumerWidget {
                     ),
                     _DrawerNavTile(
                       icon: Icons.notifications_outlined,
-                      label: 'التنبيهات',
+                      label: l10n.navNotifications,
                       trailing: shell.unreadCount > 0
                           ? Badge.count(count: shell.unreadCount)
                           : null,
@@ -139,7 +143,7 @@ class AppDrawer extends ConsumerWidget {
                     ),
                     _DrawerNavTile(
                       icon: Icons.add_business_outlined,
-                      label: 'إضافة مساحة عمل جديدة',
+                      label: l10n.navAddWorkspace,
                       onTap: () => pushRoute(AppRoutes.addWorkspace),
                     ),
                   ],
@@ -150,7 +154,7 @@ class AppDrawer extends ConsumerWidget {
                 padding: const EdgeInsets.all(AppSpacing.xs),
                 child: _DrawerNavTile(
                   icon: Icons.settings_outlined,
-                  label: 'الإعدادات',
+                  label: l10n.navSettings,
                   onTap: () => pushRoute(AppRoutes.settings),
                 ),
               ),
@@ -161,7 +165,7 @@ class AppDrawer extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Text(
-                'تعذّر تحميل بيانات الحساب',
+                l10n.accountLoadError,
                 style: TextStyle(color: semantic.textMuted),
               ),
             ),

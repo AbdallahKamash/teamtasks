@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/screens/home/components/task_view.dart';
 import 'package:teamtasks/screens/home/main_page.dart';
@@ -35,12 +36,13 @@ class MyTasksScreen extends ConsumerWidget {
       () => ref.invalidate(assignedTasksProvider(selectedWorkspace.id)),
     );
 
+    final l10n = context.l10n;
     return TaskView(
       listKey: 'my_${selectedWorkspace.id}',
       tasks: ref.watch(assignedTasksProvider(selectedWorkspace.id)),
-      title: 'مهامي',
+      title: l10n.navMyTasks,
       workspaceName: selectedWorkspace.name,
-      emptyMessage: 'لا توجد مهام مخصصة لك حالياً',
+      emptyMessage: l10n.myTasksEmpty,
       emptyIcon: Icons.task_alt_rounded,
       highlightPendingReview: true,
       onRefresh: handleRefresh,

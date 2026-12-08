@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 
 enum FieldType { password, email, text }
@@ -9,6 +10,8 @@ class MyTextField extends StatefulWidget {
   const MyTextField({
     super.key,
     required this.hintText,
+    this.labelText,
+    this.prefixIcon,
     this.fieldType = .text,
     this.controller,
     this.focusNode,
@@ -22,6 +25,8 @@ class MyTextField extends StatefulWidget {
   });
 
   final String hintText;
+  final String? labelText;
+  final IconData? prefixIcon;
   final FieldType fieldType;
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -75,6 +80,9 @@ class _MyTextFieldState extends State<MyTextField>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final ambientDir = Directionality.of(context);
+    final isRtl = ambientDir == TextDirection.rtl;
     final scheme = Theme.of(context).colorScheme;
     final semantic = context.semanticColors;
     final errorColor = semantic.danger;
@@ -85,6 +93,12 @@ class _MyTextFieldState extends State<MyTextField>
       borderRadius: BorderRadius.circular(AppRadii.md),
     );
 
+    final isBiDiLtrInput = widget.fieldType != .text;
+    final resolvedTextDir = isBiDiLtrInput ? TextDirection.ltr : ambientDir;
+    final resolvedTextAlign = isBiDiLtrInput
+        ? (isRtl ? TextAlign.right : TextAlign.left)
+        : TextAlign.start;
+
     return AnimatedBuilder(
       animation: _shake,
       builder: (context, child) {
@@ -93,8 +107,8 @@ class _MyTextFieldState extends State<MyTextField>
         return Transform.translate(offset: Offset(dx, 0), child: child);
       },
       child: TextFormField(
-        textAlign: widget.fieldType == .text ? .start : .end,
-        textDirection: widget.fieldType == .text ? .rtl : .ltr,
+        textAlign: resolvedTextAlign,
+        textDirection: resolvedTextDir,
         controller: widget.controller,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
@@ -104,22 +118,30 @@ class _MyTextFieldState extends State<MyTextField>
         textInputAction: widget.textInputAction,
         onFieldSubmitted: widget.onSubmitted,
         autocorrect: widget.fieldType == .text,
+        enableSuggestions: widget.fieldType == .text,
         cursorColor: scheme.primary,
-        cursorHeight: 24,
         keyboardType: widget.fieldType == .password
             ? TextInputType.visiblePassword
             : widget.fieldType == .email
             ? TextInputType.emailAddress
             : .text,
         style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
+          fontSize: 15.5,
+          fontWeight: FontWeight.w600,
           color: scheme.onSurface,
         ),
         decoration: InputDecoration(
+          labelText: widget.labelText,
           hintText: widget.hintText,
+          hintTextDirection: ambientDir,
+          alignLabelWithHint: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: 16,
+          ),
           hintStyle: TextStyle(
-            fontSize: 15,
+            fontSize: 14.5,
+            fontWeight: FontWeight.w400,
             color: widget.hasError
                 ? errorColor.withValues(alpha: 0.8)
                 : semantic.textMuted,
@@ -136,14 +158,24 @@ class _MyTextFieldState extends State<MyTextField>
             ),
             borderRadius: BorderRadius.circular(AppRadii.md),
           ),
+          prefixIcon: widget.prefixIcon != null
+              ? Icon(
+                  widget.prefixIcon,
+                  color: widget.hasError ? errorColor : semantic.textMuted,
+                  size: 20,
+                )
+              : null,
           suffixIcon: widget.fieldType == .password
               ? IconButton(
                   tooltip: _obscureText
-                      ? 'إظهار كلمة المرور'
-                      : 'إخفاء كلمة المرور',
+                      ? l10n.authShowPasswordTooltip
+                      : l10n.authHidePasswordTooltip,
                   icon: Icon(
-                    _obscureText ? Icons.visibility : Icons.visibility_off,
+                    _obscureText
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
                     color: semantic.textMuted,
+                    size: 20,
                   ),
                   onPressed: () {
                     setState(() => _obscureText = !_obscureText);
@@ -151,8 +183,9 @@ class _MyTextFieldState extends State<MyTextField>
                 )
               : null,
         ),
-        validator: (val) =>
-            val == null || val.isEmpty ? 'أدخل ${widget.hintText}' : null,
+        validator: (val) => val == null || val.isEmpty
+            ? l10n.authFieldEnterHint(widget.labelText ?? widget.hintText)
+            : null,
       ),
     );
   }

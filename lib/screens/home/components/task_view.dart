@@ -5,6 +5,7 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
@@ -86,6 +87,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ui = ref.watch(tasksListViewModelProvider(widget.listKey));
     final vm = ref.read(tasksListViewModelProvider(widget.listKey).notifier);
     final theme = Theme.of(context);
@@ -135,14 +137,14 @@ class _TaskViewState extends ConsumerState<TaskView> {
               textInputAction: TextInputAction.search,
               onChanged: vm.setSearchQuery,
               decoration: InputDecoration(
-                hintText: 'ابحث في المهام...',
+                hintText: l10n.tasksSearchHint,
                 prefixIcon: Icon(
                   Icons.search_rounded,
                   color: semantic.textMuted,
                 ),
                 suffixIcon: ui.searchQuery.isNotEmpty
                     ? IconButton(
-                        tooltip: 'مسح البحث',
+                        tooltip: l10n.searchClearTooltip,
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () {
                           _searchCtrl.clear();
@@ -182,7 +184,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
                             key: _allChipKey,
-                            label: const Text('الكل'),
+                            label: Text(l10n.allLabel),
                             selected: ui.priorityFilter == null,
                             onSelected: (_) {
                               AppHaptics.selection();
@@ -196,7 +198,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
                             padding: const EdgeInsetsDirectional.only(end: 8),
                             child: ChoiceChip(
                               key: _priorityChipKeys[p],
-                              label: Text(p.label),
+                              label: Text(p.localizedLabel(l10n)),
                               selected: ui.priorityFilter == p,
                               onSelected: (_) {
                                 AppHaptics.selection();
@@ -223,7 +225,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
                     content = _buildEmptyState(
                       context,
                       key: const ValueKey('error'),
-                      message: 'تعذّر تحميل المهام',
+                      message: l10n.tasksLoadError,
                       icon: Icons.cloud_off_rounded,
                       showRetry: true,
                     );
@@ -251,7 +253,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
                       content = _buildEmptyState(
                         context,
                         key: const ValueKey('no_match'),
-                        message: 'لا توجد مهام مطابقة للبحث أو التصفية',
+                        message: l10n.tasksNoFilterMatches,
                         icon: Icons.filter_list_off_rounded,
                       );
                     } else {
@@ -284,6 +286,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
     required IconData icon,
     bool showRetry = false,
   }) {
+    final l10n = context.l10n;
     final semantic = context.semanticColors;
     final retryHandler = widget.onRetry ??
         (widget.onRefresh != null ? () => widget.onRefresh!() : null);
@@ -329,7 +332,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
                     OutlinedButton.icon(
                       onPressed: retryHandler,
                       icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text('إعادة المحاولة'),
+                      label: Text(l10n.retryLabel),
                     ),
                   ],
                 ],
@@ -357,6 +360,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
     TasksListUiState ui,
     TasksListViewModel vm,
   ) {
+    final l10n = context.l10n;
     final currentUid = ref.watch(authStateProvider).value?.uid;
     final semantic = context.semanticColors;
 
@@ -422,7 +426,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
             if (awaitingMyReview.isNotEmpty)
               _buildSection(
                 context,
-                title: 'بانتظار مراجعتك',
+                title: l10n.sectionAwaitingReview,
                 tasks: awaitingMyReview,
                 dotColor: Theme.of(context).colorScheme.primary,
                 columns: columns,
@@ -433,7 +437,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
             if (worked.isNotEmpty)
               _buildSection(
                 context,
-                title: 'جاري العمل',
+                title: l10n.sectionInProgress,
                 tasks: worked,
                 dotColor: semantic.info,
                 columns: columns,
@@ -444,7 +448,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
             if (pending.isNotEmpty)
               _buildSection(
                 context,
-                title: 'قيد المراجعة',
+                title: l10n.sectionPendingReview,
                 tasks: pending,
                 dotColor: semantic.warning,
                 columns: columns,
@@ -455,7 +459,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
             if (rejected.isNotEmpty)
               _buildSection(
                 context,
-                title: 'مرفوضة',
+                title: l10n.sectionRejected,
                 tasks: rejected,
                 dotColor: semantic.danger,
                 columns: columns,
@@ -466,7 +470,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
             if (completed.isNotEmpty)
               _buildSection(
                 context,
-                title: 'مكتملة',
+                title: l10n.sectionCompleted,
                 tasks: completed,
                 dotColor: semantic.success,
                 columns: columns,
@@ -607,6 +611,7 @@ class TaskItem extends ConsumerWidget {
         ? ref.watch(workspaceMembersProvider(workspace.id))
         : const AsyncValue<List<WorkspaceMemberModel>>.loading();
 
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final semantic = context.semanticColors;
@@ -632,7 +637,7 @@ class TaskItem extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      task.title.orPlaceholder('مهمة بدون عنوان'),
+                      task.title.orPlaceholder(l10n.untitledTask),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -651,7 +656,7 @@ class TaskItem extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                     child: Text(
-                      priority.label,
+                      priority.localizedLabel(l10n),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -672,9 +677,9 @@ class TaskItem extends ConsumerWidget {
                     if (assignee == null) return const SizedBox.shrink();
                     final roleName =
                         workspace?.roles?[assignee.roleId].orPlaceholder(
-                          'بدون دور',
+                          l10n.noRole,
                         ) ??
-                        'بدون دور';
+                        l10n.noRole;
                     return Row(
                       children: [
                         AppAvatar(
@@ -687,7 +692,7 @@ class TaskItem extends ConsumerWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            '${assignee.displayName.orPlaceholder('عضو')} · $roleName',
+                            '${assignee.displayName.orPlaceholder(l10n.memberFallback)} · $roleName',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -735,7 +740,7 @@ class TaskItem extends ConsumerWidget {
                       ),
                     ),
                     child: Text(
-                      status.label,
+                      status.localizedLabel(l10n),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

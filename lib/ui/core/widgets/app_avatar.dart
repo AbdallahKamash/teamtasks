@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 
 /// Circular avatar that safely loads an HTTP(S) image URL with reserved bounds,
@@ -20,14 +21,17 @@ class AppAvatar extends StatelessWidget {
   final Color? backgroundColor;
   final Color? foregroundColor;
 
-  String get _initial {
+  String _initialFor(BuildContext context) {
     final trimmed = name.trim();
-    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') return '؟';
+    if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') {
+      return context.l10n.avatarFallbackInitial;
+    }
     return trimmed[0].toUpperCase();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final semantic = Theme.of(context).extension<AppSemanticColors>();
     final bg = backgroundColor ?? scheme.primaryContainer;
@@ -42,7 +46,7 @@ class AppAvatar extends StatelessWidget {
 
     final monogramFallback = Center(
       child: Text(
-        _initial,
+        _initialFor(context),
         style: TextStyle(
           fontSize: radius * 0.8,
           fontWeight: FontWeight.bold,
@@ -60,7 +64,7 @@ class AppAvatar extends StatelessWidget {
     );
 
     return Semantics(
-      label: name.trim().isNotEmpty ? name.trim() : 'صورة رمزية',
+      label: name.trim().isNotEmpty ? name.trim() : l10n.avatarDefaultLabel,
       image: hasValidUrl,
       child: Container(
         width: size,

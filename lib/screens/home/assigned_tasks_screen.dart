@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/screens/home/components/task_view.dart';
 import 'package:teamtasks/screens/home/main_page.dart';
@@ -34,12 +35,13 @@ class AssignedTasksScreen extends ConsumerWidget {
       () => ref.invalidate(createdTasksProvider(selectedWorkspace.id)),
     );
 
+    final l10n = context.l10n;
     return TaskView(
       listKey: 'assigned_${selectedWorkspace.id}',
       tasks: ref.watch(createdTasksProvider(selectedWorkspace.id)),
-      title: 'المهام التي أسندتها',
+      title: l10n.navAssignedFull,
       workspaceName: selectedWorkspace.name,
-      emptyMessage: 'لم تقم بإسناد أي مهام بعد',
+      emptyMessage: l10n.assignedTasksEmpty,
       emptyIcon: Icons.assignment_ind_rounded,
       onRefresh: handleRefresh,
       onRetry: handleRefresh,

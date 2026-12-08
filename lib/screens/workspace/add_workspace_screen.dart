@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
@@ -33,6 +34,7 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final uiState = ref.watch(addWorkspaceViewModelProvider);
     final vm = ref.read(addWorkspaceViewModelProvider.notifier);
     final theme = Theme.of(context);
@@ -43,7 +45,7 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: const Text('إضافة مساحة عمل'),
+          title: Text(l10n.addWorkspaceTitle),
         ),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -61,7 +63,7 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'تفاصيل مساحة العمل',
+                      l10n.workspaceDetailsHeading,
                       style: theme.textTheme.titleMedium,
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -72,9 +74,9 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
                       onSubmitted: (_) => _descriptionFocus.requestFocus(),
                       enabled: !uiState.isSubmitting,
                       onChanged: (_) => vm.markDirty(),
-                      decoration: const InputDecoration(
-                        labelText: 'اسم مساحة العمل',
-                        hintText: 'مثلاً: مشروعي الجديد',
+                      decoration: InputDecoration(
+                        labelText: l10n.workspaceNameLabel,
+                        hintText: l10n.workspaceNameHint,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -85,15 +87,15 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
                       maxLines: 3,
                       maxLength: 250,
                       onChanged: (_) => vm.markDirty(),
-                      decoration: const InputDecoration(
-                        labelText: 'وصف مساحة العمل (اختياري)',
-                        hintText: 'وصف قصير يساعد الفريق على فهم هدف المساحة...',
+                      decoration: InputDecoration(
+                        labelText: l10n.workspaceDescriptionLabel,
+                        hintText: l10n.workspaceDescriptionHint,
                         alignLabelWithHint: true,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      'لون مساحة العمل',
+                      l10n.workspaceColorLabel,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: semantic.textMuted,
                       ),
@@ -106,7 +108,7 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     AppPrimaryButton(
-                      label: 'إنشاء',
+                      label: l10n.createButton,
                       isLoading: uiState.isSubmitting,
                       onPressed: () async {
                         FocusManager.instance.primaryFocus?.unfocus();

@@ -1,4 +1,7 @@
+import 'dart:ui';
+
 import 'package:intl/intl.dart' as intl;
+import 'package:teamtasks/l10n/app_localizations.dart';
 
 /// Safe display guard preventing `"null"`, `"undefined"`, or blank API
 /// strings from appearing directly in the UI.
@@ -15,28 +18,33 @@ extension NullableStringDisplayX on String? {
 /// Consistent locale-aware date, time, and numeric formatting helpers.
 abstract final class DisplayFormatters {
   static String formatDateTime(DateTime date) =>
-      intl.DateFormat('yyyy/MM/dd · HH:mm').format(date.toLocal());
+      intl.DateFormat('yyyy/MM/dd · HH:mm', 'en_US').format(date.toLocal());
 
   static String formatDate(DateTime date) =>
-      intl.DateFormat('yyyy/MM/dd').format(date.toLocal());
+      intl.DateFormat('yyyy/MM/dd', 'en_US').format(date.toLocal());
 
   static String formatCount(num value) =>
-      intl.NumberFormat.decimalPattern().format(value);
+      intl.NumberFormat.decimalPattern('en_US').format(value);
 
-  static String formatRelative(DateTime date, {DateTime? now}) {
+  static String formatRelative(
+    DateTime date, {
+    DateTime? now,
+    AppLocalizations? l10n,
+  }) {
+    final t = l10n ?? lookupAppLocalizations(const Locale('ar'));
     final reference = (now ?? DateTime.now()).toLocal();
     final local = date.toLocal();
     final diff = reference.difference(local);
 
-    if (diff.isNegative || diff.inSeconds < 45) return 'الآن';
+    if (diff.isNegative || diff.inSeconds < 45) return t.timeJustNow;
     if (diff.inMinutes < 60) {
-      return 'منذ ${formatCount(diff.inMinutes)} دقيقة';
+      return t.timeMinutesAgo(diff.inMinutes);
     }
     if (diff.inHours < 24) {
-      return 'منذ ${formatCount(diff.inHours)} ساعة';
+      return t.timeHoursAgo(diff.inHours);
     }
     if (diff.inDays < 7) {
-      return 'منذ ${formatCount(diff.inDays)} يوم';
+      return t.timeDaysAgo(diff.inDays);
     }
     return formatDate(local);
   }

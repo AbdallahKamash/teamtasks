@@ -3,9 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/main.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/settings/view_models/theme_mode_provider.dart';
 
 void main() {
@@ -32,6 +35,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: kAppLocalizationDelegates,
           theme: AppTheme.light,
           home: buildFriendlyErrorWidget(
             FlutterErrorDetails(exception: StateError('boom')),
@@ -40,6 +46,29 @@ void main() {
       );
       expect(find.text('تعذّر عرض هذا الجزء'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    test('AppLocaleMode loads and persists AppLocalePreference via SharedPreferences', () async {
+      SharedPreferences.setMockInitialValues({
+        SharedPrefKeys.localeMode: 'en',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final container = ProviderContainer.test(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(appLocaleModeProvider), AppLocalePreference.english);
+      expect(container.read(effectiveLocaleProvider), const Locale('en'));
+
+      await container
+          .read(appLocaleModeProvider.notifier)
+          .setLocaleMode(AppLocalePreference.arabic);
+
+      expect(container.read(appLocaleModeProvider), AppLocalePreference.arabic);
+      expect(container.read(effectiveLocaleProvider), const Locale('ar'));
+      expect(prefs.getString(SharedPrefKeys.localeMode), 'ar');
     });
 
     test('AppThemeMode loads and persists ThemeMode via SharedPreferences', () async {

@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 
 /// Shared destination metadata for [BottomNavbar] and [NavigationRail].
@@ -20,32 +22,34 @@ class HomeDestination {
   static List<HomeDestination> buildList({
     required bool hasWorkspaces,
     required bool canEditWorkspace,
+    AppLocalizations? l10n,
   }) {
+    final t = l10n ?? lookupAppLocalizations(const Locale('ar'));
     return [
-      const HomeDestination(
+      HomeDestination(
         branchIndex: 0,
-        label: 'مهامي',
+        label: t.navMyTasks,
         icon: Icons.task_alt_outlined,
         selectedIcon: Icons.task_alt_rounded,
       ),
       HomeDestination(
         branchIndex: 1,
-        label: 'المُسندة',
+        label: t.navAssignedShort,
         icon: Icons.assignment_ind_outlined,
         selectedIcon: Icons.assignment_ind_rounded,
         enabled: hasWorkspaces,
       ),
       HomeDestination(
         branchIndex: 2,
-        label: 'السجل',
+        label: t.navHistoryShort,
         icon: Icons.history_outlined,
         selectedIcon: Icons.history_rounded,
         enabled: hasWorkspaces,
       ),
       if (canEditWorkspace)
-        const HomeDestination(
+        HomeDestination(
           branchIndex: 3,
-          label: 'المساحة',
+          label: t.navWorkspaceShort,
           icon: Icons.tune_outlined,
           selectedIcon: Icons.tune_rounded,
         ),
@@ -73,6 +77,7 @@ class BottomNavbar extends StatelessWidget {
     final destinations = HomeDestination.buildList(
       hasWorkspaces: hasWorkspaces,
       canEditWorkspace: canEditWorkspace,
+      l10n: context.l10n,
     );
     final selectedPos = destinations
         .indexWhere((d) => d.branchIndex == currentIndex)

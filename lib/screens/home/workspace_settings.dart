@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/screens/home/main_page.dart';
@@ -34,6 +35,7 @@ class WorkspaceSettings extends ConsumerWidget {
         perms.people.edit ||
         perms.people.delete;
 
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semanticColors;
     final wsColor = ColorUtils.parseHexColor(selectedWorkspace.color);
@@ -84,7 +86,7 @@ class WorkspaceSettings extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.xl),
                 if (canEditWorkspace) ...[
                   AppPrimaryButton(
-                    label: 'تعديل مساحة العمل',
+                    label: l10n.workspaceSettingsEditWorkspace,
                     icon: Icons.edit_rounded,
                     onPressed: () => ref.read(routerProvider).push(
                           AppRoutes.editWorkspace(selectedWorkspace.id),
@@ -95,7 +97,7 @@ class WorkspaceSettings extends ConsumerWidget {
                 ],
                 if (canManageRoles) ...[
                   AppOutlinedButton(
-                    label: 'تعديل الهيكل التنظيمي',
+                    label: l10n.workspaceSettingsEditScheme,
                     icon: Icons.account_tree_rounded,
                     onPressed: () => ref.read(routerProvider).push(
                           AppRoutes.editWorkspaceScheme(selectedWorkspace.id),
@@ -106,7 +108,7 @@ class WorkspaceSettings extends ConsumerWidget {
                 ],
                 if (canManageUsers)
                   AppOutlinedButton(
-                    label: 'الأعضاء والصلاحيات',
+                    label: l10n.workspaceSettingsMembersPermissions,
                     icon: Icons.people_outline_rounded,
                     onPressed: () => ref.read(routerProvider).push(
                           AppRoutes.workspaceUsers(selectedWorkspace.id),

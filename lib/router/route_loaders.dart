@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -46,7 +47,7 @@ class RouteMissingScreen extends StatelessWidget {
                 FilledButton.tonalIcon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('إعادة المحاولة'),
+                  label: Text(context.l10n.retryLabel),
                 ),
               ],
             ],
@@ -76,10 +77,11 @@ class TaskRouteLoader extends ConsumerWidget {
     final task = asyncTask.value ?? initialTask;
     if (task != null) return builder(task);
 
+    final l10n = context.l10n;
     if (asyncTask.hasError) {
       return RouteMissingScreen(
         icon: Icons.cloud_off_rounded,
-        message: 'تعذّر تحميل بيانات المهمة.',
+        message: l10n.routeErrorTaskDetail,
         onRetry: () => ref.invalidate(taskByIdProvider(taskId)),
       );
     }
@@ -89,7 +91,7 @@ class TaskRouteLoader extends ConsumerWidget {
         body: const FormDetailSkeleton(),
       );
     }
-    return const RouteMissingScreen(message: 'هذه المهمة لم تعد موجودة.');
+    return RouteMissingScreen(message: l10n.routeMissingTask);
   }
 }
 
@@ -112,10 +114,11 @@ class WorkspaceRouteLoader extends ConsumerWidget {
     final workspace = asyncWorkspace.value ?? initialWorkspace;
     if (workspace != null) return builder(workspace);
 
+    final l10n = context.l10n;
     if (asyncWorkspace.hasError) {
       return RouteMissingScreen(
         icon: Icons.cloud_off_rounded,
-        message: 'تعذّر تحميل مساحة العمل.',
+        message: l10n.routeErrorWorkspace,
         onRetry: () => ref.invalidate(workspaceByIdProvider(workspaceId)),
       );
     }
@@ -125,8 +128,8 @@ class WorkspaceRouteLoader extends ConsumerWidget {
         body: const FormDetailSkeleton(),
       );
     }
-    return const RouteMissingScreen(
-      message: 'عذراً، مساحة العمل هذه لم تعد موجودة.',
+    return RouteMissingScreen(
+      message: l10n.routeMissingWorkspace,
     );
   }
 }
@@ -190,14 +193,14 @@ class _InvitationRouteLoaderState extends ConsumerState<InvitationRouteLoader> {
         if (snapshot.hasError) {
           return RouteMissingScreen(
             icon: Icons.cloud_off_rounded,
-            message: 'تعذّر تحميل تفاصيل الدعوة.',
+            message: context.l10n.invitationLoadError,
             onRetry: _retry,
           );
         }
         final assignment = snapshot.data;
         if (assignment == null) {
-          return const RouteMissingScreen(
-            message: 'عذراً، هذه الدعوة لم تعد صالحة.',
+          return RouteMissingScreen(
+            message: context.l10n.invitationInvalidError,
           );
         }
         return widget.builder(assignment);

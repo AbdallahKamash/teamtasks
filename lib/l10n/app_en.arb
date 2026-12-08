@@ -1,0 +1,594 @@
+{
+  "@@locale": "en",
+  "appName": "TeamTasks",
+  "appTagline": "Get tasks done, together",
+  "getStarted": "Get started",
+  "switchLanguageArabic": "العربية",
+  "switchLanguageEnglish": "English",
+  "languageSystem": "System",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "languageSectionTitle": "Language",
+
+  "backTooltip": "Back",
+  "closeLabel": "Close",
+  "cancelLabel": "Cancel",
+  "applyLabel": "Apply",
+  "saveChanges": "Save changes",
+  "retryLabel": "Retry",
+  "refreshLabel": "Refresh",
+  "refreshShort": "Retry",
+  "clearLabel": "Clear",
+  "deleteLabel": "Delete",
+  "addLabel": "Add",
+  "allLabel": "All",
+  "filterLabel": "Filter",
+  "filterActiveLabel": "Filter (active)",
+  "searchClearTooltip": "Clear search",
+  "unexpectedErrorTitle": "Something went wrong",
+  "unexpectedErrorMessage": "Please try again in a moment.",
+  "renderErrorFallback": "Could not display this section",
+
+  "authFieldName": "Name",
+  "authFieldEmail": "Email",
+  "authFieldPassword": "Password",
+  "authFieldConfirmPassword": "Confirm password",
+  "authRequiredFieldTitle": "Required field",
+  "authRequiredFieldMessage": "Enter {field} to continue.",
+  "@authRequiredFieldMessage": {
+    "placeholders": {
+      "field": { "type": "String" }
+    }
+  },
+  "authMissingFieldsTitle": "Missing fields",
+  "authMissingFieldsMessage": "Complete: {fields}.",
+  "@authMissingFieldsMessage": {
+    "placeholders": {
+      "fields": { "type": "String" }
+    }
+  },
+  "authInvalidEmailTitle": "Invalid email address",
+  "authInvalidEmailMessage": "Make sure it looks like name@example.com.",
+  "authWrongCredentialsTitle": "Incorrect credentials",
+  "authWrongCredentialsMessage": "The email or password is incorrect.",
+  "authUserDisabledTitle": "Account disabled",
+  "authUserDisabledMessage": "This account has been disabled. Contact support for help.",
+  "authEmailInUseTitle": "Email already in use",
+  "authEmailInUseMessage": "An account already exists with this email. Try signing in instead.",
+  "authWeakPasswordTitle": "Weak password",
+  "authWeakPasswordMessage": "Use at least 6 characters with a mix of letters and numbers.",
+  "authTooManyRequestsTitle": "Too many attempts",
+  "authTooManyRequestsMessage": "Sign-in is temporarily paused. Please wait a moment and try again.",
+  "authNoConnectionTitle": "No connection",
+  "authNoConnectionMessage": "Check your internet connection and try again.",
+  "authNotAllowedTitle": "Unavailable right now",
+  "authNotAllowedMessage": "Email sign-in is not currently enabled.",
+  "authTimeoutTitle": "Connection timed out",
+  "authTimeoutMessage": "The connection is unstable right now. Check your network and try again.",
+  "authPermissionDeniedTitle": "Access denied",
+  "authPermissionDeniedMessage": "You do not have permission to access this data.",
+  "authNetworkUnstableTitle": "Unstable network",
+  "authNetworkUnstableMessage": "Could not reach the server. Changes will sync automatically once connection improves.",
+
+  "validationNameTooShortTitle": "Name is too short",
+  "validationNameTooShortMessage": "Enter your full name so your team recognizes you.",
+  "validationPasswordTooShortTitle": "Password is too short",
+  "validationPasswordTooShortMessage": "Must be at least 6 characters.",
+  "validationPasswordsMismatchTitle": "Passwords do not match",
+  "validationPasswordsMismatchMessage": "Re-enter the same password in the confirmation field.",
+  "validationDisplayNameEmpty": "Please enter your full name",
+  "validationDisplayNameShort": "Name must be at least 2 characters",
+  "validationInvalidHttpUrl": "Enter a valid URL starting with http:// or https://",
+
+  "authSignInTitle": "Welcome back",
+  "authSignInSubtitle": "Sign in to continue managing your team tasks",
+  "authSignUpTitle": "Create account",
+  "authSignUpSubtitle": "Create your account to organize tasks with your team",
+  "authFullNameHint": "Full name",
+  "authEmailHint": "Email address",
+  "authPasswordHint": "Password",
+  "authConfirmPasswordHint": "Confirm password",
+  "authForgotPasswordLink": "Forgot password?",
+  "authSignInButton": "Sign in",
+  "authSignUpButton": "Create account",
+  "authHaveAccountPrompt": "Already have an account?",
+  "authNoAccountPrompt": "Don't have an account?",
+  "authSwitchToSignIn": "Sign in",
+  "authSwitchToSignUp": "Create account",
+  "authShowPasswordTooltip": "Show password",
+  "authHidePasswordTooltip": "Hide password",
+  "authFieldEnterHint": "Enter {label}",
+  "@authFieldEnterHint": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "authVerifyRequiredTitle": "Verify your email",
+  "authVerifyRequiredMessage": "Open the verification link sent to {email} to continue.",
+  "@authVerifyRequiredMessage": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "authSignedInTitle": "Signed in",
+  "authWelcomeBackUser": "Welcome back, {name}",
+  "@authWelcomeBackUser": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "authAccountCreatedTitle": "Account created",
+  "authVerificationSentMessage": "We sent a verification link to {email}.",
+  "@authVerificationSentMessage": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+
+  "forgotPasswordTitle": "Forgot password?",
+  "forgotPasswordSubtitle": "Enter your email address and we will send you a password reset link.",
+  "forgotPasswordSendButton": "Send reset link",
+  "forgotPasswordBackToLogin": "Back to sign in",
+  "forgotPasswordSentTitle": "Reset link sent",
+  "forgotPasswordSentMessage": "Check your inbox at {email}.",
+  "@forgotPasswordSentMessage": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+
+  "verifyEmailTitle": "Check your email",
+  "verifyEmailSentTo": "Verification email sent to {email}",
+  "@verifyEmailSentTo": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "verifyEmailInboxFallback": "Check your email inbox to verify your account.",
+  "verifyEmailAlreadyVerified": "I've verified",
+  "verifyEmailResend": "Resend email",
+  "verifyEmailResendCountdown": "Resend in {seconds}s",
+  "@verifyEmailResendCountdown": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "verifyEmailResentTitle": "Verification resent",
+  "verifyEmailResentMessage": "We sent a new verification link to your email.",
+  "verifyEmailSuccessTitle": "Email verified",
+  "verifyEmailSuccessMessage": "Everything is ready, let's go!",
+  "verifyEmailNotYetTitle": "Not verified yet",
+  "verifyEmailNotYetMessage": "Open the verification link in your email, then try again.",
+
+  "navMyTasks": "My Tasks",
+  "navAssignedShort": "Assigned",
+  "navAssignedFull": "Assigned by me",
+  "navHistoryShort": "History",
+  "navHistoryFull": "Task history",
+  "navWorkspaceShort": "Workspace",
+  "navWorkspaceFull": "Workspace settings",
+  "navNotifications": "Notifications",
+  "navAddWorkspace": "Create new workspace",
+  "navSettings": "Settings",
+  "menuTooltip": "Menu",
+  "addTaskTooltip": "Add task",
+  "defaultUserName": "User",
+  "accountLoadError": "Could not load account info",
+
+  "networkOfflineBanner": "No internet connection · Showing saved data",
+  "networkSyncingBanner": "Syncing local changes...",
+  "networkDegradedBanner": "Slow connection · Updates may be delayed",
+
+  "workspaceLoadErrorRetry": "Load failed · Retry",
+  "workspaceSwitchSemantics": "Switch workspace: {name}",
+  "@workspaceSwitchSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "workspaceDefaultName": "Workspace",
+  "workspacesSheetTitle": "Workspaces",
+  "workspaceSearchHint": "Search workspaces...",
+  "workspaceNoMatches": "No matching workspaces",
+  "workspaceRoleCount": "{count, plural, =0{No roles} =1{1 role} other{{count} roles}}",
+  "@workspaceRoleCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "noWorkspaceTitle": "No workspace yet",
+  "noWorkspaceSubtitle": "Create a new workspace to organize tasks and invite your team.",
+  "noWorkspaceButton": "Create workspace",
+
+  "unsavedChangesTitle": "Discard changes?",
+  "unsavedChangesMessage": "You have unsaved edits. Leave without saving?",
+  "unsavedChangesStay": "Stay",
+  "unsavedChangesLeave": "Leave",
+
+  "tasksSearchHint": "Search tasks...",
+  "tasksLoadError": "Could not load tasks",
+  "tasksNoFilterMatches": "No tasks match your search or filter",
+  "myTasksEmpty": "No tasks assigned to you right now",
+  "assignedTasksEmpty": "You haven't assigned any tasks yet",
+  "taskHistoryEmpty": "Task history is empty",
+  "sectionAwaitingReview": "Awaiting your review",
+  "sectionInProgress": "In progress",
+  "sectionPendingReview": "Pending review",
+  "sectionRejected": "Rejected",
+  "sectionCompleted": "Completed",
+  "untitledTask": "Untitled task",
+  "noRole": "No role",
+  "memberFallback": "Member",
+
+  "priorityNormal": "Normal",
+  "prioritySuggestion": "Suggestion",
+  "priorityUrgent": "Urgent",
+  "priorityVeryUrgent": "Very urgent",
+
+  "statusAssigned": "Assigned",
+  "statusSubmittedForReview": "Pending review",
+  "statusUnderReview": "Under review",
+  "statusCompleted": "Completed",
+  "statusRejected": "Rejected",
+
+  "addTaskTitle": "New task",
+  "editTaskTitle": "Edit task",
+  "taskSectionDetails": "Task details",
+  "taskTitleLabel": "Task title",
+  "taskTitleRequired": "Please enter a task title",
+  "taskDescriptionLabel": "Task description",
+  "taskSectionSettings": "Settings",
+  "taskTypeLabel": "Priority",
+  "taskAssignToLabel": "Assign to",
+  "taskAssigneeSelfSuffix": "{name} (You)",
+  "@taskAssigneeSelfSuffix": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "taskNoEligibleMembers": "No available members",
+  "taskSelectMemberHint": "Select a person",
+  "taskSelectMemberRequired": "Please select someone to assign",
+  "taskSaveButton": "Save task",
+  "taskSaveChangesButton": "Save changes",
+  "taskMissingAssigneeMessage": "Please select a person to assign the task to.",
+  "taskCreatedToast": "Task created",
+  "taskUpdatedToast": "Task updated",
+  "taskCreateErrorToast": "Could not create task",
+  "taskUpdateErrorToast": "Could not update task",
+
+  "taskDetailTitleFallback": "Task details",
+  "taskDetailUnassigned": "Not specified",
+  "taskDetailMemberUnavailable": "Member unavailable",
+  "taskDetailRejectionReasonTitle": "Rejection reason",
+  "taskDetailSectionDetails": "Details",
+  "taskDetailNoDescription": "No extra description for this task.",
+  "taskDetailCreator": "Creator",
+  "taskDetailCurrentAssignee": "Current assignee",
+  "taskDetailCreatedAt": "Created",
+  "taskDetailLastSubmitted": "Last submitted",
+  "taskDetailRejectedAt": "Rejected",
+  "taskDetailCompletedAt": "Completed",
+  "taskDetailResubmitReview": "Resubmit for review",
+  "taskDetailMarkCompleteReview": "Mark complete (send for review)",
+  "taskDetailReviewerDecision": "Reviewer decision",
+  "taskDetailNotesLabel": "Notes (if rejecting)",
+  "taskDetailApproveButton": "Approve",
+  "taskDetailRejectButton": "Reject",
+  "taskDetailAwaitingReviewerNote": "This task is awaiting a reviewer decision.",
+  "taskDetailEditTooltip": "Edit task",
+  "taskDetailReassignTooltip": "Reassign task",
+  "taskDetailDeleteTooltip": "Delete task",
+  "taskDetailDeleteTitle": "Delete task",
+  "taskDetailDeleteMessage": "Are you sure you want to delete this task? This cannot be undone.",
+  "taskDetailNoMembersTitle": "No available members",
+  "taskDetailNoMembersMessage": "There is no one available to assign this task to.",
+  "taskDetailReassignTitle": "Reassign task",
+  "taskDetailReassignPrompt": "Select who should take over this task:",
+  "taskDetailAssignAction": "Assign",
+  "taskDetailMembersLoadError": "Could not load members",
+  "taskCompletedToast": "Task completed",
+  "taskSubmittedToast": "Submitted for review",
+  "taskApprovedToast": "Task approved",
+  "taskApproveErrorToast": "Could not approve task",
+  "taskRejectedToast": "Task rejected",
+  "taskRejectErrorToast": "Could not reject task",
+  "taskDeletedToast": "Task deleted",
+  "taskDeleteErrorToast": "Could not delete task",
+  "taskReassignedToast": "Task reassigned",
+  "taskReassignErrorToast": "Could not reassign task",
+
+  "notificationsTitle": "Notifications",
+  "notificationsMarkAllRead": "Mark all as read",
+  "notificationsLoadError": "Could not load notifications right now",
+  "notificationsEmpty": "No notifications right now",
+  "notificationDefaultTitle": "Notification",
+  "notificationDefaultBody": "No additional details",
+  "notificationViewTask": "View task",
+  "notificationInviteFrom": "Invites you to join {workspace}",
+  "@notificationInviteFrom": {
+    "placeholders": {
+      "workspace": { "type": "String" }
+    }
+  },
+  "notificationRoleBadge": "Role: {role}",
+  "@notificationRoleBadge": {
+    "placeholders": {
+      "role": { "type": "String" }
+    }
+  },
+  "acceptLabel": "Accept",
+  "rejectLabel": "Decline",
+  "notificationsAllReadToast": "All notifications marked as read",
+  "notificationsUpdateErrorToast": "Could not update notifications",
+  "invitationAcceptedToast": "Invitation accepted",
+  "invitationAcceptErrorToast": "Could not accept invitation",
+  "invitationRejectedToast": "Invitation declined",
+  "invitationRejectErrorToast": "Could not decline invitation",
+  "invitationDetailTitle": "Invitation details",
+  "invitationWorkspaceMissing": "Sorry, this workspace no longer exists.",
+  "invitationSenderLabel": "Invited by",
+  "invitationRoleLabel": "Proposed role",
+  "invitationAcceptJoin": "Accept & join",
+  "invitationRejectAction": "Decline invitation",
+  "invitationLoadError": "Could not load invitation details.",
+  "invitationInvalidError": "Sorry, this invitation is no longer valid.",
+
+  "workspaceSettingsEditWorkspace": "Edit workspace",
+  "workspaceSettingsEditScheme": "Edit organization structure",
+  "workspaceSettingsMembersPermissions": "Members & permissions",
+
+  "addWorkspaceTitle": "Create workspace",
+  "workspaceDetailsHeading": "Workspace details",
+  "workspaceNameLabel": "Workspace name",
+  "workspaceNameHint": "e.g. Product Launch",
+  "workspaceDescriptionLabel": "Description (optional)",
+  "workspaceDescriptionHint": "Short description to help the team understand this workspace...",
+  "workspaceColorLabel": "Workspace color",
+  "createButton": "Create",
+  "workspaceNameRequiredMessage": "Please enter a workspace name.",
+  "workspaceCreatedToast": "Workspace created",
+  "workspaceCreateErrorToast": "Could not create workspace",
+
+  "editWorkspaceTitle": "Edit workspace",
+  "workspaceDescriptionShortHint": "Short description...",
+  "workspaceLogoUrlLabel": "Logo URL (optional)",
+  "deleteWorkspaceButton": "Delete workspace",
+  "invalidUrlToastTitle": "Invalid URL",
+  "workspaceUpdatedToast": "Workspace updated",
+  "workspaceUpdateErrorToast": "Could not update workspace",
+  "workspaceDeletedToast": "Workspace deleted",
+  "workspaceDeleteErrorToast": "Could not delete workspace",
+
+  "deleteConfirmTitle": "Are you sure?",
+  "deleteConfirmBody": "This action cannot be undone. This will permanently delete the workspace and all associated data.",
+  "deleteConfirmPrompt": "To confirm, please type \"{workspaceName}\" below:",
+  "@deleteConfirmPrompt": {
+    "placeholders": {
+      "workspaceName": { "type": "String" }
+    }
+  },
+  "deleteForeverButton": "Delete permanently",
+
+  "colorPickerTitle": "Choose a color",
+  "colorPickerCustomLabel": "Pick a custom color",
+
+  "schemeScreenTitle": "Organization structure",
+  "schemeAddRoleLabel": "Add a new job title",
+  "schemeAddRoleHint": "Enter role title (e.g. Manager)",
+  "schemeRolesSection": "Roles & hierarchy",
+  "schemeEmptyRoles": "No job titles added yet",
+  "schemeAdminBadge": "Admin",
+  "schemeDeleteRoleTooltip": "Delete role",
+  "schemeReportsToLabel": "Reports to",
+  "schemeNoManagerOption": "— (None)",
+  "schemeSelectAllAdmin": "Select all (Admin)",
+  "schemeSelectAllAdminSubtitle": "Grant all permissions to this role",
+  "permCategoryTasks": "Tasks",
+  "permCategoryMessages": "Messages",
+  "permCategoryWorkspace": "Workspace",
+  "permCategoryRoles": "Roles",
+  "permCategoryPeople": "People",
+  "permActionAdd": "Add",
+  "permActionEdit": "Edit",
+  "permActionDelete": "Delete",
+  "schemeRoleExistsTitle": "Role already exists",
+  "schemeRoleExistsMessage": "Choose a different name for this role.",
+  "schemeCannotDeleteTitle": "Cannot delete this role",
+  "schemeKeepOneAdminMessage": "At least one role must keep full admin permissions.",
+  "schemePendingInvitesMessage": "There are {count} pending invitations for this role.",
+  "@schemePendingInvitesMessage": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "schemeActiveMembersMessage": "There are {count} active members with this role.",
+  "@schemeActiveMembersMessage": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "schemeVerifyRoleError": "Could not verify role usage",
+  "schemeCycleWarning": "Circular reporting hierarchy is not allowed",
+  "schemeCannotRemovePermission": "Cannot remove this permission",
+  "schemeCannotRemoveAllPermissions": "Cannot remove all permissions",
+  "schemeSavedToast": "Organization structure saved",
+  "schemeSaveErrorToast": "Could not save organization structure",
+
+  "workspaceUsersTitle": "Workspace members",
+  "workspaceNotFound": "Workspace not found",
+  "workspaceUsersListTitle": "Members list",
+  "workspaceUsersSearchHint": "Search by name or email...",
+  "workspaceUsersUnassignedFilter": "No role",
+  "workspaceUsersNoneFound": "No members found",
+  "workspaceUsersLoadError": "Could not load members",
+  "workspaceDataLoadError": "Could not load workspace data",
+  "workspaceNoRolesTitle": "No roles in this workspace",
+  "workspaceNoRolesSubtitle": "Configure the role hierarchy (e.g. Manager, Member) before inviting people.",
+  "workspaceSetupRolesButton": "Configure roles & structure",
+  "inviteMemberTitle": "Invite new member",
+  "inviteRoleLabel": "Assign role",
+  "inviteSendButton": "Send invitation",
+  "editRoleLabel": "Change role",
+  "removeMemberTooltip": "Remove member",
+  "changeRoleDialogTitle": "Change role",
+  "removeMemberTitle": "Remove member",
+  "removeMemberConfirm": "Are you sure you want to remove {name} from this workspace?",
+  "@removeMemberConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "cannotRemoveSelfTitle": "Cannot remove yourself",
+  "cannotRemoveMemberTitle": "Cannot remove this member",
+  "onlyAdminSelfMessage": "You are the only admin in this workspace.",
+  "keepOneAdminMessage": "At least one admin must remain in the workspace.",
+  "inviteEnterEmailMessage": "Please enter an email address.",
+  "inviteValidEmailMessage": "Please enter a valid email address.",
+  "inviteSelectRoleMessage": "Please select a role.",
+  "inviteSelfWarningTitle": "Cannot add yourself",
+  "inviteSelfWarningMessage": "You are already a member of this workspace.",
+  "inviteAlreadyMemberTitle": "Already a member",
+  "inviteAlreadyMemberMessage": "This user is already a member of the workspace.",
+  "inviteAlreadySentTitle": "Invitation already sent",
+  "inviteAlreadySentMessage": "This user already has a pending invitation.",
+  "inviteUserNotFoundTitle": "User not found",
+  "inviteUserNotFoundMessage": "Please check the email address and try again.",
+  "inviteSuccessTitle": "Member invited",
+  "inviteSuccessMessage": "Waiting for them to accept the invitation.",
+  "inviteErrorTitle": "Could not invite user",
+  "cannotChangeRoleTitle": "Cannot change this role",
+  "roleUpdatedToast": "Role updated",
+  "roleUpdateErrorToast": "Could not update role",
+  "memberRemovedToast": "Member removed",
+  "memberRemoveErrorToast": "Could not remove member",
+
+  "settingsTitle": "Settings",
+  "accountNotFoundMessage": "Account details could not be found.",
+  "settingsLoadError": "Could not load settings data.",
+  "settingsThemeTitle": "Appearance",
+  "themeLight": "Light",
+  "themeSystem": "System",
+  "themeDark": "Dark",
+  "settingsStatusAppTitle": "Status & App",
+  "statusConnected": "Connected",
+  "statusSyncing": "Syncing...",
+  "statusOffline": "Offline (local mode)",
+  "statusSlow": "Slow connection",
+  "appVersionLabel": "Version {version}",
+  "@appVersionLabel": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "clearCacheButton": "Clear cached data",
+  "clearCacheDialogTitle": "Clear cached data",
+  "clearCacheDialogMessage": "Locally cached items will be cleared and reloaded from the server when needed.",
+  "clearCacheConfirmButton": "Clear",
+  "clearCacheSuccessTitle": "Cache cleared",
+  "clearCacheSuccessMessage": "Data will refresh automatically while online.",
+  "editProfileButton": "Edit account details",
+  "logoutButton": "Sign out",
+  "logoutConfirmTitle": "Sign out",
+  "logoutConfirmMessage": "Are you sure you want to sign out?",
+
+  "editProfileTitle": "Edit profile",
+  "personalInfoHeading": "Personal information",
+  "profileFullNameLabel": "Full name",
+  "profileAvatarUrlLabel": "Avatar URL",
+  "profileAvatarUrlHint": "Leave empty to remove photo",
+  "profileDobLabel": "Date of birth",
+  "profileClearDobTooltip": "Clear date",
+  "profileSelectDob": "Select date of birth",
+  "invalidDataTitle": "Invalid details",
+  "profileUpdatedToast": "Profile updated",
+  "profileUpdateErrorToast": "Could not update profile",
+
+  "routeMissingDefault": "The requested page was not found.",
+  "routeMissingWorkspaceId": "Invalid workspace ID.",
+  "routeErrorWorkspaceSettings": "Could not open workspace settings.",
+  "routeErrorWorkspaceScheme": "Could not open organization structure.",
+  "routeErrorWorkspaceUsers": "Could not load workspace members.",
+  "routeErrorTaskDetail": "Could not load task details.",
+  "routeMissingTask": "This task no longer exists.",
+  "routeErrorWorkspace": "Could not load workspace.",
+  "routeMissingWorkspace": "Sorry, this workspace no longer exists.",
+
+  "tabTitleMyTasks": "My Tasks · TeamTasks",
+  "tabTitleAssigned": "Assigned Tasks · TeamTasks",
+  "tabTitleHistory": "Task History · TeamTasks",
+  "tabTitleWorkspaceSettings": "Workspace Settings · TeamTasks",
+  "tabTitleSettings": "Settings · TeamTasks",
+  "tabTitleEditProfile": "Edit Profile · TeamTasks",
+  "tabTitleAddWorkspace": "New Workspace · TeamTasks",
+  "tabTitleNotifications": "Notifications · TeamTasks",
+  "tabTitleAddTask": "New Task · TeamTasks",
+  "tabTitleAuth": "Sign In · TeamTasks",
+  "tabTitleForgotPassword": "Reset Password · TeamTasks",
+  "tabTitleVerify": "Verify Email · TeamTasks",
+  "tabTitleEditTask": "Edit Task · TeamTasks",
+  "tabTitleTaskDetail": "Task Details · TeamTasks",
+  "tabTitleMembers": "Members · TeamTasks",
+  "tabTitleScheme": "Organization Structure · TeamTasks",
+  "tabTitleEditWorkspace": "Edit Workspace · TeamTasks",
+  "tabTitleInvitation": "Invitation Details · TeamTasks",
+
+  "timeJustNow": "Just now",
+  "timeMinutesAgo": "{count}m ago",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "timeHoursAgo": "{count}h ago",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "timeDaysAgo": "{count}d ago",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "avatarDefaultLabel": "Avatar",
+  "avatarFallbackInitial": "?",
+
+  "notifTaskAssignedTitle": "New task",
+  "notifTaskAssignedBody": "You were assigned a new task: {title}",
+  "@notifTaskAssignedBody": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "notifTaskSubmittedTitle": "Task review",
+  "notifTaskSubmittedBody": "Someone submitted a task for review: {title}",
+  "@notifTaskSubmittedBody": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "notifTaskApprovedTitle": "Task completed",
+  "notifTaskApprovedBody": "Task completed: {title}",
+  "@notifTaskApprovedBody": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "notifTaskRejectedTitle": "Task rejected",
+  "notifTaskRejectedBody": "Task submission rejected: {title}",
+  "@notifTaskRejectedBody": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "notifTaskRejectedBodyWithReason": "Task submission rejected: {title}. Reason: {reason}",
+  "@notifTaskRejectedBodyWithReason": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "reason": { "type": "String" }
+    }
+  }
+}

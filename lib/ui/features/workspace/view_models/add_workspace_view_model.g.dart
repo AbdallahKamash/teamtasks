@@ -42,7 +42,7 @@ final class AddWorkspaceViewModelProvider
 }
 
 String _$addWorkspaceViewModelHash() =>
-    r'a291ac7cd57ae078265537c63ff0562973474919';
+    r'bc8fefadcbcd37ef71860db13d6ab6e5752457c7';
 
 abstract class _$AddWorkspaceViewModel extends $Notifier<AddWorkspaceUiState> {
   AddWorkspaceUiState build();

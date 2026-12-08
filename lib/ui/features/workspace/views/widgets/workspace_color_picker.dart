@@ -1,6 +1,7 @@
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
@@ -33,13 +34,14 @@ class WorkspaceColorPicker extends StatelessWidget {
       ColorUtils.colorToHex(a) == ColorUtils.colorToHex(b);
 
   void _openDialog(BuildContext context) {
+    final l10n = context.l10n;
     FocusManager.instance.primaryFocus?.unfocus();
     AppHaptics.selection();
     Color picked = selectedColor;
     showAppDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('اختر لوناً', textAlign: TextAlign.center),
+        title: Text(l10n.colorPickerTitle, textAlign: TextAlign.center),
         content: SingleChildScrollView(
           child: ColorPicker(
             pickerColor: picked,
@@ -54,7 +56,7 @@ class WorkspaceColorPicker extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('إلغاء'),
+            child: Text(l10n.cancelLabel),
           ),
           FilledButton(
             onPressed: () {
@@ -62,7 +64,7 @@ class WorkspaceColorPicker extends StatelessWidget {
               onColorSelected(picked);
               Navigator.of(dialogContext).pop();
             },
-            child: const Text('تطبيق'),
+            child: Text(l10n.applyLabel),
           ),
         ],
       ),
@@ -71,6 +73,7 @@ class WorkspaceColorPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final matchesPreset = kWorkspacePresetColors.any(
       (c) => _matchesColor(c, selectedColor),
@@ -85,7 +88,7 @@ class WorkspaceColorPicker extends StatelessWidget {
           return Semantics(
             button: true,
             selected: isSelected,
-            label: 'لون مساحة العمل',
+            label: l10n.workspaceColorLabel,
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadii.pill),
               onTap: enabled
@@ -121,7 +124,7 @@ class WorkspaceColorPicker extends StatelessWidget {
         Semantics(
           button: true,
           selected: !matchesPreset,
-          label: 'اختيار لون مخصص',
+          label: l10n.colorPickerCustomLabel,
           child: InkWell(
             borderRadius: BorderRadius.circular(AppRadii.pill),
             onTap: enabled ? () => _openDialog(context) : null,

@@ -6,6 +6,7 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/models/notification_model.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'notifications_view_model.g.dart';
 
@@ -51,15 +52,16 @@ class NotificationsViewModel extends _$NotificationsViewModel {
     final user = ref.read(authStateProvider).value;
     if (user == null) return;
 
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isMarkingAllRead: true);
     try {
       await ref.read(notificationRepositoryProvider).markAllAsRead(user.uid);
-      Toast.success('تم تحديد جميع التنبيهات كمقروءة');
+      Toast.success(l10n.notificationsAllReadToast);
     } catch (e) {
       debugPrint('markAllAsRead error: $e');
       Toast.error(
-        'تعذّر تحديث التنبيهات',
-        message: describeAuthError(e).message,
+        l10n.notificationsUpdateErrorToast,
+        message: describeAuthError(e, l10n).message,
       );
     } finally {
       if (ref.mounted) {
@@ -74,6 +76,7 @@ class NotificationsViewModel extends _$NotificationsViewModel {
     if (user == null) return false;
     final userData = ref.read(currentUserDataProvider).value;
 
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(
       busyAssignmentIds: {...state.busyAssignmentIds, assignment.id},
     );
@@ -85,11 +88,14 @@ class NotificationsViewModel extends _$NotificationsViewModel {
             user.email,
             pfp: userData?.pfp ?? user.photoURL,
           );
-      Toast.success('تم قبول الدعوة بنجاح');
+      Toast.success(l10n.invitationAcceptedToast);
       return true;
     } catch (e) {
       debugPrint('acceptAssignment error: $e');
-      Toast.error('تعذّر قبول الدعوة', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.invitationAcceptErrorToast,
+        message: describeAuthError(e, l10n).message,
+      );
       return false;
     } finally {
       if (ref.mounted) {
@@ -102,16 +108,20 @@ class NotificationsViewModel extends _$NotificationsViewModel {
   Future<bool> rejectAssignment(String assignmentId) async {
     if (state.isAssignmentBusy(assignmentId)) return false;
 
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(
       busyAssignmentIds: {...state.busyAssignmentIds, assignmentId},
     );
     try {
       await ref.read(workspaceRepositoryProvider).rejectAssignment(assignmentId);
-      Toast.info('تم رفض الدعوة');
+      Toast.info(l10n.invitationRejectedToast);
       return true;
     } catch (e) {
       debugPrint('rejectAssignment error: $e');
-      Toast.error('تعذّر رفض الدعوة', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.invitationRejectErrorToast,
+        message: describeAuthError(e, l10n).message,
+      );
       return false;
     } finally {
       if (ref.mounted) {

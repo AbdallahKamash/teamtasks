@@ -1,0 +1,1386 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'TeamTasks';
+
+  @override
+  String get appTagline => 'إنجاز المهام، معاً';
+
+  @override
+  String get getStarted => 'ابدأ الآن';
+
+  @override
+  String get switchLanguageArabic => 'العربية';
+
+  @override
+  String get switchLanguageEnglish => 'English';
+
+  @override
+  String get languageSystem => 'النظام';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSectionTitle => 'لغة التطبيق';
+
+  @override
+  String get backTooltip => 'رجوع';
+
+  @override
+  String get closeLabel => 'إغلاق';
+
+  @override
+  String get cancelLabel => 'إلغاء';
+
+  @override
+  String get applyLabel => 'تطبيق';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get retryLabel => 'إعادة المحاولة';
+
+  @override
+  String get refreshLabel => 'تحديث';
+
+  @override
+  String get refreshShort => 'إعادة';
+
+  @override
+  String get clearLabel => 'مسح';
+
+  @override
+  String get deleteLabel => 'حذف';
+
+  @override
+  String get addLabel => 'إضافة';
+
+  @override
+  String get allLabel => 'الكل';
+
+  @override
+  String get filterLabel => 'تصفية';
+
+  @override
+  String get filterActiveLabel => 'تصفية (مفعّل)';
+
+  @override
+  String get searchClearTooltip => 'مسح البحث';
+
+  @override
+  String get unexpectedErrorTitle => 'حدث خطأ غير متوقع';
+
+  @override
+  String get unexpectedErrorMessage => 'حاول مرة أخرى بعد قليل.';
+
+  @override
+  String get renderErrorFallback => 'تعذّر عرض هذا الجزء';
+
+  @override
+  String get authFieldName => 'الاسم';
+
+  @override
+  String get authFieldEmail => 'البريد الإلكتروني';
+
+  @override
+  String get authFieldPassword => 'كلمة المرور';
+
+  @override
+  String get authFieldConfirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get authRequiredFieldTitle => 'حقل مطلوب';
+
+  @override
+  String authRequiredFieldMessage(String field) {
+    return 'أدخل $field للمتابعة.';
+  }
+
+  @override
+  String get authMissingFieldsTitle => 'حقول ناقصة';
+
+  @override
+  String authMissingFieldsMessage(String fields) {
+    return 'أكمل: $fields.';
+  }
+
+  @override
+  String get authInvalidEmailTitle => 'بريد إلكتروني غير صالح';
+
+  @override
+  String get authInvalidEmailMessage =>
+      'تأكد من كتابته بشكل صحيح، مثل name@example.com.';
+
+  @override
+  String get authWrongCredentialsTitle => 'بيانات الدخول غير صحيحة';
+
+  @override
+  String get authWrongCredentialsMessage =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get authUserDisabledTitle => 'الحساب موقوف';
+
+  @override
+  String get authUserDisabledMessage =>
+      'تم إيقاف هذا الحساب. تواصل مع الدعم للمساعدة.';
+
+  @override
+  String get authEmailInUseTitle => 'البريد مستخدم بالفعل';
+
+  @override
+  String get authEmailInUseMessage =>
+      'يوجد حساب بهذا البريد. جرّب تسجيل الدخول بدلًا من ذلك.';
+
+  @override
+  String get authWeakPasswordTitle => 'كلمة مرور ضعيفة';
+
+  @override
+  String get authWeakPasswordMessage =>
+      'استخدم 6 أحرف على الأقل مع مزيج من الحروف والأرقام.';
+
+  @override
+  String get authTooManyRequestsTitle => 'محاولات كثيرة';
+
+  @override
+  String get authTooManyRequestsMessage =>
+      'تم إيقاف المحاولات مؤقتًا. انتظر قليلًا ثم حاول مجددًا.';
+
+  @override
+  String get authNoConnectionTitle => 'لا يوجد اتصال';
+
+  @override
+  String get authNoConnectionMessage =>
+      'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get authNotAllowedTitle => 'غير متاح حاليًا';
+
+  @override
+  String get authNotAllowedMessage =>
+      'تسجيل الدخول بالبريد الإلكتروني غير مفعّل.';
+
+  @override
+  String get authTimeoutTitle => 'انتهت مهلة الاتصال';
+
+  @override
+  String get authTimeoutMessage =>
+      'الاتصال غير مستقر حالياً، يرجى التحقق من الشبكة والمحاولة مجدداً.';
+
+  @override
+  String get authPermissionDeniedTitle => 'تعذّر الوصول إلى بياناتك';
+
+  @override
+  String get authPermissionDeniedMessage =>
+      'ليست لديك صلاحية الوصول إلى قاعدة البيانات.';
+
+  @override
+  String get authNetworkUnstableTitle => 'اتصال الشبكة غير مستقر';
+
+  @override
+  String get authNetworkUnstableMessage =>
+      'تعذّر الوصول للخادم حالياً. سيتم المزامنة تلقائياً عند تحسن الاتصال.';
+
+  @override
+  String get validationNameTooShortTitle => 'الاسم قصير جدًا';
+
+  @override
+  String get validationNameTooShortMessage =>
+      'أدخل اسمك الكامل ليتعرّف عليك فريقك.';
+
+  @override
+  String get validationPasswordTooShortTitle => 'كلمة المرور قصيرة';
+
+  @override
+  String get validationPasswordTooShortMessage =>
+      'يجب أن تتكون من 6 أحرف على الأقل.';
+
+  @override
+  String get validationPasswordsMismatchTitle => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get validationPasswordsMismatchMessage =>
+      'أعد كتابة كلمة المرور في حقل التأكيد.';
+
+  @override
+  String get validationDisplayNameEmpty => 'الرجاء إدخال الاسم بالكامل';
+
+  @override
+  String get validationDisplayNameShort =>
+      'الاسم يجب أن يتكون من حرفين على الأقل';
+
+  @override
+  String get validationInvalidHttpUrl =>
+      'أدخل رابطًا صالحًا يبدأ بـ http:// أو https://';
+
+  @override
+  String get authSignInTitle => 'مرحبًا بعودتك';
+
+  @override
+  String get authSignInSubtitle => 'سجّل الدخول للمتابعة';
+
+  @override
+  String get authSignUpTitle => 'إنشاء حساب';
+
+  @override
+  String get authSignUpSubtitle => 'أنشئ حسابك لإدارة مهام فريقك';
+
+  @override
+  String get authFullNameHint => 'الاسم بالكامل';
+
+  @override
+  String get authEmailHint => 'البريد الإلكتروني';
+
+  @override
+  String get authPasswordHint => 'كلمة المرور';
+
+  @override
+  String get authConfirmPasswordHint => 'تأكيد كلمة المرور';
+
+  @override
+  String get authForgotPasswordLink => 'نسيت كلمة المرور؟';
+
+  @override
+  String get authSignInButton => 'تسجيل الدخول';
+
+  @override
+  String get authSignUpButton => 'إنشاء حساب';
+
+  @override
+  String get authHaveAccountPrompt => 'لديك حساب بالفعل؟';
+
+  @override
+  String get authNoAccountPrompt => 'ليس لديك حساب؟';
+
+  @override
+  String get authSwitchToSignIn => 'سجّل دخولك';
+
+  @override
+  String get authSwitchToSignUp => 'أنشئ حسابك';
+
+  @override
+  String get authShowPasswordTooltip => 'إظهار كلمة المرور';
+
+  @override
+  String get authHidePasswordTooltip => 'إخفاء كلمة المرور';
+
+  @override
+  String authFieldEnterHint(String label) {
+    return 'أدخل $label';
+  }
+
+  @override
+  String get authVerifyRequiredTitle => 'أكّد بريدك الإلكتروني';
+
+  @override
+  String authVerifyRequiredMessage(String email) {
+    return 'افتح رابط التحقق المرسل إلى $email للمتابعة.';
+  }
+
+  @override
+  String get authSignedInTitle => 'تم تسجيل الدخول';
+
+  @override
+  String authWelcomeBackUser(String name) {
+    return 'أهلًا بعودتك، $name';
+  }
+
+  @override
+  String get authAccountCreatedTitle => 'تم إنشاء حسابك';
+
+  @override
+  String authVerificationSentMessage(String email) {
+    return 'أرسلنا رابط التحقق إلى $email.';
+  }
+
+  @override
+  String get forgotPasswordTitle => 'نسيت كلمة المرور؟';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.';
+
+  @override
+  String get forgotPasswordSendButton => 'إرسال الرابط';
+
+  @override
+  String get forgotPasswordBackToLogin => 'العودة لتسجيل الدخول';
+
+  @override
+  String get forgotPasswordSentTitle => 'تم إرسال الرابط';
+
+  @override
+  String forgotPasswordSentMessage(String email) {
+    return 'تحقق من صندوق الوارد في $email.';
+  }
+
+  @override
+  String get verifyEmailTitle => 'تحقق من بريدك الإلكتروني';
+
+  @override
+  String verifyEmailSentTo(String email) {
+    return 'تم إرسال بريد التحقق إلى $email';
+  }
+
+  @override
+  String get verifyEmailInboxFallback =>
+      'تحقق من صندوق الوارد في بريدك الإلكتروني.';
+
+  @override
+  String get verifyEmailAlreadyVerified => 'تحققت بالفعل';
+
+  @override
+  String get verifyEmailResend => 'إعادة الإرسال';
+
+  @override
+  String verifyEmailResendCountdown(int seconds) {
+    return 'إعادة الإرسال خلال $seconds ثانية';
+  }
+
+  @override
+  String get verifyEmailResentTitle => 'تم إعادة الإرسال';
+
+  @override
+  String get verifyEmailResentMessage => 'أرسلنا رابط تحقق جديدًا إلى بريدك.';
+
+  @override
+  String get verifyEmailSuccessTitle => 'تم تأكيد بريدك';
+
+  @override
+  String get verifyEmailSuccessMessage => 'كل شيء جاهز، لنبدأ!';
+
+  @override
+  String get verifyEmailNotYetTitle => 'لم يتم التأكيد بعد';
+
+  @override
+  String get verifyEmailNotYetMessage =>
+      'افتح رابط التحقق في بريدك الإلكتروني ثم حاول مجددًا.';
+
+  @override
+  String get navMyTasks => 'مهامي';
+
+  @override
+  String get navAssignedShort => 'المُسندة';
+
+  @override
+  String get navAssignedFull => 'المهام التي أسندتها';
+
+  @override
+  String get navHistoryShort => 'السجل';
+
+  @override
+  String get navHistoryFull => 'سجل المهام';
+
+  @override
+  String get navWorkspaceShort => 'المساحة';
+
+  @override
+  String get navWorkspaceFull => 'إعدادات مساحة العمل';
+
+  @override
+  String get navNotifications => 'التنبيهات';
+
+  @override
+  String get navAddWorkspace => 'إضافة مساحة عمل جديدة';
+
+  @override
+  String get navSettings => 'الإعدادات';
+
+  @override
+  String get menuTooltip => 'القائمة';
+
+  @override
+  String get addTaskTooltip => 'إضافة مهمة';
+
+  @override
+  String get defaultUserName => 'مستخدم';
+
+  @override
+  String get accountLoadError => 'تعذّر تحميل بيانات الحساب';
+
+  @override
+  String get networkOfflineBanner =>
+      'لا يوجد اتصال بالإنترنت · يتم عرض البيانات المحفوظة';
+
+  @override
+  String get networkSyncingBanner => 'جارٍ مزامنة التغييرات المحلية...';
+
+  @override
+  String get networkDegradedBanner => 'الاتصال بطيء · قد تتأخر التحديثات';
+
+  @override
+  String get workspaceLoadErrorRetry => 'تعذّر التحميل · إعادة';
+
+  @override
+  String workspaceSwitchSemantics(String name) {
+    return 'تبديل مساحة العمل: $name';
+  }
+
+  @override
+  String get workspaceDefaultName => 'مساحة عمل';
+
+  @override
+  String get workspacesSheetTitle => 'مساحات العمل';
+
+  @override
+  String get workspaceSearchHint => 'ابحث عن مساحة عمل...';
+
+  @override
+  String get workspaceNoMatches => 'لا توجد مساحات مطابقة';
+
+  @override
+  String workspaceRoleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مسمى وظيفي',
+      many: '$count مسمى وظيفي',
+      few: '$count مسميات وظيفية',
+      two: 'مسمان وظيفيان',
+      one: 'مسمى وظيفي واحد',
+      zero: 'بدون مسميات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noWorkspaceTitle => 'لا توجد مساحة عمل بعد';
+
+  @override
+  String get noWorkspaceSubtitle =>
+      'أنشئ مساحة عمل جديدة للبدء في تنظيم المهام ودعوة فريقك.';
+
+  @override
+  String get noWorkspaceButton => 'إنشاء مساحة عمل';
+
+  @override
+  String get unsavedChangesTitle => 'تجاهل التغييرات؟';
+
+  @override
+  String get unsavedChangesMessage =>
+      'لديك تعديلات غير محفوظة. هل تريد المغادرة دون حفظ؟';
+
+  @override
+  String get unsavedChangesStay => 'البقاء';
+
+  @override
+  String get unsavedChangesLeave => 'مغادرة';
+
+  @override
+  String get tasksSearchHint => 'ابحث في المهام...';
+
+  @override
+  String get tasksLoadError => 'تعذّر تحميل المهام';
+
+  @override
+  String get tasksNoFilterMatches => 'لا توجد مهام مطابقة للبحث أو التصفية';
+
+  @override
+  String get myTasksEmpty => 'لا توجد مهام مخصصة لك حالياً';
+
+  @override
+  String get assignedTasksEmpty => 'لم تقم بإسناد أي مهام بعد';
+
+  @override
+  String get taskHistoryEmpty => 'سجل المهام فارغ';
+
+  @override
+  String get sectionAwaitingReview => 'بانتظار مراجعتك';
+
+  @override
+  String get sectionInProgress => 'جاري العمل';
+
+  @override
+  String get sectionPendingReview => 'قيد المراجعة';
+
+  @override
+  String get sectionRejected => 'مرفوضة';
+
+  @override
+  String get sectionCompleted => 'مكتملة';
+
+  @override
+  String get untitledTask => 'مهمة بدون عنوان';
+
+  @override
+  String get noRole => 'بدون دور';
+
+  @override
+  String get memberFallback => 'عضو';
+
+  @override
+  String get priorityNormal => 'عادية';
+
+  @override
+  String get prioritySuggestion => 'اقتراح';
+
+  @override
+  String get priorityUrgent => 'عاجلة';
+
+  @override
+  String get priorityVeryUrgent => 'عاجلة جداً';
+
+  @override
+  String get statusAssigned => 'مُعينة';
+
+  @override
+  String get statusSubmittedForReview => 'قيد المراجعة';
+
+  @override
+  String get statusUnderReview => 'قيد التدقيق';
+
+  @override
+  String get statusCompleted => 'مكتملة';
+
+  @override
+  String get statusRejected => 'مرفوضة';
+
+  @override
+  String get addTaskTitle => 'إضافة مهمة جديدة';
+
+  @override
+  String get editTaskTitle => 'تعديل المهمة';
+
+  @override
+  String get taskSectionDetails => 'تفاصيل المهمة';
+
+  @override
+  String get taskTitleLabel => 'عنوان المهمة';
+
+  @override
+  String get taskTitleRequired => 'الرجاء إدخال عنوان المهمة';
+
+  @override
+  String get taskDescriptionLabel => 'وصف المهمة';
+
+  @override
+  String get taskSectionSettings => 'الإعدادات';
+
+  @override
+  String get taskTypeLabel => 'نوع المهمة';
+
+  @override
+  String get taskAssignToLabel => 'تعيين إلى';
+
+  @override
+  String taskAssigneeSelfSuffix(String name) {
+    return '$name (أنا)';
+  }
+
+  @override
+  String get taskNoEligibleMembers => 'لا يوجد أعضاء متاحون';
+
+  @override
+  String get taskSelectMemberHint => 'اختر شخصاً';
+
+  @override
+  String get taskSelectMemberRequired => 'الرجاء اختيار شخص للتعيين';
+
+  @override
+  String get taskSaveButton => 'حفظ المهمة';
+
+  @override
+  String get taskSaveChangesButton => 'حفظ التعديلات';
+
+  @override
+  String get taskMissingAssigneeMessage => 'الرجاء اختيار شخص لتعيين المهمة.';
+
+  @override
+  String get taskCreatedToast => 'تم إنشاء المهمة';
+
+  @override
+  String get taskUpdatedToast => 'تم تحديث المهمة';
+
+  @override
+  String get taskCreateErrorToast => 'تعذّر إنشاء المهمة';
+
+  @override
+  String get taskUpdateErrorToast => 'تعذّر تحديث المهمة';
+
+  @override
+  String get taskDetailTitleFallback => 'تفاصيل المهمة';
+
+  @override
+  String get taskDetailUnassigned => 'غير محدد';
+
+  @override
+  String get taskDetailMemberUnavailable => 'عضو غير متاح';
+
+  @override
+  String get taskDetailRejectionReasonTitle => 'سبب الرفض';
+
+  @override
+  String get taskDetailSectionDetails => 'التفاصيل';
+
+  @override
+  String get taskDetailNoDescription => 'لا يوجد وصف إضافي لهذه المهمة.';
+
+  @override
+  String get taskDetailCreator => 'المنشئ';
+
+  @override
+  String get taskDetailCurrentAssignee => 'المسند إليه حالياً';
+
+  @override
+  String get taskDetailCreatedAt => 'تاريخ الإنشاء';
+
+  @override
+  String get taskDetailLastSubmitted => 'آخر تسليم';
+
+  @override
+  String get taskDetailRejectedAt => 'تاريخ الرفض';
+
+  @override
+  String get taskDetailCompletedAt => 'تاريخ الاكتمال';
+
+  @override
+  String get taskDetailResubmitReview => 'إعادة إرسال للمراجعة';
+
+  @override
+  String get taskDetailMarkCompleteReview =>
+      'وضع علامة كمنتهية (أرسل للمراجعة)';
+
+  @override
+  String get taskDetailReviewerDecision => 'قرار المراجع';
+
+  @override
+  String get taskDetailNotesLabel => 'ملاحظات (عند الرفض)';
+
+  @override
+  String get taskDetailApproveButton => 'موافقة';
+
+  @override
+  String get taskDetailRejectButton => 'رفض';
+
+  @override
+  String get taskDetailAwaitingReviewerNote =>
+      'هذه المهمة بانتظار قرار المراجع.';
+
+  @override
+  String get taskDetailEditTooltip => 'تعديل المهمة';
+
+  @override
+  String get taskDetailReassignTooltip => 'إعادة إسناد المهمة';
+
+  @override
+  String get taskDetailDeleteTooltip => 'حذف المهمة';
+
+  @override
+  String get taskDetailDeleteTitle => 'حذف المهمة';
+
+  @override
+  String get taskDetailDeleteMessage =>
+      'هل أنت متأكد من حذف هذه المهمة؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get taskDetailNoMembersTitle => 'لا يوجد أعضاء متاحون';
+
+  @override
+  String get taskDetailNoMembersMessage =>
+      'لا توجد أشخاص يمكنك إسناد المهام إليهم.';
+
+  @override
+  String get taskDetailReassignTitle => 'إعادة إسناد المهمة';
+
+  @override
+  String get taskDetailReassignPrompt =>
+      'اختر الشخص الذي تريد إعادة إسناد المهمة إليه:';
+
+  @override
+  String get taskDetailAssignAction => 'إسناد';
+
+  @override
+  String get taskDetailMembersLoadError => 'تعذّر تحميل الأعضاء';
+
+  @override
+  String get taskCompletedToast => 'تم إنهاء المهمة';
+
+  @override
+  String get taskSubmittedToast => 'تم إرسال المهمة للمراجعة';
+
+  @override
+  String get taskApprovedToast => 'تمت الموافقة على المهمة';
+
+  @override
+  String get taskApproveErrorToast => 'تعذّر الموافقة على المهمة';
+
+  @override
+  String get taskRejectedToast => 'تم رفض المهمة';
+
+  @override
+  String get taskRejectErrorToast => 'تعذّر رفض المهمة';
+
+  @override
+  String get taskDeletedToast => 'تم حذف المهمة';
+
+  @override
+  String get taskDeleteErrorToast => 'تعذّر حذف المهمة';
+
+  @override
+  String get taskReassignedToast => 'تم إعادة إسناد المهمة';
+
+  @override
+  String get taskReassignErrorToast => 'تعذّر إعادة إسناد المهمة';
+
+  @override
+  String get notificationsTitle => 'التنبيهات';
+
+  @override
+  String get notificationsMarkAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get notificationsLoadError => 'تعذّر تحميل التنبيهات حالياً';
+
+  @override
+  String get notificationsEmpty => 'لا يوجد تنبيهات حالياً';
+
+  @override
+  String get notificationDefaultTitle => 'تنبيه';
+
+  @override
+  String get notificationDefaultBody => 'لا توجد تفاصيل إضافية';
+
+  @override
+  String get notificationViewTask => 'عرض المهمة';
+
+  @override
+  String notificationInviteFrom(String workspace) {
+    return 'يرغب في إضافتك إلى $workspace';
+  }
+
+  @override
+  String notificationRoleBadge(String role) {
+    return 'الدور: $role';
+  }
+
+  @override
+  String get acceptLabel => 'قبول';
+
+  @override
+  String get rejectLabel => 'رفض';
+
+  @override
+  String get notificationsAllReadToast => 'تم تحديد جميع التنبيهات كمقروءة';
+
+  @override
+  String get notificationsUpdateErrorToast => 'تعذّر تحديث التنبيهات';
+
+  @override
+  String get invitationAcceptedToast => 'تم قبول الدعوة بنجاح';
+
+  @override
+  String get invitationAcceptErrorToast => 'تعذّر قبول الدعوة';
+
+  @override
+  String get invitationRejectedToast => 'تم رفض الدعوة';
+
+  @override
+  String get invitationRejectErrorToast => 'تعذّر رفض الدعوة';
+
+  @override
+  String get invitationDetailTitle => 'تفاصيل الدعوة';
+
+  @override
+  String get invitationWorkspaceMissing =>
+      'عذراً، مساحة العمل هذه لم تعد موجودة';
+
+  @override
+  String get invitationSenderLabel => 'المرسل';
+
+  @override
+  String get invitationRoleLabel => 'الدور المقترح';
+
+  @override
+  String get invitationAcceptJoin => 'قبول الانضمام';
+
+  @override
+  String get invitationRejectAction => 'رفض الدعوة';
+
+  @override
+  String get invitationLoadError => 'تعذّر تحميل تفاصيل الدعوة.';
+
+  @override
+  String get invitationInvalidError => 'عذراً، هذه الدعوة لم تعد صالحة.';
+
+  @override
+  String get workspaceSettingsEditWorkspace => 'تعديل مساحة العمل';
+
+  @override
+  String get workspaceSettingsEditScheme => 'تعديل الهيكل التنظيمي';
+
+  @override
+  String get workspaceSettingsMembersPermissions => 'الأعضاء والصلاحيات';
+
+  @override
+  String get addWorkspaceTitle => 'إضافة مساحة عمل';
+
+  @override
+  String get workspaceDetailsHeading => 'تفاصيل مساحة العمل';
+
+  @override
+  String get workspaceNameLabel => 'اسم مساحة العمل';
+
+  @override
+  String get workspaceNameHint => 'مثلاً: مشروعي الجديد';
+
+  @override
+  String get workspaceDescriptionLabel => 'وصف مساحة العمل (اختياري)';
+
+  @override
+  String get workspaceDescriptionHint =>
+      'وصف قصير يساعد الفريق على فهم هدف المساحة...';
+
+  @override
+  String get workspaceColorLabel => 'لون مساحة العمل';
+
+  @override
+  String get createButton => 'إنشاء';
+
+  @override
+  String get workspaceNameRequiredMessage => 'يرجى إدخال اسم مساحة العمل.';
+
+  @override
+  String get workspaceCreatedToast => 'تم إنشاء مساحة العمل';
+
+  @override
+  String get workspaceCreateErrorToast => 'تعذّر إنشاء مساحة العمل';
+
+  @override
+  String get editWorkspaceTitle => 'تعديل مساحة العمل';
+
+  @override
+  String get workspaceDescriptionShortHint => 'وصف قصير...';
+
+  @override
+  String get workspaceLogoUrlLabel => 'رابط الشعار (اختياري)';
+
+  @override
+  String get deleteWorkspaceButton => 'حذف مساحة العمل';
+
+  @override
+  String get invalidUrlToastTitle => 'رابط غير صالح';
+
+  @override
+  String get workspaceUpdatedToast => 'تم تحديث مساحة العمل';
+
+  @override
+  String get workspaceUpdateErrorToast => 'تعذّر تحديث مساحة العمل';
+
+  @override
+  String get workspaceDeletedToast => 'تم حذف مساحة العمل';
+
+  @override
+  String get workspaceDeleteErrorToast => 'تعذّر حذف مساحة العمل';
+
+  @override
+  String get deleteConfirmTitle => 'هل أنت متأكد؟';
+
+  @override
+  String get deleteConfirmBody =>
+      'هذا الإجراء لا يمكن التراجع عنه. سيتم حذف مساحة العمل وكل البيانات المرتبطة بها نهائياً.';
+
+  @override
+  String deleteConfirmPrompt(String workspaceName) {
+    return 'للتحقق، يرجى كتابة \"$workspaceName\" أدناه:';
+  }
+
+  @override
+  String get deleteForeverButton => 'حذف نهائي';
+
+  @override
+  String get colorPickerTitle => 'اختر لوناً';
+
+  @override
+  String get colorPickerCustomLabel => 'اختيار لون مخصص';
+
+  @override
+  String get schemeScreenTitle => 'تعديل الهيكل التنظيمي';
+
+  @override
+  String get schemeAddRoleLabel => 'إضافة مسمى وظيفي جديد';
+
+  @override
+  String get schemeAddRoleHint => 'أدخل المسمى الوظيفي (مثال: مدير)';
+
+  @override
+  String get schemeRolesSection => 'المسميات والعلاقات';
+
+  @override
+  String get schemeEmptyRoles => 'لا يوجد مسميات وظيفية بعد';
+
+  @override
+  String get schemeAdminBadge => 'أدمن';
+
+  @override
+  String get schemeDeleteRoleTooltip => 'حذف الدور';
+
+  @override
+  String get schemeReportsToLabel => 'يتبع لـ';
+
+  @override
+  String get schemeNoManagerOption => '— (لا أحد)';
+
+  @override
+  String get schemeSelectAllAdmin => 'تحديد الكل (أدمن)';
+
+  @override
+  String get schemeSelectAllAdminSubtitle => 'منح جميع الأذونات لهذا المسمى';
+
+  @override
+  String get permCategoryTasks => 'المهام';
+
+  @override
+  String get permCategoryMessages => 'الرسائل';
+
+  @override
+  String get permCategoryWorkspace => 'مساحة العمل';
+
+  @override
+  String get permCategoryRoles => 'المسميات';
+
+  @override
+  String get permCategoryPeople => 'الأشخاص';
+
+  @override
+  String get permActionAdd => 'إضافة';
+
+  @override
+  String get permActionEdit => 'تعديل';
+
+  @override
+  String get permActionDelete => 'حذف';
+
+  @override
+  String get schemeRoleExistsTitle => 'المسمى موجود بالفعل';
+
+  @override
+  String get schemeRoleExistsMessage => 'اختر اسمًا مختلفًا لهذا الدور.';
+
+  @override
+  String get schemeCannotDeleteTitle => 'لا يمكن حذف هذا الدور';
+
+  @override
+  String get schemeKeepOneAdminMessage =>
+      'يجب أن يبقى دور واحد على الأقل بجميع الأذونات.';
+
+  @override
+  String schemePendingInvitesMessage(int count) {
+    return 'يوجد $count دعوات معلقة بهذا الدور.';
+  }
+
+  @override
+  String schemeActiveMembersMessage(int count) {
+    return 'يوجد $count أعضاء حاليين بهذا الدور.';
+  }
+
+  @override
+  String get schemeVerifyRoleError => 'تعذّر التحقق من الدور';
+
+  @override
+  String get schemeCycleWarning => 'لا يمكن إنشاء حلقة دائرية';
+
+  @override
+  String get schemeCannotRemovePermission => 'لا يمكن إزالة هذا الإذن';
+
+  @override
+  String get schemeCannotRemoveAllPermissions => 'لا يمكن إزالة جميع الأذونات';
+
+  @override
+  String get schemeSavedToast => 'تم حفظ الهيكل التنظيمي';
+
+  @override
+  String get schemeSaveErrorToast => 'تعذّر حفظ الهيكل التنظيمي';
+
+  @override
+  String get workspaceUsersTitle => 'أعضاء مساحة العمل';
+
+  @override
+  String get workspaceNotFound => 'لم يتم العثور على مساحة العمل';
+
+  @override
+  String get workspaceUsersListTitle => 'قائمة الأعضاء';
+
+  @override
+  String get workspaceUsersSearchHint => 'ابحث بالاسم أو البريد الإلكتروني...';
+
+  @override
+  String get workspaceUsersUnassignedFilter => 'بدون مسمى';
+
+  @override
+  String get workspaceUsersNoneFound => 'لم يتم العثور على أعضاء';
+
+  @override
+  String get workspaceUsersLoadError => 'تعذّر تحميل الأعضاء';
+
+  @override
+  String get workspaceDataLoadError => 'تعذّر تحميل بيانات مساحة العمل';
+
+  @override
+  String get workspaceNoRolesTitle => 'لا يوجد أدوار في مساحة العمل هذه';
+
+  @override
+  String get workspaceNoRolesSubtitle =>
+      'يجب إعداد هيكل الأدوار (مثل: مدير، موظف) قبل دعوة الآخرين.';
+
+  @override
+  String get workspaceSetupRolesButton => 'إعداد الأدوار والهيكل';
+
+  @override
+  String get inviteMemberTitle => 'دعوة عضو جديد';
+
+  @override
+  String get inviteRoleLabel => 'تعيين الدور';
+
+  @override
+  String get inviteSendButton => 'إرسال الدعوة';
+
+  @override
+  String get editRoleLabel => 'تعديل الدور';
+
+  @override
+  String get removeMemberTooltip => 'حذف العضو';
+
+  @override
+  String get changeRoleDialogTitle => 'تغيير الدور';
+
+  @override
+  String get removeMemberTitle => 'حذف عضو';
+
+  @override
+  String removeMemberConfirm(String name) {
+    return 'هل أنت متأكد من حذف $name من مساحة العمل؟';
+  }
+
+  @override
+  String get cannotRemoveSelfTitle => 'لا يمكنك حذف نفسك';
+
+  @override
+  String get cannotRemoveMemberTitle => 'لا يمكن حذف هذا العضو';
+
+  @override
+  String get onlyAdminSelfMessage => 'أنت الأدمن الوحيد في مساحة العمل.';
+
+  @override
+  String get keepOneAdminMessage =>
+      'يجب أن يبقى أدمن واحد على الأقل في مساحة العمل.';
+
+  @override
+  String get inviteEnterEmailMessage => 'يرجى إدخال البريد الإلكتروني.';
+
+  @override
+  String get inviteValidEmailMessage => 'يرجى إدخال بريد إلكتروني صحيح.';
+
+  @override
+  String get inviteSelectRoleMessage => 'يرجى اختيار الدور.';
+
+  @override
+  String get inviteSelfWarningTitle => 'لا يمكن إضافة نفسك';
+
+  @override
+  String get inviteSelfWarningMessage => 'أنت عضو في مساحة العمل بالفعل.';
+
+  @override
+  String get inviteAlreadyMemberTitle => 'عضو بالفعل';
+
+  @override
+  String get inviteAlreadyMemberMessage =>
+      'هذا المستخدم عضو في مساحة العمل بالفعل.';
+
+  @override
+  String get inviteAlreadySentTitle => 'الدعوة مرسلة بالفعل';
+
+  @override
+  String get inviteAlreadySentMessage =>
+      'المستخدم لديه دعوة معلقة لهذه المساحة.';
+
+  @override
+  String get inviteUserNotFoundTitle => 'المستخدم غير موجود';
+
+  @override
+  String get inviteUserNotFoundMessage => 'يرجى التأكد من البريد الإلكتروني.';
+
+  @override
+  String get inviteSuccessTitle => 'تمت إضافة المستخدم';
+
+  @override
+  String get inviteSuccessMessage => 'بانتظار قبوله للدعوة.';
+
+  @override
+  String get inviteErrorTitle => 'تعذّر إضافة المستخدم';
+
+  @override
+  String get cannotChangeRoleTitle => 'لا يمكن تغيير هذا الدور';
+
+  @override
+  String get roleUpdatedToast => 'تم تحديث الدور';
+
+  @override
+  String get roleUpdateErrorToast => 'تعذّر تحديث الدور';
+
+  @override
+  String get memberRemovedToast => 'تم حذف العضو';
+
+  @override
+  String get memberRemoveErrorToast => 'تعذّر حذف العضو';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get accountNotFoundMessage => 'تعذّر العثور على بيانات الحساب.';
+
+  @override
+  String get settingsLoadError => 'تعذّر تحميل بيانات الإعدادات.';
+
+  @override
+  String get settingsThemeTitle => 'مظهر التطبيق';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get settingsStatusAppTitle => 'الحالة والتطبيق';
+
+  @override
+  String get statusConnected => 'متصل بالخادم';
+
+  @override
+  String get statusSyncing => 'جارٍ المزامنة...';
+
+  @override
+  String get statusOffline => 'غير متصل (وضع محلي)';
+
+  @override
+  String get statusSlow => 'اتصال بطيء';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get clearCacheButton => 'مسح الذاكرة المؤقتة';
+
+  @override
+  String get clearCacheDialogTitle => 'مسح الذاكرة المؤقتة';
+
+  @override
+  String get clearCacheDialogMessage =>
+      'سيتم حذف البيانات المخزنة محلياً وإعادة تحميلها من الخادم عند الحاجة.';
+
+  @override
+  String get clearCacheConfirmButton => 'مسح';
+
+  @override
+  String get clearCacheSuccessTitle => 'تم مسح الذاكرة المؤقتة';
+
+  @override
+  String get clearCacheSuccessMessage =>
+      'ستُحدَّث البيانات تلقائياً عند الاتصال.';
+
+  @override
+  String get editProfileButton => 'تعديل بيانات الحساب';
+
+  @override
+  String get logoutButton => 'تسجيل الخروج';
+
+  @override
+  String get logoutConfirmTitle => 'تسجيل الخروج';
+
+  @override
+  String get logoutConfirmMessage => 'هل أنت متأكد أنك تريد تسجيل الخروج؟';
+
+  @override
+  String get editProfileTitle => 'تعديل الملف الشخصي';
+
+  @override
+  String get personalInfoHeading => 'المعلومات الشخصية';
+
+  @override
+  String get profileFullNameLabel => 'الاسم بالكامل';
+
+  @override
+  String get profileAvatarUrlLabel => 'رابط الصورة الشخصية';
+
+  @override
+  String get profileAvatarUrlHint => 'اتركه فارغاً لحذف الصورة';
+
+  @override
+  String get profileDobLabel => 'تاريخ الميلاد';
+
+  @override
+  String get profileClearDobTooltip => 'مسح التاريخ';
+
+  @override
+  String get profileSelectDob => 'اختر تاريخ الميلاد';
+
+  @override
+  String get invalidDataTitle => 'بيانات غير صالحة';
+
+  @override
+  String get profileUpdatedToast => 'تم تحديث الملف الشخصي';
+
+  @override
+  String get profileUpdateErrorToast => 'تعذّر تحديث الملف الشخصي';
+
+  @override
+  String get routeMissingDefault => 'الصفحة المطلوبة غير موجودة.';
+
+  @override
+  String get routeMissingWorkspaceId => 'معرّف مساحة العمل غير صالح.';
+
+  @override
+  String get routeErrorWorkspaceSettings => 'تعذّر فتح إعدادات مساحة العمل.';
+
+  @override
+  String get routeErrorWorkspaceScheme => 'تعذّر فتح الهيكل التنظيمي.';
+
+  @override
+  String get routeErrorWorkspaceUsers => 'تعذّر تحميل قائمة الأعضاء.';
+
+  @override
+  String get routeErrorTaskDetail => 'تعذّر تحميل بيانات المهمة.';
+
+  @override
+  String get routeMissingTask => 'هذه المهمة لم تعد موجودة.';
+
+  @override
+  String get routeErrorWorkspace => 'تعذّر تحميل مساحة العمل.';
+
+  @override
+  String get routeMissingWorkspace => 'عذراً، مساحة العمل هذه لم تعد موجودة.';
+
+  @override
+  String get tabTitleMyTasks => 'مهامي · TeamTasks';
+
+  @override
+  String get tabTitleAssigned => 'المهام المسندة · TeamTasks';
+
+  @override
+  String get tabTitleHistory => 'سجل المهام · TeamTasks';
+
+  @override
+  String get tabTitleWorkspaceSettings => 'إعدادات المساحة · TeamTasks';
+
+  @override
+  String get tabTitleSettings => 'الإعدادات · TeamTasks';
+
+  @override
+  String get tabTitleEditProfile => 'تعديل الحساب · TeamTasks';
+
+  @override
+  String get tabTitleAddWorkspace => 'مساحة عمل جديدة · TeamTasks';
+
+  @override
+  String get tabTitleNotifications => 'التنبيهات · TeamTasks';
+
+  @override
+  String get tabTitleAddTask => 'مهمة جديدة · TeamTasks';
+
+  @override
+  String get tabTitleAuth => 'تسجيل الدخول · TeamTasks';
+
+  @override
+  String get tabTitleForgotPassword => 'استعادة كلمة المرور · TeamTasks';
+
+  @override
+  String get tabTitleVerify => 'تأكيد البريد · TeamTasks';
+
+  @override
+  String get tabTitleEditTask => 'تعديل المهمة · TeamTasks';
+
+  @override
+  String get tabTitleTaskDetail => 'تفاصيل المهمة · TeamTasks';
+
+  @override
+  String get tabTitleMembers => 'الأعضاء · TeamTasks';
+
+  @override
+  String get tabTitleScheme => 'الهيكل التنظيمي · TeamTasks';
+
+  @override
+  String get tabTitleEditWorkspace => 'تعديل المساحة · TeamTasks';
+
+  @override
+  String get tabTitleInvitation => 'تفاصيل الدعوة · TeamTasks';
+
+  @override
+  String get timeJustNow => 'الآن';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return 'منذ $count دقيقة';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return 'منذ $count ساعة';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    return 'منذ $count يوم';
+  }
+
+  @override
+  String get avatarDefaultLabel => 'صورة رمزية';
+
+  @override
+  String get avatarFallbackInitial => '؟';
+
+  @override
+  String get notifTaskAssignedTitle => 'مهمة جديدة';
+
+  @override
+  String notifTaskAssignedBody(String title) {
+    return 'تم إسناد مهمة جديدة لك: $title';
+  }
+
+  @override
+  String get notifTaskSubmittedTitle => 'مراجعة مهمة';
+
+  @override
+  String notifTaskSubmittedBody(String title) {
+    return 'قام أحدهم بتسليم مهمة للمراجعة: $title';
+  }
+
+  @override
+  String get notifTaskApprovedTitle => 'اكتمال مهمة';
+
+  @override
+  String notifTaskApprovedBody(String title) {
+    return 'تم الانتهاء من المهمة: $title';
+  }
+
+  @override
+  String get notifTaskRejectedTitle => 'مهمة مرفوضة';
+
+  @override
+  String notifTaskRejectedBody(String title) {
+    return 'تم رفض تسليم المهمة: $title';
+  }
+
+  @override
+  String notifTaskRejectedBodyWithReason(String title, String reason) {
+    return 'تم رفض تسليم المهمة: $title. السبب: $reason';
+  }
+}

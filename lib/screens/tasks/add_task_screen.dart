@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
@@ -68,13 +69,14 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
             ? ui.assigneeId
             : null;
 
+    final l10n = context.l10n;
     final isEditing = widget.task != null;
 
     return UnsavedChangesGuard(
       hasUnsavedChanges: ui.dirty && !ui.isSubmitting,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(isEditing ? 'تعديل المهمة' : 'إضافة مهمة جديدة'),
+          title: Text(isEditing ? l10n.editTaskTitle : l10n.addTaskTitle),
           leading: AppBackButton(
             onPressed: () async {
               if (ui.dirty && !ui.isSubmitting) {
@@ -105,7 +107,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'تفاصيل المهمة',
+                        l10n.taskSectionDetails,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -117,12 +119,12 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) => _descriptionFocus.requestFocus(),
                         onChanged: (_) => vm.markDirty(),
-                        decoration: const InputDecoration(
-                          labelText: 'عنوان المهمة',
+                        decoration: InputDecoration(
+                          labelText: l10n.taskTitleLabel,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'الرجاء إدخال عنوان المهمة';
+                            return l10n.taskTitleRequired;
                           }
                           return null;
                         },
@@ -133,14 +135,14 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         focusNode: _descriptionFocus,
                         onChanged: (_) => vm.markDirty(),
                         maxLines: 5,
-                        decoration: const InputDecoration(
-                          labelText: 'وصف المهمة',
+                        decoration: InputDecoration(
+                          labelText: l10n.taskDescriptionLabel,
                           alignLabelWithHint: true,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       Text(
-                        'الإعدادات',
+                        l10n.taskSectionSettings,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -148,12 +150,15 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                       const SizedBox(height: AppSpacing.sm),
                       DropdownButtonFormField<TaskPriority>(
                         initialValue: ui.type,
-                        decoration: const InputDecoration(
-                          labelText: 'نوع المهمة',
+                        decoration: InputDecoration(
+                          labelText: l10n.taskTypeLabel,
                         ),
                         items: [
                           for (final p in TaskPriority.values)
-                            DropdownMenuItem(value: p, child: Text(p.label)),
+                            DropdownMenuItem(
+                              value: p,
+                              child: Text(p.localizedLabel(l10n)),
+                            ),
                         ],
                         onChanged: ui.isSubmitting ? null : vm.setType,
                       ),
@@ -162,8 +167,8 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         membersAsync.when(
                           data: (_) => DropdownButtonFormField<String>(
                             initialValue: safeAssigneeValue,
-                            decoration: const InputDecoration(
-                              labelText: 'تعيين إلى',
+                            decoration: InputDecoration(
+                              labelText: l10n.taskAssignToLabel,
                             ),
                             items: [
                               for (final m in eligibleAssignees)
@@ -171,7 +176,9 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                                   value: m.uid,
                                   child: Text(
                                     m.uid == currentUser?.uid
-                                        ? '${m.displayName} (أنا)'
+                                        ? l10n.taskAssigneeSelfSuffix(
+                                            m.displayName,
+                                          )
                                         : m.displayName,
                                   ),
                                 ),
@@ -182,12 +189,12 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                                 : vm.setAssignee,
                             hint: Text(
                               eligibleAssignees.isEmpty
-                                  ? 'لا يوجد أعضاء متاحون'
-                                  : 'اختر شخصاً',
+                                  ? l10n.taskNoEligibleMembers
+                                  : l10n.taskSelectMemberHint,
                             ),
                             validator: (val) {
                               if (eligibleAssignees.isNotEmpty && val == null) {
-                                return 'الرجاء اختيار شخص للتعيين';
+                                return l10n.taskSelectMemberRequired;
                               }
                               return null;
                             },
@@ -197,7 +204,9 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         ),
                       const SizedBox(height: AppSpacing.lg),
                       AppPrimaryButton(
-                        label: isEditing ? 'حفظ التعديلات' : 'حفظ المهمة',
+                        label: isEditing
+                            ? l10n.taskSaveChangesButton
+                            : l10n.taskSaveButton,
                         isLoading: ui.isSubmitting,
                         onPressed: () async {
                           FocusManager.instance.primaryFocus?.unfocus();

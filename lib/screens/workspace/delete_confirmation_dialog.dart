@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 
 class DeleteConfirmationDialog extends StatefulWidget {
@@ -36,22 +37,23 @@ class _DeleteConfirmationDialogState extends State<DeleteConfirmationDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final danger = context.semanticColors.danger;
     final theme = Theme.of(context);
 
     return AlertDialog(
-      title: const Text('هل أنت متأكد؟', textAlign: TextAlign.center),
+      title: Text(l10n.deleteConfirmTitle, textAlign: TextAlign.center),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'هذا الإجراء لا يمكن التراجع عنه. سيتم حذف مساحة العمل وكل البيانات المرتبطة بها نهائياً.',
+            Text(
+              l10n.deleteConfirmBody,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'للتحقق، يرجى كتابة "${widget.workspaceName}" أدناه:',
+              l10n.deleteConfirmPrompt(widget.workspaceName),
               style: theme.textTheme.titleSmall,
               textAlign: TextAlign.center,
             ),
@@ -66,7 +68,7 @@ class _DeleteConfirmationDialogState extends State<DeleteConfirmationDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('إلغاء'),
+          child: Text(l10n.cancelLabel),
         ),
         FilledButton(
           onPressed: _isMatch ? () => Navigator.of(context).pop(true) : null,
@@ -74,7 +76,7 @@ class _DeleteConfirmationDialogState extends State<DeleteConfirmationDialog> {
             backgroundColor: danger,
             foregroundColor: Colors.white,
           ),
-          child: const Text('حذف نهائي'),
+          child: Text(l10n.deleteForeverButton),
         ),
       ],
     );

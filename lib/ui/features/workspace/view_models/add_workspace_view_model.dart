@@ -9,6 +9,7 @@ import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'add_workspace_view_model.g.dart';
 
@@ -56,9 +57,13 @@ class AddWorkspaceViewModel extends _$AddWorkspaceViewModel {
   }) async {
     if (state.isSubmitting) return false;
 
+    final l10n = ref.read(appLocalizationsProvider);
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      Toast.warning('حقل مطلوب', message: 'يرجى إدخال اسم مساحة العمل.');
+      Toast.warning(
+        l10n.authRequiredFieldTitle,
+        message: l10n.workspaceNameRequiredMessage,
+      );
       return false;
     }
 
@@ -82,7 +87,7 @@ class AddWorkspaceViewModel extends _$AddWorkspaceViewModel {
           .createWorkspace(
             workspace,
             user.uid,
-            userData?.displayName ?? user.displayName ?? 'مستخدم',
+            userData?.displayName ?? user.displayName ?? l10n.defaultUserName,
             user.email ?? '',
             creatorPfp: userData?.pfp ?? user.photoURL,
           );
@@ -93,14 +98,14 @@ class AddWorkspaceViewModel extends _$AddWorkspaceViewModel {
       if (ref.mounted) {
         state = state.copyWith(isSubmitting: false, dirty: false);
       }
-      Toast.success('تم إنشاء مساحة العمل');
+      Toast.success(l10n.workspaceCreatedToast);
       return true;
     } catch (e) {
       debugPrint('createWorkspace error: $e');
       if (ref.mounted) state = state.copyWith(isSubmitting: false);
       Toast.error(
-        'تعذّر إنشاء مساحة العمل',
-        message: describeAuthError(e).message,
+        l10n.workspaceCreateErrorToast,
+        message: describeAuthError(e, l10n).message,
       );
       return false;
     }

@@ -10,6 +10,7 @@ import 'package:teamtasks/domain/services/hierarchy_service.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'add_task_view_model.g.dart';
 
@@ -112,13 +113,17 @@ class AddTaskViewModel extends _$AddTaskViewModel {
     final currentUser = ref.read(authStateProvider).value;
     if (workspace == null || currentUser == null) return false;
 
+    final l10n = ref.read(appLocalizationsProvider);
     final validAssigneeId =
         eligibleAssignees.any((m) => m.uid == state.assigneeId)
             ? state.assigneeId
             : null;
 
     if (eligibleAssignees.isNotEmpty && validAssigneeId == null) {
-      Toast.warning('حقل مطلوب', message: 'الرجاء اختيار شخص لتعيين المهمة.');
+      Toast.warning(
+        l10n.authRequiredFieldTitle,
+        message: l10n.taskMissingAssigneeMessage,
+      );
       return false;
     }
 
@@ -147,18 +152,22 @@ class AddTaskViewModel extends _$AddTaskViewModel {
       if (existing != null) {
         await repo.updateTask(existing.id, data);
       } else {
-        await repo.createTask(data);
+        await repo.createTask(data, l10n: l10n);
       }
       if (ref.mounted) {
         state = state.copyWith(isSubmitting: false, dirty: false);
       }
-      Toast.success(existing != null ? 'تم تحديث المهمة' : 'تم إنشاء المهمة');
+      Toast.success(
+        existing != null ? l10n.taskUpdatedToast : l10n.taskCreatedToast,
+      );
       return true;
     } catch (e) {
       if (ref.mounted) state = state.copyWith(isSubmitting: false);
       Toast.error(
-        existing != null ? 'تعذّر تحديث المهمة' : 'تعذّر إنشاء المهمة',
-        message: describeAuthError(e).message,
+        existing != null
+            ? l10n.taskUpdateErrorToast
+            : l10n.taskCreateErrorToast,
+        message: describeAuthError(e, l10n).message,
       );
       return false;
     }

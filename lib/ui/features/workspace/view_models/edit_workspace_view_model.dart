@@ -7,6 +7,7 @@ import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'edit_workspace_view_model.g.dart';
 
@@ -77,15 +78,19 @@ class EditWorkspaceViewModel extends _$EditWorkspaceViewModel {
   }) async {
     if (state.isBusy) return false;
 
+    final l10n = ref.read(appLocalizationsProvider);
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      Toast.warning('حقل مطلوب', message: 'يرجى إدخال اسم مساحة العمل.');
+      Toast.warning(
+        l10n.authRequiredFieldTitle,
+        message: l10n.workspaceNameRequiredMessage,
+      );
       return false;
     }
 
-    final urlError = ValidationService.validateOptionalHttpUrl(logoUrl);
+    final urlError = ValidationService.validateOptionalHttpUrl(logoUrl, l10n);
     if (urlError != null) {
-      Toast.warning('رابط غير صالح', message: urlError);
+      Toast.warning(l10n.invalidUrlToastTitle, message: urlError);
       return false;
     }
 
@@ -107,14 +112,14 @@ class EditWorkspaceViewModel extends _$EditWorkspaceViewModel {
       if (ref.mounted) {
         state = state.copyWith(isBusy: false, dirty: false);
       }
-      Toast.success('تم تحديث مساحة العمل');
+      Toast.success(l10n.workspaceUpdatedToast);
       return true;
     } catch (e) {
       debugPrint('updateWorkspace error: $e');
       if (ref.mounted) state = state.copyWith(isBusy: false);
       Toast.error(
-        'تعذّر تحديث مساحة العمل',
-        message: describeAuthError(e).message,
+        l10n.workspaceUpdateErrorToast,
+        message: describeAuthError(e, l10n).message,
       );
       return false;
     }
@@ -122,6 +127,7 @@ class EditWorkspaceViewModel extends _$EditWorkspaceViewModel {
 
   Future<bool> deleteWorkspace() async {
     if (state.isBusy) return false;
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
       await ref
@@ -136,14 +142,14 @@ class EditWorkspaceViewModel extends _$EditWorkspaceViewModel {
       if (ref.mounted) {
         state = state.copyWith(isBusy: false, dirty: false);
       }
-      Toast.success('تم حذف مساحة العمل');
+      Toast.success(l10n.workspaceDeletedToast);
       return true;
     } catch (e) {
       debugPrint('deleteWorkspace error: $e');
       if (ref.mounted) state = state.copyWith(isBusy: false);
       Toast.error(
-        'تعذّر حذف مساحة العمل',
-        message: describeAuthError(e).message,
+        l10n.workspaceDeleteErrorToast,
+        message: describeAuthError(e, l10n).message,
       );
       return false;
     }

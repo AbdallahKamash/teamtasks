@@ -1,16 +1,23 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
 
 enum AuthField { name, email, password, confirmPassword }
 
+AppLocalizations _fallbackL10n() =>
+    lookupAppLocalizations(const Locale('ar'));
+
 extension AuthFieldLabel on AuthField {
-  String get label => switch (this) {
-    AuthField.name => 'الاسم',
-    AuthField.email => 'البريد الإلكتروني',
-    AuthField.password => 'كلمة المرور',
-    AuthField.confirmPassword => 'تأكيد كلمة المرور',
+  String get label => localizedLabel(_fallbackL10n());
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    AuthField.name => l10n.authFieldName,
+    AuthField.email => l10n.authFieldEmail,
+    AuthField.password => l10n.authFieldPassword,
+    AuthField.confirmPassword => l10n.authFieldConfirmPassword,
   };
 }
 
@@ -28,18 +35,31 @@ final _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 bool isValidEmail(String email) => _emailRegex.hasMatch(email);
 
 /// Toast copy for one or more empty required fields (in the order given).
-AuthFailure missingFields(List<AuthField> fields) {
+AuthFailure missingFields(List<AuthField> fields, [AppLocalizations? l10n]) {
+  final t = l10n ?? _fallbackL10n();
   if (fields.length == 1) {
     return AuthFailure(
-      'حقل مطلوب',
-      'أدخل ${fields.first.label} للمتابعة.',
+      t.authRequiredFieldTitle,
+      t.authRequiredFieldMessage(fields.first.localizedLabel(t)),
       fields.toSet(),
     );
   }
+  final separator = t.localeName == 'ar' ? '، ' : ', ';
   return AuthFailure(
-    'حقول ناقصة',
-    'أكمل: ${fields.map((f) => f.label).join('، ')}.',
+    t.authMissingFieldsTitle,
+    t.authMissingFieldsMessage(
+      fields.map((f) => f.localizedLabel(t)).join(separator),
+    ),
     fields.toSet(),
+  );
+}
+
+AuthFailure buildInvalidEmailFailure([AppLocalizations? l10n]) {
+  final t = l10n ?? _fallbackL10n();
+  return AuthFailure(
+    t.authInvalidEmailTitle,
+    t.authInvalidEmailMessage,
+    const {AuthField.email},
   );
 }
 
@@ -49,87 +69,82 @@ const invalidEmailFailure = AuthFailure(
   {AuthField.email},
 );
 
-AuthFailure describeAuthError(Object error) {
+AuthFailure describeAuthError(Object error, [AppLocalizations? l10n]) {
+  final t = l10n ?? _fallbackL10n();
   if (error is FirebaseAuthException) {
     switch (error.code) {
       case 'invalid-email':
       case 'missing-email':
-        return invalidEmailFailure;
+        return buildInvalidEmailFailure(t);
       case 'user-not-found':
       case 'wrong-password':
       case 'invalid-credential':
       case 'INVALID_LOGIN_CREDENTIALS':
-        return const AuthFailure(
-          'بيانات الدخول غير صحيحة',
-          'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-          {AuthField.email, AuthField.password},
+        return AuthFailure(
+          t.authWrongCredentialsTitle,
+          t.authWrongCredentialsMessage,
+          const {AuthField.email, AuthField.password},
         );
       case 'user-disabled':
-        return const AuthFailure(
-          'الحساب موقوف',
-          'تم إيقاف هذا الحساب. تواصل مع الدعم للمساعدة.',
-          {AuthField.email},
+        return AuthFailure(
+          t.authUserDisabledTitle,
+          t.authUserDisabledMessage,
+          const {AuthField.email},
         );
       case 'email-already-in-use':
-        return const AuthFailure(
-          'البريد مستخدم بالفعل',
-          'يوجد حساب بهذا البريد. جرّب تسجيل الدخول بدلًا من ذلك.',
-          {AuthField.email},
+        return AuthFailure(
+          t.authEmailInUseTitle,
+          t.authEmailInUseMessage,
+          const {AuthField.email},
         );
       case 'weak-password':
-        return const AuthFailure(
-          'كلمة مرور ضعيفة',
-          'استخدم 6 أحرف على الأقل مع مزيج من الحروف والأرقام.',
-          {AuthField.password},
+        return AuthFailure(
+          t.authWeakPasswordTitle,
+          t.authWeakPasswordMessage,
+          const {AuthField.password},
         );
       case 'too-many-requests':
-        return const AuthFailure(
-          'محاولات كثيرة',
-          'تم إيقاف المحاولات مؤقتًا. انتظر قليلًا ثم حاول مجددًا.',
+        return AuthFailure(
+          t.authTooManyRequestsTitle,
+          t.authTooManyRequestsMessage,
         );
       case 'network-request-failed':
-        return const AuthFailure(
-          'لا يوجد اتصال',
-          'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
+        return AuthFailure(
+          t.authNoConnectionTitle,
+          t.authNoConnectionMessage,
         );
       case 'operation-not-allowed':
-        return const AuthFailure(
-          'غير متاح حاليًا',
-          'تسجيل الدخول بالبريد الإلكتروني غير مفعّل.',
+        return AuthFailure(
+          t.authNotAllowedTitle,
+          t.authNotAllowedMessage,
         );
     }
   }
 
   if (error is TimeoutException) {
-    return const AuthFailure(
-      'انتهت مهلة الاتصال',
-      'الاتصال غير مستقر حالياً، يرجى التحقق من الشبكة والمحاولة مجدداً.',
-    );
+    return AuthFailure(t.authTimeoutTitle, t.authTimeoutMessage);
   }
 
   if (error is SocketException) {
-    return const AuthFailure(
-      'لا يوجد اتصال',
-      'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
-    );
+    return AuthFailure(t.authNoConnectionTitle, t.authNoConnectionMessage);
   }
 
   if (error is FirebaseException) {
     if (error.code == 'permission-denied') {
-      return const AuthFailure(
-        'تعذّر الوصول إلى بياناتك',
-        'ليست لديك صلاحية الوصول إلى قاعدة البيانات.',
+      return AuthFailure(
+        t.authPermissionDeniedTitle,
+        t.authPermissionDeniedMessage,
       );
     }
     if (error.code == 'unavailable' ||
         error.code == 'deadline-exceeded' ||
         error.code == 'aborted') {
-      return const AuthFailure(
-        'اتصال الشبكة غير مستقر',
-        'تعذّر الوصول للخادم حالياً. سيتم المزامنة تلقائياً عند تحسن الاتصال.',
+      return AuthFailure(
+        t.authNetworkUnstableTitle,
+        t.authNetworkUnstableMessage,
       );
     }
   }
 
-  return const AuthFailure('حدث خطأ غير متوقع', 'حاول مرة أخرى بعد قليل.');
+  return AuthFailure(t.unexpectedErrorTitle, t.unexpectedErrorMessage);
 }

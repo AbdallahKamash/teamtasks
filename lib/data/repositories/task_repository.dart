@@ -1,7 +1,10 @@
+import 'dart:ui';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/task_model.dart';
 
 /// Handles task CRUD, real-time queries, and review lifecycle transitions.
@@ -107,7 +110,14 @@ class TaskRepository {
     return TaskModel.fromJson({...data, 'id': doc.id});
   }
 
-  Future<String> createTask(Map<String, dynamic> data) async {
+  AppLocalizations _l10n(AppLocalizations? l10n) =>
+      l10n ?? lookupAppLocalizations(const Locale('ar'));
+
+  Future<String> createTask(
+    Map<String, dynamic> data, {
+    AppLocalizations? l10n,
+  }) async {
+    final t = _l10n(l10n);
     final docRef = _firestore.collection('tasks').doc();
     final taskWithId = {
       ...data,
@@ -120,11 +130,12 @@ class TaskRepository {
     final assigneeId = data['assigneeId'] as String?;
     final creatorId = data['creatorId'] as String?;
     if (assigneeId != null && assigneeId != creatorId) {
+      final taskTitle = (data['title'] as String?) ?? '';
       await _notifications.sendTaskNotification(
         recipientId: assigneeId,
         workspaceId: data['workspaceId'] as String,
-        title: 'مهمة جديدة',
-        body: 'تم إسناد مهمة جديدة لك: ${data['title']}',
+        title: t.notifTaskAssignedTitle,
+        body: t.notifTaskAssignedBody(taskTitle),
         type: NotificationType.taskAssigned,
         taskId: docRef.id,
       );
@@ -141,7 +152,9 @@ class TaskRepository {
     required TaskModel task,
     required String reviewerId,
     String reviewerRoleId = '',
+    AppLocalizations? l10n,
   }) async {
+    final t = _l10n(l10n);
     await updateTask(task.id, {
       'status': TaskStatus.submittedForReview.value,
       'assigneeId': reviewerId,
@@ -157,15 +170,19 @@ class TaskRepository {
       await _notifications.sendTaskNotification(
         recipientId: reviewerId,
         workspaceId: task.workspaceId,
-        title: 'مراجعة مهمة',
-        body: 'قام أحدهم بتسليم مهمة للمراجعة: ${task.title}',
+        title: t.notifTaskSubmittedTitle,
+        body: t.notifTaskSubmittedBody(task.title),
         type: NotificationType.taskSubmitted,
         taskId: task.id,
       );
     }
   }
 
-  Future<void> approveTask({required TaskModel task}) async {
+  Future<void> approveTask({
+    required TaskModel task,
+    AppLocalizations? l10n,
+  }) async {
+    final t = _l10n(l10n);
     await updateTask(task.id, {
       'status': TaskStatus.completed.value,
       'meta': {...?task.meta, 'completedAt': DateTime.now().toIso8601String()},
@@ -175,8 +192,8 @@ class TaskRepository {
       await _notifications.sendTaskNotification(
         recipientId: task.creatorId,
         workspaceId: task.workspaceId,
-        title: 'اكتمال مهمة',
-        body: 'تم الانتهاء من المهمة: ${task.title}',
+        title: t.notifTaskApprovedTitle,
+        body: t.notifTaskApprovedBody(task.title),
         type: NotificationType.taskApproved,
         taskId: task.id,
       );
@@ -188,7 +205,9 @@ class TaskRepository {
     required TaskModel task,
     required String reason,
     String? returnAssigneeId,
+    AppLocalizations? l10n,
   }) async {
+    final t = _l10n(l10n);
     final targetId = returnAssigneeId ?? task.workerId ?? task.creatorId;
     await updateTask(task.id, {
       'status': TaskStatus.rejected.value,
@@ -201,14 +220,14 @@ class TaskRepository {
     });
 
     if (targetId.isNotEmpty) {
-      final reasonSuffix = reason.trim().isEmpty
-          ? ''
-          : '. السبب: ${reason.trim()}';
+      final trimmedReason = reason.trim();
       await _notifications.sendTaskNotification(
         recipientId: targetId,
         workspaceId: task.workspaceId,
-        title: 'مهمة مرفوضة',
-        body: 'تم رفض تسليم المهمة: ${task.title}$reasonSuffix',
+        title: t.notifTaskRejectedTitle,
+        body: trimmedReason.isEmpty
+            ? t.notifTaskRejectedBody(task.title)
+            : t.notifTaskRejectedBodyWithReason(task.title, trimmedReason),
         type: NotificationType.taskRejected,
         taskId: task.id,
       );

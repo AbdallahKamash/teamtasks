@@ -4,6 +4,7 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/notification_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/notification_model.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
@@ -30,6 +31,7 @@ class NotificationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     ref.watch(currentUserDataProvider);
     final pendingAsync = ref.watch(pendingAssignmentsProvider);
     final appAsync = ref.watch(appNotificationsProvider);
@@ -39,7 +41,7 @@ class NotificationsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: const Text('التنبيهات'),
+        title: Text(l10n.notificationsTitle),
         actions: [
           if (hasUnread)
             TextButton(
@@ -57,7 +59,7 @@ class NotificationsScreen extends ConsumerWidget {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('تحديد الكل كمقروء'),
+                  : Text(l10n.notificationsMarkAllRead),
             ),
         ],
       ),
@@ -73,6 +75,7 @@ class NotificationsScreen extends ConsumerWidget {
     AsyncValue<List<PendingAssignmentModel>> pending,
     AsyncValue<List<AppNotificationModel>> app,
   ) {
+    final l10n = context.l10n;
     final semantic = context.semanticColors;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final hasCachedData = pending.hasValue || app.hasValue;
@@ -89,12 +92,12 @@ class NotificationsScreen extends ConsumerWidget {
             children: [
               Icon(Icons.cloud_off_rounded, size: 56, color: semantic.danger),
               const SizedBox(height: AppSpacing.md),
-              const Text('تعذّر تحميل التنبيهات حالياً'),
+              Text(l10n.notificationsLoadError),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
                 onPressed: () => _refresh(ref),
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('إعادة المحاولة'),
+                label: Text(l10n.retryLabel),
               ),
             ],
           ),
@@ -145,7 +148,7 @@ class NotificationsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      'لا يوجد تنبيهات حالياً',
+                      l10n.notificationsEmpty,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: semantic.textMuted,
                           ),
@@ -196,6 +199,7 @@ class _AppNotificationCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final (icon, color) = notification.notificationType.visual(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -251,7 +255,9 @@ class _AppNotificationCard extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            notification.title.orPlaceholder('تنبيه'),
+                            notification.title.orPlaceholder(
+                              l10n.notificationDefaultTitle,
+                            ),
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: unread
                                   ? FontWeight.w700
@@ -272,7 +278,9 @@ class _AppNotificationCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      notification.body.orPlaceholder('لا توجد تفاصيل إضافية'),
+                      notification.body.orPlaceholder(
+                        l10n.notificationDefaultBody,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: semantic.textMuted,
                       ),
@@ -283,6 +291,7 @@ class _AppNotificationCard extends ConsumerWidget {
                         Text(
                           DisplayFormatters.formatRelative(
                             notification.createdAt,
+                            l10n: l10n,
                           ),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: semantic.textMuted,
@@ -291,7 +300,7 @@ class _AppNotificationCard extends ConsumerWidget {
                         if (canOpenTask) ...[
                           const SizedBox(width: AppSpacing.sm),
                           Text(
-                            'عرض المهمة',
+                            l10n.notificationViewTask,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: scheme.primary,
                               fontWeight: FontWeight.w600,
@@ -334,7 +343,8 @@ class _InvitationNotificationCard extends ConsumerWidget {
         final wsColor = ColorUtils.parseHexColor(workspace.color);
         final theme = Theme.of(context);
         final scheme = theme.colorScheme;
-        final semantic = context.semanticColors;
+        final l10n = context.l10n;
+    final semantic = context.semanticColors;
 
         return Card(
           margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -368,11 +378,17 @@ class _InvitationNotificationCard extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              assignment.inviterName.orPlaceholder('مستخدم'),
+                              assignment.inviterName.orPlaceholder(
+                                l10n.defaultUserName,
+                              ),
                               style: theme.textTheme.titleMedium,
                             ),
                             Text(
-                              'يرغب في إضافتك إلى ${workspace.name.orPlaceholder('مساحة عمل')}',
+                              l10n.notificationInviteFrom(
+                                workspace.name.orPlaceholder(
+                                  l10n.workspaceDefaultName,
+                                ),
+                              ),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: semantic.textMuted,
                               ),
@@ -393,7 +409,7 @@ class _InvitationNotificationCard extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(AppRadii.sm),
                     ),
                     child: Text(
-                      'الدور: $roleTitle',
+                      l10n.notificationRoleBadge(roleTitle),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.primary,
                         fontWeight: FontWeight.w700,
@@ -404,7 +420,7 @@ class _InvitationNotificationCard extends ConsumerWidget {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final acceptBtn = AppPrimaryButton(
-                        label: 'قبول',
+                        label: l10n.acceptLabel,
                         isLoading: isBusy,
                         onPressed: () {
                           AppHaptics.medium();
@@ -412,7 +428,7 @@ class _InvitationNotificationCard extends ConsumerWidget {
                         },
                       );
                       final rejectBtn = AppDangerButton(
-                        label: 'رفض',
+                        label: l10n.rejectLabel,
                         isLoading: isBusy,
                         onPressed: () {
                           AppHaptics.medium();

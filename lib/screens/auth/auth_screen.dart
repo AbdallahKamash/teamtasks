@@ -3,11 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/my_textfield.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/language_toggle_button.dart';
 import 'package:teamtasks/ui/features/auth/view_models/auth_view_model.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
@@ -76,19 +78,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ui = ref.watch(authViewModelProvider);
     final vm = ref.read(authViewModelProvider.notifier);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final semantic = context.semanticColors;
     final reduce = MediaQuery.disableAnimationsOf(context);
-    final sizeDur = reduce ? Duration.zero : const Duration(milliseconds: 350);
-    final fadeDur = reduce ? Duration.zero : const Duration(milliseconds: 250);
+    final sizeDur = reduce ? Duration.zero : const Duration(milliseconds: 300);
+    final fadeDur = reduce ? Duration.zero : const Duration(milliseconds: 220);
 
     final nameField = ui.isSignup
         ? Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: MyTextField(
-              hintText: 'الاسم بالكامل',
+              labelText: l10n.authFullNameHint,
+              hintText: l10n.authFullNameHint,
+              prefixIcon: Icons.person_outline_rounded,
               controller: _displayNameCtrl,
               hasError: ui.fieldErrors.contains(AuthField.name),
               errorTick: ui.errorTick,
@@ -105,7 +111,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         ? Padding(
             padding: const EdgeInsets.only(top: AppSpacing.md),
             child: MyTextField(
-              hintText: 'تأكيد كلمة المرور',
+              labelText: l10n.authConfirmPasswordHint,
+              hintText: l10n.authConfirmPasswordHint,
+              prefixIcon: Icons.lock_outline_rounded,
               fieldType: .password,
               controller: _confirmPasswordCtrl,
               hasError: ui.fieldErrors.contains(AuthField.confirmPassword),
@@ -119,6 +127,147 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           )
         : const SizedBox.shrink();
 
+    final formContent = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: scheme.primaryContainer,
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+            child: Icon(
+              ui.isSignup
+                  ? Icons.person_add_outlined
+                  : Icons.lock_open_rounded,
+              color: scheme.primary,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          ui.isSignup ? l10n.authSignUpTitle : l10n.authSignInTitle,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          ui.isSignup ? l10n.authSignUpSubtitle : l10n.authSignInSubtitle,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: semantic.textMuted,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        AutofillGroup(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (reduce)
+                nameField
+              else
+                AnimatedSize(
+                  duration: sizeDur,
+                  curve: Curves.easeOutCubic,
+                  child: AnimatedOpacity(
+                    duration: fadeDur,
+                    opacity: ui.isSignup ? 1 : 0,
+                    child: nameField,
+                  ),
+                ),
+              MyTextField(
+                labelText: l10n.authEmailHint,
+                hintText: 'name@example.com',
+                prefixIcon: Icons.email_outlined,
+                fieldType: .email,
+                controller: _emailCtrl,
+                hasError: ui.fieldErrors.contains(AuthField.email),
+                errorTick: ui.errorTick,
+                onChanged: (_) => vm.clearFieldError(AuthField.email),
+                textInputAction: TextInputAction.next,
+                onSubmitted: (_) => _passwordFocus.requestFocus(),
+                focusNode: _emailFocus,
+                autofillHints: const [AutofillHints.email],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              MyTextField(
+                labelText: l10n.authPasswordHint,
+                hintText: l10n.authPasswordHint,
+                prefixIcon: Icons.lock_outline_rounded,
+                fieldType: .password,
+                controller: _passwordCtrl,
+                hasError: ui.fieldErrors.contains(AuthField.password),
+                errorTick: ui.errorTick,
+                onChanged: (_) => vm.clearFieldError(AuthField.password),
+                textInputAction: ui.isSignup
+                    ? TextInputAction.next
+                    : TextInputAction.done,
+                onSubmitted: (_) => ui.isSignup
+                    ? _confirmPasswordFocus.requestFocus()
+                    : _submit(),
+                focusNode: _passwordFocus,
+                autofillHints: const [AutofillHints.password],
+              ),
+              if (reduce)
+                confirmField
+              else
+                AnimatedSize(
+                  duration: sizeDur,
+                  curve: Curves.easeOutCubic,
+                  child: AnimatedOpacity(
+                    duration: fadeDur,
+                    opacity: ui.isSignup ? 1 : 0,
+                    child: confirmField,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed: ui.isLoading
+                ? null
+                : () => context.push(AppRoutes.forgotPassword),
+            child: Text(l10n.authForgotPasswordLink),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        AppPrimaryButton(
+          label: ui.isSignup ? l10n.authSignUpButton : l10n.authSignInButton,
+          isLoading: ui.isLoading,
+          onPressed: _submit,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              ui.isSignup
+                  ? l10n.authHaveAccountPrompt
+                  : l10n.authNoAccountPrompt,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: semantic.textMuted,
+              ),
+            ),
+            TextButton(
+              onPressed: ui.isLoading ? null : vm.toggleMode,
+              child: Text(
+                ui.isSignup ? l10n.authSwitchToSignIn : l10n.authSwitchToSignUp,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
     return Scaffold(
       appBar: AppBar(
         leading: AppBackButton(
@@ -126,150 +275,51 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ? context.pop()
               : context.go(AppRoutes.launch),
         ),
+        actions: const [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: AppSpacing.md),
+            child: Center(child: LanguageToggleButton()),
+          ),
+        ],
       ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 600;
+            final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+
             return SingleChildScrollView(
-              reverse: true,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                0,
-                AppSpacing.md,
-                MediaQuery.viewPaddingOf(context).bottom,
+                AppSpacing.lg,
+                isWide ? AppSpacing.xl : AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.xl + bottomInset,
               ),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(
+                constraints: BoxConstraints(
+                  minHeight: isWide
+                      ? (constraints.maxHeight - AppSpacing.xl * 2).clamp(
+                          0.0,
+                          double.infinity,
+                        )
+                      : 0.0,
+                ),
+                child: Align(
+                  alignment: isWide ? Alignment.center : Alignment.topCenter,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 460),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AutofillGroup(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                ui.isSignup ? 'إنشاء حساب' : 'مرحبًا بعودتك',
-                                style: theme.textTheme.headlineLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                ui.isSignup
-                                    ? 'أنشئ حسابك لإدارة مهام فريقك'
-                                    : 'سجّل الدخول للمتابعة',
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  color: semantic.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              if (reduce)
-                                nameField
-                              else
-                                AnimatedSize(
-                                  duration: sizeDur,
-                                  curve: Curves.easeOutCubic,
-                                  child: AnimatedOpacity(
-                                    duration: fadeDur,
-                                    opacity: ui.isSignup ? 1 : 0,
-                                    child: nameField,
-                                  ),
-                                ),
-                              MyTextField(
-                                hintText: 'البريد الإلكتروني',
-                                fieldType: .email,
-                                controller: _emailCtrl,
-                                hasError:
-                                    ui.fieldErrors.contains(AuthField.email),
-                                errorTick: ui.errorTick,
-                                onChanged: (_) =>
-                                    vm.clearFieldError(AuthField.email),
-                                textInputAction: TextInputAction.next,
-                                onSubmitted: (_) =>
-                                    _passwordFocus.requestFocus(),
-                                focusNode: _emailFocus,
-                                autofillHints: const [AutofillHints.email],
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              MyTextField(
-                                hintText: 'كلمة المرور',
-                                fieldType: .password,
-                                controller: _passwordCtrl,
-                                hasError:
-                                    ui.fieldErrors.contains(AuthField.password),
-                                errorTick: ui.errorTick,
-                                onChanged: (_) =>
-                                    vm.clearFieldError(AuthField.password),
-                                textInputAction: ui.isSignup
-                                    ? TextInputAction.next
-                                    : TextInputAction.done,
-                                onSubmitted: (_) => ui.isSignup
-                                    ? _confirmPasswordFocus.requestFocus()
-                                    : _submit(),
-                                focusNode: _passwordFocus,
-                                autofillHints: const [AutofillHints.password],
-                              ),
-                              if (reduce)
-                                confirmField
-                              else
-                                AnimatedSize(
-                                  duration: sizeDur,
-                                  curve: Curves.easeOutCubic,
-                                  child: AnimatedOpacity(
-                                    duration: fadeDur,
-                                    opacity: ui.isSignup ? 1 : 0,
-                                    child: confirmField,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: TextButton(
-                            onPressed: ui.isLoading
-                                ? null
-                                : () => context.push(AppRoutes.forgotPassword),
-                            child: const Text('نسيت كلمة المرور؟'),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        AppPrimaryButton(
-                          label: ui.isSignup ? 'إنشاء حساب' : 'تسجيل الدخول',
-                          isLoading: ui.isLoading,
-                          onPressed: _submit,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              ui.isSignup
-                                  ? 'لديك حساب بالفعل؟'
-                                  : 'ليس لديك حساب؟',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: semantic.textMuted,
-                              ),
+                    child: isWide
+                        ? Container(
+                            padding: const EdgeInsets.all(AppSpacing.xl),
+                            decoration: BoxDecoration(
+                              color: semantic.surfaceElevated,
+                              borderRadius: BorderRadius.circular(AppRadii.xl),
+                              border: Border.all(color: semantic.borderSubtle),
                             ),
-                            TextButton(
-                              onPressed: ui.isLoading ? null : vm.toggleMode,
-                              child: Text(
-                                ui.isSignup ? 'سجّل دخولك' : 'أنشئ حسابك',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                      ],
-                    ),
+                            child: formContent,
+                          )
+                        : formContent,
                   ),
                 ),
               ),

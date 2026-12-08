@@ -64,7 +64,7 @@ final class AssignedTasksProvider
   }
 }
 
-String _$assignedTasksHash() => r'6de581adc4e46520c801287d49ff6d6ea4261f43';
+String _$assignedTasksHash() => r'95add446dea219e3f5e2cfc6f69b38e8b1222e7c';
 
 final class AssignedTasksFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<TaskModel>>, String> {
@@ -139,7 +139,7 @@ final class CreatedTasksProvider
   }
 }
 
-String _$createdTasksHash() => r'90e0a5f596b0e623a2de91419dbc5d255dcf93c3';
+String _$createdTasksHash() => r'a3eefc79008b0ed397caba64be1d5f9a6490024b';
 
 final class CreatedTasksFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<TaskModel>>, String> {
@@ -214,7 +214,7 @@ final class TaskHistoryProvider
   }
 }
 
-String _$taskHistoryHash() => r'cf33cd4efd150ad7c75581d42bc131addaf462b5';
+String _$taskHistoryHash() => r'699f746ef5580489aaa1c7dccb5802b1c1724144';
 
 final class TaskHistoryFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<TaskModel>>, String> {

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
@@ -10,6 +11,7 @@ import 'package:teamtasks/ui/core/utils/color_utils.dart';
 import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/notifications/view_models/invitation_detail_view_model.dart';
 
 class NotificationDetailScreen extends ConsumerWidget {
@@ -29,22 +31,23 @@ class NotificationDetailScreen extends ConsumerWidget {
     final vm = ref.read(
       invitationDetailViewModelProvider(assignment.id).notifier,
     );
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semanticColors;
 
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: const Text('تفاصيل الدعوة'),
+        title: Text(l10n.invitationDetailTitle),
       ),
       body: SafeArea(
         child: workspaceAsync.when(
           data: (workspace) {
             if (workspace == null) {
-              return const Center(
+              return Center(
                 child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.lg),
-                  child: Text('عذراً، مساحة العمل هذه لم تعد موجودة'),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Text(l10n.invitationWorkspaceMissing),
                 ),
               );
             }
@@ -107,19 +110,19 @@ class NotificationDetailScreen extends ConsumerWidget {
                         color: semantic.borderSubtle,
                       ),
                       _DetailRow(
-                        label: 'المرسل',
+                        label: l10n.invitationSenderLabel,
                         value: assignment.inviterName,
                         icon: Icons.person_outline_rounded,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       _DetailRow(
-                        label: 'الدور المقترح',
+                        label: l10n.invitationRoleLabel,
                         value: roleTitle,
                         icon: Icons.badge_outlined,
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       AppPrimaryButton(
-                        label: 'قبول الانضمام',
+                        label: l10n.invitationAcceptJoin,
                         isLoading: isProcessing,
                         onPressed: () async {
                           final ok = await vm.accept(assignment);
@@ -130,7 +133,7 @@ class NotificationDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       AppDangerButton(
-                        label: 'رفض الدعوة',
+                        label: l10n.invitationRejectAction,
                         isLoading: isProcessing,
                         onPressed: () async {
                           final ok = await vm.reject(assignment.id);
@@ -145,7 +148,7 @@ class NotificationDetailScreen extends ConsumerWidget {
               ),
             );
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const FormDetailSkeleton(),
           error: (_, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -158,14 +161,14 @@ class NotificationDetailScreen extends ConsumerWidget {
                     color: semantic.danger,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  const Text('تعذّر تحميل تفاصيل الدعوة.'),
+                  Text(l10n.invitationLoadError),
                   const SizedBox(height: AppSpacing.sm),
                   TextButton.icon(
                     onPressed: () => ref.invalidate(
                       workspaceByIdProvider(assignment.workspaceId),
                     ),
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('إعادة المحاولة'),
+                    label: Text(l10n.retryLabel),
                   ),
                 ],
               ),

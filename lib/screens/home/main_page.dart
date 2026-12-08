@@ -5,6 +5,7 @@ import 'package:teamtasks/components/app_drawer.dart';
 import 'package:teamtasks/components/bottom_navbar.dart';
 import 'package:teamtasks/components/workspace_swapper.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
@@ -95,9 +96,11 @@ class _MainPageState extends ConsumerState<MainPage> {
       );
     }
 
+    final l10n = context.l10n;
     final destinations = HomeDestination.buildList(
       hasWorkspaces: shell.hasWorkspaces,
       canEditWorkspace: shell.canEditWorkspace,
+      l10n: l10n,
     );
     final selectedRailPos = destinations
         .indexWhere((d) => d.branchIndex == currentIndex)
@@ -134,7 +137,7 @@ class _MainPageState extends ConsumerState<MainPage> {
               leadingWidth: 52,
               leading: Builder(
                 builder: (ctx) => IconButton(
-                  tooltip: 'القائمة',
+                  tooltip: l10n.menuTooltip,
                   icon: const Icon(Icons.menu_rounded),
                   onPressed: () {
                     AppHaptics.selection();
@@ -148,7 +151,7 @@ class _MainPageState extends ConsumerState<MainPage> {
               ),
               actions: [
                 IconButton(
-                  tooltip: 'التنبيهات',
+                  tooltip: l10n.navNotifications,
                   onPressed: () {
                     AppHaptics.selection();
                     context.push(AppRoutes.notifications);
@@ -176,7 +179,7 @@ class _MainPageState extends ConsumerState<MainPage> {
                   ),
             floatingActionButton: !isWide && showFab
                 ? FloatingActionButton(
-                    tooltip: 'إضافة مهمة',
+                    tooltip: l10n.addTaskTooltip,
                     onPressed: () {
                       AppHaptics.light();
                       context.push(AppRoutes.addTask);
@@ -205,7 +208,7 @@ class _MainPageState extends ConsumerState<MainPage> {
                                       ),
                                       child: FloatingActionButton(
                                         elevation: 0,
-                                        tooltip: 'إضافة مهمة',
+                                        tooltip: l10n.addTaskTooltip,
                                         onPressed: () {
                                           AppHaptics.light();
                                           context.push(AppRoutes.addTask);

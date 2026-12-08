@@ -1,3 +1,7 @@
+import 'dart:ui';
+
+import 'package:teamtasks/l10n/app_localizations.dart';
+
 /// Canonical route paths and typed path builders for TeamTasks.
 abstract final class AppRoutes {
   // Auth & public routes
@@ -32,29 +36,30 @@ abstract final class AppRoutes {
       '/invitations/$assignmentId';
 
   /// Returns a localized browser tab / OS task title for any route location.
-  static String titleForLocation(String location) {
-    if (location == home) return 'مهامي · TeamTasks';
-    if (location == assigned) return 'المهام المسندة · TeamTasks';
-    if (location == history) return 'سجل المهام · TeamTasks';
-    if (location == workspaceSettings) return 'إعدادات المساحة · TeamTasks';
-    if (location == settings) return 'الإعدادات · TeamTasks';
-    if (location == editProfile) return 'تعديل الحساب · TeamTasks';
-    if (location == addWorkspace) return 'مساحة عمل جديدة · TeamTasks';
-    if (location == notifications) return 'التنبيهات · TeamTasks';
-    if (location == addTask) return 'مهمة جديدة · TeamTasks';
-    if (location == auth) return 'تسجيل الدخول · TeamTasks';
-    if (location == forgotPassword) return 'استعادة كلمة المرور · TeamTasks';
-    if (location == verify) return 'تأكيد البريد · TeamTasks';
+  static String titleForLocation(String location, [AppLocalizations? l10n]) {
+    final t = l10n ?? lookupAppLocalizations(const Locale('ar'));
+    if (location == home) return t.tabTitleMyTasks;
+    if (location == assigned) return t.tabTitleAssigned;
+    if (location == history) return t.tabTitleHistory;
+    if (location == workspaceSettings) return t.tabTitleWorkspaceSettings;
+    if (location == settings) return t.tabTitleSettings;
+    if (location == editProfile) return t.tabTitleEditProfile;
+    if (location == addWorkspace) return t.tabTitleAddWorkspace;
+    if (location == notifications) return t.tabTitleNotifications;
+    if (location == addTask) return t.tabTitleAddTask;
+    if (location == auth) return t.tabTitleAuth;
+    if (location == forgotPassword) return t.tabTitleForgotPassword;
+    if (location == verify) return t.tabTitleVerify;
     if (location.endsWith('/edit') && location.startsWith('/tasks/')) {
-      return 'تعديل المهمة · TeamTasks';
+      return t.tabTitleEditTask;
     }
-    if (location.startsWith('/tasks/')) return 'تفاصيل المهمة · TeamTasks';
+    if (location.startsWith('/tasks/')) return t.tabTitleTaskDetail;
     if (location.startsWith('/workspace/')) {
-      if (location.endsWith('/members')) return 'الأعضاء · TeamTasks';
-      if (location.endsWith('/scheme')) return 'الهيكل التنظيمي · TeamTasks';
-      return 'تعديل المساحة · TeamTasks';
+      if (location.endsWith('/members')) return t.tabTitleMembers;
+      if (location.endsWith('/scheme')) return t.tabTitleScheme;
+      return t.tabTitleEditWorkspace;
     }
-    if (location.startsWith('/invitations/')) return 'تفاصيل الدعوة · TeamTasks';
-    return 'TeamTasks';
+    if (location.startsWith('/invitations/')) return t.tabTitleInvitation;
+    return t.appName;
   }
 }

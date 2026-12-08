@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/screens/home/workspace_settings.dart';
@@ -29,11 +31,11 @@ void main() {
         ProviderScope(
           overrides: [selectedWorkspaceProvider.overrideWithValue(null)],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: const Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(body: WorkspaceSettings()),
-            ),
+            home: const Scaffold(body: WorkspaceSettings()),
           ),
         ),
       );
@@ -65,11 +67,11 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: const Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(body: WorkspaceSettings()),
-            ),
+            home: const Scaffold(body: WorkspaceSettings()),
           ),
         ),
       );
@@ -104,11 +106,11 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: EditWorkspaceScreen(workspace: workspace),
-            ),
+            home: EditWorkspaceScreen(workspace: workspace),
           ),
         ),
       );
@@ -140,11 +142,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: const Directionality(
-              textDirection: TextDirection.rtl,
-              child: AddWorkspaceScreen(),
-            ),
+            home: const AddWorkspaceScreen(),
           ),
         ),
       );
@@ -170,12 +172,12 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: kAppLocalizationDelegates,
           theme: AppTheme.light,
-          home: const Directionality(
-            textDirection: TextDirection.rtl,
-            child: Scaffold(
-              body: DeleteConfirmationDialog(workspaceName: 'المشروع'),
-            ),
+          home: const Scaffold(
+            body: DeleteConfirmationDialog(workspaceName: 'المشروع'),
           ),
         ),
       );

@@ -9,6 +9,7 @@ import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_scheme_view_model.dart';
 
 part 'workspace_users_view_model.g.dart';
@@ -137,28 +138,38 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     required List<WorkspaceMemberModel> currentMembers,
   }) async {
     if (state.isInviting) return false;
+    final l10n = ref.read(appLocalizationsProvider);
     final email = rawEmail.trim().toLowerCase();
     if (email.isEmpty) {
-      Toast.warning('حقل مطلوب', message: 'يرجى إدخال البريد الإلكتروني.');
+      Toast.warning(
+        l10n.authRequiredFieldTitle,
+        message: l10n.inviteEnterEmailMessage,
+      );
       return false;
     }
     if (!ValidationService.isValidEmail(email)) {
       Toast.warning(
-        'بريد إلكتروني غير صالح',
-        message: 'يرجى إدخال بريد إلكتروني صحيح.',
+        l10n.authInvalidEmailTitle,
+        message: l10n.inviteValidEmailMessage,
       );
       return false;
     }
     final roleId = state.selectedInviteRoleId;
     if (roleId == null || !(workspace.roles?.containsKey(roleId) ?? false)) {
-      Toast.warning('حقل مطلوب', message: 'يرجى اختيار الدور.');
+      Toast.warning(
+        l10n.authRequiredFieldTitle,
+        message: l10n.inviteSelectRoleMessage,
+      );
       return false;
     }
 
     final currentUser = ref.read(authStateProvider).value;
     final currentEmail = (currentUser?.email ?? '').trim().toLowerCase();
     if (currentEmail.isNotEmpty && currentEmail == email) {
-      Toast.warning('لا يمكن إضافة نفسك', message: 'أنت عضو في مساحة العمل بالفعل.');
+      Toast.warning(
+        l10n.inviteSelfWarningTitle,
+        message: l10n.inviteSelfWarningMessage,
+      );
       return false;
     }
 
@@ -167,8 +178,8 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     );
     if (alreadyMember) {
       Toast.warning(
-        'عضو بالفعل',
-        message: 'هذا المستخدم عضو في مساحة العمل بالفعل.',
+        l10n.inviteAlreadyMemberTitle,
+        message: l10n.inviteAlreadyMemberMessage,
       );
       return false;
     }
@@ -178,8 +189,8 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       final repo = ref.read(workspaceRepositoryProvider);
       if (await repo.isUserPending(workspace.id, email)) {
         Toast.warning(
-          'الدعوة مرسلة بالفعل',
-          message: 'المستخدم لديه دعوة معلقة لهذه المساحة.',
+          l10n.inviteAlreadySentTitle,
+          message: l10n.inviteAlreadySentMessage,
         );
         return false;
       }
@@ -187,15 +198,15 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       final invitedUser = await repo.getUserByEmail(email);
       if (invitedUser == null) {
         Toast.error(
-          'المستخدم غير موجود',
-          message: 'يرجى التأكد من البريد الإلكتروني.',
+          l10n.inviteUserNotFoundTitle,
+          message: l10n.inviteUserNotFoundMessage,
         );
         return false;
       }
 
       final userData = ref.read(currentUserDataProvider).value;
       final inviterName =
-          userData?.displayName ?? currentUser?.displayName ?? 'مستخدم';
+          userData?.displayName ?? currentUser?.displayName ?? l10n.defaultUserName;
 
       await repo.addPendingAssignment(
         PendingAssignmentModel(
@@ -213,13 +224,13 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       if (ref.mounted) {
         state = state.copyWith(isInviting: false, clearInviteRole: true);
       }
-      Toast.success('تمت إضافة المستخدم', message: 'بانتظار قبوله للدعوة.');
+      Toast.success(l10n.inviteSuccessTitle, message: l10n.inviteSuccessMessage);
       return true;
     } catch (e) {
       debugPrint('inviteUser error: $e');
       Toast.error(
-        'تعذّر إضافة المستخدم',
-        message: describeAuthError(e).message,
+        l10n.inviteErrorTitle,
+        message: describeAuthError(e, l10n).message,
       );
       return false;
     } finally {
@@ -236,6 +247,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     required Map<String, dynamic> rolePermissions,
   }) async {
     if (newRoleId == member.roleId || state.isMemberBusy(member.uid)) return;
+    final l10n = ref.read(appLocalizationsProvider);
 
     final targetWasLastAdmin = isLastAdminMember(
       target: member,
@@ -245,8 +257,8 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     final newIsAdmin = roleHasAllAdminPermissions(newRoleId, rolePermissions);
     if (targetWasLastAdmin && !newIsAdmin) {
       Toast.warning(
-        'لا يمكن تغيير هذا الدور',
-        message: 'يجب أن يبقى أدمن واحد على الأقل في مساحة العمل.',
+        l10n.cannotChangeRoleTitle,
+        message: l10n.keepOneAdminMessage,
       );
       return;
     }
@@ -258,10 +270,13 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       await ref
           .read(workspaceRepositoryProvider)
           .updateMemberRole(workspaceId, member.uid, newRoleId);
-      Toast.success('تم تحديث الدور');
+      Toast.success(l10n.roleUpdatedToast);
     } catch (e) {
       debugPrint('updateMemberRole error: $e');
-      Toast.error('تعذّر تحديث الدور', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.roleUpdateErrorToast,
+        message: describeAuthError(e, l10n).message,
+      );
     } finally {
       if (ref.mounted) {
         final next = {...state.busyMemberIds}..remove(member.uid);
@@ -279,6 +294,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       return (removed: false, removedSelf: false);
     }
 
+    final l10n = ref.read(appLocalizationsProvider);
     final currentUid = ref.read(authStateProvider).value?.uid ?? '';
     final isSelf = member.uid == currentUid;
 
@@ -292,11 +308,14 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       if (isSelf) {
         await ref.read(selectedWorkspaceIdProvider.notifier).clear();
       }
-      Toast.success('تم حذف العضو');
+      Toast.success(l10n.memberRemovedToast);
       return (removed: true, removedSelf: isSelf);
     } catch (e) {
       debugPrint('removeMember error: $e');
-      Toast.error('تعذّر حذف العضو', message: describeAuthError(e).message);
+      Toast.error(
+        l10n.memberRemoveErrorToast,
+        message: describeAuthError(e, l10n).message,
+      );
       return (removed: false, removedSelf: false);
     } finally {
       if (ref.mounted) {

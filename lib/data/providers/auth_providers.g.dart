@@ -78,4 +78,4 @@ final class CurrentUserDataProvider
   }
 }
 
-String _$currentUserDataHash() => r'944f642e1a66ed645a65ed4b8162a49c30d1c8a7';
+String _$currentUserDataHash() => r'd55ce7b52e5f68210daf7f21f6f1a0db357d6df4';

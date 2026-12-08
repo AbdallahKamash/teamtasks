@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
@@ -34,7 +35,7 @@ Future<void> showWorkspacePicker(BuildContext context) async {
   await showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'إغلاق',
+    barrierLabel: context.l10n.closeLabel,
     barrierColor: Colors.black.withValues(alpha: 0.25),
     transitionDuration: reduceMotion ? Duration.zero : AppDurations.fast,
     pageBuilder: (dialogCtx, _, _) {
@@ -112,6 +113,7 @@ class _WorkspacePickerSheetState extends ConsumerState<WorkspacePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(workspaceSwitcherViewModelProvider);
     final vm = ref.read(workspaceSwitcherViewModelProvider.notifier);
     final theme = Theme.of(context);
@@ -139,7 +141,7 @@ class _WorkspacePickerSheetState extends ConsumerState<WorkspacePickerSheet> {
               Icon(Icons.workspaces_rounded, size: 20, color: scheme.primary),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                'مساحات العمل',
+                l10n.workspacesSheetTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -162,7 +164,7 @@ class _WorkspacePickerSheetState extends ConsumerState<WorkspacePickerSheet> {
               const Spacer(),
               if (widget.isPopover)
                 IconButton(
-                  tooltip: 'إغلاق',
+                  tooltip: l10n.closeLabel,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded, size: 20),
                 ),
@@ -182,12 +184,12 @@ class _WorkspacePickerSheetState extends ConsumerState<WorkspacePickerSheet> {
               textInputAction: TextInputAction.search,
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
-                hintText: 'ابحث عن مساحة عمل...',
+                hintText: l10n.workspaceSearchHint,
                 prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
-                        tooltip: 'مسح البحث',
+                        tooltip: l10n.searchClearTooltip,
                         onPressed: () {
                           _searchCtrl.clear();
                           setState(() => _query = '');
@@ -206,7 +208,7 @@ class _WorkspacePickerSheetState extends ConsumerState<WorkspacePickerSheet> {
                     vertical: AppSpacing.xl,
                   ),
                   child: Text(
-                    'لا توجد مساحات مطابقة',
+                    l10n.workspaceNoMatches,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: semantic.textMuted,
@@ -247,7 +249,7 @@ class _WorkspacePickerSheetState extends ConsumerState<WorkspacePickerSheet> {
             AppSpacing.sm + MediaQuery.viewPaddingOf(context).bottom * 0.25,
           ),
           child: AppPrimaryButton(
-            label: 'إضافة مساحة عمل جديدة',
+            label: l10n.navAddWorkspace,
             icon: Icons.add_rounded,
             onPressed: () {
               final router = GoRouter.of(context);
@@ -274,6 +276,7 @@ class _WorkspaceRowTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final semantic = context.semanticColors;
@@ -281,7 +284,7 @@ class _WorkspaceRowTile extends StatelessWidget {
     final roleCount = workspace.roles?.length ?? 0;
     final subtitle = (workspace.description?.trim().isNotEmpty ?? false)
         ? workspace.description!.trim()
-        : '${DisplayFormatters.formatCount(roleCount)} مسمى وظيفي';
+        : l10n.workspaceRoleCount(roleCount);
 
     return Material(
       color: isSelected
@@ -319,7 +322,7 @@ class _WorkspaceRowTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      workspace.name.orPlaceholder('مساحة عمل'),
+                      workspace.name.orPlaceholder(l10n.workspaceDefaultName),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(

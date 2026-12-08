@@ -1,8 +1,14 @@
-import 'package:teamtasks/auth/auth_errors.dart';
+import 'dart:ui';
 
-/// Centralized input validation helpers returning user-facing Arabic errors.
+import 'package:teamtasks/auth/auth_errors.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+
+/// Centralized input validation helpers returning user-facing localized errors.
 abstract final class ValidationService {
   static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
+
+  static AppLocalizations _l10n(AppLocalizations? l10n) =>
+      l10n ?? lookupAppLocalizations(const Locale('ar'));
 
   static bool isValidEmail(String email) => _emailRegex.hasMatch(email.trim());
 
@@ -18,15 +24,17 @@ abstract final class ValidationService {
   static AuthFailure? validateLogin({
     required String email,
     required String password,
+    AppLocalizations? l10n,
   }) {
+    final t = _l10n(l10n);
     final trimmedEmail = email.trim();
     final trimmedPassword = password.trim();
     final missing = [
       if (trimmedEmail.isEmpty) AuthField.email,
       if (trimmedPassword.isEmpty) AuthField.password,
     ];
-    if (missing.isNotEmpty) return missingFields(missing);
-    if (!isValidEmail(trimmedEmail)) return invalidEmailFailure;
+    if (missing.isNotEmpty) return missingFields(missing, t);
+    if (!isValidEmail(trimmedEmail)) return buildInvalidEmailFailure(t);
     return null;
   }
 
@@ -35,7 +43,9 @@ abstract final class ValidationService {
     required String email,
     required String password,
     required String confirmPassword,
+    AppLocalizations? l10n,
   }) {
+    final t = _l10n(l10n);
     final name = displayName.trim();
     final trimmedEmail = email.trim();
     final trimmedPassword = password.trim();
@@ -47,52 +57,61 @@ abstract final class ValidationService {
       if (trimmedPassword.isEmpty) AuthField.password,
       if (trimmedConfirm.isEmpty) AuthField.confirmPassword,
     ];
-    if (missing.isNotEmpty) return missingFields(missing);
+    if (missing.isNotEmpty) return missingFields(missing, t);
 
     if (name.length < 2) {
-      return const AuthFailure(
-        'الاسم قصير جدًا',
-        'أدخل اسمك الكامل ليتعرّف عليك فريقك.',
-        {AuthField.name},
+      return AuthFailure(
+        t.validationNameTooShortTitle,
+        t.validationNameTooShortMessage,
+        const {AuthField.name},
       );
     }
-    if (!isValidEmail(trimmedEmail)) return invalidEmailFailure;
+    if (!isValidEmail(trimmedEmail)) return buildInvalidEmailFailure(t);
     if (trimmedPassword.length < 6) {
-      return const AuthFailure(
-        'كلمة المرور قصيرة',
-        'يجب أن تتكون من 6 أحرف على الأقل.',
-        {AuthField.password},
+      return AuthFailure(
+        t.validationPasswordTooShortTitle,
+        t.validationPasswordTooShortMessage,
+        const {AuthField.password},
       );
     }
     if (trimmedPassword != trimmedConfirm) {
-      return const AuthFailure(
-        'كلمتا المرور غير متطابقتين',
-        'أعد كتابة كلمة المرور في حقل التأكيد.',
-        {AuthField.confirmPassword},
+      return AuthFailure(
+        t.validationPasswordsMismatchTitle,
+        t.validationPasswordsMismatchMessage,
+        const {AuthField.confirmPassword},
       );
     }
     return null;
   }
 
-  static AuthFailure? validateForgotPassword({required String email}) {
+  static AuthFailure? validateForgotPassword({
+    required String email,
+    AppLocalizations? l10n,
+  }) {
+    final t = _l10n(l10n);
     final trimmed = email.trim();
-    if (trimmed.isEmpty) return missingFields([AuthField.email]);
-    if (!isValidEmail(trimmed)) return invalidEmailFailure;
+    if (trimmed.isEmpty) return missingFields([AuthField.email], t);
+    if (!isValidEmail(trimmed)) return buildInvalidEmailFailure(t);
     return null;
   }
 
-  static String? validateDisplayName(String? value) {
+  static String? validateDisplayName(String? value, [AppLocalizations? l10n]) {
+    final t = _l10n(l10n);
     final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'الرجاء إدخال الاسم بالكامل';
-    if (trimmed.length < 2) return 'الاسم يجب أن يتكون من حرفين على الأقل';
+    if (trimmed.isEmpty) return t.validationDisplayNameEmpty;
+    if (trimmed.length < 2) return t.validationDisplayNameShort;
     return null;
   }
 
-  static String? validateOptionalHttpUrl(String? value) {
+  static String? validateOptionalHttpUrl(
+    String? value, [
+    AppLocalizations? l10n,
+  ]) {
+    final t = _l10n(l10n);
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) return null;
     if (!isValidHttpUrl(trimmed)) {
-      return 'أدخل رابطًا صالحًا يبدأ بـ http:// أو https://';
+      return t.validationInvalidHttpUrl;
     }
     return null;
   }

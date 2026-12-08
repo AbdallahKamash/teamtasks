@@ -6,6 +6,7 @@ import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/services/hierarchy_service.dart';
 import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'workspace_scheme_view_model.g.dart';
 
@@ -141,9 +142,10 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
     } catch (e) {
       debugPrint('loadPermissions error: $e');
       if (!ref.mounted) return;
+      final l10n = ref.read(appLocalizationsProvider);
       state = state.copyWith(
         isLoadingPermissions: false,
-        loadError: describeAuthError(e).message,
+        loadError: describeAuthError(e, l10n).message,
       );
     } finally {
       sub.close();
@@ -159,12 +161,13 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
   }
 
   bool addRole(String rawTitle) {
+    final l10n = ref.read(appLocalizationsProvider);
     final title = rawTitle.trim();
     if (title.isEmpty) return false;
     if (state.roles.values.any((existing) => existing.trim() == title)) {
       Toast.warning(
-        'المسمى موجود بالفعل',
-        message: 'اختر اسمًا مختلفًا لهذا الدور.',
+        l10n.schemeRoleExistsTitle,
+        message: l10n.schemeRoleExistsMessage,
       );
       return false;
     }
@@ -186,11 +189,12 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
 
   Future<void> removeRole(String roleId) async {
     if (state.isBusy) return;
+    final l10n = ref.read(appLocalizationsProvider);
     if (hasAllPermissions(permissionsFor(roleId)) &&
         _otherFullAdminCount(roleId) == 0) {
       Toast.warning(
-        'لا يمكن حذف هذا الدور',
-        message: 'يجب أن يبقى دور واحد على الأقل بجميع الأذونات.',
+        l10n.schemeCannotDeleteTitle,
+        message: l10n.schemeKeepOneAdminMessage,
       );
       return;
     }
@@ -204,8 +208,8 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
       );
       if (pendingCount > 0) {
         Toast.error(
-          'لا يمكن حذف الدور',
-          message: 'يوجد $pendingCount دعوات معلقة بهذا الدور.',
+          l10n.schemeCannotDeleteTitle,
+          message: l10n.schemePendingInvitesMessage(pendingCount),
         );
         return;
       }
@@ -216,8 +220,8 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
       );
       if (activeCount > 0) {
         Toast.error(
-          'لا يمكن حذف الدور',
-          message: 'يوجد $activeCount أعضاء حاليين بهذا الدور.',
+          l10n.schemeCannotDeleteTitle,
+          message: l10n.schemeActiveMembersMessage(activeCount),
         );
         return;
       }
@@ -242,8 +246,8 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
     } catch (e) {
       debugPrint('removeRole error: $e');
       Toast.error(
-        'تعذّر التحقق من الدور',
-        message: describeAuthError(e).message,
+        l10n.schemeVerifyRoleError,
+        message: describeAuthError(e, l10n).message,
       );
     } finally {
       if (ref.mounted) {
@@ -260,7 +264,7 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
     }
 
     if (HierarchyService.wouldCreateCycle(roleId, managerId, state.scheme)) {
-      Toast.warning('لا يمكن إنشاء حلقة دائرية');
+      Toast.warning(ref.read(appLocalizationsProvider).schemeCycleWarning);
       return;
     }
 
@@ -269,13 +273,14 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
   }
 
   void setPermission(String roleId, String key, bool value) {
+    final l10n = ref.read(appLocalizationsProvider);
     final current = permissionsFor(roleId);
     if (!value &&
         hasAllPermissions(current) &&
         _otherFullAdminCount(roleId) == 0) {
       Toast.warning(
-        'لا يمكن إزالة هذا الإذن',
-        message: 'يجب أن يكون لديك على الأقل مسمى واحد بجميع الأذونات.',
+        l10n.schemeCannotRemovePermission,
+        message: l10n.schemeKeepOneAdminMessage,
       );
       return;
     }
@@ -287,13 +292,14 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
   }
 
   void toggleAllAdminPermissions(String roleId, bool enableAll) {
+    final l10n = ref.read(appLocalizationsProvider);
     final current = permissionsFor(roleId);
     if (!enableAll &&
         hasAllPermissions(current) &&
         _otherFullAdminCount(roleId) == 0) {
       Toast.warning(
-        'لا يمكن إزالة جميع الأذونات',
-        message: 'يجب أن يكون لديك على الأقل مسمى واحد بجميع الأذونات.',
+        l10n.schemeCannotRemoveAllPermissions,
+        message: l10n.schemeKeepOneAdminMessage,
       );
       return;
     }
@@ -308,6 +314,7 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
       return false;
     }
 
+    final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isSaving: true);
     try {
       final updatedWorkspace = workspace.copyWith(
@@ -329,14 +336,14 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
       if (ref.mounted) {
         state = state.copyWith(isSaving: false, dirty: false);
       }
-      Toast.success('تم حفظ الهيكل التنظيمي');
+      Toast.success(l10n.schemeSavedToast);
       return true;
     } catch (e) {
       debugPrint('save scheme error: $e');
       if (ref.mounted) state = state.copyWith(isSaving: false);
       Toast.error(
-        'تعذّر حفظ الهيكل التنظيمي',
-        message: describeAuthError(e).message,
+        l10n.schemeSaveErrorToast,
+        message: describeAuthError(e, l10n).message,
       );
       return false;
     }

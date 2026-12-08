@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -104,18 +106,18 @@ void main() {
         child: MediaQuery(
           data: MediaQueryData(size: size, disableAnimations: true),
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(
-                body: TaskView(
-                  listKey: 'test_list',
-                  tasks: AsyncData(tasks),
-                  title: 'مهامي',
-                  workspaceName: workspace.name,
-                  emptyMessage: 'فارغ',
-                  emptyIcon: Icons.task_alt,
-                ),
+            home: Scaffold(
+              body: TaskView(
+                listKey: 'test_list',
+                tasks: AsyncData(tasks),
+                title: 'مهامي',
+                workspaceName: workspace.name,
+                emptyMessage: 'فارغ',
+                emptyIcon: Icons.task_alt,
               ),
             ),
           ),
@@ -162,19 +164,19 @@ void main() {
         child: MediaQuery(
           data: const MediaQueryData(size: Size(375, 800), disableAnimations: true),
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(
-                body: TaskView(
-                  listKey: 'state_list',
-                  tasks: asyncTasks,
-                  title: 'مهامي',
-                  workspaceName: 'فريق التطوير',
-                  emptyMessage: 'فارغ',
-                  emptyIcon: Icons.task_alt,
-                  onRetry: () => retried = true,
-                ),
+            home: Scaffold(
+              body: TaskView(
+                listKey: 'state_list',
+                tasks: asyncTasks,
+                title: 'مهامي',
+                workspaceName: 'فريق التطوير',
+                emptyMessage: 'فارغ',
+                emptyIcon: Icons.task_alt,
+                onRetry: () => retried = true,
               ),
             ),
           ),
@@ -223,21 +225,21 @@ void main() {
             selectedWorkspaceProvider.overrideWithValue(null),
           ],
           child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
             theme: AppTheme.light,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(
-                body: TaskView(
-                  listKey: 'refresh_list',
-                  tasks: AsyncData([task]),
-                  title: 'مهامي',
-                  workspaceName: 'فريق',
-                  emptyMessage: 'فارغ',
-                  emptyIcon: Icons.task_alt,
-                  onRefresh: () async {
-                    refreshed = true;
-                  },
-                ),
+            home: Scaffold(
+              body: TaskView(
+                listKey: 'refresh_list',
+                tasks: AsyncData([task]),
+                title: 'مهامي',
+                workspaceName: 'فريق',
+                emptyMessage: 'فارغ',
+                emptyIcon: Icons.task_alt,
+                onRefresh: () async {
+                  refreshed = true;
+                },
               ),
             ),
           ),

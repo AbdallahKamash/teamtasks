@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 
 /// Non-intrusive top status banner surfacing offline, syncing, or degraded
@@ -35,13 +36,14 @@ class _ConnectionStatusBannerState
     final status = ref.watch(networkStatusProvider);
     final reduce = MediaQuery.disableAnimationsOf(context);
     final semantic = context.semanticColors;
+    final l10n = context.l10n;
 
     final Widget content = switch (status) {
       AppConnectionStatus.online => const SizedBox.shrink(),
       AppConnectionStatus.offline => _BannerSurface(
         color: semantic.warning,
         icon: Icons.cloud_off_rounded,
-        message: 'لا يوجد اتصال بالإنترنت · يتم عرض البيانات المحفوظة',
+        message: l10n.networkOfflineBanner,
         trailing: TextButton(
           onPressed: _rechecking ? null : _handleRetry,
           child: _rechecking
@@ -50,21 +52,21 @@ class _ConnectionStatusBannerState
                   height: 14,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('تحديث'),
+              : Text(l10n.refreshLabel),
         ),
       ),
       AppConnectionStatus.syncing => _BannerSurface(
         color: semantic.info,
         icon: Icons.sync_rounded,
-        message: 'جارٍ مزامنة التغييرات المحلية...',
+        message: l10n.networkSyncingBanner,
       ),
       AppConnectionStatus.degraded => _BannerSurface(
         color: semantic.warning,
         icon: Icons.network_check_rounded,
-        message: 'الاتصال بطيء · قد تتأخر التحديثات',
+        message: l10n.networkDegradedBanner,
         trailing: TextButton(
           onPressed: _rechecking ? null : _handleRetry,
-          child: const Text('إعادة'),
+          child: Text(l10n.refreshShort),
         ),
       ),
     };

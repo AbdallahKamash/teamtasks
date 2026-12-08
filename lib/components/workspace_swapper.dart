@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
@@ -19,6 +20,7 @@ class WorkspaceSwapper extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final state = ref.watch(workspaceSwitcherViewModelProvider);
     final vm = ref.read(workspaceSwitcherViewModelProvider.notifier);
     final theme = Theme.of(context);
@@ -55,7 +57,7 @@ class WorkspaceSwapper extends ConsumerWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'تعذّر التحميل · إعادة',
+                    l10n.workspaceLoadErrorRetry,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
@@ -75,7 +77,7 @@ class WorkspaceSwapper extends ConsumerWidget {
     if (selected == null) {
       return Semantics(
         button: true,
-        label: 'إضافة مساحة عمل جديدة',
+        label: l10n.navAddWorkspace,
         child: Material(
           color: scheme.primaryContainer.withValues(alpha: 0.5),
           shape: RoundedRectangleBorder(
@@ -100,7 +102,7 @@ class WorkspaceSwapper extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      'إضافة مساحة عمل جديدة',
+                      l10n.navAddWorkspace,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelLarge?.copyWith(
@@ -122,7 +124,7 @@ class WorkspaceSwapper extends ConsumerWidget {
 
     return Semantics(
       button: true,
-      label: 'تبديل مساحة العمل: ${selected.name}',
+      label: l10n.workspaceSwitchSemantics(selected.name),
       child: Material(
         color: semantic.surfaceElevated,
         shape: RoundedRectangleBorder(
@@ -151,7 +153,7 @@ class WorkspaceSwapper extends ConsumerWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
-                      selected.name.orPlaceholder('مساحة عمل'),
+                      selected.name.orPlaceholder(l10n.workspaceDefaultName),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(

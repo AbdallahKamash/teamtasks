@@ -1,0 +1,2684 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'TeamTasks'**
+  String get appName;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Get tasks done, together'**
+  String get appTagline;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get getStarted;
+
+  /// No description provided for @switchLanguageArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get switchLanguageArabic;
+
+  /// No description provided for @switchLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get switchLanguageEnglish;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
+  /// No description provided for @languageArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get languageArabic;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageSectionTitle;
+
+  /// No description provided for @backTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backTooltip;
+
+  /// No description provided for @closeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeLabel;
+
+  /// No description provided for @cancelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelLabel;
+
+  /// No description provided for @applyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get applyLabel;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @retryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryLabel;
+
+  /// No description provided for @refreshLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refreshLabel;
+
+  /// No description provided for @refreshShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get refreshShort;
+
+  /// No description provided for @clearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearLabel;
+
+  /// No description provided for @deleteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteLabel;
+
+  /// No description provided for @addLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addLabel;
+
+  /// No description provided for @allLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allLabel;
+
+  /// No description provided for @filterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterLabel;
+
+  /// No description provided for @filterActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter (active)'**
+  String get filterActiveLabel;
+
+  /// No description provided for @searchClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClearTooltip;
+
+  /// No description provided for @unexpectedErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get unexpectedErrorTitle;
+
+  /// No description provided for @unexpectedErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again in a moment.'**
+  String get unexpectedErrorMessage;
+
+  /// No description provided for @renderErrorFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not display this section'**
+  String get renderErrorFallback;
+
+  /// No description provided for @authFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get authFieldName;
+
+  /// No description provided for @authFieldEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authFieldEmail;
+
+  /// No description provided for @authFieldPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authFieldPassword;
+
+  /// No description provided for @authFieldConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get authFieldConfirmPassword;
+
+  /// No description provided for @authRequiredFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Required field'**
+  String get authRequiredFieldTitle;
+
+  /// No description provided for @authRequiredFieldMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {field} to continue.'**
+  String authRequiredFieldMessage(String field);
+
+  /// No description provided for @authMissingFieldsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing fields'**
+  String get authMissingFieldsTitle;
+
+  /// No description provided for @authMissingFieldsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete: {fields}.'**
+  String authMissingFieldsMessage(String fields);
+
+  /// No description provided for @authInvalidEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email address'**
+  String get authInvalidEmailTitle;
+
+  /// No description provided for @authInvalidEmailMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure it looks like name@example.com.'**
+  String get authInvalidEmailMessage;
+
+  /// No description provided for @authWrongCredentialsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect credentials'**
+  String get authWrongCredentialsTitle;
+
+  /// No description provided for @authWrongCredentialsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or password is incorrect.'**
+  String get authWrongCredentialsMessage;
+
+  /// No description provided for @authUserDisabledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account disabled'**
+  String get authUserDisabledTitle;
+
+  /// No description provided for @authUserDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled. Contact support for help.'**
+  String get authUserDisabledMessage;
+
+  /// No description provided for @authEmailInUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email already in use'**
+  String get authEmailInUseTitle;
+
+  /// No description provided for @authEmailInUseMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists with this email. Try signing in instead.'**
+  String get authEmailInUseMessage;
+
+  /// No description provided for @authWeakPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak password'**
+  String get authWeakPasswordTitle;
+
+  /// No description provided for @authWeakPasswordMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 6 characters with a mix of letters and numbers.'**
+  String get authWeakPasswordMessage;
+
+  /// No description provided for @authTooManyRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts'**
+  String get authTooManyRequestsTitle;
+
+  /// No description provided for @authTooManyRequestsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is temporarily paused. Please wait a moment and try again.'**
+  String get authTooManyRequestsMessage;
+
+  /// No description provided for @authNoConnectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get authNoConnectionTitle;
+
+  /// No description provided for @authNoConnectionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get authNoConnectionMessage;
+
+  /// No description provided for @authNotAllowedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable right now'**
+  String get authNotAllowedTitle;
+
+  /// No description provided for @authNotAllowedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sign-in is not currently enabled.'**
+  String get authNotAllowedMessage;
+
+  /// No description provided for @authTimeoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection timed out'**
+  String get authTimeoutTitle;
+
+  /// No description provided for @authTimeoutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection is unstable right now. Check your network and try again.'**
+  String get authTimeoutMessage;
+
+  /// No description provided for @authPermissionDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied'**
+  String get authPermissionDeniedTitle;
+
+  /// No description provided for @authPermissionDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to access this data.'**
+  String get authPermissionDeniedMessage;
+
+  /// No description provided for @authNetworkUnstableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstable network'**
+  String get authNetworkUnstableTitle;
+
+  /// No description provided for @authNetworkUnstableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Changes will sync automatically once connection improves.'**
+  String get authNetworkUnstableMessage;
+
+  /// No description provided for @validationNameTooShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is too short'**
+  String get validationNameTooShortTitle;
+
+  /// No description provided for @validationNameTooShortMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name so your team recognizes you.'**
+  String get validationNameTooShortMessage;
+
+  /// No description provided for @validationPasswordTooShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too short'**
+  String get validationPasswordTooShortTitle;
+
+  /// No description provided for @validationPasswordTooShortMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be at least 6 characters.'**
+  String get validationPasswordTooShortMessage;
+
+  /// No description provided for @validationPasswordsMismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get validationPasswordsMismatchTitle;
+
+  /// No description provided for @validationPasswordsMismatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter the same password in the confirmation field.'**
+  String get validationPasswordsMismatchMessage;
+
+  /// No description provided for @validationDisplayNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your full name'**
+  String get validationDisplayNameEmpty;
+
+  /// No description provided for @validationDisplayNameShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be at least 2 characters'**
+  String get validationDisplayNameShort;
+
+  /// No description provided for @validationInvalidHttpUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid URL starting with http:// or https://'**
+  String get validationInvalidHttpUrl;
+
+  /// No description provided for @authSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get authSignInTitle;
+
+  /// No description provided for @authSignInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue managing your team tasks'**
+  String get authSignInSubtitle;
+
+  /// No description provided for @authSignUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authSignUpTitle;
+
+  /// No description provided for @authSignUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account to organize tasks with your team'**
+  String get authSignUpSubtitle;
+
+  /// No description provided for @authFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get authFullNameHint;
+
+  /// No description provided for @authEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get authEmailHint;
+
+  /// No description provided for @authPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordHint;
+
+  /// No description provided for @authConfirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get authConfirmPasswordHint;
+
+  /// No description provided for @authForgotPasswordLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get authForgotPasswordLink;
+
+  /// No description provided for @authSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInButton;
+
+  /// No description provided for @authSignUpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authSignUpButton;
+
+  /// No description provided for @authHaveAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get authHaveAccountPrompt;
+
+  /// No description provided for @authNoAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get authNoAccountPrompt;
+
+  /// No description provided for @authSwitchToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSwitchToSignIn;
+
+  /// No description provided for @authSwitchToSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authSwitchToSignUp;
+
+  /// No description provided for @authShowPasswordTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPasswordTooltip;
+
+  /// No description provided for @authHidePasswordTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePasswordTooltip;
+
+  /// No description provided for @authFieldEnterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {label}'**
+  String authFieldEnterHint(String label);
+
+  /// No description provided for @authVerifyRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get authVerifyRequiredTitle;
+
+  /// No description provided for @authVerifyRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the verification link sent to {email} to continue.'**
+  String authVerifyRequiredMessage(String email);
+
+  /// No description provided for @authSignedInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get authSignedInTitle;
+
+  /// No description provided for @authWelcomeBackUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back, {name}'**
+  String authWelcomeBackUser(String name);
+
+  /// No description provided for @authAccountCreatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created'**
+  String get authAccountCreatedTitle;
+
+  /// No description provided for @authVerificationSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification link to {email}.'**
+  String authVerificationSentMessage(String email);
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address and we will send you a password reset link.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @forgotPasswordSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get forgotPasswordSendButton;
+
+  /// No description provided for @forgotPasswordBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get forgotPasswordBackToLogin;
+
+  /// No description provided for @forgotPasswordSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link sent'**
+  String get forgotPasswordSentTitle;
+
+  /// No description provided for @forgotPasswordSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox at {email}.'**
+  String forgotPasswordSentMessage(String email);
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent to {email}'**
+  String verifyEmailSentTo(String email);
+
+  /// No description provided for @verifyEmailInboxFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email inbox to verify your account.'**
+  String get verifyEmailInboxFallback;
+
+  /// No description provided for @verifyEmailAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve verified'**
+  String get verifyEmailAlreadyVerified;
+
+  /// No description provided for @verifyEmailResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get verifyEmailResend;
+
+  /// No description provided for @verifyEmailResendCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String verifyEmailResendCountdown(int seconds);
+
+  /// No description provided for @verifyEmailResentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification resent'**
+  String get verifyEmailResentTitle;
+
+  /// No description provided for @verifyEmailResentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a new verification link to your email.'**
+  String get verifyEmailResentMessage;
+
+  /// No description provided for @verifyEmailSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get verifyEmailSuccessTitle;
+
+  /// No description provided for @verifyEmailSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is ready, let\'s go!'**
+  String get verifyEmailSuccessMessage;
+
+  /// No description provided for @verifyEmailNotYetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified yet'**
+  String get verifyEmailNotYetTitle;
+
+  /// No description provided for @verifyEmailNotYetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the verification link in your email, then try again.'**
+  String get verifyEmailNotYetMessage;
+
+  /// No description provided for @navMyTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My Tasks'**
+  String get navMyTasks;
+
+  /// No description provided for @navAssignedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get navAssignedShort;
+
+  /// No description provided for @navAssignedFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned by me'**
+  String get navAssignedFull;
+
+  /// No description provided for @navHistoryShort.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get navHistoryShort;
+
+  /// No description provided for @navHistoryFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Task history'**
+  String get navHistoryFull;
+
+  /// No description provided for @navWorkspaceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get navWorkspaceShort;
+
+  /// No description provided for @navWorkspaceFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace settings'**
+  String get navWorkspaceFull;
+
+  /// No description provided for @navNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get navNotifications;
+
+  /// No description provided for @navAddWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new workspace'**
+  String get navAddWorkspace;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @menuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menuTooltip;
+
+  /// No description provided for @addTaskTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add task'**
+  String get addTaskTooltip;
+
+  /// No description provided for @defaultUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get defaultUserName;
+
+  /// No description provided for @accountLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load account info'**
+  String get accountLoadError;
+
+  /// No description provided for @networkOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection · Showing saved data'**
+  String get networkOfflineBanner;
+
+  /// No description provided for @networkSyncingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing local changes...'**
+  String get networkSyncingBanner;
+
+  /// No description provided for @networkDegradedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow connection · Updates may be delayed'**
+  String get networkDegradedBanner;
+
+  /// No description provided for @workspaceLoadErrorRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Load failed · Retry'**
+  String get workspaceLoadErrorRetry;
+
+  /// No description provided for @workspaceSwitchSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch workspace: {name}'**
+  String workspaceSwitchSemantics(String name);
+
+  /// No description provided for @workspaceDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get workspaceDefaultName;
+
+  /// No description provided for @workspacesSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspaces'**
+  String get workspacesSheetTitle;
+
+  /// No description provided for @workspaceSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search workspaces...'**
+  String get workspaceSearchHint;
+
+  /// No description provided for @workspaceNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching workspaces'**
+  String get workspaceNoMatches;
+
+  /// No description provided for @workspaceRoleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No roles} =1{1 role} other{{count} roles}}'**
+  String workspaceRoleCount(int count);
+
+  /// No description provided for @noWorkspaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No workspace yet'**
+  String get noWorkspaceTitle;
+
+  /// No description provided for @noWorkspaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new workspace to organize tasks and invite your team.'**
+  String get noWorkspaceSubtitle;
+
+  /// No description provided for @noWorkspaceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create workspace'**
+  String get noWorkspaceButton;
+
+  /// No description provided for @unsavedChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get unsavedChangesTitle;
+
+  /// No description provided for @unsavedChangesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved edits. Leave without saving?'**
+  String get unsavedChangesMessage;
+
+  /// No description provided for @unsavedChangesStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get unsavedChangesStay;
+
+  /// No description provided for @unsavedChangesLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get unsavedChangesLeave;
+
+  /// No description provided for @tasksSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tasks...'**
+  String get tasksSearchHint;
+
+  /// No description provided for @tasksLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load tasks'**
+  String get tasksLoadError;
+
+  /// No description provided for @tasksNoFilterMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks match your search or filter'**
+  String get tasksNoFilterMatches;
+
+  /// No description provided for @myTasksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks assigned to you right now'**
+  String get myTasksEmpty;
+
+  /// No description provided for @assignedTasksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t assigned any tasks yet'**
+  String get assignedTasksEmpty;
+
+  /// No description provided for @taskHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Task history is empty'**
+  String get taskHistoryEmpty;
+
+  /// No description provided for @sectionAwaitingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting your review'**
+  String get sectionAwaitingReview;
+
+  /// No description provided for @sectionInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get sectionInProgress;
+
+  /// No description provided for @sectionPendingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get sectionPendingReview;
+
+  /// No description provided for @sectionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get sectionRejected;
+
+  /// No description provided for @sectionCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get sectionCompleted;
+
+  /// No description provided for @untitledTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled task'**
+  String get untitledTask;
+
+  /// No description provided for @noRole.
+  ///
+  /// In en, this message translates to:
+  /// **'No role'**
+  String get noRole;
+
+  /// No description provided for @memberFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get memberFallback;
+
+  /// No description provided for @priorityNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get priorityNormal;
+
+  /// No description provided for @prioritySuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get prioritySuggestion;
+
+  /// No description provided for @priorityUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get priorityUrgent;
+
+  /// No description provided for @priorityVeryUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Very urgent'**
+  String get priorityVeryUrgent;
+
+  /// No description provided for @statusAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get statusAssigned;
+
+  /// No description provided for @statusSubmittedForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get statusSubmittedForReview;
+
+  /// No description provided for @statusUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get statusUnderReview;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get statusRejected;
+
+  /// No description provided for @addTaskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get addTaskTitle;
+
+  /// No description provided for @editTaskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get editTaskTitle;
+
+  /// No description provided for @taskSectionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Task details'**
+  String get taskSectionDetails;
+
+  /// No description provided for @taskTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Task title'**
+  String get taskTitleLabel;
+
+  /// No description provided for @taskTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a task title'**
+  String get taskTitleRequired;
+
+  /// No description provided for @taskDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Task description'**
+  String get taskDescriptionLabel;
+
+  /// No description provided for @taskSectionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get taskSectionSettings;
+
+  /// No description provided for @taskTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get taskTypeLabel;
+
+  /// No description provided for @taskAssignToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to'**
+  String get taskAssignToLabel;
+
+  /// No description provided for @taskAssigneeSelfSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (You)'**
+  String taskAssigneeSelfSuffix(String name);
+
+  /// No description provided for @taskNoEligibleMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No available members'**
+  String get taskNoEligibleMembers;
+
+  /// No description provided for @taskSelectMemberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a person'**
+  String get taskSelectMemberHint;
+
+  /// No description provided for @taskSelectMemberRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select someone to assign'**
+  String get taskSelectMemberRequired;
+
+  /// No description provided for @taskSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save task'**
+  String get taskSaveButton;
+
+  /// No description provided for @taskSaveChangesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get taskSaveChangesButton;
+
+  /// No description provided for @taskMissingAssigneeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a person to assign the task to.'**
+  String get taskMissingAssigneeMessage;
+
+  /// No description provided for @taskCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Task created'**
+  String get taskCreatedToast;
+
+  /// No description provided for @taskUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Task updated'**
+  String get taskUpdatedToast;
+
+  /// No description provided for @taskCreateErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create task'**
+  String get taskCreateErrorToast;
+
+  /// No description provided for @taskUpdateErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update task'**
+  String get taskUpdateErrorToast;
+
+  /// No description provided for @taskDetailTitleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Task details'**
+  String get taskDetailTitleFallback;
+
+  /// No description provided for @taskDetailUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get taskDetailUnassigned;
+
+  /// No description provided for @taskDetailMemberUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Member unavailable'**
+  String get taskDetailMemberUnavailable;
+
+  /// No description provided for @taskDetailRejectionReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection reason'**
+  String get taskDetailRejectionReasonTitle;
+
+  /// No description provided for @taskDetailSectionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get taskDetailSectionDetails;
+
+  /// No description provided for @taskDetailNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No extra description for this task.'**
+  String get taskDetailNoDescription;
+
+  /// No description provided for @taskDetailCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator'**
+  String get taskDetailCreator;
+
+  /// No description provided for @taskDetailCurrentAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Current assignee'**
+  String get taskDetailCurrentAssignee;
+
+  /// No description provided for @taskDetailCreatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get taskDetailCreatedAt;
+
+  /// No description provided for @taskDetailLastSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Last submitted'**
+  String get taskDetailLastSubmitted;
+
+  /// No description provided for @taskDetailRejectedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get taskDetailRejectedAt;
+
+  /// No description provided for @taskDetailCompletedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get taskDetailCompletedAt;
+
+  /// No description provided for @taskDetailResubmitReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmit for review'**
+  String get taskDetailResubmitReview;
+
+  /// No description provided for @taskDetailMarkCompleteReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark complete (send for review)'**
+  String get taskDetailMarkCompleteReview;
+
+  /// No description provided for @taskDetailReviewerDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer decision'**
+  String get taskDetailReviewerDecision;
+
+  /// No description provided for @taskDetailNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (if rejecting)'**
+  String get taskDetailNotesLabel;
+
+  /// No description provided for @taskDetailApproveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get taskDetailApproveButton;
+
+  /// No description provided for @taskDetailRejectButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get taskDetailRejectButton;
+
+  /// No description provided for @taskDetailAwaitingReviewerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This task is awaiting a reviewer decision.'**
+  String get taskDetailAwaitingReviewerNote;
+
+  /// No description provided for @taskDetailEditTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get taskDetailEditTooltip;
+
+  /// No description provided for @taskDetailReassignTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassign task'**
+  String get taskDetailReassignTooltip;
+
+  /// No description provided for @taskDetailDeleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task'**
+  String get taskDetailDeleteTooltip;
+
+  /// No description provided for @taskDetailDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task'**
+  String get taskDetailDeleteTitle;
+
+  /// No description provided for @taskDetailDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this task? This cannot be undone.'**
+  String get taskDetailDeleteMessage;
+
+  /// No description provided for @taskDetailNoMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No available members'**
+  String get taskDetailNoMembersTitle;
+
+  /// No description provided for @taskDetailNoMembersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no one available to assign this task to.'**
+  String get taskDetailNoMembersMessage;
+
+  /// No description provided for @taskDetailReassignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassign task'**
+  String get taskDetailReassignTitle;
+
+  /// No description provided for @taskDetailReassignPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select who should take over this task:'**
+  String get taskDetailReassignPrompt;
+
+  /// No description provided for @taskDetailAssignAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign'**
+  String get taskDetailAssignAction;
+
+  /// No description provided for @taskDetailMembersLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load members'**
+  String get taskDetailMembersLoadError;
+
+  /// No description provided for @taskCompletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completed'**
+  String get taskCompletedToast;
+
+  /// No description provided for @taskSubmittedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted for review'**
+  String get taskSubmittedToast;
+
+  /// No description provided for @taskApprovedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Task approved'**
+  String get taskApprovedToast;
+
+  /// No description provided for @taskApproveErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not approve task'**
+  String get taskApproveErrorToast;
+
+  /// No description provided for @taskRejectedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Task rejected'**
+  String get taskRejectedToast;
+
+  /// No description provided for @taskRejectErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reject task'**
+  String get taskRejectErrorToast;
+
+  /// No description provided for @taskDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Task deleted'**
+  String get taskDeletedToast;
+
+  /// No description provided for @taskDeleteErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete task'**
+  String get taskDeleteErrorToast;
+
+  /// No description provided for @taskReassignedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Task reassigned'**
+  String get taskReassignedToast;
+
+  /// No description provided for @taskReassignErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reassign task'**
+  String get taskReassignErrorToast;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications right now'**
+  String get notificationsLoadError;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications right now'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get notificationDefaultTitle;
+
+  /// No description provided for @notificationDefaultBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No additional details'**
+  String get notificationDefaultBody;
+
+  /// No description provided for @notificationViewTask.
+  ///
+  /// In en, this message translates to:
+  /// **'View task'**
+  String get notificationViewTask;
+
+  /// No description provided for @notificationInviteFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites you to join {workspace}'**
+  String notificationInviteFrom(String workspace);
+
+  /// No description provided for @notificationRoleBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Role: {role}'**
+  String notificationRoleBadge(String role);
+
+  /// No description provided for @acceptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptLabel;
+
+  /// No description provided for @rejectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get rejectLabel;
+
+  /// No description provided for @notificationsAllReadToast.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications marked as read'**
+  String get notificationsAllReadToast;
+
+  /// No description provided for @notificationsUpdateErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update notifications'**
+  String get notificationsUpdateErrorToast;
+
+  /// No description provided for @invitationAcceptedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation accepted'**
+  String get invitationAcceptedToast;
+
+  /// No description provided for @invitationAcceptErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not accept invitation'**
+  String get invitationAcceptErrorToast;
+
+  /// No description provided for @invitationRejectedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation declined'**
+  String get invitationRejectedToast;
+
+  /// No description provided for @invitationRejectErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not decline invitation'**
+  String get invitationRejectErrorToast;
+
+  /// No description provided for @invitationDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation details'**
+  String get invitationDetailTitle;
+
+  /// No description provided for @invitationWorkspaceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, this workspace no longer exists.'**
+  String get invitationWorkspaceMissing;
+
+  /// No description provided for @invitationSenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited by'**
+  String get invitationSenderLabel;
+
+  /// No description provided for @invitationRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed role'**
+  String get invitationRoleLabel;
+
+  /// No description provided for @invitationAcceptJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept & join'**
+  String get invitationAcceptJoin;
+
+  /// No description provided for @invitationRejectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline invitation'**
+  String get invitationRejectAction;
+
+  /// No description provided for @invitationLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load invitation details.'**
+  String get invitationLoadError;
+
+  /// No description provided for @invitationInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, this invitation is no longer valid.'**
+  String get invitationInvalidError;
+
+  /// No description provided for @workspaceSettingsEditWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit workspace'**
+  String get workspaceSettingsEditWorkspace;
+
+  /// No description provided for @workspaceSettingsEditScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit organization structure'**
+  String get workspaceSettingsEditScheme;
+
+  /// No description provided for @workspaceSettingsMembersPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Members & permissions'**
+  String get workspaceSettingsMembersPermissions;
+
+  /// No description provided for @addWorkspaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create workspace'**
+  String get addWorkspaceTitle;
+
+  /// No description provided for @workspaceDetailsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace details'**
+  String get workspaceDetailsHeading;
+
+  /// No description provided for @workspaceNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace name'**
+  String get workspaceNameLabel;
+
+  /// No description provided for @workspaceNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Product Launch'**
+  String get workspaceNameHint;
+
+  /// No description provided for @workspaceDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get workspaceDescriptionLabel;
+
+  /// No description provided for @workspaceDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short description to help the team understand this workspace...'**
+  String get workspaceDescriptionHint;
+
+  /// No description provided for @workspaceColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace color'**
+  String get workspaceColorLabel;
+
+  /// No description provided for @createButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get createButton;
+
+  /// No description provided for @workspaceNameRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a workspace name.'**
+  String get workspaceNameRequiredMessage;
+
+  /// No description provided for @workspaceCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace created'**
+  String get workspaceCreatedToast;
+
+  /// No description provided for @workspaceCreateErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create workspace'**
+  String get workspaceCreateErrorToast;
+
+  /// No description provided for @editWorkspaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit workspace'**
+  String get editWorkspaceTitle;
+
+  /// No description provided for @workspaceDescriptionShortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short description...'**
+  String get workspaceDescriptionShortHint;
+
+  /// No description provided for @workspaceLogoUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo URL (optional)'**
+  String get workspaceLogoUrlLabel;
+
+  /// No description provided for @deleteWorkspaceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete workspace'**
+  String get deleteWorkspaceButton;
+
+  /// No description provided for @invalidUrlToastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid URL'**
+  String get invalidUrlToastTitle;
+
+  /// No description provided for @workspaceUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace updated'**
+  String get workspaceUpdatedToast;
+
+  /// No description provided for @workspaceUpdateErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update workspace'**
+  String get workspaceUpdateErrorToast;
+
+  /// No description provided for @workspaceDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace deleted'**
+  String get workspaceDeletedToast;
+
+  /// No description provided for @workspaceDeleteErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete workspace'**
+  String get workspaceDeleteErrorToast;
+
+  /// No description provided for @deleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get deleteConfirmTitle;
+
+  /// No description provided for @deleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone. This will permanently delete the workspace and all associated data.'**
+  String get deleteConfirmBody;
+
+  /// No description provided for @deleteConfirmPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, please type \"{workspaceName}\" below:'**
+  String deleteConfirmPrompt(String workspaceName);
+
+  /// No description provided for @deleteForeverButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deleteForeverButton;
+
+  /// No description provided for @colorPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a color'**
+  String get colorPickerTitle;
+
+  /// No description provided for @colorPickerCustomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a custom color'**
+  String get colorPickerCustomLabel;
+
+  /// No description provided for @schemeScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization structure'**
+  String get schemeScreenTitle;
+
+  /// No description provided for @schemeAddRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new job title'**
+  String get schemeAddRoleLabel;
+
+  /// No description provided for @schemeAddRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter role title (e.g. Manager)'**
+  String get schemeAddRoleHint;
+
+  /// No description provided for @schemeRolesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles & hierarchy'**
+  String get schemeRolesSection;
+
+  /// No description provided for @schemeEmptyRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'No job titles added yet'**
+  String get schemeEmptyRoles;
+
+  /// No description provided for @schemeAdminBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get schemeAdminBadge;
+
+  /// No description provided for @schemeDeleteRoleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete role'**
+  String get schemeDeleteRoleTooltip;
+
+  /// No description provided for @schemeReportsToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports to'**
+  String get schemeReportsToLabel;
+
+  /// No description provided for @schemeNoManagerOption.
+  ///
+  /// In en, this message translates to:
+  /// **'— (None)'**
+  String get schemeNoManagerOption;
+
+  /// No description provided for @schemeSelectAllAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all (Admin)'**
+  String get schemeSelectAllAdmin;
+
+  /// No description provided for @schemeSelectAllAdminSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant all permissions to this role'**
+  String get schemeSelectAllAdminSubtitle;
+
+  /// No description provided for @permCategoryTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get permCategoryTasks;
+
+  /// No description provided for @permCategoryMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get permCategoryMessages;
+
+  /// No description provided for @permCategoryWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get permCategoryWorkspace;
+
+  /// No description provided for @permCategoryRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get permCategoryRoles;
+
+  /// No description provided for @permCategoryPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get permCategoryPeople;
+
+  /// No description provided for @permActionAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get permActionAdd;
+
+  /// No description provided for @permActionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get permActionEdit;
+
+  /// No description provided for @permActionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get permActionDelete;
+
+  /// No description provided for @schemeRoleExistsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Role already exists'**
+  String get schemeRoleExistsTitle;
+
+  /// No description provided for @schemeRoleExistsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a different name for this role.'**
+  String get schemeRoleExistsMessage;
+
+  /// No description provided for @schemeCannotDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot delete this role'**
+  String get schemeCannotDeleteTitle;
+
+  /// No description provided for @schemeKeepOneAdminMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one role must keep full admin permissions.'**
+  String get schemeKeepOneAdminMessage;
+
+  /// No description provided for @schemePendingInvitesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'There are {count} pending invitations for this role.'**
+  String schemePendingInvitesMessage(int count);
+
+  /// No description provided for @schemeActiveMembersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'There are {count} active members with this role.'**
+  String schemeActiveMembersMessage(int count);
+
+  /// No description provided for @schemeVerifyRoleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify role usage'**
+  String get schemeVerifyRoleError;
+
+  /// No description provided for @schemeCycleWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Circular reporting hierarchy is not allowed'**
+  String get schemeCycleWarning;
+
+  /// No description provided for @schemeCannotRemovePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot remove this permission'**
+  String get schemeCannotRemovePermission;
+
+  /// No description provided for @schemeCannotRemoveAllPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot remove all permissions'**
+  String get schemeCannotRemoveAllPermissions;
+
+  /// No description provided for @schemeSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization structure saved'**
+  String get schemeSavedToast;
+
+  /// No description provided for @schemeSaveErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save organization structure'**
+  String get schemeSaveErrorToast;
+
+  /// No description provided for @workspaceUsersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace members'**
+  String get workspaceUsersTitle;
+
+  /// No description provided for @workspaceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace not found'**
+  String get workspaceNotFound;
+
+  /// No description provided for @workspaceUsersListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Members list'**
+  String get workspaceUsersListTitle;
+
+  /// No description provided for @workspaceUsersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or email...'**
+  String get workspaceUsersSearchHint;
+
+  /// No description provided for @workspaceUsersUnassignedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No role'**
+  String get workspaceUsersUnassignedFilter;
+
+  /// No description provided for @workspaceUsersNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No members found'**
+  String get workspaceUsersNoneFound;
+
+  /// No description provided for @workspaceUsersLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load members'**
+  String get workspaceUsersLoadError;
+
+  /// No description provided for @workspaceDataLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load workspace data'**
+  String get workspaceDataLoadError;
+
+  /// No description provided for @workspaceNoRolesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles in this workspace'**
+  String get workspaceNoRolesTitle;
+
+  /// No description provided for @workspaceNoRolesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure the role hierarchy (e.g. Manager, Member) before inviting people.'**
+  String get workspaceNoRolesSubtitle;
+
+  /// No description provided for @workspaceSetupRolesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure roles & structure'**
+  String get workspaceSetupRolesButton;
+
+  /// No description provided for @inviteMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite new member'**
+  String get inviteMemberTitle;
+
+  /// No description provided for @inviteRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign role'**
+  String get inviteRoleLabel;
+
+  /// No description provided for @inviteSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get inviteSendButton;
+
+  /// No description provided for @editRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get editRoleLabel;
+
+  /// No description provided for @removeMemberTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member'**
+  String get removeMemberTooltip;
+
+  /// No description provided for @changeRoleDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get changeRoleDialogTitle;
+
+  /// No description provided for @removeMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member'**
+  String get removeMemberTitle;
+
+  /// No description provided for @removeMemberConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove {name} from this workspace?'**
+  String removeMemberConfirm(String name);
+
+  /// No description provided for @cannotRemoveSelfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot remove yourself'**
+  String get cannotRemoveSelfTitle;
+
+  /// No description provided for @cannotRemoveMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot remove this member'**
+  String get cannotRemoveMemberTitle;
+
+  /// No description provided for @onlyAdminSelfMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only admin in this workspace.'**
+  String get onlyAdminSelfMessage;
+
+  /// No description provided for @keepOneAdminMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one admin must remain in the workspace.'**
+  String get keepOneAdminMessage;
+
+  /// No description provided for @inviteEnterEmailMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an email address.'**
+  String get inviteEnterEmailMessage;
+
+  /// No description provided for @inviteValidEmailMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get inviteValidEmailMessage;
+
+  /// No description provided for @inviteSelectRoleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a role.'**
+  String get inviteSelectRoleMessage;
+
+  /// No description provided for @inviteSelfWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot add yourself'**
+  String get inviteSelfWarningTitle;
+
+  /// No description provided for @inviteSelfWarningMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already a member of this workspace.'**
+  String get inviteSelfWarningMessage;
+
+  /// No description provided for @inviteAlreadyMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already a member'**
+  String get inviteAlreadyMemberTitle;
+
+  /// No description provided for @inviteAlreadyMemberMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This user is already a member of the workspace.'**
+  String get inviteAlreadyMemberMessage;
+
+  /// No description provided for @inviteAlreadySentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation already sent'**
+  String get inviteAlreadySentTitle;
+
+  /// No description provided for @inviteAlreadySentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This user already has a pending invitation.'**
+  String get inviteAlreadySentMessage;
+
+  /// No description provided for @inviteUserNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User not found'**
+  String get inviteUserNotFoundTitle;
+
+  /// No description provided for @inviteUserNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the email address and try again.'**
+  String get inviteUserNotFoundMessage;
+
+  /// No description provided for @inviteSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Member invited'**
+  String get inviteSuccessTitle;
+
+  /// No description provided for @inviteSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for them to accept the invitation.'**
+  String get inviteSuccessMessage;
+
+  /// No description provided for @inviteErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not invite user'**
+  String get inviteErrorTitle;
+
+  /// No description provided for @cannotChangeRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot change this role'**
+  String get cannotChangeRoleTitle;
+
+  /// No description provided for @roleUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated'**
+  String get roleUpdatedToast;
+
+  /// No description provided for @roleUpdateErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update role'**
+  String get roleUpdateErrorToast;
+
+  /// No description provided for @memberRemovedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Member removed'**
+  String get memberRemovedToast;
+
+  /// No description provided for @memberRemoveErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove member'**
+  String get memberRemoveErrorToast;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @accountNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Account details could not be found.'**
+  String get accountNotFoundMessage;
+
+  /// No description provided for @settingsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load settings data.'**
+  String get settingsLoadError;
+
+  /// No description provided for @settingsThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsThemeTitle;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @settingsStatusAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Status & App'**
+  String get settingsStatusAppTitle;
+
+  /// No description provided for @statusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get statusConnected;
+
+  /// No description provided for @statusSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing...'**
+  String get statusSyncing;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline (local mode)'**
+  String get statusOffline;
+
+  /// No description provided for @statusSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow connection'**
+  String get statusSlow;
+
+  /// No description provided for @appVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersionLabel(String version);
+
+  /// No description provided for @clearCacheButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cached data'**
+  String get clearCacheButton;
+
+  /// No description provided for @clearCacheDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cached data'**
+  String get clearCacheDialogTitle;
+
+  /// No description provided for @clearCacheDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Locally cached items will be cleared and reloaded from the server when needed.'**
+  String get clearCacheDialogMessage;
+
+  /// No description provided for @clearCacheConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearCacheConfirmButton;
+
+  /// No description provided for @clearCacheSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared'**
+  String get clearCacheSuccessTitle;
+
+  /// No description provided for @clearCacheSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Data will refresh automatically while online.'**
+  String get clearCacheSuccessMessage;
+
+  /// No description provided for @editProfileButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit account details'**
+  String get editProfileButton;
+
+  /// No description provided for @logoutButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get logoutButton;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out?'**
+  String get logoutConfirmMessage;
+
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfileTitle;
+
+  /// No description provided for @personalInfoHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get personalInfoHeading;
+
+  /// No description provided for @profileFullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get profileFullNameLabel;
+
+  /// No description provided for @profileAvatarUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar URL'**
+  String get profileAvatarUrlLabel;
+
+  /// No description provided for @profileAvatarUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to remove photo'**
+  String get profileAvatarUrlHint;
+
+  /// No description provided for @profileDobLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get profileDobLabel;
+
+  /// No description provided for @profileClearDobTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get profileClearDobTooltip;
+
+  /// No description provided for @profileSelectDob.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date of birth'**
+  String get profileSelectDob;
+
+  /// No description provided for @invalidDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid details'**
+  String get invalidDataTitle;
+
+  /// No description provided for @profileUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileUpdatedToast;
+
+  /// No description provided for @profileUpdateErrorToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update profile'**
+  String get profileUpdateErrorToast;
+
+  /// No description provided for @routeMissingDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested page was not found.'**
+  String get routeMissingDefault;
+
+  /// No description provided for @routeMissingWorkspaceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid workspace ID.'**
+  String get routeMissingWorkspaceId;
+
+  /// No description provided for @routeErrorWorkspaceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open workspace settings.'**
+  String get routeErrorWorkspaceSettings;
+
+  /// No description provided for @routeErrorWorkspaceScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open organization structure.'**
+  String get routeErrorWorkspaceScheme;
+
+  /// No description provided for @routeErrorWorkspaceUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load workspace members.'**
+  String get routeErrorWorkspaceUsers;
+
+  /// No description provided for @routeErrorTaskDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load task details.'**
+  String get routeErrorTaskDetail;
+
+  /// No description provided for @routeMissingTask.
+  ///
+  /// In en, this message translates to:
+  /// **'This task no longer exists.'**
+  String get routeMissingTask;
+
+  /// No description provided for @routeErrorWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load workspace.'**
+  String get routeErrorWorkspace;
+
+  /// No description provided for @routeMissingWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, this workspace no longer exists.'**
+  String get routeMissingWorkspace;
+
+  /// No description provided for @tabTitleMyTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My Tasks · TeamTasks'**
+  String get tabTitleMyTasks;
+
+  /// No description provided for @tabTitleAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned Tasks · TeamTasks'**
+  String get tabTitleAssigned;
+
+  /// No description provided for @tabTitleHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Task History · TeamTasks'**
+  String get tabTitleHistory;
+
+  /// No description provided for @tabTitleWorkspaceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace Settings · TeamTasks'**
+  String get tabTitleWorkspaceSettings;
+
+  /// No description provided for @tabTitleSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings · TeamTasks'**
+  String get tabTitleSettings;
+
+  /// No description provided for @tabTitleEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile · TeamTasks'**
+  String get tabTitleEditProfile;
+
+  /// No description provided for @tabTitleAddWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'New Workspace · TeamTasks'**
+  String get tabTitleAddWorkspace;
+
+  /// No description provided for @tabTitleNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications · TeamTasks'**
+  String get tabTitleNotifications;
+
+  /// No description provided for @tabTitleAddTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New Task · TeamTasks'**
+  String get tabTitleAddTask;
+
+  /// No description provided for @tabTitleAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In · TeamTasks'**
+  String get tabTitleAuth;
+
+  /// No description provided for @tabTitleForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password · TeamTasks'**
+  String get tabTitleForgotPassword;
+
+  /// No description provided for @tabTitleVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Email · TeamTasks'**
+  String get tabTitleVerify;
+
+  /// No description provided for @tabTitleEditTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Task · TeamTasks'**
+  String get tabTitleEditTask;
+
+  /// No description provided for @tabTitleTaskDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Details · TeamTasks'**
+  String get tabTitleTaskDetail;
+
+  /// No description provided for @tabTitleMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members · TeamTasks'**
+  String get tabTitleMembers;
+
+  /// No description provided for @tabTitleScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization Structure · TeamTasks'**
+  String get tabTitleScheme;
+
+  /// No description provided for @tabTitleEditWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Workspace · TeamTasks'**
+  String get tabTitleEditWorkspace;
+
+  /// No description provided for @tabTitleInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation Details · TeamTasks'**
+  String get tabTitleInvitation;
+
+  /// No description provided for @timeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get timeJustNow;
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m ago'**
+  String timeMinutesAgo(int count);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String timeHoursAgo(int count);
+
+  /// No description provided for @timeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d ago'**
+  String timeDaysAgo(int count);
+
+  /// No description provided for @avatarDefaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar'**
+  String get avatarDefaultLabel;
+
+  /// No description provided for @avatarFallbackInitial.
+  ///
+  /// In en, this message translates to:
+  /// **'?'**
+  String get avatarFallbackInitial;
+
+  /// No description provided for @notifTaskAssignedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get notifTaskAssignedTitle;
+
+  /// No description provided for @notifTaskAssignedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You were assigned a new task: {title}'**
+  String notifTaskAssignedBody(String title);
+
+  /// No description provided for @notifTaskSubmittedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Task review'**
+  String get notifTaskSubmittedTitle;
+
+  /// No description provided for @notifTaskSubmittedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone submitted a task for review: {title}'**
+  String notifTaskSubmittedBody(String title);
+
+  /// No description provided for @notifTaskApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completed'**
+  String get notifTaskApprovedTitle;
+
+  /// No description provided for @notifTaskApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completed: {title}'**
+  String notifTaskApprovedBody(String title);
+
+  /// No description provided for @notifTaskRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Task rejected'**
+  String get notifTaskRejectedTitle;
+
+  /// No description provided for @notifTaskRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Task submission rejected: {title}'**
+  String notifTaskRejectedBody(String title);
+
+  /// No description provided for @notifTaskRejectedBodyWithReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Task submission rejected: {title}. Reason: {reason}'**
+  String notifTaskRejectedBodyWithReason(String title, String reason);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

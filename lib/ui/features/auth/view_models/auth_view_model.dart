@@ -5,6 +5,7 @@ import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/router/auth_transition.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'auth_view_model.g.dart';
 
@@ -73,14 +74,16 @@ class AuthViewModel extends _$AuthViewModel {
     required String password,
   }) async {
     if (state.isLoading) return null;
+    final l10n = ref.read(appLocalizationsProvider);
     final validation = ValidationService.validateLogin(
       email: email,
       password: password,
+      l10n: l10n,
     );
     if (validation != null) {
       return _fail(
         validation,
-        type: validation == invalidEmailFailure
+        type: validation.title == l10n.authInvalidEmailTitle
             ? ToastType.error
             : ToastType.warning,
       );
@@ -99,21 +102,21 @@ class AuthViewModel extends _$AuthViewModel {
       final user = repo.currentUser;
       if (user != null && !user.emailVerified) {
         Toast.info(
-          'أكّد بريدك الإلكتروني',
-          message: 'افتح رابط التحقق المرسل إلى ${email.trim()} للمتابعة.',
+          l10n.authVerifyRequiredTitle,
+          message: l10n.authVerifyRequiredMessage(email.trim()),
         );
       } else {
         final name = user?.displayName;
         Toast.success(
-          'تم تسجيل الدخول',
+          l10n.authSignedInTitle,
           message: name != null && name.isNotEmpty
-              ? 'أهلًا بعودتك، $name'
-              : 'أهلًا بعودتك',
+              ? l10n.authWelcomeBackUser(name)
+              : l10n.authSignInTitle,
         );
       }
       return null;
     } catch (e) {
-      return _fail(describeAuthError(e));
+      return _fail(describeAuthError(e, l10n));
     } finally {
       if (ref.mounted) {
         state = state.copyWith(isLoading: false);
@@ -128,15 +131,17 @@ class AuthViewModel extends _$AuthViewModel {
     required String confirmPassword,
   }) async {
     if (state.isLoading) return null;
+    final l10n = ref.read(appLocalizationsProvider);
     final validation = ValidationService.validateSignUp(
       displayName: displayName,
       email: email,
       password: password,
       confirmPassword: confirmPassword,
+      l10n: l10n,
     );
     if (validation != null) {
       final isError =
-          validation == invalidEmailFailure ||
+          validation.title == l10n.authInvalidEmailTitle ||
           validation.fields.contains(AuthField.confirmPassword);
       return _fail(
         validation,
@@ -159,12 +164,12 @@ class AuthViewModel extends _$AuthViewModel {
           );
       if (!ran) return null;
       Toast.success(
-        'تم إنشاء حسابك',
-        message: 'أرسلنا رابط التحقق إلى $trimmedEmail',
+        l10n.authAccountCreatedTitle,
+        message: l10n.authVerificationSentMessage(trimmedEmail),
       );
       return null;
     } catch (e) {
-      return _fail(describeAuthError(e));
+      return _fail(describeAuthError(e, l10n));
     } finally {
       if (ref.mounted) {
         state = state.copyWith(isLoading: false);

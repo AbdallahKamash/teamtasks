@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 
 /// Prompts the user before discarding unsaved changes on back / swipe-back.
@@ -14,29 +15,29 @@ class UnsavedChangesGuard extends StatelessWidget {
   final Widget child;
 
   static Future<bool> confirmDiscard(BuildContext context) async {
+    final l10n = context.l10n;
+    final dir = Directionality.of(context);
     final result = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: dir,
         child: AlertDialog(
-          title: const Text(
-            'تجاهل التغييرات؟',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          title: Text(
+            l10n.unsavedChangesTitle,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          content: const Text(
-            'لديك تعديلات غير محفوظة. هل تريد المغادرة دون حفظ؟',
-          ),
+          content: Text(l10n.unsavedChangesMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('البقاء'),
+              child: Text(l10n.unsavedChangesStay),
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: TextButton.styleFrom(
                 foregroundColor: dialogContext.semanticColors.danger,
               ),
-              child: const Text('مغادرة'),
+              child: Text(l10n.unsavedChangesLeave),
             ),
           ],
         ),

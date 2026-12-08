@@ -1,0 +1,1396 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'TeamTasks';
+
+  @override
+  String get appTagline => 'Get tasks done, together';
+
+  @override
+  String get getStarted => 'Get started';
+
+  @override
+  String get switchLanguageArabic => 'العربية';
+
+  @override
+  String get switchLanguageEnglish => 'English';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSectionTitle => 'Language';
+
+  @override
+  String get backTooltip => 'Back';
+
+  @override
+  String get closeLabel => 'Close';
+
+  @override
+  String get cancelLabel => 'Cancel';
+
+  @override
+  String get applyLabel => 'Apply';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get retryLabel => 'Retry';
+
+  @override
+  String get refreshLabel => 'Refresh';
+
+  @override
+  String get refreshShort => 'Retry';
+
+  @override
+  String get clearLabel => 'Clear';
+
+  @override
+  String get deleteLabel => 'Delete';
+
+  @override
+  String get addLabel => 'Add';
+
+  @override
+  String get allLabel => 'All';
+
+  @override
+  String get filterLabel => 'Filter';
+
+  @override
+  String get filterActiveLabel => 'Filter (active)';
+
+  @override
+  String get searchClearTooltip => 'Clear search';
+
+  @override
+  String get unexpectedErrorTitle => 'Something went wrong';
+
+  @override
+  String get unexpectedErrorMessage => 'Please try again in a moment.';
+
+  @override
+  String get renderErrorFallback => 'Could not display this section';
+
+  @override
+  String get authFieldName => 'Name';
+
+  @override
+  String get authFieldEmail => 'Email';
+
+  @override
+  String get authFieldPassword => 'Password';
+
+  @override
+  String get authFieldConfirmPassword => 'Confirm password';
+
+  @override
+  String get authRequiredFieldTitle => 'Required field';
+
+  @override
+  String authRequiredFieldMessage(String field) {
+    return 'Enter $field to continue.';
+  }
+
+  @override
+  String get authMissingFieldsTitle => 'Missing fields';
+
+  @override
+  String authMissingFieldsMessage(String fields) {
+    return 'Complete: $fields.';
+  }
+
+  @override
+  String get authInvalidEmailTitle => 'Invalid email address';
+
+  @override
+  String get authInvalidEmailMessage =>
+      'Make sure it looks like name@example.com.';
+
+  @override
+  String get authWrongCredentialsTitle => 'Incorrect credentials';
+
+  @override
+  String get authWrongCredentialsMessage =>
+      'The email or password is incorrect.';
+
+  @override
+  String get authUserDisabledTitle => 'Account disabled';
+
+  @override
+  String get authUserDisabledMessage =>
+      'This account has been disabled. Contact support for help.';
+
+  @override
+  String get authEmailInUseTitle => 'Email already in use';
+
+  @override
+  String get authEmailInUseMessage =>
+      'An account already exists with this email. Try signing in instead.';
+
+  @override
+  String get authWeakPasswordTitle => 'Weak password';
+
+  @override
+  String get authWeakPasswordMessage =>
+      'Use at least 6 characters with a mix of letters and numbers.';
+
+  @override
+  String get authTooManyRequestsTitle => 'Too many attempts';
+
+  @override
+  String get authTooManyRequestsMessage =>
+      'Sign-in is temporarily paused. Please wait a moment and try again.';
+
+  @override
+  String get authNoConnectionTitle => 'No connection';
+
+  @override
+  String get authNoConnectionMessage =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get authNotAllowedTitle => 'Unavailable right now';
+
+  @override
+  String get authNotAllowedMessage => 'Email sign-in is not currently enabled.';
+
+  @override
+  String get authTimeoutTitle => 'Connection timed out';
+
+  @override
+  String get authTimeoutMessage =>
+      'The connection is unstable right now. Check your network and try again.';
+
+  @override
+  String get authPermissionDeniedTitle => 'Access denied';
+
+  @override
+  String get authPermissionDeniedMessage =>
+      'You do not have permission to access this data.';
+
+  @override
+  String get authNetworkUnstableTitle => 'Unstable network';
+
+  @override
+  String get authNetworkUnstableMessage =>
+      'Could not reach the server. Changes will sync automatically once connection improves.';
+
+  @override
+  String get validationNameTooShortTitle => 'Name is too short';
+
+  @override
+  String get validationNameTooShortMessage =>
+      'Enter your full name so your team recognizes you.';
+
+  @override
+  String get validationPasswordTooShortTitle => 'Password is too short';
+
+  @override
+  String get validationPasswordTooShortMessage =>
+      'Must be at least 6 characters.';
+
+  @override
+  String get validationPasswordsMismatchTitle => 'Passwords do not match';
+
+  @override
+  String get validationPasswordsMismatchMessage =>
+      'Re-enter the same password in the confirmation field.';
+
+  @override
+  String get validationDisplayNameEmpty => 'Please enter your full name';
+
+  @override
+  String get validationDisplayNameShort => 'Name must be at least 2 characters';
+
+  @override
+  String get validationInvalidHttpUrl =>
+      'Enter a valid URL starting with http:// or https://';
+
+  @override
+  String get authSignInTitle => 'Welcome back';
+
+  @override
+  String get authSignInSubtitle =>
+      'Sign in to continue managing your team tasks';
+
+  @override
+  String get authSignUpTitle => 'Create account';
+
+  @override
+  String get authSignUpSubtitle =>
+      'Create your account to organize tasks with your team';
+
+  @override
+  String get authFullNameHint => 'Full name';
+
+  @override
+  String get authEmailHint => 'Email address';
+
+  @override
+  String get authPasswordHint => 'Password';
+
+  @override
+  String get authConfirmPasswordHint => 'Confirm password';
+
+  @override
+  String get authForgotPasswordLink => 'Forgot password?';
+
+  @override
+  String get authSignInButton => 'Sign in';
+
+  @override
+  String get authSignUpButton => 'Create account';
+
+  @override
+  String get authHaveAccountPrompt => 'Already have an account?';
+
+  @override
+  String get authNoAccountPrompt => 'Don\'t have an account?';
+
+  @override
+  String get authSwitchToSignIn => 'Sign in';
+
+  @override
+  String get authSwitchToSignUp => 'Create account';
+
+  @override
+  String get authShowPasswordTooltip => 'Show password';
+
+  @override
+  String get authHidePasswordTooltip => 'Hide password';
+
+  @override
+  String authFieldEnterHint(String label) {
+    return 'Enter $label';
+  }
+
+  @override
+  String get authVerifyRequiredTitle => 'Verify your email';
+
+  @override
+  String authVerifyRequiredMessage(String email) {
+    return 'Open the verification link sent to $email to continue.';
+  }
+
+  @override
+  String get authSignedInTitle => 'Signed in';
+
+  @override
+  String authWelcomeBackUser(String name) {
+    return 'Welcome back, $name';
+  }
+
+  @override
+  String get authAccountCreatedTitle => 'Account created';
+
+  @override
+  String authVerificationSentMessage(String email) {
+    return 'We sent a verification link to $email.';
+  }
+
+  @override
+  String get forgotPasswordTitle => 'Forgot password?';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Enter your email address and we will send you a password reset link.';
+
+  @override
+  String get forgotPasswordSendButton => 'Send reset link';
+
+  @override
+  String get forgotPasswordBackToLogin => 'Back to sign in';
+
+  @override
+  String get forgotPasswordSentTitle => 'Reset link sent';
+
+  @override
+  String forgotPasswordSentMessage(String email) {
+    return 'Check your inbox at $email.';
+  }
+
+  @override
+  String get verifyEmailTitle => 'Check your email';
+
+  @override
+  String verifyEmailSentTo(String email) {
+    return 'Verification email sent to $email';
+  }
+
+  @override
+  String get verifyEmailInboxFallback =>
+      'Check your email inbox to verify your account.';
+
+  @override
+  String get verifyEmailAlreadyVerified => 'I\'ve verified';
+
+  @override
+  String get verifyEmailResend => 'Resend email';
+
+  @override
+  String verifyEmailResendCountdown(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get verifyEmailResentTitle => 'Verification resent';
+
+  @override
+  String get verifyEmailResentMessage =>
+      'We sent a new verification link to your email.';
+
+  @override
+  String get verifyEmailSuccessTitle => 'Email verified';
+
+  @override
+  String get verifyEmailSuccessMessage => 'Everything is ready, let\'s go!';
+
+  @override
+  String get verifyEmailNotYetTitle => 'Not verified yet';
+
+  @override
+  String get verifyEmailNotYetMessage =>
+      'Open the verification link in your email, then try again.';
+
+  @override
+  String get navMyTasks => 'My Tasks';
+
+  @override
+  String get navAssignedShort => 'Assigned';
+
+  @override
+  String get navAssignedFull => 'Assigned by me';
+
+  @override
+  String get navHistoryShort => 'History';
+
+  @override
+  String get navHistoryFull => 'Task history';
+
+  @override
+  String get navWorkspaceShort => 'Workspace';
+
+  @override
+  String get navWorkspaceFull => 'Workspace settings';
+
+  @override
+  String get navNotifications => 'Notifications';
+
+  @override
+  String get navAddWorkspace => 'Create new workspace';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get menuTooltip => 'Menu';
+
+  @override
+  String get addTaskTooltip => 'Add task';
+
+  @override
+  String get defaultUserName => 'User';
+
+  @override
+  String get accountLoadError => 'Could not load account info';
+
+  @override
+  String get networkOfflineBanner =>
+      'No internet connection · Showing saved data';
+
+  @override
+  String get networkSyncingBanner => 'Syncing local changes...';
+
+  @override
+  String get networkDegradedBanner =>
+      'Slow connection · Updates may be delayed';
+
+  @override
+  String get workspaceLoadErrorRetry => 'Load failed · Retry';
+
+  @override
+  String workspaceSwitchSemantics(String name) {
+    return 'Switch workspace: $name';
+  }
+
+  @override
+  String get workspaceDefaultName => 'Workspace';
+
+  @override
+  String get workspacesSheetTitle => 'Workspaces';
+
+  @override
+  String get workspaceSearchHint => 'Search workspaces...';
+
+  @override
+  String get workspaceNoMatches => 'No matching workspaces';
+
+  @override
+  String workspaceRoleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count roles',
+      one: '1 role',
+      zero: 'No roles',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noWorkspaceTitle => 'No workspace yet';
+
+  @override
+  String get noWorkspaceSubtitle =>
+      'Create a new workspace to organize tasks and invite your team.';
+
+  @override
+  String get noWorkspaceButton => 'Create workspace';
+
+  @override
+  String get unsavedChangesTitle => 'Discard changes?';
+
+  @override
+  String get unsavedChangesMessage =>
+      'You have unsaved edits. Leave without saving?';
+
+  @override
+  String get unsavedChangesStay => 'Stay';
+
+  @override
+  String get unsavedChangesLeave => 'Leave';
+
+  @override
+  String get tasksSearchHint => 'Search tasks...';
+
+  @override
+  String get tasksLoadError => 'Could not load tasks';
+
+  @override
+  String get tasksNoFilterMatches => 'No tasks match your search or filter';
+
+  @override
+  String get myTasksEmpty => 'No tasks assigned to you right now';
+
+  @override
+  String get assignedTasksEmpty => 'You haven\'t assigned any tasks yet';
+
+  @override
+  String get taskHistoryEmpty => 'Task history is empty';
+
+  @override
+  String get sectionAwaitingReview => 'Awaiting your review';
+
+  @override
+  String get sectionInProgress => 'In progress';
+
+  @override
+  String get sectionPendingReview => 'Pending review';
+
+  @override
+  String get sectionRejected => 'Rejected';
+
+  @override
+  String get sectionCompleted => 'Completed';
+
+  @override
+  String get untitledTask => 'Untitled task';
+
+  @override
+  String get noRole => 'No role';
+
+  @override
+  String get memberFallback => 'Member';
+
+  @override
+  String get priorityNormal => 'Normal';
+
+  @override
+  String get prioritySuggestion => 'Suggestion';
+
+  @override
+  String get priorityUrgent => 'Urgent';
+
+  @override
+  String get priorityVeryUrgent => 'Very urgent';
+
+  @override
+  String get statusAssigned => 'Assigned';
+
+  @override
+  String get statusSubmittedForReview => 'Pending review';
+
+  @override
+  String get statusUnderReview => 'Under review';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusRejected => 'Rejected';
+
+  @override
+  String get addTaskTitle => 'New task';
+
+  @override
+  String get editTaskTitle => 'Edit task';
+
+  @override
+  String get taskSectionDetails => 'Task details';
+
+  @override
+  String get taskTitleLabel => 'Task title';
+
+  @override
+  String get taskTitleRequired => 'Please enter a task title';
+
+  @override
+  String get taskDescriptionLabel => 'Task description';
+
+  @override
+  String get taskSectionSettings => 'Settings';
+
+  @override
+  String get taskTypeLabel => 'Priority';
+
+  @override
+  String get taskAssignToLabel => 'Assign to';
+
+  @override
+  String taskAssigneeSelfSuffix(String name) {
+    return '$name (You)';
+  }
+
+  @override
+  String get taskNoEligibleMembers => 'No available members';
+
+  @override
+  String get taskSelectMemberHint => 'Select a person';
+
+  @override
+  String get taskSelectMemberRequired => 'Please select someone to assign';
+
+  @override
+  String get taskSaveButton => 'Save task';
+
+  @override
+  String get taskSaveChangesButton => 'Save changes';
+
+  @override
+  String get taskMissingAssigneeMessage =>
+      'Please select a person to assign the task to.';
+
+  @override
+  String get taskCreatedToast => 'Task created';
+
+  @override
+  String get taskUpdatedToast => 'Task updated';
+
+  @override
+  String get taskCreateErrorToast => 'Could not create task';
+
+  @override
+  String get taskUpdateErrorToast => 'Could not update task';
+
+  @override
+  String get taskDetailTitleFallback => 'Task details';
+
+  @override
+  String get taskDetailUnassigned => 'Not specified';
+
+  @override
+  String get taskDetailMemberUnavailable => 'Member unavailable';
+
+  @override
+  String get taskDetailRejectionReasonTitle => 'Rejection reason';
+
+  @override
+  String get taskDetailSectionDetails => 'Details';
+
+  @override
+  String get taskDetailNoDescription => 'No extra description for this task.';
+
+  @override
+  String get taskDetailCreator => 'Creator';
+
+  @override
+  String get taskDetailCurrentAssignee => 'Current assignee';
+
+  @override
+  String get taskDetailCreatedAt => 'Created';
+
+  @override
+  String get taskDetailLastSubmitted => 'Last submitted';
+
+  @override
+  String get taskDetailRejectedAt => 'Rejected';
+
+  @override
+  String get taskDetailCompletedAt => 'Completed';
+
+  @override
+  String get taskDetailResubmitReview => 'Resubmit for review';
+
+  @override
+  String get taskDetailMarkCompleteReview => 'Mark complete (send for review)';
+
+  @override
+  String get taskDetailReviewerDecision => 'Reviewer decision';
+
+  @override
+  String get taskDetailNotesLabel => 'Notes (if rejecting)';
+
+  @override
+  String get taskDetailApproveButton => 'Approve';
+
+  @override
+  String get taskDetailRejectButton => 'Reject';
+
+  @override
+  String get taskDetailAwaitingReviewerNote =>
+      'This task is awaiting a reviewer decision.';
+
+  @override
+  String get taskDetailEditTooltip => 'Edit task';
+
+  @override
+  String get taskDetailReassignTooltip => 'Reassign task';
+
+  @override
+  String get taskDetailDeleteTooltip => 'Delete task';
+
+  @override
+  String get taskDetailDeleteTitle => 'Delete task';
+
+  @override
+  String get taskDetailDeleteMessage =>
+      'Are you sure you want to delete this task? This cannot be undone.';
+
+  @override
+  String get taskDetailNoMembersTitle => 'No available members';
+
+  @override
+  String get taskDetailNoMembersMessage =>
+      'There is no one available to assign this task to.';
+
+  @override
+  String get taskDetailReassignTitle => 'Reassign task';
+
+  @override
+  String get taskDetailReassignPrompt =>
+      'Select who should take over this task:';
+
+  @override
+  String get taskDetailAssignAction => 'Assign';
+
+  @override
+  String get taskDetailMembersLoadError => 'Could not load members';
+
+  @override
+  String get taskCompletedToast => 'Task completed';
+
+  @override
+  String get taskSubmittedToast => 'Submitted for review';
+
+  @override
+  String get taskApprovedToast => 'Task approved';
+
+  @override
+  String get taskApproveErrorToast => 'Could not approve task';
+
+  @override
+  String get taskRejectedToast => 'Task rejected';
+
+  @override
+  String get taskRejectErrorToast => 'Could not reject task';
+
+  @override
+  String get taskDeletedToast => 'Task deleted';
+
+  @override
+  String get taskDeleteErrorToast => 'Could not delete task';
+
+  @override
+  String get taskReassignedToast => 'Task reassigned';
+
+  @override
+  String get taskReassignErrorToast => 'Could not reassign task';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notificationsLoadError => 'Could not load notifications right now';
+
+  @override
+  String get notificationsEmpty => 'No notifications right now';
+
+  @override
+  String get notificationDefaultTitle => 'Notification';
+
+  @override
+  String get notificationDefaultBody => 'No additional details';
+
+  @override
+  String get notificationViewTask => 'View task';
+
+  @override
+  String notificationInviteFrom(String workspace) {
+    return 'Invites you to join $workspace';
+  }
+
+  @override
+  String notificationRoleBadge(String role) {
+    return 'Role: $role';
+  }
+
+  @override
+  String get acceptLabel => 'Accept';
+
+  @override
+  String get rejectLabel => 'Decline';
+
+  @override
+  String get notificationsAllReadToast => 'All notifications marked as read';
+
+  @override
+  String get notificationsUpdateErrorToast => 'Could not update notifications';
+
+  @override
+  String get invitationAcceptedToast => 'Invitation accepted';
+
+  @override
+  String get invitationAcceptErrorToast => 'Could not accept invitation';
+
+  @override
+  String get invitationRejectedToast => 'Invitation declined';
+
+  @override
+  String get invitationRejectErrorToast => 'Could not decline invitation';
+
+  @override
+  String get invitationDetailTitle => 'Invitation details';
+
+  @override
+  String get invitationWorkspaceMissing =>
+      'Sorry, this workspace no longer exists.';
+
+  @override
+  String get invitationSenderLabel => 'Invited by';
+
+  @override
+  String get invitationRoleLabel => 'Proposed role';
+
+  @override
+  String get invitationAcceptJoin => 'Accept & join';
+
+  @override
+  String get invitationRejectAction => 'Decline invitation';
+
+  @override
+  String get invitationLoadError => 'Could not load invitation details.';
+
+  @override
+  String get invitationInvalidError =>
+      'Sorry, this invitation is no longer valid.';
+
+  @override
+  String get workspaceSettingsEditWorkspace => 'Edit workspace';
+
+  @override
+  String get workspaceSettingsEditScheme => 'Edit organization structure';
+
+  @override
+  String get workspaceSettingsMembersPermissions => 'Members & permissions';
+
+  @override
+  String get addWorkspaceTitle => 'Create workspace';
+
+  @override
+  String get workspaceDetailsHeading => 'Workspace details';
+
+  @override
+  String get workspaceNameLabel => 'Workspace name';
+
+  @override
+  String get workspaceNameHint => 'e.g. Product Launch';
+
+  @override
+  String get workspaceDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get workspaceDescriptionHint =>
+      'Short description to help the team understand this workspace...';
+
+  @override
+  String get workspaceColorLabel => 'Workspace color';
+
+  @override
+  String get createButton => 'Create';
+
+  @override
+  String get workspaceNameRequiredMessage => 'Please enter a workspace name.';
+
+  @override
+  String get workspaceCreatedToast => 'Workspace created';
+
+  @override
+  String get workspaceCreateErrorToast => 'Could not create workspace';
+
+  @override
+  String get editWorkspaceTitle => 'Edit workspace';
+
+  @override
+  String get workspaceDescriptionShortHint => 'Short description...';
+
+  @override
+  String get workspaceLogoUrlLabel => 'Logo URL (optional)';
+
+  @override
+  String get deleteWorkspaceButton => 'Delete workspace';
+
+  @override
+  String get invalidUrlToastTitle => 'Invalid URL';
+
+  @override
+  String get workspaceUpdatedToast => 'Workspace updated';
+
+  @override
+  String get workspaceUpdateErrorToast => 'Could not update workspace';
+
+  @override
+  String get workspaceDeletedToast => 'Workspace deleted';
+
+  @override
+  String get workspaceDeleteErrorToast => 'Could not delete workspace';
+
+  @override
+  String get deleteConfirmTitle => 'Are you sure?';
+
+  @override
+  String get deleteConfirmBody =>
+      'This action cannot be undone. This will permanently delete the workspace and all associated data.';
+
+  @override
+  String deleteConfirmPrompt(String workspaceName) {
+    return 'To confirm, please type \"$workspaceName\" below:';
+  }
+
+  @override
+  String get deleteForeverButton => 'Delete permanently';
+
+  @override
+  String get colorPickerTitle => 'Choose a color';
+
+  @override
+  String get colorPickerCustomLabel => 'Pick a custom color';
+
+  @override
+  String get schemeScreenTitle => 'Organization structure';
+
+  @override
+  String get schemeAddRoleLabel => 'Add a new job title';
+
+  @override
+  String get schemeAddRoleHint => 'Enter role title (e.g. Manager)';
+
+  @override
+  String get schemeRolesSection => 'Roles & hierarchy';
+
+  @override
+  String get schemeEmptyRoles => 'No job titles added yet';
+
+  @override
+  String get schemeAdminBadge => 'Admin';
+
+  @override
+  String get schemeDeleteRoleTooltip => 'Delete role';
+
+  @override
+  String get schemeReportsToLabel => 'Reports to';
+
+  @override
+  String get schemeNoManagerOption => '— (None)';
+
+  @override
+  String get schemeSelectAllAdmin => 'Select all (Admin)';
+
+  @override
+  String get schemeSelectAllAdminSubtitle =>
+      'Grant all permissions to this role';
+
+  @override
+  String get permCategoryTasks => 'Tasks';
+
+  @override
+  String get permCategoryMessages => 'Messages';
+
+  @override
+  String get permCategoryWorkspace => 'Workspace';
+
+  @override
+  String get permCategoryRoles => 'Roles';
+
+  @override
+  String get permCategoryPeople => 'People';
+
+  @override
+  String get permActionAdd => 'Add';
+
+  @override
+  String get permActionEdit => 'Edit';
+
+  @override
+  String get permActionDelete => 'Delete';
+
+  @override
+  String get schemeRoleExistsTitle => 'Role already exists';
+
+  @override
+  String get schemeRoleExistsMessage =>
+      'Choose a different name for this role.';
+
+  @override
+  String get schemeCannotDeleteTitle => 'Cannot delete this role';
+
+  @override
+  String get schemeKeepOneAdminMessage =>
+      'At least one role must keep full admin permissions.';
+
+  @override
+  String schemePendingInvitesMessage(int count) {
+    return 'There are $count pending invitations for this role.';
+  }
+
+  @override
+  String schemeActiveMembersMessage(int count) {
+    return 'There are $count active members with this role.';
+  }
+
+  @override
+  String get schemeVerifyRoleError => 'Could not verify role usage';
+
+  @override
+  String get schemeCycleWarning =>
+      'Circular reporting hierarchy is not allowed';
+
+  @override
+  String get schemeCannotRemovePermission => 'Cannot remove this permission';
+
+  @override
+  String get schemeCannotRemoveAllPermissions =>
+      'Cannot remove all permissions';
+
+  @override
+  String get schemeSavedToast => 'Organization structure saved';
+
+  @override
+  String get schemeSaveErrorToast => 'Could not save organization structure';
+
+  @override
+  String get workspaceUsersTitle => 'Workspace members';
+
+  @override
+  String get workspaceNotFound => 'Workspace not found';
+
+  @override
+  String get workspaceUsersListTitle => 'Members list';
+
+  @override
+  String get workspaceUsersSearchHint => 'Search by name or email...';
+
+  @override
+  String get workspaceUsersUnassignedFilter => 'No role';
+
+  @override
+  String get workspaceUsersNoneFound => 'No members found';
+
+  @override
+  String get workspaceUsersLoadError => 'Could not load members';
+
+  @override
+  String get workspaceDataLoadError => 'Could not load workspace data';
+
+  @override
+  String get workspaceNoRolesTitle => 'No roles in this workspace';
+
+  @override
+  String get workspaceNoRolesSubtitle =>
+      'Configure the role hierarchy (e.g. Manager, Member) before inviting people.';
+
+  @override
+  String get workspaceSetupRolesButton => 'Configure roles & structure';
+
+  @override
+  String get inviteMemberTitle => 'Invite new member';
+
+  @override
+  String get inviteRoleLabel => 'Assign role';
+
+  @override
+  String get inviteSendButton => 'Send invitation';
+
+  @override
+  String get editRoleLabel => 'Change role';
+
+  @override
+  String get removeMemberTooltip => 'Remove member';
+
+  @override
+  String get changeRoleDialogTitle => 'Change role';
+
+  @override
+  String get removeMemberTitle => 'Remove member';
+
+  @override
+  String removeMemberConfirm(String name) {
+    return 'Are you sure you want to remove $name from this workspace?';
+  }
+
+  @override
+  String get cannotRemoveSelfTitle => 'Cannot remove yourself';
+
+  @override
+  String get cannotRemoveMemberTitle => 'Cannot remove this member';
+
+  @override
+  String get onlyAdminSelfMessage =>
+      'You are the only admin in this workspace.';
+
+  @override
+  String get keepOneAdminMessage =>
+      'At least one admin must remain in the workspace.';
+
+  @override
+  String get inviteEnterEmailMessage => 'Please enter an email address.';
+
+  @override
+  String get inviteValidEmailMessage => 'Please enter a valid email address.';
+
+  @override
+  String get inviteSelectRoleMessage => 'Please select a role.';
+
+  @override
+  String get inviteSelfWarningTitle => 'Cannot add yourself';
+
+  @override
+  String get inviteSelfWarningMessage =>
+      'You are already a member of this workspace.';
+
+  @override
+  String get inviteAlreadyMemberTitle => 'Already a member';
+
+  @override
+  String get inviteAlreadyMemberMessage =>
+      'This user is already a member of the workspace.';
+
+  @override
+  String get inviteAlreadySentTitle => 'Invitation already sent';
+
+  @override
+  String get inviteAlreadySentMessage =>
+      'This user already has a pending invitation.';
+
+  @override
+  String get inviteUserNotFoundTitle => 'User not found';
+
+  @override
+  String get inviteUserNotFoundMessage =>
+      'Please check the email address and try again.';
+
+  @override
+  String get inviteSuccessTitle => 'Member invited';
+
+  @override
+  String get inviteSuccessMessage =>
+      'Waiting for them to accept the invitation.';
+
+  @override
+  String get inviteErrorTitle => 'Could not invite user';
+
+  @override
+  String get cannotChangeRoleTitle => 'Cannot change this role';
+
+  @override
+  String get roleUpdatedToast => 'Role updated';
+
+  @override
+  String get roleUpdateErrorToast => 'Could not update role';
+
+  @override
+  String get memberRemovedToast => 'Member removed';
+
+  @override
+  String get memberRemoveErrorToast => 'Could not remove member';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get accountNotFoundMessage => 'Account details could not be found.';
+
+  @override
+  String get settingsLoadError => 'Could not load settings data.';
+
+  @override
+  String get settingsThemeTitle => 'Appearance';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsStatusAppTitle => 'Status & App';
+
+  @override
+  String get statusConnected => 'Connected';
+
+  @override
+  String get statusSyncing => 'Syncing...';
+
+  @override
+  String get statusOffline => 'Offline (local mode)';
+
+  @override
+  String get statusSlow => 'Slow connection';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get clearCacheButton => 'Clear cached data';
+
+  @override
+  String get clearCacheDialogTitle => 'Clear cached data';
+
+  @override
+  String get clearCacheDialogMessage =>
+      'Locally cached items will be cleared and reloaded from the server when needed.';
+
+  @override
+  String get clearCacheConfirmButton => 'Clear';
+
+  @override
+  String get clearCacheSuccessTitle => 'Cache cleared';
+
+  @override
+  String get clearCacheSuccessMessage =>
+      'Data will refresh automatically while online.';
+
+  @override
+  String get editProfileButton => 'Edit account details';
+
+  @override
+  String get logoutButton => 'Sign out';
+
+  @override
+  String get logoutConfirmTitle => 'Sign out';
+
+  @override
+  String get logoutConfirmMessage => 'Are you sure you want to sign out?';
+
+  @override
+  String get editProfileTitle => 'Edit profile';
+
+  @override
+  String get personalInfoHeading => 'Personal information';
+
+  @override
+  String get profileFullNameLabel => 'Full name';
+
+  @override
+  String get profileAvatarUrlLabel => 'Avatar URL';
+
+  @override
+  String get profileAvatarUrlHint => 'Leave empty to remove photo';
+
+  @override
+  String get profileDobLabel => 'Date of birth';
+
+  @override
+  String get profileClearDobTooltip => 'Clear date';
+
+  @override
+  String get profileSelectDob => 'Select date of birth';
+
+  @override
+  String get invalidDataTitle => 'Invalid details';
+
+  @override
+  String get profileUpdatedToast => 'Profile updated';
+
+  @override
+  String get profileUpdateErrorToast => 'Could not update profile';
+
+  @override
+  String get routeMissingDefault => 'The requested page was not found.';
+
+  @override
+  String get routeMissingWorkspaceId => 'Invalid workspace ID.';
+
+  @override
+  String get routeErrorWorkspaceSettings =>
+      'Could not open workspace settings.';
+
+  @override
+  String get routeErrorWorkspaceScheme =>
+      'Could not open organization structure.';
+
+  @override
+  String get routeErrorWorkspaceUsers => 'Could not load workspace members.';
+
+  @override
+  String get routeErrorTaskDetail => 'Could not load task details.';
+
+  @override
+  String get routeMissingTask => 'This task no longer exists.';
+
+  @override
+  String get routeErrorWorkspace => 'Could not load workspace.';
+
+  @override
+  String get routeMissingWorkspace => 'Sorry, this workspace no longer exists.';
+
+  @override
+  String get tabTitleMyTasks => 'My Tasks · TeamTasks';
+
+  @override
+  String get tabTitleAssigned => 'Assigned Tasks · TeamTasks';
+
+  @override
+  String get tabTitleHistory => 'Task History · TeamTasks';
+
+  @override
+  String get tabTitleWorkspaceSettings => 'Workspace Settings · TeamTasks';
+
+  @override
+  String get tabTitleSettings => 'Settings · TeamTasks';
+
+  @override
+  String get tabTitleEditProfile => 'Edit Profile · TeamTasks';
+
+  @override
+  String get tabTitleAddWorkspace => 'New Workspace · TeamTasks';
+
+  @override
+  String get tabTitleNotifications => 'Notifications · TeamTasks';
+
+  @override
+  String get tabTitleAddTask => 'New Task · TeamTasks';
+
+  @override
+  String get tabTitleAuth => 'Sign In · TeamTasks';
+
+  @override
+  String get tabTitleForgotPassword => 'Reset Password · TeamTasks';
+
+  @override
+  String get tabTitleVerify => 'Verify Email · TeamTasks';
+
+  @override
+  String get tabTitleEditTask => 'Edit Task · TeamTasks';
+
+  @override
+  String get tabTitleTaskDetail => 'Task Details · TeamTasks';
+
+  @override
+  String get tabTitleMembers => 'Members · TeamTasks';
+
+  @override
+  String get tabTitleScheme => 'Organization Structure · TeamTasks';
+
+  @override
+  String get tabTitleEditWorkspace => 'Edit Workspace · TeamTasks';
+
+  @override
+  String get tabTitleInvitation => 'Invitation Details · TeamTasks';
+
+  @override
+  String get timeJustNow => 'Just now';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String get avatarDefaultLabel => 'Avatar';
+
+  @override
+  String get avatarFallbackInitial => '?';
+
+  @override
+  String get notifTaskAssignedTitle => 'New task';
+
+  @override
+  String notifTaskAssignedBody(String title) {
+    return 'You were assigned a new task: $title';
+  }
+
+  @override
+  String get notifTaskSubmittedTitle => 'Task review';
+
+  @override
+  String notifTaskSubmittedBody(String title) {
+    return 'Someone submitted a task for review: $title';
+  }
+
+  @override
+  String get notifTaskApprovedTitle => 'Task completed';
+
+  @override
+  String notifTaskApprovedBody(String title) {
+    return 'Task completed: $title';
+  }
+
+  @override
+  String get notifTaskRejectedTitle => 'Task rejected';
+
+  @override
+  String notifTaskRejectedBody(String title) {
+    return 'Task submission rejected: $title';
+  }
+
+  @override
+  String notifTaskRejectedBodyWithReason(String title, String reason) {
+    return 'Task submission rejected: $title. Reason: $reason';
+  }
+}
