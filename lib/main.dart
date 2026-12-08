@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,11 +10,13 @@ import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/auth_transition.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/features/settings/view_models/theme_mode_provider.dart';
 import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = buildFriendlyErrorWidget;
   final prefs = await SharedPreferences.getInstance();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
@@ -23,6 +26,80 @@ void main() async {
       child: const MyApp(),
     ),
   );
+}
+
+/// Branded Arabic fallback shown if a widget fails to build in release mode.
+Widget buildFriendlyErrorWidget(FlutterErrorDetails details) {
+  return Builder(
+    builder: (context) {
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      final isDark = theme.brightness == Brightness.dark;
+      final danger =
+          isDark ? AppSemanticColors.dark.danger : AppSemanticColors.light.danger;
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: Material(
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.error_outline_rounded, color: danger, size: 32),
+                const SizedBox(height: AppSpacing.xs),
+                const Text(
+                  'تعذّر عرض هذا الجزء',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Alexandria',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                if (kDebugMode) ...[
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    details.exceptionAsString(),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Alexandria',
+                      fontSize: 11,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// Global scroll behavior displaying a crisp themed scrollbar on vertical lists.
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    if (axisDirectionToAxis(details.direction) == Axis.horizontal) {
+      return child;
+    }
+    final controller =
+        details.controller ?? PrimaryScrollController.maybeOf(context);
+    if (controller == null) return child;
+    return Scrollbar(controller: controller, child: child);
+  }
 }
 
 /// Riverpod 3 retries failed providers automatically, showing them as
@@ -61,14 +138,24 @@ class MyApp extends ConsumerWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       routerConfig: router,
+      scrollBehavior: const AppScrollBehavior(),
       scaffoldMessengerKey: rootMessengerKey,
-      // Layering, outermost first: RTL → toasts → auth curtain → Navigator.
-      // RTL here (inside Localizations, above the Navigator) makes every
-      // route, dialog and the iOS swipe-back gesture mirror correctly.
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AppToastHost(child: AuthCurtainHost(child: child!)),
-      ),
+      // Layering, outermost first: TextScaler clamp -> RTL -> toasts -> curtain -> Navigator.
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: media.textScaler.clamp(
+              minScaleFactor: 0.85,
+              maxScaleFactor: 1.35,
+            ),
+          ),
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: AppToastHost(child: AuthCurtainHost(child: child!)),
+          ),
+        );
+      },
       title: 'TeamTasks',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

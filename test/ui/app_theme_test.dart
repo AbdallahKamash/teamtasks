@@ -3,13 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/main.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/features/settings/view_models/theme_mode_provider.dart';
 
 void main() {
   group('AppTheme & AppThemeMode', () {
-    test('light and dark themes expose AppSemanticColors and enable splash', () {
+    test('light and dark themes configure semantic, selection, sheet, and scrollbar tokens', () {
       final light = AppTheme.light;
       final dark = AppTheme.dark;
 
@@ -19,6 +20,26 @@ void main() {
       expect(dark.extension<AppSemanticColors>(), AppSemanticColors.dark);
       expect(light.splashFactory, isNot(NoSplash.splashFactory));
       expect(dark.splashFactory, isNot(NoSplash.splashFactory));
+      expect(light.textSelectionTheme.cursorColor, light.colorScheme.primary);
+      expect(dark.textSelectionTheme.cursorColor, dark.colorScheme.primary);
+      expect(light.bottomSheetTheme.showDragHandle, isTrue);
+      expect(dark.bottomSheetTheme.showDragHandle, isTrue);
+      expect(light.scrollbarTheme.radius, const Radius.circular(AppRadii.pill));
+    });
+
+    testWidgets('buildFriendlyErrorWidget renders Arabic fallback without throwing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: buildFriendlyErrorWidget(
+            FlutterErrorDetails(exception: StateError('boom')),
+          ),
+        ),
+      );
+      expect(find.text('تعذّر عرض هذا الجزء'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     test('AppThemeMode loads and persists ThemeMode via SharedPreferences', () async {

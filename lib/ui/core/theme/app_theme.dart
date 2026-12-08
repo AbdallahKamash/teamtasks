@@ -101,6 +101,44 @@ abstract final class AppTheme {
           side: BorderSide(color: semantic.borderSubtle),
         ),
       ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: primary,
+        selectionColor: primary.withValues(alpha: 0.24),
+        selectionHandleColor: primary,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadii.xl),
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        side: BorderSide(color: semantic.borderSubtle),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+        ),
+        labelStyle: TextStyle(
+          fontFamily: 'Alexandria',
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: onSurface,
+        ),
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        radius: const Radius.circular(AppRadii.pill),
+        thickness: const WidgetStatePropertyAll(5),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.dragged)) {
+            return primary.withValues(alpha: 0.7);
+          }
+          return onSurfaceVariant.withValues(alpha: 0.35);
+        }),
+      ),
       dividerTheme: DividerThemeData(
         color: semantic.borderSubtle,
         thickness: 1,
