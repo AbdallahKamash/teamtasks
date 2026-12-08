@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:teamtasks/domain/models/task_enums.dart';
 
 class AppNotificationModel {
   final String id;
@@ -24,6 +25,19 @@ class AppNotificationModel {
     this.isRead = false,
   });
 
+  NotificationType get notificationType => NotificationType.fromValue(type);
+
+  static DateTime _parseDateTime(dynamic raw) {
+    if (raw is Timestamp) return raw.toDate();
+    if (raw is DateTime) return raw;
+    if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw);
+    if (raw != null) {
+      final parsed = DateTime.tryParse(raw.toString());
+      if (parsed != null) return parsed;
+    }
+    return DateTime.now();
+  }
+
   factory AppNotificationModel.fromJson(Map<String, dynamic> json) {
     return AppNotificationModel(
       id: json['id'] as String? ?? '',
@@ -31,12 +45,9 @@ class AppNotificationModel {
       workspaceId: json['workspaceId'] as String? ?? '',
       title: json['title'] as String? ?? '',
       body: json['body'] as String? ?? '',
-      type: json['type'] as String? ?? 'info',
+      type: json['type'] as String? ?? NotificationType.info.value,
       relatedId: json['relatedId'] as String?,
-      createdAt: (json['createdAt'] is Timestamp)
-          ? (json['createdAt'] as Timestamp).toDate()
-          : DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
-                DateTime.now(),
+      createdAt: _parseDateTime(json['createdAt']),
       isRead: json['isRead'] as bool? ?? false,
     );
   }
@@ -53,5 +64,29 @@ class AppNotificationModel {
       'createdAt': Timestamp.fromDate(createdAt),
       'isRead': isRead,
     };
+  }
+
+  AppNotificationModel copyWith({
+    String? id,
+    String? userId,
+    String? workspaceId,
+    String? title,
+    String? body,
+    String? type,
+    String? relatedId,
+    DateTime? createdAt,
+    bool? isRead,
+  }) {
+    return AppNotificationModel(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      workspaceId: workspaceId ?? this.workspaceId,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      type: type ?? this.type,
+      relatedId: relatedId ?? this.relatedId,
+      createdAt: createdAt ?? this.createdAt,
+      isRead: isRead ?? this.isRead,
+    );
   }
 }

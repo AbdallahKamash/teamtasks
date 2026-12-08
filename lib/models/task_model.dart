@@ -1,3 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:teamtasks/domain/models/task_enums.dart';
+
 class TaskModel {
   final String id;
   final String workspaceId;
@@ -26,23 +29,34 @@ class TaskModel {
     this.meta,
   });
 
+  TaskPriority get priority => TaskPriority.fromValue(type);
+  TaskStatus get taskStatus => TaskStatus.fromValue(status);
+
+  static DateTime _parseDateTime(dynamic raw) {
+    if (raw is Timestamp) return raw.toDate();
+    if (raw is DateTime) return raw;
+    if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw);
+    if (raw != null) {
+      final parsed = DateTime.tryParse(raw.toString());
+      if (parsed != null) return parsed;
+    }
+    return DateTime.now();
+  }
+
   factory TaskModel.fromJson(Map<String, dynamic> json) {
     return TaskModel(
-      id: json['id'] as String,
-      workspaceId: json['workspaceId'] as String,
+      id: json['id'] as String? ?? '',
+      workspaceId: json['workspaceId'] as String? ?? '',
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      type: json['type'] as String? ?? 'normal',
+      type: json['type'] as String? ?? TaskPriority.normal.value,
       assigneeId: json['assigneeId'] as String?,
       workerId: json['workerId'] as String?,
       creatorId: json['creatorId'] as String? ?? '',
-      status: json['status'] as String? ?? 'assigned',
-      createdAt: (json['createdAt'] is DateTime)
-          ? json['createdAt'] as DateTime
-          : DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
-                DateTime.now(),
+      status: json['status'] as String? ?? TaskStatus.assigned.value,
+      createdAt: _parseDateTime(json['createdAt']),
       meta: json['meta'] is Map
-          ? Map<String, dynamic>.from(json['meta'])
+          ? Map<String, dynamic>.from(json['meta'] as Map)
           : null,
     );
   }
