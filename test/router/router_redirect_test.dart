@@ -117,6 +117,27 @@ void main() {
       expect(AppRoutes.workspaceUsers('w1'), '/workspace/w1/members');
       expect(AppRoutes.invitationDetail('inv1'), '/invitations/inv1');
     });
+
+    test('AppRoutes.titleForLocation maps static and parameterized routes to Arabic titles', () {
+      expect(AppRoutes.titleForLocation(AppRoutes.home), 'مهامي · TeamTasks');
+      expect(
+        AppRoutes.titleForLocation(AppRoutes.notifications),
+        'التنبيهات · TeamTasks',
+      );
+      expect(
+        AppRoutes.titleForLocation(AppRoutes.taskDetail('t1')),
+        'تفاصيل المهمة · TeamTasks',
+      );
+      expect(
+        AppRoutes.titleForLocation(AppRoutes.editTask('t1')),
+        'تعديل المهمة · TeamTasks',
+      );
+      expect(
+        AppRoutes.titleForLocation(AppRoutes.workspaceUsers('w1')),
+        'الأعضاء · TeamTasks',
+      );
+      expect(AppRoutes.titleForLocation('/unknown'), 'TeamTasks');
+    });
   });
 
   group('UnsavedChangesGuard', () {

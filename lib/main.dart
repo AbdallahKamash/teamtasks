@@ -9,6 +9,7 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/auth_transition.dart';
+import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
@@ -149,7 +150,7 @@ class MyApp extends ConsumerWidget {
       routerConfig: router,
       scrollBehavior: const AppScrollBehavior(),
       scaffoldMessengerKey: rootMessengerKey,
-      // Layering, outermost first: TextScaler clamp -> RTL -> toasts -> curtain -> Navigator.
+      // Layering, outermost first: TextScaler clamp -> RTL -> Title -> toasts -> curtain -> Navigator.
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(
@@ -161,7 +162,19 @@ class MyApp extends ConsumerWidget {
           ),
           child: Directionality(
             textDirection: TextDirection.rtl,
-            child: AppToastHost(child: AuthCurtainHost(child: child!)),
+            child: ListenableBuilder(
+              listenable: router.routerDelegate,
+              builder: (titleCtx, inner) {
+                final location =
+                    router.routerDelegate.currentConfiguration.uri.path;
+                return Title(
+                  title: AppRoutes.titleForLocation(location),
+                  color: Theme.of(titleCtx).colorScheme.primary,
+                  child: inner!,
+                );
+              },
+              child: AppToastHost(child: AuthCurtainHost(child: child!)),
+            ),
           ),
         );
       },

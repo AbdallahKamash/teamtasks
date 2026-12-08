@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/services/local_cache_service.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/screens/settings/edit_profile_screen.dart';
 import 'package:teamtasks/screens/settings/settings_screen.dart';
@@ -50,6 +52,7 @@ void main() {
         pfpUrl: 'not-a-valid-url',
       );
       expect(invalidUrlOk, isFalse);
+      Toast.dismissAll();
     });
 
     testWidgets('SettingsScreen switches theme mode and renders landscape without overflow', (
@@ -88,6 +91,9 @@ void main() {
 
       expect(find.text('أحمد علي'), findsOneWidget);
       expect(find.text('داكن'), findsOneWidget);
+      expect(find.text('الحالة والتطبيق'), findsOneWidget);
+      expect(find.text('الإصدار 1.0.0 (1)'), findsOneWidget);
+      expect(find.text('مسح الذاكرة المؤقتة'), findsOneWidget);
 
       await tester.tap(find.text('داكن'));
       await tester.pumpAndSettle();
@@ -135,6 +141,46 @@ void main() {
       await tester.pump();
       expect(find.text('اختر تاريخ الميلاد'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SettingsScreen clears LocalCacheService after confirmation dialog', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final cache = LocalCacheService(prefs);
+      await cache.saveUser('u1', user);
+      expect(cache.readUser('u1'), isNotNull);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            currentUserDataProvider.overrideWith((_) => Stream.value(user)),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            builder: (context, child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: AppToastHost(child: child!),
+            ),
+            home: const SettingsScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('مسح الذاكرة المؤقتة'));
+      await tester.tap(find.text('مسح الذاكرة المؤقتة'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('مسح'), findsOneWidget);
+      await tester.tap(find.text('مسح'));
+      await tester.pumpAndSettle();
+
+      expect(cache.readUser('u1'), isNull);
+      Toast.dismissAll();
+      await tester.pumpAndSettle();
     });
   });
 }

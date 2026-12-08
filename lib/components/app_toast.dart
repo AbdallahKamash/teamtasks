@@ -173,13 +173,12 @@ class AppToastHost extends StatelessWidget {
                             clipBehavior: Clip.none,
                             alignment: Alignment.topCenter,
                             children: [
-                              for (var i = 0; i < items.length; i++)
+                              for (final (i, item) in items.indexed)
                                 _ToastCard(
-                                  key: ValueKey(items[i].id),
-                                  data: items[i],
+                                  key: ValueKey(item.id),
+                                  data: item,
                                   depth: items.length - 1 - i,
-                                  onRemoved: () =>
-                                      controller.remove(items[i].id),
+                                  onRemoved: () => controller.remove(item.id),
                                 ),
                             ],
                           ),

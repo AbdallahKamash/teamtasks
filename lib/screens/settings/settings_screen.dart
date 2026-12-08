@@ -1,15 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
+import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/services/network_status_service.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_transition.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/settings/view_models/settings_view_model.dart';
+
+const String kAppVersionLabel = '1.0.0 (1)';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -19,6 +26,35 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  Future<void> _confirmClearCache() async {
+    final confirm = await showAppDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('مسح الذاكرة المؤقتة'),
+        content: const Text(
+          'سيتم حذف البيانات المخزنة محلياً وإعادة تحميلها من الخادم عند الحاجة.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('مسح'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    await ref.read(localCacheServiceProvider).clearAll();
+    AppHaptics.medium();
+    Toast.success(
+      'تم مسح الذاكرة المؤقتة',
+      message: 'ستُحدَّث البيانات تلقائياً عند الاتصال.',
+    );
+  }
+
   Future<void> _showLogoutConfirmation() async {
     final danger = context.semanticColors.danger;
     final ok = await showAppDialog<bool>(
@@ -69,8 +105,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               );
             }
 
+            final status = ref.watch(networkStatusProvider);
+            final (statusText, statusColor) = switch (status) {
+              AppConnectionStatus.online => ('متصل بالخادم', semantic.success),
+              AppConnectionStatus.syncing => ('جارٍ المزامنة...', semantic.info),
+              AppConnectionStatus.offline => ('غير متصل (وضع محلي)', semantic.warning),
+              AppConnectionStatus.degraded => ('اتصال بطيء', semantic.warning),
+            };
+
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg + MediaQuery.viewPaddingOf(context).bottom,
+              ),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
@@ -142,6 +191,53 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'الحالة والتطبيق',
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 9,
+                                    height: 9,
+                                    decoration: BoxDecoration(
+                                      color: statusColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Expanded(
+                                    child: Text(
+                                      statusText,
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                                  ),
+                                  Text(
+                                    'الإصدار $kAppVersionLabel',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: semantic.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              AppOutlinedButton(
+                                label: 'مسح الذاكرة المؤقتة',
+                                icon: Icons.cleaning_services_outlined,
+                                onPressed: _confirmClearCache,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
                       AppOutlinedButton(
                         label: 'تعديل بيانات الحساب',
                         icon: Icons.edit_outlined,
@@ -160,7 +256,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             );
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const FormDetailSkeleton(),
           error: (_, _) => Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -17,8 +17,18 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A collaborative team workspace and task management app.">
+  <meta name="description" content="إدارة مساحات العمل ومهام الفريق بسلاسة — TeamTasks.">
+  <meta name="theme-color" content="#7C3AED">
+
+  <!-- Open Graph & Twitter metadata -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TeamTasks · إدارة مهام الفريق">
+  <meta property="og:description" content="تطبيق تعاوني لإدارة المهام ومساحات العمل بتجربة عربية سريعة.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="TeamTasks · إدارة مهام الفريق">
+  <meta name="twitter:description" content="تطبيق تعاوني لإدارة المهام ومساحات العمل بتجربة عربية سريعة.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -31,8 +41,110 @@
 
   <title>TeamTasks</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --tt-bg: #F8FAFC;
+      --tt-fg: #0F172A;
+      --tt-muted: #64748B;
+      --tt-track: #E2E8F0;
+      --tt-accent: #7C3AED;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --tt-bg: #0F172A;
+        --tt-fg: #F8FAFC;
+        --tt-muted: #94A3B8;
+        --tt-track: #1E293B;
+      }
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--tt-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #tt-boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background-color: var(--tt-bg);
+      color: var(--tt-fg);
+      transition: opacity 220ms ease-out;
+    }
+    #tt-boot-splash.tt-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .tt-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--tt-accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .tt-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--tt-muted);
+    }
+    .tt-progress {
+      width: 140px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: var(--tt-track);
+      overflow: hidden;
+    }
+    .tt-bar {
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--tt-accent);
+      animation: tt-slide 1.15s ease-in-out infinite;
+    }
+    @keyframes tt-slide {
+      0% { transform: translateX(120%); }
+      100% { transform: translateX(-220%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #tt-boot-splash { transition: none; }
+      .tt-bar { width: 60%; animation: none; }
+    }
+  </style>
 </head>
 <body>
+  <div id="tt-boot-splash" role="status" aria-live="polite">
+    <div class="tt-badge" aria-hidden="true">TT</div>
+    <div class="tt-label">جارٍ التحميل...</div>
+    <div class="tt-progress" aria-hidden="true">
+      <div class="tt-bar"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function hideSplash() {
+        var el = document.getElementById('tt-boot-splash');
+        if (!el || el.classList.contains('tt-hidden')) return;
+        el.classList.add('tt-hidden');
+        setTimeout(function () {
+          if (el && el.parentNode) el.parentNode.removeChild(el);
+        }, 250);
+      }
+      window.addEventListener('flutter-first-frame', hideSplash, { once: true });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
