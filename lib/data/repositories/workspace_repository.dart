@@ -1,0 +1,449 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:teamtasks/data/services/firestore_batch_helper.dart';
+import 'package:teamtasks/models/pending_assignment_model.dart';
+import 'package:teamtasks/models/user_model.dart';
+import 'package:teamtasks/models/workspace_member_model.dart';
+import 'package:teamtasks/models/workspace_model.dart';
+
+/// Handles workspace CRUD, role permissions, member management, and invitations.
+class WorkspaceRepository {
+  WorkspaceRepository(this._firestore);
+
+  final FirebaseFirestore _firestore;
+
+  static const int _whereInLimit = 30;
+
+  /// Extracts sorted, deduplicated workspace IDs from a `users_workspaces` doc.
+  static List<String> workspaceIdsFrom(Map<String, dynamic>? data) {
+    if (data == null) return const [];
+    final ids = <String>[];
+    final list = data['workspaces'];
+    if (list is List) {
+      for (final w in list) {
+        if (w is Map && w['workspaceId'] is String) {
+          ids.add(w['workspaceId'] as String);
+        }
+      }
+    } else if (data['workspaceIds'] is List) {
+      ids.addAll(List<String>.from(data['workspaceIds'] as List));
+    }
+    return ids.toSet().toList()..sort();
+  }
+
+  Stream<List<String>> watchWorkspaceIds(String userId) {
+    return _firestore
+        .collection('users_workspaces')
+        .doc(userId)
+        .snapshots()
+        .map((doc) => workspaceIdsFrom(doc.data()));
+  }
+
+  Stream<List<WorkspaceModel>> watchWorkspacesByIds(List<String> workspaceIds) {
+    if (workspaceIds.isEmpty) return Stream.value(const []);
+
+    Stream<List<WorkspaceModel>> query(List<String> ids) => _firestore
+        .collection('workspaces')
+        .where(FieldPath.documentId, whereIn: ids)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map(
+                (doc) => WorkspaceModel.fromJson({...doc.data(), 'id': doc.id}),
+              )
+              .toList(),
+        );
+
+    List<WorkspaceModel> newestFirst(Iterable<WorkspaceModel> all) =>
+        all.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+    if (workspaceIds.length <= _whereInLimit) {
+      return query(workspaceIds).map(newestFirst);
+    }
+
+    final chunks = FirestoreBatchHelper.chunk(workspaceIds, _whereInLimit);
+    return Rx.combineLatestList(
+      chunks.map(query),
+    ).map((lists) => newestFirst(lists.expand((l) => l)));
+  }
+
+  Future<WorkspaceModel?> getWorkspaceById(String id) async {
+    final doc = await _firestore.collection('workspaces').doc(id).get();
+    final data = doc.data();
+    if (!doc.exists || data == null) return null;
+    return WorkspaceModel.fromJson({...data, 'id': doc.id});
+  }
+
+  Stream<WorkspaceModel?> watchWorkspaceById(String id) {
+    return _firestore.collection('workspaces').doc(id).snapshots().map((doc) {
+      final data = doc.data();
+      if (!doc.exists || data == null) return null;
+      return WorkspaceModel.fromJson({...data, 'id': doc.id});
+    });
+  }
+
+  Future<String> createWorkspace(
+    WorkspaceModel workspace,
+    String creatorId,
+    String creatorName,
+    String creatorEmail, {
+    String? creatorPfp,
+  }) async {
+    final adminRoleId = DateTime.now().microsecondsSinceEpoch.toString();
+    final defaultRoles = {adminRoleId: 'Admin'};
+    final defaultPermissions = {
+      adminRoleId: {
+        'people_delete': true,
+        'people_add': true,
+        'roles_add': true,
+        'messages_edit': true,
+        'tasks_add': true,
+        'workspace_edit': true,
+        'tasks_delete': true,
+        'workspace_delete': true,
+        'messages_delete': true,
+        'roles_delete': true,
+        'tasks_edit': true,
+        'roles_edit': true,
+        'people_edit': true,
+        'messages_add': true,
+      },
+    };
+
+    final workspaceRef = _firestore.collection('workspaces').doc();
+    final workspaceWithId = workspace.copyWith(
+      id: workspaceRef.id,
+      roles: defaultRoles,
+    );
+
+    final normalizedPfp = (creatorPfp != null && creatorPfp.trim().isNotEmpty)
+        ? creatorPfp.trim()
+        : null;
+
+    final member = WorkspaceMemberModel(
+      uid: creatorId,
+      email: creatorEmail,
+      displayName: creatorName,
+      pfp: normalizedPfp,
+      joinedAt: DateTime.now(),
+      roleId: adminRoleId,
+    );
+
+    final batch = _firestore.batch()
+      ..set(workspaceRef, {
+        ...workspaceWithId.toJson(),
+        'rolePermissions': defaultPermissions,
+      })
+      ..set(workspaceRef.collection('members').doc(creatorId), member.toJson())
+      ..set(_firestore.collection('users_workspaces').doc(creatorId), {
+        'workspaces': FieldValue.arrayUnion([
+          {'workspaceId': workspaceRef.id},
+        ]),
+      }, SetOptions(merge: true));
+    await batch.commit();
+
+    return workspaceRef.id;
+  }
+
+  Future<void> updateWorkspace(WorkspaceModel workspace) async {
+    await _firestore
+        .collection('workspaces')
+        .doc(workspace.id)
+        .update(workspace.toJson());
+  }
+
+  /// Atomically updates roles, org-chart scheme, and rolePermissions together.
+  Future<void> updateWorkspaceSchemeAndPermissions(
+    WorkspaceModel workspace,
+    Map<String, dynamic> perms,
+  ) async {
+    await _firestore.collection('workspaces').doc(workspace.id).update({
+      ...workspace.toJson(),
+      'rolePermissions': perms,
+    });
+  }
+
+  Future<Map<String, dynamic>> getRolePermissions(String workspaceId) async {
+    final doc = await _firestore
+        .collection('workspaces')
+        .doc(workspaceId)
+        .get();
+    if (!doc.exists) return {};
+    final data = doc.data();
+    if (data == null) return {};
+    final perms = data['rolePermissions'] ?? data['permissions'];
+    if (perms is Map<String, dynamic>) return perms;
+    return {};
+  }
+
+  Stream<Map<String, dynamic>> watchRolePermissions(String workspaceId) {
+    return _firestore.collection('workspaces').doc(workspaceId).snapshots().map(
+      (doc) {
+        if (!doc.exists) return {};
+        final data = doc.data();
+        if (data == null) return {};
+        final perms = data['rolePermissions'] ?? data['permissions'];
+        if (perms is Map<String, dynamic>) return perms;
+        return {};
+      },
+    );
+  }
+
+  Future<void> updateRolePermissions(
+    String workspaceId,
+    Map<String, dynamic> perms,
+  ) async {
+    await _firestore.collection('workspaces').doc(workspaceId).update({
+      'rolePermissions': perms,
+    });
+  }
+
+  Future<UserModel?> getUserByEmail(String email) async {
+    final normalized = email.trim().toLowerCase();
+    var querySnapshot = await _firestore
+        .collection('users')
+        .where('email', isEqualTo: normalized)
+        .limit(1)
+        .get();
+
+    if (querySnapshot.docs.isEmpty && normalized != email.trim()) {
+      querySnapshot = await _firestore
+          .collection('users')
+          .where('email', isEqualTo: email.trim())
+          .limit(1)
+          .get();
+    }
+
+    if (querySnapshot.docs.isEmpty) return null;
+    final doc = querySnapshot.docs.first;
+    return UserModel.fromJson({...doc.data(), 'uid': doc.id});
+  }
+
+  Future<void> addPendingAssignment(PendingAssignmentModel assignment) async {
+    final docRef = _firestore.collection('pending_assignments').doc();
+    final assignmentWithId = assignment.copyWith(id: docRef.id);
+    await docRef.set(assignmentWithId.toJson());
+  }
+
+  Future<bool> isUserPending(String workspaceId, String email) async {
+    final snapshot = await _firestore
+        .collection('pending_assignments')
+        .where('workspaceId', isEqualTo: workspaceId)
+        .where('email', isEqualTo: email.trim().toLowerCase())
+        .limit(1)
+        .get();
+    return snapshot.docs.isNotEmpty;
+  }
+
+  Future<int> getPendingAssignmentsCountForRole(
+    String workspaceId,
+    String roleId,
+  ) async {
+    final snapshot = await _firestore
+        .collection('pending_assignments')
+        .where('workspaceId', isEqualTo: workspaceId)
+        .where('roleId', isEqualTo: roleId)
+        .count()
+        .get();
+    return snapshot.count ?? 0;
+  }
+
+  Future<int> getActiveMembersCountForRole(
+    String workspaceId,
+    String roleId,
+  ) async {
+    final snapshot = await _firestore
+        .collection('workspaces')
+        .doc(workspaceId)
+        .collection('members')
+        .where('roleId', isEqualTo: roleId)
+        .count()
+        .get();
+    return snapshot.count ?? 0;
+  }
+
+  /// Cascading batched delete of workspace, members, invites, tasks, and notifications.
+  Future<void> deleteWorkspace(String workspaceId) async {
+    final workspaceRef = _firestore.collection('workspaces').doc(workspaceId);
+    final membersSnapshot = await workspaceRef.collection('members').get();
+    final pendingSnapshot = await _firestore
+        .collection('pending_assignments')
+        .where('workspaceId', isEqualTo: workspaceId)
+        .get();
+    final tasksSnapshot = await _firestore
+        .collection('tasks')
+        .where('workspaceId', isEqualTo: workspaceId)
+        .get();
+    final notificationsSnapshot = await _firestore
+        .collection('notifications')
+        .where('workspaceId', isEqualTo: workspaceId)
+        .get();
+
+    final ops = <void Function(WriteBatch)>[
+      for (final memberDoc in membersSnapshot.docs) ...[
+        (b) => b.update(
+          _firestore.collection('users_workspaces').doc(memberDoc.id),
+          {
+            'workspaces': FieldValue.arrayRemove([
+              {'workspaceId': workspaceId},
+            ]),
+          },
+        ),
+        (b) => b.delete(memberDoc.reference),
+      ],
+      for (final doc in pendingSnapshot.docs) (b) => b.delete(doc.reference),
+      for (final doc in tasksSnapshot.docs) (b) => b.delete(doc.reference),
+      for (final doc in notificationsSnapshot.docs)
+        (b) => b.delete(doc.reference),
+      (b) => b.delete(workspaceRef),
+    ];
+
+    await FirestoreBatchHelper.runChunked(_firestore, ops, (b, op) => op(b));
+  }
+
+  Stream<List<PendingAssignmentModel>> watchPendingAssignments(String email) {
+    final normalized = email.trim().toLowerCase();
+    return _firestore
+        .collection('pending_assignments')
+        .where('email', isEqualTo: normalized)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map(
+                (doc) => PendingAssignmentModel.fromJson({
+                  ...doc.data(),
+                  'id': doc.id,
+                }),
+              )
+              .toList(),
+        );
+  }
+
+  Future<PendingAssignmentModel?> getPendingAssignmentById(String id) async {
+    final doc = await _firestore
+        .collection('pending_assignments')
+        .doc(id)
+        .get();
+    final data = doc.data();
+    if (!doc.exists || data == null) return null;
+    return PendingAssignmentModel.fromJson({...data, 'id': doc.id});
+  }
+
+  Future<void> rejectAssignment(String assignmentId) async {
+    await _firestore
+        .collection('pending_assignments')
+        .doc(assignmentId)
+        .delete();
+  }
+
+  Future<void> acceptAssignment(
+    PendingAssignmentModel assignment,
+    String userId,
+    String? displayName,
+    String? email, {
+    String? pfp,
+  }) async {
+    var resolvedPfp = (pfp != null && pfp.trim().isNotEmpty) ? pfp.trim() : null;
+    if (resolvedPfp == null) {
+      final userDoc = await _firestore.collection('users').doc(userId).get();
+      final rawPfp = userDoc.data()?['pfp'] as String?;
+      if (rawPfp != null && rawPfp.trim().isNotEmpty) {
+        resolvedPfp = rawPfp.trim();
+      }
+    }
+
+    final member = WorkspaceMemberModel(
+      uid: userId,
+      email: email ?? assignment.email,
+      displayName: displayName ?? 'مستخدم',
+      pfp: resolvedPfp,
+      joinedAt: DateTime.now(),
+      roleId: assignment.roleId,
+    );
+
+    final batch = _firestore.batch()
+      ..set(
+        _firestore
+            .collection('workspaces')
+            .doc(assignment.workspaceId)
+            .collection('members')
+            .doc(userId),
+        member.toJson(),
+      )
+      ..set(_firestore.collection('users_workspaces').doc(userId), {
+        'workspaces': FieldValue.arrayUnion([
+          {'workspaceId': assignment.workspaceId},
+        ]),
+      }, SetOptions(merge: true))
+      ..delete(_firestore.collection('pending_assignments').doc(assignment.id));
+
+    await batch.commit();
+  }
+
+  Stream<List<WorkspaceMemberModel>> watchWorkspaceMembers(String workspaceId) {
+    return _firestore
+        .collection('workspaces')
+        .doc(workspaceId)
+        .collection('members')
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map(
+                (doc) => WorkspaceMemberModel.fromJson({
+                  ...doc.data(),
+                  'uid': doc.id,
+                }),
+              )
+              .toList(),
+        );
+  }
+
+  Future<List<WorkspaceMemberModel>> getWorkspaceMembers(
+    String workspaceId,
+  ) async {
+    final snapshot = await _firestore
+        .collection('workspaces')
+        .doc(workspaceId)
+        .collection('members')
+        .get();
+    return snapshot.docs
+        .map(
+          (doc) =>
+              WorkspaceMemberModel.fromJson({...doc.data(), 'uid': doc.id}),
+        )
+        .toList();
+  }
+
+  Future<void> updateMemberRole(
+    String workspaceId,
+    String memberId,
+    String? roleId,
+  ) async {
+    await _firestore
+        .collection('workspaces')
+        .doc(workspaceId)
+        .collection('members')
+        .doc(memberId)
+        .update({'roleId': roleId});
+  }
+
+  Future<void> removeMemberFromWorkspace(
+    String workspaceId,
+    String memberId,
+  ) async {
+    final batch = _firestore.batch()
+      ..delete(
+        _firestore
+            .collection('workspaces')
+            .doc(workspaceId)
+            .collection('members')
+            .doc(memberId),
+      )
+      ..set(_firestore.collection('users_workspaces').doc(memberId), {
+        'workspaces': FieldValue.arrayRemove([
+          {'workspaceId': workspaceId},
+        ]),
+      }, SetOptions(merge: true));
+    await batch.commit();
+  }
+}
