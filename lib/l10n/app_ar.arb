@@ -107,6 +107,7 @@
   "verifyEmailInboxFallback": "تحقق من صندوق الوارد في بريدك الإلكتروني.",
   "verifyEmailAlreadyVerified": "تحققت بالفعل",
   "verifyEmailResend": "إعادة الإرسال",
+  "verifyEmailSignOutUseAnother": "تسجيل الخروج واستخدام بريد آخر",
   "verifyEmailResendCountdown": "إعادة الإرسال خلال {seconds} ثانية",
   "verifyEmailResentTitle": "تم إعادة الإرسال",
   "verifyEmailResentMessage": "أرسلنا رابط تحقق جديدًا إلى بريدك.",

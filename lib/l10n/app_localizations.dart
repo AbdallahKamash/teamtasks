@@ -704,6 +704,12 @@ abstract class AppLocalizations {
   /// **'Resend email'**
   String get verifyEmailResend;
 
+  /// No description provided for @verifyEmailSignOutUseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and use another email'**
+  String get verifyEmailSignOutUseAnother;
+
   /// No description provided for @verifyEmailResendCountdown.
   ///
   /// In en, this message translates to:

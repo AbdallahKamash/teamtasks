@@ -346,6 +346,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verifyEmailResend => 'إعادة الإرسال';
 
   @override
+  String get verifyEmailSignOutUseAnother => 'تسجيل الخروج واستخدام بريد آخر';
+
+  @override
   String verifyEmailResendCountdown(int seconds) {
     return 'إعادة الإرسال خلال $seconds ثانية';
   }

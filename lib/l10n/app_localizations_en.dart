@@ -346,6 +346,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifyEmailResend => 'Resend email';
 
   @override
+  String get verifyEmailSignOutUseAnother => 'Sign out and use another email';
+
+  @override
   String verifyEmailResendCountdown(int seconds) {
     return 'Resend in ${seconds}s';
   }

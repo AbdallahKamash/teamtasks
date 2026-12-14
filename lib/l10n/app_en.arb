@@ -147,6 +147,7 @@
   "verifyEmailInboxFallback": "Check your email inbox to verify your account.",
   "verifyEmailAlreadyVerified": "I've verified",
   "verifyEmailResend": "Resend email",
+  "verifyEmailSignOutUseAnother": "Sign out and use another email",
   "verifyEmailResendCountdown": "Resend in {seconds}s",
   "@verifyEmailResendCountdown": {
     "placeholders": {

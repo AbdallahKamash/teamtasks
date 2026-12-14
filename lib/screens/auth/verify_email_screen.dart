@@ -93,7 +93,7 @@ class VerifyEmailScreen extends ConsumerWidget {
                               const SizedBox(height: AppSpacing.md),
                               TextButton(
                                 onPressed: vm.leaveAndSignOut,
-                                child: Text(l10n.backTooltip),
+                                child: Text(l10n.verifyEmailSignOutUseAnother),
                               ),
                             ],
                           ),
