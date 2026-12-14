@@ -22,6 +22,9 @@ class NotificationRepository {
     return _firestore
         .collection('notifications')
         .where('userId', isEqualTo: userId)
+        // Order on the server so the limit keeps the newest notifications
+        // (needs the userId+createdAt index in firestore.indexes.json).
+        .orderBy('createdAt', descending: true)
         .limit(limit)
         .snapshots()
         .map((snap) {
