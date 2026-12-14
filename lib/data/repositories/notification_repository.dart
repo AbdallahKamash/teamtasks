@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/models/notification_model.dart';
 
@@ -46,13 +47,12 @@ class NotificationRepository {
         .where('userId', isEqualTo: userId)
         .where('isRead', isEqualTo: false)
         .get();
-    if (unreadSnap.docs.isEmpty) return;
-
-    final batch = _firestore.batch();
-    for (final doc in unreadSnap.docs) {
-      batch.update(doc.reference, {'isRead': true});
-    }
-    await batch.commit();
+    // Firestore caps a batch at 500 writes, so commit in chunks.
+    await FirestoreBatchHelper.runChunked(
+      _firestore,
+      unreadSnap.docs,
+      (batch, doc) => batch.update(doc.reference, {'isRead': true}),
+    );
   }
 
   /// Adds a task notification to [batch], so it is written together with the
