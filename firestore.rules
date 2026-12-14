@@ -2,9 +2,9 @@ rules_version = '2';
 
 // TeamTasks Firestore security rules (guide Phase 3).
 //
-// NOT DEPLOYED YET: firebase.json does not reference this file until guide
-// step 68, so `firebase deploy` cannot publish it by accident. Tests in
-// test/rules load it directly into the emulator.
+// Deployed with `firebase deploy --only firestore:rules` (referenced from
+// firebase.json). Run the tests first: cd test/rules && npm test.
+// Rollback: Firebase console -> Firestore -> Rules -> history.
 service cloud.firestore {
   match /databases/{database}/documents {
 
