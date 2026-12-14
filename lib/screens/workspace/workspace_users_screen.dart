@@ -114,12 +114,18 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
     required Map<String, dynamic> rolePermissions,
   }) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final newRole = await showAppDialog<String?>(
+    final pick = await showAppDialog<_RolePick>(
       context: context,
       builder: (_) =>
           _RoleSelectionDialog(currentRoleId: member.roleId, roles: roles),
     );
-    if (!mounted) return;
+    // A null result means the dialog was dismissed (barrier, Back, Esc or
+    // Cancel): keep the current role instead of clearing it.
+    if (pick == null || !mounted) return;
+    final newRole = switch (pick) {
+      _NoRole() => null,
+      _Role(:final roleId) => roleId,
+    };
     await ref
         .read(workspaceUsersViewModelProvider(widget.workspaceId).notifier)
         .updateMemberRole(
@@ -763,6 +769,21 @@ class _BadgePill extends StatelessWidget {
   }
 }
 
+/// Result of [_RoleSelectionDialog]. Dismissing the dialog returns `null`,
+/// which is distinct from explicitly choosing "no role".
+sealed class _RolePick {
+  const _RolePick();
+}
+
+final class _NoRole extends _RolePick {
+  const _NoRole();
+}
+
+final class _Role extends _RolePick {
+  const _Role(this.roleId);
+  final String roleId;
+}
+
 class _RoleSelectionDialog extends StatelessWidget {
   const _RoleSelectionDialog({this.currentRoleId, required this.roles});
 
@@ -778,7 +799,9 @@ class _RoleSelectionDialog extends StatelessWidget {
         width: 360,
         child: RadioGroup<String?>(
           groupValue: currentRoleId,
-          onChanged: (val) => Navigator.of(context).pop(val),
+          onChanged: (val) => Navigator.of(
+            context,
+          ).pop<_RolePick>(val == null ? const _NoRole() : _Role(val)),
           child: ListView.builder(
             shrinkWrap: true,
             itemCount: roles.length + 1,
@@ -787,14 +810,18 @@ class _RoleSelectionDialog extends StatelessWidget {
                 return ListTile(
                   title: Text(l10n.workspaceUsersUnassignedFilter),
                   leading: const Radio<String?>(value: null),
-                  onTap: () => Navigator.of(dialogContext).pop(),
+                  onTap: () => Navigator.of(
+                    dialogContext,
+                  ).pop<_RolePick>(const _NoRole()),
                 );
               }
               final entry = roles.entries.elementAt(index - 1);
               return ListTile(
                 title: Text(entry.value),
                 leading: Radio<String?>(value: entry.key),
-                onTap: () => Navigator.of(dialogContext).pop(entry.key),
+                onTap: () => Navigator.of(
+                  dialogContext,
+                ).pop<_RolePick>(_Role(entry.key)),
               );
             },
           ),
@@ -802,7 +829,7 @@ class _RoleSelectionDialog extends StatelessWidget {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(currentRoleId),
+          onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancelLabel),
         ),
       ],
