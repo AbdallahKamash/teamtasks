@@ -162,3 +162,26 @@ class PeoplePermissions {
   String toString() =>
       'PeoplePermissions(add: $add, edit: $edit, delete: $delete)';
 }
+
+/// Every permission key a role can hold (stored flat in
+/// `workspaces/{w}.rolePermissions[roleId]`).
+const List<String> allPermissionKeys = [
+  'tasks_add',
+  'tasks_edit',
+  'tasks_delete',
+  'messages_add',
+  'messages_edit',
+  'messages_delete',
+  'workspace_edit',
+  'workspace_delete',
+  'roles_add',
+  'roles_edit',
+  'roles_delete',
+  'people_add',
+  'people_edit',
+  'people_delete',
+];
+
+Map<String, bool> defaultPermissionMap({bool allEnabled = false}) => {
+  for (final key in allPermissionKeys) key: allEnabled,
+};

@@ -1,6 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
+import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 
 void main() {
@@ -67,4 +68,37 @@ void main() {
       );
     });
   });
+
+  test(
+    'createWorkspace makes the creator an admin with every permission',
+    () async {
+      final db = FakeFirebaseFirestore();
+      final id = await WorkspaceRepository(db).createWorkspace(
+        WorkspaceModel(
+          id: '',
+          name: 'Team',
+          color: '#7C3AED',
+          createdAt: DateTime(2026),
+        ),
+        'sam',
+        'Sam',
+        'sam@example.test',
+      );
+
+      final ws = (await db.collection('workspaces').doc(id).get()).data()!;
+      final perms = ws['rolePermissions'] as Map;
+      expect(perms, hasLength(1));
+      final roleId = perms.keys.single as String;
+      // A random id, not a predictable timestamp.
+      expect(int.tryParse(roleId), isNull);
+      expect((perms[roleId] as Map).keys.toSet(), allPermissionKeys.toSet());
+      expect((perms[roleId] as Map).values, everyElement(isTrue));
+      expect((ws['roles'] as Map).keys, [roleId]);
+
+      final member =
+          (await db.collection('workspaces/$id/members').doc('sam').get())
+              .data()!;
+      expect(member['roleId'], roleId);
+    },
+  );
 }

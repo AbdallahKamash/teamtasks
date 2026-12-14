@@ -6,31 +6,15 @@ import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/services/hierarchy_service.dart';
+import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
+// Moved to the models layer; re-exported for existing imports.
+export 'package:teamtasks/models/permissions_model.dart'
+    show allPermissionKeys, defaultPermissionMap;
+
 part 'workspace_scheme_view_model.g.dart';
-
-const List<String> allPermissionKeys = [
-  'tasks_add',
-  'tasks_edit',
-  'tasks_delete',
-  'messages_add',
-  'messages_edit',
-  'messages_delete',
-  'workspace_edit',
-  'workspace_delete',
-  'roles_add',
-  'roles_edit',
-  'roles_delete',
-  'people_add',
-  'people_edit',
-  'people_delete',
-];
-
-Map<String, bool> defaultPermissionMap({bool allEnabled = false}) => {
-  for (final key in allPermissionKeys) key: allEnabled,
-};
 
 @immutable
 class WorkspaceSchemeUiState {

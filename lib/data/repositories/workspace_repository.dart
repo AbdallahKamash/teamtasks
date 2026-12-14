@@ -5,6 +5,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
+import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -151,25 +152,11 @@ class WorkspaceRepository {
     String creatorEmail, {
     String? creatorPfp,
   }) async {
-    final adminRoleId = DateTime.now().microsecondsSinceEpoch.toString();
+    // A random Firestore id: unpredictable and collision-free across devices.
+    final adminRoleId = _firestore.collection('workspaces').doc().id;
     final defaultRoles = {adminRoleId: 'Admin'};
     final defaultPermissions = {
-      adminRoleId: {
-        'people_delete': true,
-        'people_add': true,
-        'roles_add': true,
-        'messages_edit': true,
-        'tasks_add': true,
-        'workspace_edit': true,
-        'tasks_delete': true,
-        'workspace_delete': true,
-        'messages_delete': true,
-        'roles_delete': true,
-        'tasks_edit': true,
-        'roles_edit': true,
-        'people_edit': true,
-        'messages_add': true,
-      },
+      adminRoleId: defaultPermissionMap(allEnabled: true),
     };
 
     final workspaceRef = _firestore.collection('workspaces').doc();

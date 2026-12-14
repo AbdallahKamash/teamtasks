@@ -13,7 +13,6 @@ import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/screens/workspace/workspace_users_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
-import 'package:teamtasks/ui/features/workspace/view_models/workspace_scheme_view_model.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_users_view_model.dart';
 
 void main() {
