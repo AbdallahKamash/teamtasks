@@ -52,7 +52,10 @@ FirebaseFirestore fbFirestore(Ref ref) => FirebaseFirestore.instance;
 
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
-  return AuthRepository(ref.watch(fbAuthProvider), ref.watch(fbFirestoreProvider));
+  return AuthRepository(
+    ref.watch(fbAuthProvider),
+    ref.watch(fbFirestoreProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
@@ -70,14 +73,14 @@ TaskRepository taskRepository(Ref ref) {
   return TaskRepository(
     ref.watch(fbFirestoreProvider),
     ref.watch(notificationRepositoryProvider),
-    onSnapshotMetadata: ({
-      required bool isFromCache,
-      required bool hasPendingWrites,
-    }) {
-      ref.read(networkStatusProvider.notifier).reportSnapshotMetadata(
-            isFromCache: isFromCache,
-            hasPendingWrites: hasPendingWrites,
-          );
-    },
+    onSnapshotMetadata:
+        ({required bool isFromCache, required bool hasPendingWrites}) {
+          ref
+              .read(networkStatusProvider.notifier)
+              .reportSnapshotMetadata(
+                isFromCache: isFromCache,
+                hasPendingWrites: hasPendingWrites,
+              );
+        },
   );
 }

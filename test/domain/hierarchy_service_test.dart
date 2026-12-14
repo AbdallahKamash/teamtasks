@@ -6,11 +6,7 @@ void main() {
     const roles = ['ceo', 'lead', 'dev', 'intern', 'other'];
 
     test('getDescendantRoles returns direct and indirect subordinates', () {
-      const scheme = {
-        'lead': 'ceo',
-        'dev': 'lead',
-        'intern': 'dev',
-      };
+      const scheme = {'lead': 'ceo', 'dev': 'lead', 'intern': 'dev'};
 
       expect(
         HierarchyService.getDescendantRoles(
@@ -65,10 +61,7 @@ void main() {
     });
 
     test('wouldCreateCycle detects self-loops, 2-node, and 3-node cycles', () {
-      const scheme = {
-        'lead': 'ceo',
-        'dev': 'lead',
-      };
+      const scheme = {'lead': 'ceo', 'dev': 'lead'};
 
       expect(HierarchyService.wouldCreateCycle('ceo', null, scheme), isFalse);
       expect(HierarchyService.wouldCreateCycle('ceo', 'ceo', scheme), isTrue);
@@ -83,19 +76,19 @@ void main() {
       );
     });
 
-    test('findParentRole and getAncestorChain handle normal and cyclic chains', () {
-      const scheme = {
-        'lead': 'ceo',
-        'dev': 'lead',
-        'intern': 'dev',
-      };
+    test(
+      'findParentRole and getAncestorChain handle normal and cyclic chains',
+      () {
+        const scheme = {'lead': 'ceo', 'dev': 'lead', 'intern': 'dev'};
 
-      expect(HierarchyService.findParentRole('dev', scheme), 'lead');
-      expect(HierarchyService.findParentRole('ceo', scheme), isNull);
-      expect(
-        HierarchyService.getAncestorChain('intern', scheme),
-        ['dev', 'lead', 'ceo'],
-      );
-    });
+        expect(HierarchyService.findParentRole('dev', scheme), 'lead');
+        expect(HierarchyService.findParentRole('ceo', scheme), isNull);
+        expect(HierarchyService.getAncestorChain('intern', scheme), [
+          'dev',
+          'lead',
+          'ceo',
+        ]);
+      },
+    );
   });
 }

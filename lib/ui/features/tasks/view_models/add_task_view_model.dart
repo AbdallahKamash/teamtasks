@@ -79,8 +79,7 @@ class AddTaskViewModel extends _$AddTaskViewModel {
     required String? currentUid,
   }) {
     if (currentUid == null) return const [];
-    final currentMember =
-        members.where((m) => m.uid == currentUid).firstOrNull;
+    final currentMember = members.where((m) => m.uid == currentUid).firstOrNull;
     final currentRoleId = currentMember?.roleId;
     final scheme = workspace.scheme ?? const <String, String>{};
     final allRoleIds = workspace.roles?.keys ?? const <String>[];
@@ -116,8 +115,8 @@ class AddTaskViewModel extends _$AddTaskViewModel {
     final l10n = ref.read(appLocalizationsProvider);
     final validAssigneeId =
         eligibleAssignees.any((m) => m.uid == state.assigneeId)
-            ? state.assigneeId
-            : null;
+        ? state.assigneeId
+        : null;
 
     if (eligibleAssignees.isNotEmpty && validAssigneeId == null) {
       Toast.warning(

@@ -43,12 +43,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _seeded = true;
     _displayNameController.text = user.displayName;
     _pfpController.text = user.pfp ?? '';
-    unawaited(Future.microtask(() {
-      if (mounted) vm.initFromUser(user);
-    }));
+    unawaited(
+      Future.microtask(() {
+        if (mounted) vm.initFromUser(user);
+      }),
+    );
   }
 
-  Future<void> _pickDob(EditProfileUiState uiState, EditProfileViewModel vm) async {
+  Future<void> _pickDob(
+    EditProfileUiState uiState,
+    EditProfileViewModel vm,
+  ) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
@@ -96,9 +101,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           child: userAsync.when(
             data: (user) {
               if (user == null) {
-                return Center(
-                  child: Text(l10n.accountNotFoundMessage),
-                );
+                return Center(child: Text(l10n.accountNotFoundMessage));
               }
               _seedOnce(user, vm);
 
@@ -113,7 +116,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   : user.dob;
 
               return SingleChildScrollView(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.lg,
                   AppSpacing.lg,
@@ -150,7 +154,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           onChanged: vm.onDisplayNameChanged,
                           decoration: InputDecoration(
                             labelText: l10n.profileFullNameLabel,
-                            prefixIcon: const Icon(Icons.person_outline_rounded),
+                            prefixIcon: const Icon(
+                              Icons.person_outline_rounded,
+                            ),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
@@ -158,7 +164,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           controller: _pfpController,
                           focusNode: _pfpFocus,
                           textDirection: TextDirection.ltr,
-                          textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
+                          textAlign: context.isRtl
+                              ? TextAlign.right
+                              : TextAlign.left,
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) {
                             if (!uiState.isSaving) unawaited(_submitSave(vm));

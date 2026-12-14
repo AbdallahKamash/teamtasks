@@ -218,10 +218,8 @@ class TaskListSkeleton extends StatelessWidget {
             runSpacing: spacing,
             children: List.generate(
               itemCount,
-              (_) => SizedBox(
-                width: itemWidth,
-                child: const TaskCardSkeleton(),
-              ),
+              (_) =>
+                  SizedBox(width: itemWidth, child: const TaskCardSkeleton()),
             ),
           ),
         );
@@ -313,7 +311,11 @@ class MembersListSkeleton extends StatelessWidget {
                 ],
               ),
               SizedBox(height: AppSpacing.sm),
-              AppSkeletonBox(width: 90, height: 22, borderRadius: AppRadii.pill),
+              AppSkeletonBox(
+                width: 90,
+                height: 22,
+                borderRadius: AppRadii.pill,
+              ),
             ],
           ),
         ),

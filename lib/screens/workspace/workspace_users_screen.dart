@@ -116,10 +116,8 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final newRole = await showAppDialog<String?>(
       context: context,
-      builder: (_) => _RoleSelectionDialog(
-        currentRoleId: member.roleId,
-        roles: roles,
-      ),
+      builder: (_) =>
+          _RoleSelectionDialog(currentRoleId: member.roleId, roles: roles),
     );
     if (!mounted) return;
     await ref
@@ -188,7 +186,26 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     slivers: [
-                    if (perms.people.add)
+                      if (perms.people.add)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md,
+                              AppSpacing.md,
+                              AppSpacing.md,
+                              AppSpacing.xs,
+                            ),
+                            child: _InviteCard(
+                              workspace: workspace,
+                              roles: roles,
+                              perms: perms,
+                              emailController: _emailController,
+                              uiState: uiState,
+                              vm: vm,
+                              members: allMembers,
+                            ),
+                          ),
+                        ),
                       SliverToBoxAdapter(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(
@@ -197,214 +214,200 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                             AppSpacing.md,
                             AppSpacing.xs,
                           ),
-                          child: _InviteCard(
-                            workspace: workspace,
-                            roles: roles,
-                            perms: perms,
-                            emailController: _emailController,
-                            uiState: uiState,
-                            vm: vm,
-                            members: allMembers,
-                          ),
-                        ),
-                      ),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.md,
-                          AppSpacing.md,
-                          AppSpacing.md,
-                          AppSpacing.xs,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  l10n.workspaceUsersListTitle,
-                                  style:
-                                      Theme.of(context).textTheme.titleMedium,
-                                ),
-                                TextButton.icon(
-                                  onPressed: vm.toggleFilterChips,
-                                  icon: const Icon(
-                                    Icons.filter_list_rounded,
-                                    size: 20,
-                                  ),
-                                  label: Text(
-                                    uiState.filterRoleId == null
-                                        ? l10n.filterLabel
-                                        : l10n.filterActiveLabel,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            TextField(
-                              controller: _searchController,
-                              onChanged: vm.setSearchQuery,
-                              decoration: InputDecoration(
-                                hintText: l10n.workspaceUsersSearchHint,
-                                prefixIcon: const Icon(Icons.search_rounded),
-                                suffixIcon: uiState.searchQuery.isNotEmpty
-                                    ? IconButton(
-                                        tooltip: l10n.searchClearTooltip,
-                                        onPressed: () {
-                                          _searchController.clear();
-                                          vm.setSearchQuery('');
-                                        },
-                                        icon: const Icon(Icons.close_rounded),
-                                      )
-                                    : null,
-                              ),
-                            ),
-                            if (uiState.showFilterChips) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              Wrap(
-                                spacing: AppSpacing.xs,
-                                runSpacing: AppSpacing.xs,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  FilterChip(
-                                    label: Text(l10n.allLabel),
-                                    selected: uiState.filterRoleId == null,
-                                    onSelected: (_) => vm.setFilterRole(null),
+                                  Text(
+                                    l10n.workspaceUsersListTitle,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
                                   ),
-                                  ...roles.entries.map(
-                                    (entry) => FilterChip(
-                                      label: Text(entry.value),
-                                      selected:
-                                          uiState.filterRoleId == entry.key,
-                                      onSelected: (_) => vm.setFilterRole(
-                                        uiState.filterRoleId == entry.key
-                                            ? null
-                                            : entry.key,
-                                      ),
+                                  TextButton.icon(
+                                    onPressed: vm.toggleFilterChips,
+                                    icon: const Icon(
+                                      Icons.filter_list_rounded,
+                                      size: 20,
                                     ),
-                                  ),
-                                  FilterChip(
                                     label: Text(
-                                      l10n.workspaceUsersUnassignedFilter,
-                                    ),
-                                    selected: uiState.filterRoleId ==
-                                        unassignedRoleFilter,
-                                    onSelected: (_) => vm.setFilterRole(
-                                      uiState.filterRoleId ==
-                                              unassignedRoleFilter
-                                          ? null
-                                          : unassignedRoleFilter,
+                                      uiState.filterRoleId == null
+                                          ? l10n.filterLabel
+                                          : l10n.filterActiveLabel,
                                     ),
                                   ),
                                 ],
                               ),
+                              const SizedBox(height: AppSpacing.xs),
+                              TextField(
+                                controller: _searchController,
+                                onChanged: vm.setSearchQuery,
+                                decoration: InputDecoration(
+                                  hintText: l10n.workspaceUsersSearchHint,
+                                  prefixIcon: const Icon(Icons.search_rounded),
+                                  suffixIcon: uiState.searchQuery.isNotEmpty
+                                      ? IconButton(
+                                          tooltip: l10n.searchClearTooltip,
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            vm.setSearchQuery('');
+                                          },
+                                          icon: const Icon(Icons.close_rounded),
+                                        )
+                                      : null,
+                                ),
+                              ),
+                              if (uiState.showFilterChips) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                Wrap(
+                                  spacing: AppSpacing.xs,
+                                  runSpacing: AppSpacing.xs,
+                                  children: [
+                                    FilterChip(
+                                      label: Text(l10n.allLabel),
+                                      selected: uiState.filterRoleId == null,
+                                      onSelected: (_) => vm.setFilterRole(null),
+                                    ),
+                                    ...roles.entries.map(
+                                      (entry) => FilterChip(
+                                        label: Text(entry.value),
+                                        selected:
+                                            uiState.filterRoleId == entry.key,
+                                        onSelected: (_) => vm.setFilterRole(
+                                          uiState.filterRoleId == entry.key
+                                              ? null
+                                              : entry.key,
+                                        ),
+                                      ),
+                                    ),
+                                    FilterChip(
+                                      label: Text(
+                                        l10n.workspaceUsersUnassignedFilter,
+                                      ),
+                                      selected:
+                                          uiState.filterRoleId ==
+                                          unassignedRoleFilter,
+                                      onSelected: (_) => vm.setFilterRole(
+                                        uiState.filterRoleId ==
+                                                unassignedRoleFilter
+                                            ? null
+                                            : unassignedRoleFilter,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                    membersAsync.when(
-                      data: (members) {
-                        final filtered = WorkspaceUsersViewModel.filterMembers(
-                          members,
-                          query: uiState.searchQuery,
-                          filterRoleId: uiState.filterRoleId,
-                        );
+                      membersAsync.when(
+                        data: (members) {
+                          final filtered =
+                              WorkspaceUsersViewModel.filterMembers(
+                                members,
+                                query: uiState.searchQuery,
+                                filterRoleId: uiState.filterRoleId,
+                              );
 
-                        if (filtered.isEmpty) {
-                          return SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: Center(
-                              child: Text(
-                                l10n.workspaceUsersNoneFound,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.copyWith(color: semantic.textMuted),
+                          if (filtered.isEmpty) {
+                            return SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: Center(
+                                child: Text(
+                                  l10n.workspaceUsersNoneFound,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(color: semantic.textMuted),
+                                ),
                               ),
+                            );
+                          }
+
+                          return SliverPadding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
+                            sliver: SliverList.builder(
+                              itemCount: filtered.length,
+                              itemBuilder: (context, index) {
+                                final member = filtered[index];
+                                final roleName = roles[member.roleId]
+                                    .orPlaceholder(
+                                      l10n.workspaceUsersUnassignedFilter,
+                                    );
+                                final isAdmin =
+                                    WorkspaceUsersViewModel.roleHasAllAdminPermissions(
+                                      member.roleId,
+                                      rolePermissions,
+                                    );
+                                final isBusy = uiState.isMemberBusy(member.uid);
+
+                                return _MemberCard(
+                                  member: member,
+                                  roleName: roleName,
+                                  isAdmin: isAdmin,
+                                  isBusy: isBusy,
+                                  canEditRole: perms.people.edit,
+                                  canRemove: perms.people.delete,
+                                  onEditRole: () => _pickAndUpdateRole(
+                                    member: member,
+                                    roles: roles,
+                                    members: members,
+                                    rolePermissions: rolePermissions,
+                                  ),
+                                  onRemove: () => _confirmAndRemoveMember(
+                                    member: member,
+                                    members: members,
+                                    rolePermissions: rolePermissions,
+                                  ),
+                                );
+                              },
                             ),
                           );
-                        }
-
-                        return SliverPadding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                          ),
-                          sliver: SliverList.builder(
-                            itemCount: filtered.length,
-                            itemBuilder: (context, index) {
-                              final member = filtered[index];
-                              final roleName =
-                                  roles[member.roleId].orPlaceholder(
-                                l10n.workspaceUsersUnassignedFilter,
-                              );
-                              final isAdmin = WorkspaceUsersViewModel
-                                  .roleHasAllAdminPermissions(
-                                member.roleId,
-                                rolePermissions,
-                              );
-                              final isBusy = uiState.isMemberBusy(member.uid);
-
-                              return _MemberCard(
-                                member: member,
-                                roleName: roleName,
-                                isAdmin: isAdmin,
-                                isBusy: isBusy,
-                                canEditRole: perms.people.edit,
-                                canRemove: perms.people.delete,
-                                onEditRole: () => _pickAndUpdateRole(
-                                  member: member,
-                                  roles: roles,
-                                  members: members,
-                                  rolePermissions: rolePermissions,
+                        },
+                        loading: () => const SliverToBoxAdapter(
+                          child: MembersListSkeleton(),
+                        ),
+                        error: (_, _) => SliverFillRemaining(
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  l10n.workspaceUsersLoadError,
+                                  style: TextStyle(color: semantic.danger),
                                 ),
-                                onRemove: () => _confirmAndRemoveMember(
-                                  member: member,
-                                  members: members,
-                                  rolePermissions: rolePermissions,
+                                const SizedBox(height: AppSpacing.xs),
+                                OutlinedButton.icon(
+                                  onPressed: _refresh,
+                                  icon: const Icon(
+                                    Icons.refresh_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(l10n.retryLabel),
                                 ),
-                              );
-                            },
-                          ),
-                        );
-                      },
-                      loading: () => const SliverToBoxAdapter(
-                        child: MembersListSkeleton(),
-                      ),
-                      error: (_, _) => SliverFillRemaining(
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                l10n.workspaceUsersLoadError,
-                                style: TextStyle(color: semantic.danger),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              OutlinedButton.icon(
-                                onPressed: _refresh,
-                                icon: const Icon(Icons.refresh_rounded, size: 18),
-                                label: Text(l10n.retryLabel),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: SizedBox(
-                        height:
-                            AppSpacing.xl +
-                            MediaQuery.viewPaddingOf(context).bottom,
+                      SliverToBoxAdapter(
+                        child: SizedBox(
+                          height:
+                              AppSpacing.xl +
+                              MediaQuery.viewPaddingOf(context).bottom,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
       },
       loading: () => Scaffold(
         appBar: AppBar(
@@ -494,7 +497,9 @@ class _InviteCard extends StatelessWidget {
                 Consumer(
                   builder: (context, ref, _) => AppPrimaryButton(
                     label: l10n.workspaceSetupRolesButton,
-                    onPressed: () => ref.read(routerProvider).push(
+                    onPressed: () => ref
+                        .read(routerProvider)
+                        .push(
                           AppRoutes.editWorkspaceScheme(workspace.id),
                           extra: workspace,
                         ),
@@ -702,8 +707,9 @@ class _MemberCard extends StatelessWidget {
                       icon: const Icon(Icons.delete_outline_rounded),
                       style: IconButton.styleFrom(
                         foregroundColor: semantic.danger,
-                        backgroundColor:
-                            semantic.danger.withValues(alpha: 0.12),
+                        backgroundColor: semantic.danger.withValues(
+                          alpha: 0.12,
+                        ),
                       ),
                       tooltip: l10n.removeMemberTooltip,
                     ),
@@ -745,9 +751,9 @@ class _BadgePill extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),

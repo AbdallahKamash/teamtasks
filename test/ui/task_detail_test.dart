@@ -51,37 +51,58 @@ void main() {
       ),
     ];
 
-    test('canCurrentUserSubmit & canCurrentUserReview enforce lifecycle guards', () {
-      final assignedTask = TaskModel(
-        id: 't1',
-        workspaceId: 'w1',
-        title: 'بناء واجهة',
-        description: '',
-        type: 'normal',
-        assigneeId: 'u_dev',
-        workerId: 'u_dev',
-        creatorId: 'u_mgr',
-        status: 'assigned',
-        createdAt: DateTime(2026),
-      );
-      expect(TaskDetailViewModel.canCurrentUserSubmit(assignedTask, 'u_dev'), isTrue);
-      expect(TaskDetailViewModel.canCurrentUserSubmit(assignedTask, 'u_mgr'), isFalse);
-      expect(TaskDetailViewModel.canCurrentUserReview(assignedTask, 'u_mgr'), isFalse);
+    test(
+      'canCurrentUserSubmit & canCurrentUserReview enforce lifecycle guards',
+      () {
+        final assignedTask = TaskModel(
+          id: 't1',
+          workspaceId: 'w1',
+          title: 'بناء واجهة',
+          description: '',
+          type: 'normal',
+          assigneeId: 'u_dev',
+          workerId: 'u_dev',
+          creatorId: 'u_mgr',
+          status: 'assigned',
+          createdAt: DateTime(2026),
+        );
+        expect(
+          TaskDetailViewModel.canCurrentUserSubmit(assignedTask, 'u_dev'),
+          isTrue,
+        );
+        expect(
+          TaskDetailViewModel.canCurrentUserSubmit(assignedTask, 'u_mgr'),
+          isFalse,
+        );
+        expect(
+          TaskDetailViewModel.canCurrentUserReview(assignedTask, 'u_mgr'),
+          isFalse,
+        );
 
-      final reviewTask = assignedTask.copyWith(
-        status: 'submitted_for_review',
-        assigneeId: 'u_mgr',
-      );
-      expect(TaskDetailViewModel.canCurrentUserSubmit(reviewTask, 'u_dev'), isFalse);
-      expect(TaskDetailViewModel.canCurrentUserReview(reviewTask, 'u_mgr'), isTrue);
-      expect(TaskDetailViewModel.canCurrentUserReview(reviewTask, 'u_dev'), isFalse);
+        final reviewTask = assignedTask.copyWith(
+          status: 'submitted_for_review',
+          assigneeId: 'u_mgr',
+        );
+        expect(
+          TaskDetailViewModel.canCurrentUserSubmit(reviewTask, 'u_dev'),
+          isFalse,
+        );
+        expect(
+          TaskDetailViewModel.canCurrentUserReview(reviewTask, 'u_mgr'),
+          isTrue,
+        );
+        expect(
+          TaskDetailViewModel.canCurrentUserReview(reviewTask, 'u_dev'),
+          isFalse,
+        );
 
-      final underReviewTask = reviewTask.copyWith(status: 'under_review');
-      expect(
-        TaskDetailViewModel.canCurrentUserReview(underReviewTask, 'u_mgr'),
-        isTrue,
-      );
-    });
+        final underReviewTask = reviewTask.copyWith(status: 'under_review');
+        expect(
+          TaskDetailViewModel.canCurrentUserReview(underReviewTask, 'u_mgr'),
+          isTrue,
+        );
+      },
+    );
 
     test('computeEligibleReassignMembers terminates on cyclic scheme', () {
       final cyclicWorkspace = WorkspaceModel(
@@ -117,76 +138,87 @@ void main() {
       expect(eligible.map((m) => m.uid).toSet(), {'u1', 'u2'});
     });
 
-    testWidgets('shows rejection banner, under_review status, and reviewer card without overflow', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(375, 760);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+    testWidgets(
+      'shows rejection banner, under_review status, and reviewer card without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(375, 760);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      final task = TaskModel(
-        id: 't_rev',
-        workspaceId: 'w1',
-        title: 'مراجعة التصميم النهائي للمنصة',
-        description: 'تفاصيل كاملة للمهمة مع تحقق من الجاهزية.',
-        type: 'urgent',
-        assigneeId: 'u_mgr',
-        workerId: 'u_dev',
-        creatorId: 'u_mgr',
-        status: 'under_review',
-        meta: const {'rejectionReason': 'يرجى تحسين التباين في الوضع الداكن'},
-        createdAt: DateTime(2026, 3, 1, 10, 30),
-      );
+        final task = TaskModel(
+          id: 't_rev',
+          workspaceId: 'w1',
+          title: 'مراجعة التصميم النهائي للمنصة',
+          description: 'تفاصيل كاملة للمهمة مع تحقق من الجاهزية.',
+          type: 'urgent',
+          assigneeId: 'u_mgr',
+          workerId: 'u_dev',
+          creatorId: 'u_mgr',
+          status: 'under_review',
+          meta: const {'rejectionReason': 'يرجى تحسين التباين في الوضع الداكن'},
+          createdAt: DateTime(2026, 3, 1, 10, 30),
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authStateProvider.overrideWith((_) => Stream.value(_FakeUser('u_mgr'))),
-            selectedWorkspaceProvider.overrideWithValue(workspace),
-            workspaceMembersProvider('w1').overrideWith(
-              (_) => Stream.value(members),
-            ),
-            taskByIdProvider('t_rev').overrideWith((_) => Stream.value(task)),
-            currentUserPermissionsProvider.overrideWithValue(
-              AsyncData(
-                Permissions(
-                  workspace: WorkspacePermissions(edit: false, delete: false),
-                  tasks: TasksPermissions(add: true, edit: true, delete: false),
-                  messages: MessagesPermissions(
-                    add: false,
-                    edit: false,
-                    delete: false,
-                  ),
-                  roles: RolesPermissions(add: false, edit: false, delete: false),
-                  people: PeoplePermissions(
-                    add: false,
-                    edit: false,
-                    delete: false,
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authStateProvider.overrideWith(
+                (_) => Stream.value(_FakeUser('u_mgr')),
+              ),
+              selectedWorkspaceProvider.overrideWithValue(workspace),
+              workspaceMembersProvider(
+                'w1',
+              ).overrideWith((_) => Stream.value(members)),
+              taskByIdProvider('t_rev').overrideWith((_) => Stream.value(task)),
+              currentUserPermissionsProvider.overrideWithValue(
+                AsyncData(
+                  Permissions(
+                    workspace: WorkspacePermissions(edit: false, delete: false),
+                    tasks: TasksPermissions(
+                      add: true,
+                      edit: true,
+                      delete: false,
+                    ),
+                    messages: MessagesPermissions(
+                      add: false,
+                      edit: false,
+                      delete: false,
+                    ),
+                    roles: RolesPermissions(
+                      add: false,
+                      edit: false,
+                      delete: false,
+                    ),
+                    people: PeoplePermissions(
+                      add: false,
+                      edit: false,
+                      delete: false,
+                    ),
                   ),
                 ),
               ),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              home: TaskDetailScreen(task: task),
             ),
-          ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
-            home: TaskDetailScreen(task: task),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('قيد التدقيق'), findsOneWidget);
-      expect(find.text('سبب الرفض'), findsOneWidget);
-      expect(find.text('يرجى تحسين التباين في الوضع الداكن'), findsOneWidget);
-      expect(find.text('قرار المراجع'), findsOneWidget);
-      expect(find.text('موافقة'), findsOneWidget);
-      expect(find.text('رفض'), findsOneWidget);
-      // Worker submit CTA must NOT show up to the reviewer on under_review task.
-      expect(find.text('وضع علامة كمنتهية (أرسل للمراجعة)'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('قيد التدقيق'), findsOneWidget);
+        expect(find.text('سبب الرفض'), findsOneWidget);
+        expect(find.text('يرجى تحسين التباين في الوضع الداكن'), findsOneWidget);
+        expect(find.text('قرار المراجع'), findsOneWidget);
+        expect(find.text('موافقة'), findsOneWidget);
+        expect(find.text('رفض'), findsOneWidget);
+        // Worker submit CTA must NOT show up to the reviewer on under_review task.
+        expect(find.text('وضع علامة كمنتهية (أرسل للمراجعة)'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

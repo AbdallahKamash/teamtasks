@@ -200,9 +200,13 @@ class WorkspaceRepository {
   }
 
   Stream<Map<String, dynamic>> watchRolePermissions(String workspaceId) {
-    return _firestore.collection('workspaces').doc(workspaceId).snapshots().map(
-      (doc) => doc.exists ? rolePermissionsFromDoc(doc.data()) : const {},
-    );
+    return _firestore
+        .collection('workspaces')
+        .doc(workspaceId)
+        .snapshots()
+        .map(
+          (doc) => doc.exists ? rolePermissionsFromDoc(doc.data()) : const {},
+        );
   }
 
   Future<void> updateRolePermissions(
@@ -366,7 +370,9 @@ class WorkspaceRepository {
     String? pfp,
     String? fallbackDisplayName,
   }) async {
-    var resolvedPfp = (pfp != null && pfp.trim().isNotEmpty) ? pfp.trim() : null;
+    var resolvedPfp = (pfp != null && pfp.trim().isNotEmpty)
+        ? pfp.trim()
+        : null;
     if (resolvedPfp == null) {
       final userDoc = await _firestore.collection('users').doc(userId).get();
       final rawPfp = userDoc.data()?['pfp'] as String?;
@@ -378,7 +384,8 @@ class WorkspaceRepository {
     final member = WorkspaceMemberModel(
       uid: userId,
       email: email ?? assignment.email,
-      displayName: displayName ??
+      displayName:
+          displayName ??
           fallbackDisplayName ??
           lookupAppLocalizations(const Locale('ar')).defaultUserName,
       pfp: resolvedPfp,

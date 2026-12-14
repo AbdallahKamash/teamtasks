@@ -51,53 +51,54 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('TaskRouteLoader shows skeleton when loading and retry button on error', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            taskByIdProvider('t1').overrideWith((_) => const Stream.empty()),
-          ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
-            home: TaskRouteLoader(
-              taskId: 't1',
-              builder: (_) => const SizedBox(),
+    testWidgets(
+      'TaskRouteLoader shows skeleton when loading and retry button on error',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              taskByIdProvider('t1').overrideWith((_) => const Stream.empty()),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              home: TaskRouteLoader(
+                taskId: 't1',
+                builder: (_) => const SizedBox(),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump();
-      expect(find.byType(FormDetailSkeleton), findsOneWidget);
+        );
+        await tester.pump();
+        expect(find.byType(FormDetailSkeleton), findsOneWidget);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          key: UniqueKey(),
-          overrides: [
-            taskByIdProvider('t1').overrideWith(
-              (_) => Stream.error(Exception('offline')),
-            ),
-          ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
-            home: TaskRouteLoader(
-              taskId: 't1',
-              builder: (_) => const SizedBox(),
+        await tester.pumpWidget(
+          ProviderScope(
+            key: UniqueKey(),
+            overrides: [
+              taskByIdProvider(
+                't1',
+              ).overrideWith((_) => Stream.error(Exception('offline'))),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              home: TaskRouteLoader(
+                taskId: 't1',
+                builder: (_) => const SizedBox(),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('تعذّر تحميل بيانات المهمة.'), findsOneWidget);
-      expect(find.text('إعادة المحاولة'), findsOneWidget);
-    });
+        expect(find.text('تعذّر تحميل بيانات المهمة.'), findsOneWidget);
+        expect(find.text('إعادة المحاولة'), findsOneWidget);
+      },
+    );
   });
 }

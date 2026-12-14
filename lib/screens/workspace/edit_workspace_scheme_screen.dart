@@ -124,7 +124,8 @@ class _EditWorkspaceSchemeScreenState
                     AppPrimaryButton(
                       label: l10n.saveChanges,
                       isLoading: uiState.isSaving,
-                      onPressed: uiState.isLoadingPermissions ||
+                      onPressed:
+                          uiState.isLoadingPermissions ||
                               uiState.loadError != null ||
                               uiState.isBusy
                           ? null
@@ -165,12 +166,13 @@ class _EditWorkspaceSchemeScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline_rounded, size: 48, color: semantic.danger),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                uiState.loadError!,
-                textAlign: TextAlign.center,
+              Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: semantic.danger,
               ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(uiState.loadError!, textAlign: TextAlign.center),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
                 onPressed: () {
@@ -199,9 +201,9 @@ class _EditWorkspaceSchemeScreenState
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.schemeEmptyRoles,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: semantic.textMuted,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: semantic.textMuted),
             ),
           ],
         ),
@@ -220,200 +222,204 @@ class _EditWorkspaceSchemeScreenState
         padding: EdgeInsets.only(
           bottom: AppSpacing.lg + MediaQuery.viewPaddingOf(context).bottom,
         ),
-      itemBuilder: (context, index) {
-        final entry = roleEntries[index];
-        final roleId = entry.key;
-        final roleName = entry.value;
-        final possibleManagers =
-            roleEntries.where((e) => e.key != roleId).toList();
-        final rawManagerId = uiState.scheme[roleId];
-        final safeManagerId =
-            possibleManagers.any((e) => e.key == rawManagerId)
-                ? rawManagerId
-                : null;
-        final isExpanded = uiState.expandedRoles.contains(roleId);
-        final rolePerms = vm.permissionsFor(roleId);
-        final isFullAdmin =
-            WorkspaceSchemeViewModel.hasAllPermissions(rolePerms);
+        itemBuilder: (context, index) {
+          final entry = roleEntries[index];
+          final roleId = entry.key;
+          final roleName = entry.value;
+          final possibleManagers = roleEntries
+              .where((e) => e.key != roleId)
+              .toList();
+          final rawManagerId = uiState.scheme[roleId];
+          final safeManagerId =
+              possibleManagers.any((e) => e.key == rawManagerId)
+              ? rawManagerId
+              : null;
+          final isExpanded = uiState.expandedRoles.contains(roleId);
+          final rolePerms = vm.permissionsFor(roleId);
+          final isFullAdmin = WorkspaceSchemeViewModel.hasAllPermissions(
+            rolePerms,
+          );
 
-        return Card(
-          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              InkWell(
-                borderRadius: BorderRadius.circular(AppRadii.lg),
-                onTap: () => vm.toggleExpanded(roleId),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          roleName,
-                          style: Theme.of(context).textTheme.titleMedium,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (isFullAdmin)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: AppSpacing.xs,
-                          ),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xs,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: scheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(AppRadii.pill),
-                            ),
-                            child: Text(
-                              l10n.schemeAdminBadge,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(
-                                    color: scheme.onPrimaryContainer,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                            ),
+          return Card(
+            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  onTap: () => vm.toggleExpanded(roleId),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            roleName,
+                            style: Theme.of(context).textTheme.titleMedium,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      IconButton(
-                        tooltip: l10n.schemeDeleteRoleTooltip,
-                        onPressed:
-                            uiState.isBusy ? null : () => vm.removeRole(roleId),
-                        icon: Icon(
-                          Icons.delete_outline_rounded,
-                          color: semantic.danger,
-                        ),
-                      ),
-                      Icon(
-                        isExpanded
-                            ? Icons.expand_less_rounded
-                            : Icons.expand_more_rounded,
-                        color: semantic.textMuted,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (isExpanded)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    0,
-                    AppSpacing.md,
-                    AppSpacing.md,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Divider(color: semantic.borderSubtle, height: 1),
-                      const SizedBox(height: AppSpacing.sm),
-                      DropdownButtonFormField<String?>(
-                        initialValue: safeManagerId,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: l10n.schemeReportsToLabel,
-                        ),
-                        items: [
-                          DropdownMenuItem<String?>(
-                            child: Text(l10n.schemeNoManagerOption),
-                          ),
-                          ...possibleManagers.map(
-                            (m) => DropdownMenuItem<String?>(
-                              value: m.key,
+                        if (isFullAdmin)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: AppSpacing.xs,
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.xs,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: scheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.pill,
+                                ),
+                              ),
                               child: Text(
-                                m.value,
-                                overflow: TextOverflow.ellipsis,
+                                l10n.schemeAdminBadge,
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(
+                                      color: scheme.onPrimaryContainer,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                               ),
                             ),
                           ),
-                        ],
-                        onChanged: uiState.isBusy
-                            ? null
-                            : (val) => vm.setManager(roleId, val),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(l10n.schemeSelectAllAdmin),
-                        subtitle: Text(l10n.schemeSelectAllAdminSubtitle),
-                        value: isFullAdmin,
-                        onChanged: uiState.isBusy
-                            ? null
-                            : (val) => vm.toggleAllAdminPermissions(roleId, val),
-                      ),
-                      Divider(color: semantic.borderSubtle),
-                      const SizedBox(height: AppSpacing.xs),
-                      _PermissionSection(
-                        title: l10n.permCategoryTasks,
-                        perms: rolePerms,
-                        items: [
-                          ('tasks_add', l10n.permActionAdd),
-                          ('tasks_edit', l10n.permActionEdit),
-                          ('tasks_delete', l10n.permActionDelete),
-                        ],
-                        onChanged: (key, val) =>
-                            vm.setPermission(roleId, key, val),
-                      ),
-                      _PermissionSection(
-                        title: l10n.permCategoryMessages,
-                        perms: rolePerms,
-                        items: [
-                          ('messages_add', l10n.permActionAdd),
-                          ('messages_edit', l10n.permActionEdit),
-                          ('messages_delete', l10n.permActionDelete),
-                        ],
-                        onChanged: (key, val) =>
-                            vm.setPermission(roleId, key, val),
-                      ),
-                      _PermissionSection(
-                        title: l10n.permCategoryWorkspace,
-                        perms: rolePerms,
-                        items: [
-                          ('workspace_edit', l10n.permActionEdit),
-                          ('workspace_delete', l10n.permActionDelete),
-                        ],
-                        onChanged: (key, val) =>
-                            vm.setPermission(roleId, key, val),
-                      ),
-                      _PermissionSection(
-                        title: l10n.permCategoryRoles,
-                        perms: rolePerms,
-                        items: [
-                          ('roles_add', l10n.permActionAdd),
-                          ('roles_edit', l10n.permActionEdit),
-                          ('roles_delete', l10n.permActionDelete),
-                        ],
-                        onChanged: (key, val) =>
-                            vm.setPermission(roleId, key, val),
-                      ),
-                      _PermissionSection(
-                        title: l10n.permCategoryPeople,
-                        perms: rolePerms,
-                        items: [
-                          ('people_add', l10n.permActionAdd),
-                          ('people_edit', l10n.permActionEdit),
-                          ('people_delete', l10n.permActionDelete),
-                        ],
-                        onChanged: (key, val) =>
-                            vm.setPermission(roleId, key, val),
-                      ),
-                    ],
+                        IconButton(
+                          tooltip: l10n.schemeDeleteRoleTooltip,
+                          onPressed: uiState.isBusy
+                              ? null
+                              : () => vm.removeRole(roleId),
+                          icon: Icon(
+                            Icons.delete_outline_rounded,
+                            color: semantic.danger,
+                          ),
+                        ),
+                        Icon(
+                          isExpanded
+                              ? Icons.expand_less_rounded
+                              : Icons.expand_more_rounded,
+                          color: semantic.textMuted,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-            ],
-          ),
-        );
-      },
+                if (isExpanded)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      0,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Divider(color: semantic.borderSubtle, height: 1),
+                        const SizedBox(height: AppSpacing.sm),
+                        DropdownButtonFormField<String?>(
+                          initialValue: safeManagerId,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: l10n.schemeReportsToLabel,
+                          ),
+                          items: [
+                            DropdownMenuItem<String?>(
+                              child: Text(l10n.schemeNoManagerOption),
+                            ),
+                            ...possibleManagers.map(
+                              (m) => DropdownMenuItem<String?>(
+                                value: m.key,
+                                child: Text(
+                                  m.value,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ],
+                          onChanged: uiState.isBusy
+                              ? null
+                              : (val) => vm.setManager(roleId, val),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l10n.schemeSelectAllAdmin),
+                          subtitle: Text(l10n.schemeSelectAllAdminSubtitle),
+                          value: isFullAdmin,
+                          onChanged: uiState.isBusy
+                              ? null
+                              : (val) =>
+                                    vm.toggleAllAdminPermissions(roleId, val),
+                        ),
+                        Divider(color: semantic.borderSubtle),
+                        const SizedBox(height: AppSpacing.xs),
+                        _PermissionSection(
+                          title: l10n.permCategoryTasks,
+                          perms: rolePerms,
+                          items: [
+                            ('tasks_add', l10n.permActionAdd),
+                            ('tasks_edit', l10n.permActionEdit),
+                            ('tasks_delete', l10n.permActionDelete),
+                          ],
+                          onChanged: (key, val) =>
+                              vm.setPermission(roleId, key, val),
+                        ),
+                        _PermissionSection(
+                          title: l10n.permCategoryMessages,
+                          perms: rolePerms,
+                          items: [
+                            ('messages_add', l10n.permActionAdd),
+                            ('messages_edit', l10n.permActionEdit),
+                            ('messages_delete', l10n.permActionDelete),
+                          ],
+                          onChanged: (key, val) =>
+                              vm.setPermission(roleId, key, val),
+                        ),
+                        _PermissionSection(
+                          title: l10n.permCategoryWorkspace,
+                          perms: rolePerms,
+                          items: [
+                            ('workspace_edit', l10n.permActionEdit),
+                            ('workspace_delete', l10n.permActionDelete),
+                          ],
+                          onChanged: (key, val) =>
+                              vm.setPermission(roleId, key, val),
+                        ),
+                        _PermissionSection(
+                          title: l10n.permCategoryRoles,
+                          perms: rolePerms,
+                          items: [
+                            ('roles_add', l10n.permActionAdd),
+                            ('roles_edit', l10n.permActionEdit),
+                            ('roles_delete', l10n.permActionDelete),
+                          ],
+                          onChanged: (key, val) =>
+                              vm.setPermission(roleId, key, val),
+                        ),
+                        _PermissionSection(
+                          title: l10n.permCategoryPeople,
+                          perms: rolePerms,
+                          items: [
+                            ('people_add', l10n.permActionAdd),
+                            ('people_edit', l10n.permActionEdit),
+                            ('people_delete', l10n.permActionDelete),
+                          ],
+                          onChanged: (key, val) =>
+                              vm.setPermission(roleId, key, val),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -443,9 +449,9 @@ class _PermissionSection extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: semantic.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: semantic.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: AppSpacing.xxs),
           Wrap(

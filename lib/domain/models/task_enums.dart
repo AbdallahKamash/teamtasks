@@ -49,8 +49,7 @@ enum TaskStatus {
   };
 
   bool get isCompleted => this == completed;
-  bool get isPendingReview =>
-      this == submittedForReview || this == underReview;
+  bool get isPendingReview => this == submittedForReview || this == underReview;
   bool get canWorkerSubmit => this == assigned || this == rejected;
 
   static TaskStatus fromValue(String? raw) {

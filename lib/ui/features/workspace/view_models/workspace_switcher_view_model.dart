@@ -53,9 +53,13 @@ class WorkspaceSwitcherViewModel extends _$WorkspaceSwitcherViewModel {
       try {
         final uid = ref.watch(authStateProvider).value?.uid;
         if (uid != null) {
-          final members =
-              ref.watch(workspaceMembersProvider(selected.id)).value;
-          final roleId = members?.where((m) => m.uid == uid).firstOrNull?.roleId;
+          final members = ref
+              .watch(workspaceMembersProvider(selected.id))
+              .value;
+          final roleId = members
+              ?.where((m) => m.uid == uid)
+              .firstOrNull
+              ?.roleId;
           if (roleId != null) {
             roleTitle = selected.roles?[roleId];
           }

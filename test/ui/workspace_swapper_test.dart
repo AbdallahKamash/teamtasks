@@ -54,9 +54,9 @@ Widget _hostApp({
         workspacesProvider.overrideWith((_) => Stream.value(workspaces)),
       selectedWorkspaceProvider.overrideWithValue(selected),
       if (selected != null)
-        workspaceMembersProvider(selected.id).overrideWith(
-          (_) => Stream.value(const <WorkspaceMemberModel>[]),
-        ),
+        workspaceMembersProvider(
+          selected.id,
+        ).overrideWith((_) => Stream.value(const <WorkspaceMemberModel>[])),
     ],
     child: MaterialApp.router(
       locale: const Locale('ar'),
@@ -97,68 +97,70 @@ void main() {
       expect(find.text('تعذّر التحميل · إعادة'), findsOneWidget);
     });
 
-    testWidgets('opens modal bottom sheet on 375px with search bar and checks active workspace', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(375, 760);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+    testWidgets(
+      'opens modal bottom sheet on 375px with search bar and checks active workspace',
+      (tester) async {
+        tester.view.physicalSize = const Size(375, 760);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
 
-      await tester.pumpWidget(
-        _hostApp(
-          workspaces: workspaces,
-          selected: workspaces.first,
-          prefs: prefs,
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _hostApp(
+            workspaces: workspaces,
+            selected: workspaces.first,
+            prefs: prefs,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.unfold_more_rounded), findsOneWidget);
-      await tester.tap(find.byType(WorkspaceSwapper));
-      await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.unfold_more_rounded), findsOneWidget);
+        await tester.tap(find.byType(WorkspaceSwapper));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(WorkspacePickerSheet), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
-      expect(find.byType(TextField), findsOneWidget);
+        expect(find.byType(WorkspacePickerSheet), findsOneWidget);
+        expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+        expect(find.byType(TextField), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), 'مساحة العمل 3');
-      await tester.pump();
-      expect(
-        find.descendant(
-          of: find.byType(ListView),
-          matching: find.text('مساحة العمل 3'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('مساحة العمل 1'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        await tester.enterText(find.byType(TextField), 'مساحة العمل 3');
+        await tester.pump();
+        expect(
+          find.descendant(
+            of: find.byType(ListView),
+            matching: find.text('مساحة العمل 3'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('مساحة العمل 1'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('opens floating popover dialog on 900px wide screen without overflow', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(900, 760);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+    testWidgets(
+      'opens floating popover dialog on 900px wide screen without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(900, 760);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(
-        _hostApp(
-          workspaces: workspaces.take(2).toList(),
-          selected: workspaces.first,
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _hostApp(
+            workspaces: workspaces.take(2).toList(),
+            selected: workspaces.first,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.unfold_more_rounded), findsOneWidget);
-      await tester.tap(find.byType(WorkspaceSwapper));
-      await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.unfold_more_rounded), findsOneWidget);
+        await tester.tap(find.byType(WorkspaceSwapper));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(WorkspacePickerSheet), findsOneWidget);
-      expect(find.text('إضافة مساحة عمل جديدة'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(WorkspacePickerSheet), findsOneWidget);
+        expect(find.text('إضافة مساحة عمل جديدة'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

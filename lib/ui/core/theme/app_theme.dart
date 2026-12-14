@@ -13,9 +13,7 @@ abstract final class AppTheme {
       locale.languageCode == 'ar' ? 'Alexandria' : 'Poppins';
 
   static List<String> _fallbackFor(String primaryFamily) =>
-      primaryFamily == 'Poppins'
-          ? const ['Alexandria']
-          : const ['Poppins'];
+      primaryFamily == 'Poppins' ? const ['Alexandria'] : const ['Poppins'];
 
   static ThemeData get light => lightFor(const Locale('ar'));
   static ThemeData get dark => darkFor(const Locale('ar'));

@@ -105,7 +105,9 @@ class EditProfileViewModel extends _$EditProfileViewModel {
 
     state = state.copyWith(isSaving: true);
     try {
-      await ref.read(authRepositoryProvider).updateUserMetadata(
+      await ref
+          .read(authRepositoryProvider)
+          .updateUserMetadata(
             displayName: displayName.trim(),
             pfp: pfpUrl.trim(),
             dob: state.clearDob ? null : state.selectedDob,

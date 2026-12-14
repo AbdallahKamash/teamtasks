@@ -88,7 +88,9 @@ class WorkspaceSettings extends ConsumerWidget {
                   AppPrimaryButton(
                     label: l10n.workspaceSettingsEditWorkspace,
                     icon: Icons.edit_rounded,
-                    onPressed: () => ref.read(routerProvider).push(
+                    onPressed: () => ref
+                        .read(routerProvider)
+                        .push(
                           AppRoutes.editWorkspace(selectedWorkspace.id),
                           extra: selectedWorkspace,
                         ),
@@ -99,7 +101,9 @@ class WorkspaceSettings extends ConsumerWidget {
                   AppOutlinedButton(
                     label: l10n.workspaceSettingsEditScheme,
                     icon: Icons.account_tree_rounded,
-                    onPressed: () => ref.read(routerProvider).push(
+                    onPressed: () => ref
+                        .read(routerProvider)
+                        .push(
                           AppRoutes.editWorkspaceScheme(selectedWorkspace.id),
                           extra: selectedWorkspace,
                         ),
@@ -110,9 +114,9 @@ class WorkspaceSettings extends ConsumerWidget {
                   AppOutlinedButton(
                     label: l10n.workspaceSettingsMembersPermissions,
                     icon: Icons.people_outline_rounded,
-                    onPressed: () => ref.read(routerProvider).push(
-                          AppRoutes.workspaceUsers(selectedWorkspace.id),
-                        ),
+                    onPressed: () => ref
+                        .read(routerProvider)
+                        .push(AppRoutes.workspaceUsers(selectedWorkspace.id)),
                   ),
               ],
             ),

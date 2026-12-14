@@ -201,7 +201,9 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.addTask,
         pageBuilder: (context, state) {
-          final task = state.extra is TaskModel ? state.extra as TaskModel : null;
+          final task = state.extra is TaskModel
+              ? state.extra as TaskModel
+              : null;
           return pushPage(context, state, AddTaskScreen(task: task));
         },
       ),
@@ -212,8 +214,9 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
         path: '/tasks/:taskId',
         pageBuilder: (context, state) {
           final taskId = state.pathParameters['taskId'] ?? '';
-          final extra =
-              state.extra is TaskModel ? state.extra as TaskModel : null;
+          final extra = state.extra is TaskModel
+              ? state.extra as TaskModel
+              : null;
           return pushPage(
             context,
             state,
@@ -230,8 +233,9 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
             path: 'edit',
             pageBuilder: (context, state) {
               final taskId = state.pathParameters['taskId'] ?? '';
-              final extra =
-                  state.extra is TaskModel ? state.extra as TaskModel : null;
+              final extra = state.extra is TaskModel
+                  ? state.extra as TaskModel
+                  : null;
               return pushPage(
                 context,
                 state,
@@ -399,16 +403,15 @@ final routerProvider = Provider.autoDispose<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         path: '/task-detail',
         pageBuilder: (context, state) {
-          final task =
-              state.extra is TaskModel ? state.extra as TaskModel : null;
+          final task = state.extra is TaskModel
+              ? state.extra as TaskModel
+              : null;
           return pushPage(
             context,
             state,
             task != null
                 ? TaskDetailScreen(task: task)
-                : RouteMissingScreen(
-                    message: context.l10n.routeMissingTask,
-                  ),
+                : RouteMissingScreen(message: context.l10n.routeMissingTask),
           );
         },
       ),

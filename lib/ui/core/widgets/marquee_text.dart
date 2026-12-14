@@ -44,8 +44,10 @@ class _MarqueeTextState extends State<MarqueeText>
   void _onTick() {
     if (!_scrollController.hasClients) return;
     final maxScroll = _scrollController.position.maxScrollExtent;
-    final target = (_animController.value * (_textWidth + widget.gap))
-        .clamp(0.0, maxScroll);
+    final target = (_animController.value * (_textWidth + widget.gap)).clamp(
+      0.0,
+      maxScroll,
+    );
     _scrollController.jumpTo(target);
   }
 

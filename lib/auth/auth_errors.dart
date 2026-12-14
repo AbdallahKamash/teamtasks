@@ -7,8 +7,7 @@ import 'package:teamtasks/l10n/app_localizations.dart';
 
 enum AuthField { name, email, password, confirmPassword }
 
-AppLocalizations _fallbackL10n() =>
-    lookupAppLocalizations(const Locale('ar'));
+AppLocalizations _fallbackL10n() => lookupAppLocalizations(const Locale('ar'));
 
 extension AuthFieldLabel on AuthField {
   String get label => localizedLabel(_fallbackL10n());
@@ -56,11 +55,9 @@ AuthFailure missingFields(List<AuthField> fields, [AppLocalizations? l10n]) {
 
 AuthFailure buildInvalidEmailFailure([AppLocalizations? l10n]) {
   final t = l10n ?? _fallbackL10n();
-  return AuthFailure(
-    t.authInvalidEmailTitle,
-    t.authInvalidEmailMessage,
-    const {AuthField.email},
-  );
+  return AuthFailure(t.authInvalidEmailTitle, t.authInvalidEmailMessage, const {
+    AuthField.email,
+  });
 }
 
 const invalidEmailFailure = AuthFailure(
@@ -109,15 +106,9 @@ AuthFailure describeAuthError(Object error, [AppLocalizations? l10n]) {
           t.authTooManyRequestsMessage,
         );
       case 'network-request-failed':
-        return AuthFailure(
-          t.authNoConnectionTitle,
-          t.authNoConnectionMessage,
-        );
+        return AuthFailure(t.authNoConnectionTitle, t.authNoConnectionMessage);
       case 'operation-not-allowed':
-        return AuthFailure(
-          t.authNotAllowedTitle,
-          t.authNotAllowedMessage,
-        );
+        return AuthFailure(t.authNotAllowedTitle, t.authNotAllowedMessage);
     }
   }
 

@@ -67,8 +67,8 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
     // current assignee is no longer in eligibleAssignees.
     final safeAssigneeValue =
         eligibleAssignees.any((m) => m.uid == ui.assigneeId)
-            ? ui.assigneeId
-            : null;
+        ? ui.assigneeId
+        : null;
 
     final l10n = context.l10n;
     final isEditing = widget.task != null;
@@ -109,16 +109,16 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                     children: [
                       Text(
                         l10n.taskSectionDetails,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       TextFormField(
                         controller: _titleController,
                         focusNode: _titleFocus,
                         textInputAction: TextInputAction.next,
-                        onFieldSubmitted: (_) => _descriptionFocus.requestFocus(),
+                        onFieldSubmitted: (_) =>
+                            _descriptionFocus.requestFocus(),
                         onChanged: (_) => vm.markDirty(),
                         decoration: InputDecoration(
                           labelText: l10n.taskTitleLabel,
@@ -144,9 +144,8 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                       const SizedBox(height: AppSpacing.lg),
                       Text(
                         l10n.taskSectionSettings,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       DropdownButtonFormField<TaskPriority>(

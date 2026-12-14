@@ -11,8 +11,14 @@ void main() {
       expect(ValidationService.isValidEmail('  user@example.com '), isTrue);
       expect(ValidationService.isValidEmail('bad-email'), isFalse);
 
-      expect(ValidationService.isValidHttpUrl('https://example.com/a.png'), isTrue);
-      expect(ValidationService.isValidHttpUrl('http://localhost:8080/a'), isTrue);
+      expect(
+        ValidationService.isValidHttpUrl('https://example.com/a.png'),
+        isTrue,
+      );
+      expect(
+        ValidationService.isValidHttpUrl('http://localhost:8080/a'),
+        isTrue,
+      );
       expect(ValidationService.isValidHttpUrl('ftp://example.com/a'), isFalse);
       expect(ValidationService.isValidHttpUrl('not a url'), isFalse);
       expect(ValidationService.validateOptionalHttpUrl(''), isNull);

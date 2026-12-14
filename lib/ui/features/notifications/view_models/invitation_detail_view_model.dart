@@ -23,7 +23,9 @@ class InvitationDetailViewModel extends _$InvitationDetailViewModel {
     final l10n = ref.read(appLocalizationsProvider);
     state = true;
     try {
-      await ref.read(workspaceRepositoryProvider).acceptAssignment(
+      await ref
+          .read(workspaceRepositoryProvider)
+          .acceptAssignment(
             assignment,
             user.uid,
             userData?.displayName ?? user.displayName,
@@ -49,7 +51,9 @@ class InvitationDetailViewModel extends _$InvitationDetailViewModel {
     final l10n = ref.read(appLocalizationsProvider);
     state = true;
     try {
-      await ref.read(workspaceRepositoryProvider).rejectAssignment(assignmentId);
+      await ref
+          .read(workspaceRepositoryProvider)
+          .rejectAssignment(assignmentId);
       Toast.info(l10n.invitationRejectedToast);
       return true;
     } catch (e) {

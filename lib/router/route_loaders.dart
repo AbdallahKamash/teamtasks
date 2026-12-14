@@ -128,9 +128,7 @@ class WorkspaceRouteLoader extends ConsumerWidget {
         body: const FormDetailSkeleton(),
       );
     }
-    return RouteMissingScreen(
-      message: l10n.routeMissingWorkspace,
-    );
+    return RouteMissingScreen(message: l10n.routeMissingWorkspace);
   }
 }
 

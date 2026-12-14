@@ -56,8 +56,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     required String? currentUid,
   }) {
     if (currentUid == null) return const [];
-    final currentMember =
-        members.where((m) => m.uid == currentUid).firstOrNull;
+    final currentMember = members.where((m) => m.uid == currentUid).firstOrNull;
     if (currentMember == null) return const [];
 
     final descendants = HierarchyService.getDescendantRoles(
@@ -87,8 +86,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
       final members = await ref
           .read(workspaceRepositoryProvider)
           .getWorkspaceMembers(workspace.id);
-      final currentMember =
-          members.where((m) => m.uid == user.uid).firstOrNull;
+      final currentMember = members.where((m) => m.uid == user.uid).firstOrNull;
 
       final parentRole = HierarchyService.findParentRole(
         currentMember?.roleId,
@@ -99,15 +97,16 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
           : members.where((m) => m.roleId == parentRole).firstOrNull;
 
       if (parentRole == null || reviewer == null) {
-        await ref.read(taskRepositoryProvider).approveTask(
-              task: task,
-              l10n: l10n,
-            );
+        await ref
+            .read(taskRepositoryProvider)
+            .approveTask(task: task, l10n: l10n);
         Toast.success(l10n.taskCompletedToast);
         return true;
       }
 
-      await ref.read(taskRepositoryProvider).submitTaskForReview(
+      await ref
+          .read(taskRepositoryProvider)
+          .submitTaskForReview(
             task: task,
             reviewerId: reviewer.uid,
             reviewerRoleId: parentRole,
@@ -132,10 +131,9 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
-      await ref.read(taskRepositoryProvider).approveTask(
-            task: task,
-            l10n: l10n,
-          );
+      await ref
+          .read(taskRepositoryProvider)
+          .approveTask(task: task, l10n: l10n);
       Toast.success(l10n.taskApprovedToast);
       return true;
     } catch (e) {
@@ -155,7 +153,9 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
-      await ref.read(taskRepositoryProvider).rejectTask(
+      await ref
+          .read(taskRepositoryProvider)
+          .rejectTask(
             task: task,
             reason: reason.trim(),
             returnAssigneeId: task.workerId ?? task.creatorId,

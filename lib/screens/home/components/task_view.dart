@@ -167,11 +167,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
                   shaderCallback: (bounds) => const LinearGradient(
                     begin: AlignmentDirectional.centerStart,
                     end: AlignmentDirectional.centerEnd,
-                    colors: [
-                      Colors.white,
-                      Colors.white,
-                      Colors.transparent,
-                    ],
+                    colors: [Colors.white, Colors.white, Colors.transparent],
                     stops: [0.0, 0.92, 1.0],
                   ).createShader(bounds, textDirection: textDir),
                   child: SingleChildScrollView(
@@ -204,7 +200,10 @@ class _TaskViewState extends ConsumerState<TaskView> {
                               onSelected: (_) {
                                 unawaited(AppHaptics.selection());
                                 vm.setPriorityFilter(p);
-                                _scrollChipIntoView(_priorityChipKeys[p]!, reduce);
+                                _scrollChipIntoView(
+                                  _priorityChipKeys[p]!,
+                                  reduce,
+                                );
                               },
                             ),
                           ),
@@ -289,7 +288,8 @@ class _TaskViewState extends ConsumerState<TaskView> {
   }) {
     final l10n = context.l10n;
     final semantic = context.semanticColors;
-    final retryHandler = widget.onRetry ??
+    final retryHandler =
+        widget.onRetry ??
         (widget.onRefresh != null ? () => widget.onRefresh!() : null);
 
     final body = LayoutBuilder(
@@ -324,9 +324,9 @@ class _TaskViewState extends ConsumerState<TaskView> {
                   Text(
                     message,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: semantic.textMuted,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: semantic.textMuted),
                   ),
                   if (showRetry && retryHandler != null) ...[
                     const SizedBox(height: AppSpacing.md),
@@ -519,9 +519,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
                     children: [
                       for (final t in tasks)
                         Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppSpacing.sm,
-                          ),
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                           child: TaskItem(task: t),
                         ),
                     ],
@@ -750,10 +748,7 @@ class TaskItem extends ConsumerWidget {
                   ),
                   Text(
                     DisplayFormatters.formatDateTime(task.createdAt),
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: semantic.textMuted,
-                    ),
+                    style: TextStyle(fontSize: 11, color: semantic.textMuted),
                   ),
                 ],
               ),

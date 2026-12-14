@@ -138,11 +138,17 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       info: Color.lerp(info, other.info, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       priorityNormal: Color.lerp(priorityNormal, other.priorityNormal, t)!,
-      prioritySuggestion:
-          Color.lerp(prioritySuggestion, other.prioritySuggestion, t)!,
+      prioritySuggestion: Color.lerp(
+        prioritySuggestion,
+        other.prioritySuggestion,
+        t,
+      )!,
       priorityUrgent: Color.lerp(priorityUrgent, other.priorityUrgent, t)!,
-      priorityVeryUrgent:
-          Color.lerp(priorityVeryUrgent, other.priorityVeryUrgent, t)!,
+      priorityVeryUrgent: Color.lerp(
+        priorityVeryUrgent,
+        other.priorityVeryUrgent,
+        t,
+      )!,
     );
   }
 }

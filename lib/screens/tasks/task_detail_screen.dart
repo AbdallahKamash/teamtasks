@@ -61,13 +61,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final task = ref.watch(taskByIdProvider(widget.task.id)).value ?? widget.task;
+    final task =
+        ref.watch(taskByIdProvider(widget.task.id)).value ?? widget.task;
     final currentUser = ref.watch(authStateProvider).value;
     final workspace = ref.watch(selectedWorkspaceProvider);
     final members = workspace == null
         ? const <WorkspaceMemberModel>[]
         : (ref.watch(workspaceMembersProvider(workspace.id)).value ??
-            const <WorkspaceMemberModel>[]);
+              const <WorkspaceMemberModel>[]);
     final uiState = ref.watch(taskDetailViewModelProvider(task.id));
     final vm = ref.read(taskDetailViewModelProvider(task.id).notifier);
 
@@ -207,7 +208,11 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               _MetaItem(
                                 icon: Icons.person_outline_rounded,
                                 label: l10n.taskDetailCreator,
-                                value: _memberName(l10n, members, task.creatorId),
+                                value: _memberName(
+                                  l10n,
+                                  members,
+                                  task.creatorId,
+                                ),
                               ),
                               _MetaItem(
                                 icon: Icons.assignment_ind_outlined,
@@ -318,7 +323,10 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                                     backgroundColor: semantic.success,
                                     foregroundColor: Colors.white,
                                   ),
-                                  icon: const Icon(Icons.check_rounded, size: 20),
+                                  icon: const Icon(
+                                    Icons.check_rounded,
+                                    size: 20,
+                                  ),
                                   label: Text(l10n.taskDetailApproveButton),
                                 );
                                 final rejectBtn = AppDangerButton(
@@ -342,7 +350,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                                 );
                                 if (constraints.maxWidth < 340) {
                                   return Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
                                       approveBtn,
                                       const SizedBox(height: AppSpacing.xs),
@@ -416,8 +425,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 onPressed: isBusy
                     ? null
                     : () => ref
-                        .read(routerProvider)
-                        .push(AppRoutes.editTask(task.id), extra: task),
+                          .read(routerProvider)
+                          .push(AppRoutes.editTask(task.id), extra: task),
               ),
             if (task.taskStatus.isCompleted && perms.tasks.add)
               IconButton(
@@ -443,35 +452,37 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = context.l10n;
     final danger = context.semanticColors.danger;
-    unawaited(showAppDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.taskDetailDeleteTitle),
-        content: Text(l10n.taskDetailDeleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.cancelLabel),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.of(dialogContext).pop();
-              final ok = await ref
-                  .read(taskDetailViewModelProvider(task.id).notifier)
-                  .deleteTask(task.id);
-              if (ok) {
-                unawaited(AppHaptics.medium());
-                if (mounted) {
-                  ref.read(routerProvider).pop();
+    unawaited(
+      showAppDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.taskDetailDeleteTitle),
+          content: Text(l10n.taskDetailDeleteMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.cancelLabel),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(dialogContext).pop();
+                final ok = await ref
+                    .read(taskDetailViewModelProvider(task.id).notifier)
+                    .deleteTask(task.id);
+                if (ok) {
+                  unawaited(AppHaptics.medium());
+                  if (mounted) {
+                    ref.read(routerProvider).pop();
+                  }
                 }
-              }
-            },
-            style: TextButton.styleFrom(foregroundColor: danger),
-            child: Text(l10n.deleteLabel),
-          ),
-        ],
+              },
+              style: TextButton.styleFrom(foregroundColor: danger),
+              child: Text(l10n.deleteLabel),
+            ),
+          ],
+        ),
       ),
-    ));
+    );
   }
 
   Future<void> _showReassignDialog(TaskModel task) async {
@@ -500,110 +511,116 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           ? eligibleMembers[defaultIndex].uid
           : eligibleMembers.first.uid;
 
-      unawaited(showAppDialog<void>(
-        context: context,
-        builder: (dialogContext) {
-          var isSubmitting = false;
-          return StatefulBuilder(
-            builder: (dialogContext, setDialogState) => AlertDialog(
-              title: Text(l10n.taskDetailReassignTitle),
-              content: SizedBox(
-                width: 400,
-                child: SingleChildScrollView(
-                  child: RadioGroup<String>(
-                    groupValue: selectedUid,
-                    onChanged: (value) {
-                      if (isSubmitting || value == null) return;
-                      setDialogState(() => selectedUid = value);
-                    },
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(l10n.taskDetailReassignPrompt),
-                        const SizedBox(height: AppSpacing.md),
-                        ...eligibleMembers.map((member) {
-                          final roleName =
-                              workspace.roles?[member.roleId] ?? l10n.noRole;
-                          final isSelected = selectedUid == member.uid;
-                          final scheme = Theme.of(dialogContext).colorScheme;
+      unawaited(
+        showAppDialog<void>(
+          context: context,
+          builder: (dialogContext) {
+            var isSubmitting = false;
+            return StatefulBuilder(
+              builder: (dialogContext, setDialogState) => AlertDialog(
+                title: Text(l10n.taskDetailReassignTitle),
+                content: SizedBox(
+                  width: 400,
+                  child: SingleChildScrollView(
+                    child: RadioGroup<String>(
+                      groupValue: selectedUid,
+                      onChanged: (value) {
+                        if (isSubmitting || value == null) return;
+                        setDialogState(() => selectedUid = value);
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(l10n.taskDetailReassignPrompt),
+                          const SizedBox(height: AppSpacing.md),
+                          ...eligibleMembers.map((member) {
+                            final roleName =
+                                workspace.roles?[member.roleId] ?? l10n.noRole;
+                            final isSelected = selectedUid == member.uid;
+                            final scheme = Theme.of(dialogContext).colorScheme;
 
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: isSelected
-                                    ? scheme.primary
-                                    : scheme.outlineVariant,
-                                width: isSelected ? 2 : 1,
+                            return Container(
+                              margin: const EdgeInsets.only(
+                                bottom: AppSpacing.xs,
                               ),
-                              borderRadius: BorderRadius.circular(AppRadii.sm),
-                              color: isSelected
-                                  ? scheme.primaryContainer.withValues(
-                                      alpha: 0.35,
-                                    )
-                                  : null,
-                            ),
-                            child: RadioListTile<String>(
-                              value: member.uid,
-                              secondary: AppAvatar(
-                                name: member.displayName,
-                                imageUrl: member.pfp,
-                                radius: 18,
-                              ),
-                              title: Text(
-                                member.displayName,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: isSelected
+                                      ? scheme.primary
+                                      : scheme.outlineVariant,
+                                  width: isSelected ? 2 : 1,
                                 ),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.sm,
+                                ),
+                                color: isSelected
+                                    ? scheme.primaryContainer.withValues(
+                                        alpha: 0.35,
+                                      )
+                                    : null,
                               ),
-                              subtitle: Text(roleName),
-                            ),
-                          );
-                        }),
-                      ],
+                              child: RadioListTile<String>(
+                                value: member.uid,
+                                secondary: AppAvatar(
+                                  name: member.displayName,
+                                  imageUrl: member.pfp,
+                                  radius: 18,
+                                ),
+                                title: Text(
+                                  member.displayName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                subtitle: Text(roleName),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
                     ),
                   ),
                 ),
+                actions: [
+                  TextButton(
+                    onPressed: isSubmitting
+                        ? null
+                        : () => Navigator.of(dialogContext).pop(),
+                    child: Text(l10n.cancelLabel),
+                  ),
+                  FilledButton(
+                    onPressed: isSubmitting
+                        ? null
+                        : () async {
+                            setDialogState(() => isSubmitting = true);
+                            final ok = await vm.reassignTask(
+                              task: task,
+                              newAssigneeId: selectedUid,
+                            );
+                            if (!dialogContext.mounted) return;
+                            if (ok) {
+                              unawaited(AppHaptics.medium());
+                              Navigator.of(dialogContext).pop();
+                              if (mounted) ref.read(routerProvider).pop();
+                            } else {
+                              setDialogState(() => isSubmitting = false);
+                            }
+                          },
+                    child: isSubmitting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.taskDetailAssignAction),
+                  ),
+                ],
               ),
-              actions: [
-                TextButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : () => Navigator.of(dialogContext).pop(),
-                  child: Text(l10n.cancelLabel),
-                ),
-                FilledButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : () async {
-                          setDialogState(() => isSubmitting = true);
-                          final ok = await vm.reassignTask(
-                            task: task,
-                            newAssigneeId: selectedUid,
-                          );
-                          if (!dialogContext.mounted) return;
-                          if (ok) {
-                            unawaited(AppHaptics.medium());
-                            Navigator.of(dialogContext).pop();
-                            if (mounted) ref.read(routerProvider).pop();
-                          } else {
-                            setDialogState(() => isSubmitting = false);
-                          }
-                        },
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(l10n.taskDetailAssignAction),
-                ),
-              ],
-            ),
-          );
-        },
-      ));
+            );
+          },
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       debugPrint('reassign dialog load error: $e');
@@ -635,9 +652,9 @@ class _TagPill extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

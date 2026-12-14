@@ -130,9 +130,7 @@ class EditWorkspaceViewModel extends _$EditWorkspaceViewModel {
     final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
-      await ref
-          .read(workspaceRepositoryProvider)
-          .deleteWorkspace(workspace.id);
+      await ref.read(workspaceRepositoryProvider).deleteWorkspace(workspace.id);
 
       if (ref.read(selectedWorkspaceIdProvider) == workspace.id) {
         await ref.read(selectedWorkspaceIdProvider.notifier).clear();

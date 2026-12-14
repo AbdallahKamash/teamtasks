@@ -9,7 +9,9 @@ part 'theme_mode_provider.g.dart';
 class AppThemeMode extends _$AppThemeMode {
   @override
   ThemeMode build() {
-    final raw = ref.read(sharedPreferencesProvider).getString(SharedPrefKeys.themeMode);
+    final raw = ref
+        .read(sharedPreferencesProvider)
+        .getString(SharedPrefKeys.themeMode);
     return switch (raw) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,

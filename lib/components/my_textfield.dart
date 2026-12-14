@@ -167,9 +167,7 @@ class _MyTextFieldState extends State<MyTextField>
                       ? l10n.authShowPasswordTooltip
                       : l10n.authHidePasswordTooltip,
                   icon: Icon(
-                    _obscureText
-                        ? Icons.visibility
-                        : Icons.visibility_off,
+                    _obscureText ? Icons.visibility : Icons.visibility_off,
                     color: semantic.textMuted.withValues(alpha: 0.75),
                   ),
                   onPressed: () {

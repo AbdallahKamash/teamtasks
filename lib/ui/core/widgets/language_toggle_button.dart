@@ -17,8 +17,9 @@ class LanguageToggleButton extends ConsumerWidget {
     final semantic = context.semanticColors;
     final l10n = context.l10n;
     final isArabic = locale.languageCode == 'ar';
-    final nextLabel =
-        isArabic ? l10n.switchLanguageEnglish : l10n.switchLanguageArabic;
+    final nextLabel = isArabic
+        ? l10n.switchLanguageEnglish
+        : l10n.switchLanguageArabic;
 
     return Semantics(
       button: true,
@@ -33,7 +34,9 @@ class LanguageToggleButton extends ConsumerWidget {
         child: InkWell(
           onTap: () {
             unawaited(AppHaptics.selection());
-            unawaited(ref.read(appLocaleModeProvider.notifier).toggleLanguage());
+            unawaited(
+              ref.read(appLocaleModeProvider.notifier).toggleLanguage(),
+            );
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -52,8 +55,8 @@ class LanguageToggleButton extends ConsumerWidget {
                 Text(
                   nextLabel,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),

@@ -38,10 +38,7 @@ class AppPrimaryButton extends StatelessWidget {
               icon: Icon(icon, size: 20),
               label: child,
             )
-          : FilledButton(
-              onPressed: effectiveOnPressed,
-              child: child,
-            ),
+          : FilledButton(onPressed: effectiveOnPressed, child: child),
     );
   }
 }

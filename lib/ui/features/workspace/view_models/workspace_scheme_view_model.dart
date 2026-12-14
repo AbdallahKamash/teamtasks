@@ -29,8 +29,8 @@ const List<String> allPermissionKeys = [
 ];
 
 Map<String, bool> defaultPermissionMap({bool allEnabled = false}) => {
-      for (final key in allPermissionKeys) key: allEnabled,
-    };
+  for (final key in allPermissionKeys) key: allEnabled,
+};
 
 @immutable
 class WorkspaceSchemeUiState {
@@ -89,7 +89,9 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
   @override
   WorkspaceSchemeUiState build(WorkspaceModel workspace) {
     final initialRoles = Map<String, String>.from(workspace.roles ?? const {});
-    final initialScheme = Map<String, String>.from(workspace.scheme ?? const {});
+    final initialScheme = Map<String, String>.from(
+      workspace.scheme ?? const {},
+    );
     unawaited(Future.microtask(loadPermissions));
     return WorkspaceSchemeUiState(
       roles: initialRoles,
@@ -103,9 +105,7 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
 
   Map<String, bool> permissionsFor(String roleId) {
     final existing = state.permissions[roleId];
-    return {
-      for (final key in allPermissionKeys) key: existing?[key] == true,
-    };
+    return {for (final key in allPermissionKeys) key: existing?[key] == true};
   }
 
   int _otherFullAdminCount(String excludingRoleId) {
@@ -119,9 +119,7 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
     state = state.copyWith(isLoadingPermissions: true, clearLoadError: true);
     final sub = ref.listen(rolePermissionsProvider(workspace.id), (_, _) {});
     try {
-      final raw = await ref.read(
-        rolePermissionsProvider(workspace.id).future,
-      );
+      final raw = await ref.read(rolePermissionsProvider(workspace.id).future);
       if (!ref.mounted) return;
       final normalized = <String, Map<String, bool>>{};
       raw.forEach((roleId, val) {

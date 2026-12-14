@@ -45,71 +45,77 @@ void main() {
       );
     });
 
-    test('signed-in unverified users land on /verify unless held or signing out', () {
-      expect(
-        authRedirect(
-          location: AppRoutes.home,
-          signedIn: true,
-          verified: false,
-          signingOut: false,
-          holdingLogin: false,
-        ),
-        AppRoutes.verify,
-      );
-      expect(
-        authRedirect(
-          location: AppRoutes.auth,
-          signedIn: true,
-          verified: false,
-          signingOut: false,
-          holdingLogin: true,
-        ),
-        isNull,
-      );
-      expect(
-        authRedirect(
-          location: AppRoutes.verify,
-          signedIn: true,
-          verified: false,
-          signingOut: true,
-          holdingLogin: false,
-        ),
-        AppRoutes.launch,
-      );
-    });
+    test(
+      'signed-in unverified users land on /verify unless held or signing out',
+      () {
+        expect(
+          authRedirect(
+            location: AppRoutes.home,
+            signedIn: true,
+            verified: false,
+            signingOut: false,
+            holdingLogin: false,
+          ),
+          AppRoutes.verify,
+        );
+        expect(
+          authRedirect(
+            location: AppRoutes.auth,
+            signedIn: true,
+            verified: false,
+            signingOut: false,
+            holdingLogin: true,
+          ),
+          isNull,
+        );
+        expect(
+          authRedirect(
+            location: AppRoutes.verify,
+            signedIn: true,
+            verified: false,
+            signingOut: true,
+            holdingLogin: false,
+          ),
+          AppRoutes.launch,
+        );
+      },
+    );
 
-    test('signed-in verified users leave public/verify paths and stay on deep routes', () {
-      expect(
-        authRedirect(
-          location: AppRoutes.launch,
-          signedIn: true,
-          verified: true,
-          signingOut: false,
-          holdingLogin: false,
-        ),
-        AppRoutes.home,
-      );
-      expect(
-        authRedirect(
-          location: AppRoutes.verify,
-          signedIn: true,
-          verified: true,
-          signingOut: false,
-          holdingLogin: false,
-        ),
-        AppRoutes.home,
-      );
-      expect(
-        authRedirect(
-          location: AppRoutes.taskDetail('t1'),
-          signedIn: true,
-          verified: true,
-          signingOut: false,
-          holdingLogin: false,
-        ),
-        isNull,
-      );
-    });
+    test(
+      'signed-in verified users leave public/verify paths and stay on deep routes',
+      () {
+        expect(
+          authRedirect(
+            location: AppRoutes.launch,
+            signedIn: true,
+            verified: true,
+            signingOut: false,
+            holdingLogin: false,
+          ),
+          AppRoutes.home,
+        );
+        expect(
+          authRedirect(
+            location: AppRoutes.verify,
+            signedIn: true,
+            verified: true,
+            signingOut: false,
+            holdingLogin: false,
+          ),
+          AppRoutes.home,
+        );
+        expect(
+          authRedirect(
+            location: AppRoutes.taskDetail('t1'),
+            signedIn: true,
+            verified: true,
+            signingOut: false,
+            holdingLogin: false,
+          ),
+          isNull,
+        );
+      },
+    );
 
     test('AppRoutes parameterized builders produce canonical paths', () {
       expect(AppRoutes.taskDetail('abc'), '/tasks/abc');
@@ -120,26 +126,29 @@ void main() {
       expect(AppRoutes.invitationDetail('inv1'), '/invitations/inv1');
     });
 
-    test('AppRoutes.titleForLocation maps static and parameterized routes to Arabic titles', () {
-      expect(AppRoutes.titleForLocation(AppRoutes.home), 'مهامي · TeamTasks');
-      expect(
-        AppRoutes.titleForLocation(AppRoutes.notifications),
-        'التنبيهات · TeamTasks',
-      );
-      expect(
-        AppRoutes.titleForLocation(AppRoutes.taskDetail('t1')),
-        'تفاصيل المهمة · TeamTasks',
-      );
-      expect(
-        AppRoutes.titleForLocation(AppRoutes.editTask('t1')),
-        'تعديل المهمة · TeamTasks',
-      );
-      expect(
-        AppRoutes.titleForLocation(AppRoutes.workspaceUsers('w1')),
-        'الأعضاء · TeamTasks',
-      );
-      expect(AppRoutes.titleForLocation('/unknown'), 'TeamTasks');
-    });
+    test(
+      'AppRoutes.titleForLocation maps static and parameterized routes to Arabic titles',
+      () {
+        expect(AppRoutes.titleForLocation(AppRoutes.home), 'مهامي · TeamTasks');
+        expect(
+          AppRoutes.titleForLocation(AppRoutes.notifications),
+          'التنبيهات · TeamTasks',
+        );
+        expect(
+          AppRoutes.titleForLocation(AppRoutes.taskDetail('t1')),
+          'تفاصيل المهمة · TeamTasks',
+        );
+        expect(
+          AppRoutes.titleForLocation(AppRoutes.editTask('t1')),
+          'تعديل المهمة · TeamTasks',
+        );
+        expect(
+          AppRoutes.titleForLocation(AppRoutes.workspaceUsers('w1')),
+          'الأعضاء · TeamTasks',
+        );
+        expect(AppRoutes.titleForLocation('/unknown'), 'TeamTasks');
+      },
+    );
   });
 
   group('UnsavedChangesGuard', () {

@@ -26,8 +26,9 @@ Widget _wrapAuth(
     ],
     child: Consumer(
       builder: (context, ref, _) {
-        final effectiveLocale =
-            prefs != null ? ref.watch(effectiveLocaleProvider) : locale;
+        final effectiveLocale = prefs != null
+            ? ref.watch(effectiveLocaleProvider)
+            : locale;
         return MediaQuery(
           data: MediaQueryData(
             size: size,
@@ -65,104 +66,111 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AuthScreen fixes Arabic copy, bottom-anchors form, toggles mode, and scrolls when keyboard opens', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues({
-        SharedPrefKeys.localeMode: 'ar',
-      });
-      final prefs = await SharedPreferences.getInstance();
+    testWidgets(
+      'AuthScreen fixes Arabic copy, bottom-anchors form, toggles mode, and scrolls when keyboard opens',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          SharedPrefKeys.localeMode: 'ar',
+        });
+        final prefs = await SharedPreferences.getInstance();
 
-      tester.view.physicalSize = const Size(375, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+        tester.view.physicalSize = const Size(375, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(_wrapAuth(const AuthScreen(), prefs: prefs));
+        await tester.pumpWidget(_wrapAuth(const AuthScreen(), prefs: prefs));
 
-      final authScroll = tester.widget<SingleChildScrollView>(
-        find.byType(SingleChildScrollView),
-      );
-      expect(authScroll.reverse, isTrue);
-      expect(
-        authScroll.keyboardDismissBehavior,
-        ScrollViewKeyboardDismissBehavior.onDrag,
-      );
+        final authScroll = tester.widget<SingleChildScrollView>(
+          find.byType(SingleChildScrollView),
+        );
+        expect(authScroll.reverse, isTrue);
+        expect(
+          authScroll.keyboardDismissBehavior,
+          ScrollViewKeyboardDismissBehavior.onDrag,
+        );
 
-      expect(find.text('مرحبًا بعودتك'), findsOneWidget);
-      // Verify the form is anchored at the bottom of the viewport.
-      expect(tester.getBottomLeft(find.text('ليس لديك حساب؟')).dy, greaterThan(500));
-      expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
-      expect(find.textContaining('لديك ليس'), findsNothing);
+        expect(find.text('مرحبًا بعودتك'), findsOneWidget);
+        // Verify the form is anchored at the bottom of the viewport.
+        expect(
+          tester.getBottomLeft(find.text('ليس لديك حساب؟')).dy,
+          greaterThan(500),
+        );
+        expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
+        expect(find.textContaining('لديك ليس'), findsNothing);
 
-      // Toggle to Sign Up
-      await tester.tap(find.text('أنشئ حسابك'));
-      await tester.pumpAndSettle();
+        // Toggle to Sign Up
+        await tester.tap(find.text('أنشئ حسابك'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('إنشاء حساب'), findsNWidgets(2)); // heading + button
-      expect(find.text('أنشئ حسابك لإدارة مهام فريقك'), findsOneWidget);
-      expect(find.text('لديك حساب بالفعل؟'), findsOneWidget);
+        expect(find.text('إنشاء حساب'), findsNWidgets(2)); // heading + button
+        expect(find.text('أنشئ حسابك لإدارة مهام فريقك'), findsOneWidget);
+        expect(find.text('لديك حساب بالفعل؟'), findsOneWidget);
 
-      // Submit empty sign up triggers toast warning without crash
-      await tester.tap(find.widgetWithText(FilledButton, 'إنشاء حساب'));
-      await tester.pump();
-      expect(find.text('حقول ناقصة'), findsOneWidget);
-      expect(find.textContaining('أكمل:'), findsOneWidget);
+        // Submit empty sign up triggers toast warning without crash
+        await tester.tap(find.widgetWithText(FilledButton, 'إنشاء حساب'));
+        await tester.pump();
+        expect(find.text('حقول ناقصة'), findsOneWidget);
+        expect(find.textContaining('أكمل:'), findsOneWidget);
 
-      Toast.dismissAll();
-      await tester.pumpAndSettle();
+        Toast.dismissAll();
+        await tester.pumpAndSettle();
 
-      // With a 340px keyboard open on a compact screen, all fields remain reachable via scroll.
-      await tester.pumpWidget(
-        _wrapAuth(
-          const AuthScreen(),
-          prefs: prefs,
-          viewInsets: const EdgeInsets.only(bottom: 340),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('الاسم بالكامل'));
-      await tester.ensureVisible(find.widgetWithText(FilledButton, 'إنشاء حساب'));
-      expect(tester.takeException(), isNull);
-    });
+        // With a 340px keyboard open on a compact screen, all fields remain reachable via scroll.
+        await tester.pumpWidget(
+          _wrapAuth(
+            const AuthScreen(),
+            prefs: prefs,
+            viewInsets: const EdgeInsets.only(bottom: 340),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('الاسم بالكامل'));
+        await tester.ensureVisible(
+          find.widgetWithText(FilledButton, 'إنشاء حساب'),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('AuthScreen switches dynamically between Arabic RTL and English LTR and fits 900px card', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues({
-        SharedPrefKeys.localeMode: 'ar',
-      });
-      final prefs = await SharedPreferences.getInstance();
+    testWidgets(
+      'AuthScreen switches dynamically between Arabic RTL and English LTR and fits 900px card',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          SharedPrefKeys.localeMode: 'ar',
+        });
+        final prefs = await SharedPreferences.getInstance();
 
-      tester.view.physicalSize = const Size(900, 760);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+        tester.view.physicalSize = const Size(900, 760);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        _wrapAuth(
-          const AuthScreen(),
-          size: const Size(900, 760),
-          prefs: prefs,
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrapAuth(
+            const AuthScreen(),
+            size: const Size(900, 760),
+            prefs: prefs,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('مرحبًا بعودتك'), findsOneWidget);
-      expect(
-        Directionality.of(tester.element(find.text('مرحبًا بعودتك'))),
-        TextDirection.rtl,
-      );
+        expect(find.text('مرحبًا بعودتك'), findsOneWidget);
+        expect(
+          Directionality.of(tester.element(find.text('مرحبًا بعودتك'))),
+          TextDirection.rtl,
+        );
 
-      // Tap quick language toggle pill to switch live to English LTR
-      await tester.tap(find.byType(LanguageToggleButton));
-      await tester.pumpAndSettle();
+        // Tap quick language toggle pill to switch live to English LTR
+        await tester.tap(find.byType(LanguageToggleButton));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Welcome back'), findsOneWidget);
-      expect(
-        Directionality.of(tester.element(find.text('Welcome back'))),
-        TextDirection.ltr,
-      );
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('Welcome back'), findsOneWidget);
+        expect(
+          Directionality.of(tester.element(find.text('Welcome back'))),
+          TextDirection.ltr,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('ForgotPasswordScreen fits landscape without overflow', (
       tester,

@@ -27,8 +27,9 @@ class TasksListUiState {
   }) {
     return TasksListUiState(
       searchQuery: searchQuery ?? this.searchQuery,
-      priorityFilter:
-          clearPriority ? null : (priorityFilter ?? this.priorityFilter),
+      priorityFilter: clearPriority
+          ? null
+          : (priorityFilter ?? this.priorityFilter),
       collapsedSections: collapsedSections ?? this.collapsedSections,
     );
   }

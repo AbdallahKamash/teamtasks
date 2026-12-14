@@ -45,8 +45,10 @@ Page<void> pushPage(BuildContext context, GoRouterState state, Widget child) {
           opacity: animation.drive(CurveTween(curve: Curves.easeOutCubic)),
           child: ScaleTransition(
             scale: animation.drive(
-              Tween<double>(begin: 0.985, end: 1.0)
-                  .chain(CurveTween(curve: Curves.easeOutCubic)),
+              Tween<double>(
+                begin: 0.985,
+                end: 1.0,
+              ).chain(CurveTween(curve: Curves.easeOutCubic)),
             ),
             child: child,
           ),

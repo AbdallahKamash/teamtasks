@@ -133,8 +133,9 @@ class _AuthCurtainHostState extends State<AuthCurtainHost>
           builder: (context, child) =>
               Offstage(offstage: _c.isDismissed && !_blocking, child: child),
           child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value:
-                isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+            value: isDark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark,
             child: curtain,
           ),
         ),

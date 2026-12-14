@@ -39,36 +39,38 @@ class WorkspaceColorPicker extends StatelessWidget {
     FocusManager.instance.primaryFocus?.unfocus();
     unawaited(AppHaptics.selection());
     Color picked = selectedColor;
-    unawaited(showAppDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.colorPickerTitle, textAlign: TextAlign.center),
-        content: SingleChildScrollView(
-          child: ColorPicker(
-            pickerColor: picked,
-            onColorChanged: (color) => picked = color,
-            enableAlpha: false,
-            displayThumbColor: true,
-            labelTypes: const [],
-            pickerAreaHeightPercent: 0.8,
+    unawaited(
+      showAppDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.colorPickerTitle, textAlign: TextAlign.center),
+          content: SingleChildScrollView(
+            child: ColorPicker(
+              pickerColor: picked,
+              onColorChanged: (color) => picked = color,
+              enableAlpha: false,
+              displayThumbColor: true,
+              labelTypes: const [],
+              pickerAreaHeightPercent: 0.8,
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.cancelLabel),
+            ),
+            FilledButton(
+              onPressed: () {
+                unawaited(AppHaptics.selection());
+                onColorSelected(picked);
+                Navigator.of(dialogContext).pop();
+              },
+              child: Text(l10n.applyLabel),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.cancelLabel),
-          ),
-          FilledButton(
-            onPressed: () {
-              unawaited(AppHaptics.selection());
-              onColorSelected(picked);
-              Navigator.of(dialogContext).pop();
-            },
-            child: Text(l10n.applyLabel),
-          ),
-        ],
       ),
-    ));
+    );
   }
 
   @override

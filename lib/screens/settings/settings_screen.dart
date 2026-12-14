@@ -112,10 +112,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             final status = ref.watch(networkStatusProvider);
             final (statusText, statusColor) = switch (status) {
-              AppConnectionStatus.online => (l10n.statusConnected, semantic.success),
-              AppConnectionStatus.syncing => (l10n.statusSyncing, semantic.info),
-              AppConnectionStatus.offline => (l10n.statusOffline, semantic.warning),
-              AppConnectionStatus.degraded => (l10n.statusSlow, semantic.warning),
+              AppConnectionStatus.online => (
+                l10n.statusConnected,
+                semantic.success,
+              ),
+              AppConnectionStatus.syncing => (
+                l10n.statusSyncing,
+                semantic.info,
+              ),
+              AppConnectionStatus.offline => (
+                l10n.statusOffline,
+                semantic.warning,
+              ),
+              AppConnectionStatus.degraded => (
+                l10n.statusSlow,
+                semantic.warning,
+              ),
             };
 
             return SingleChildScrollView(
@@ -292,8 +304,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       AppOutlinedButton(
                         label: l10n.editProfileButton,
                         icon: Icons.edit_outlined,
-                        onPressed: () =>
-                            ref.read(routerProvider).push(AppRoutes.editProfile),
+                        onPressed: () => ref
+                            .read(routerProvider)
+                            .push(AppRoutes.editProfile),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppDangerButton(

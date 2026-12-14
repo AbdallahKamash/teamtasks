@@ -45,17 +45,12 @@ class AuthViewModel extends _$AuthViewModel {
 
   void toggleMode() {
     if (state.isLoading) return;
-    state = state.copyWith(
-      isSignup: !state.isSignup,
-      fieldErrors: const {},
-    );
+    state = state.copyWith(isSignup: !state.isSignup, fieldErrors: const {});
   }
 
   void clearFieldError(AuthField field) {
     if (!state.fieldErrors.contains(field)) return;
-    state = state.copyWith(
-      fieldErrors: {...state.fieldErrors}..remove(field),
-    );
+    state = state.copyWith(fieldErrors: {...state.fieldErrors}..remove(field));
   }
 
   AuthField? _fail(AuthFailure failure, {ToastType type = ToastType.error}) {

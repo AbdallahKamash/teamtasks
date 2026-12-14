@@ -128,18 +128,17 @@ class AuthRepository {
     }
     if (workspaceIds.isEmpty) return;
 
-    await FirestoreBatchHelper.runChunked(
-      _firestore,
-      workspaceIds.toList(),
-      (batch, workspaceId) {
-        final memberRef = _firestore
-            .collection('workspaces')
-            .doc(workspaceId)
-            .collection('members')
-            .doc(uid);
-        batch.set(memberRef, memberUpdates, SetOptions(merge: true));
-      },
-    );
+    await FirestoreBatchHelper.runChunked(_firestore, workspaceIds.toList(), (
+      batch,
+      workspaceId,
+    ) {
+      final memberRef = _firestore
+          .collection('workspaces')
+          .doc(workspaceId)
+          .collection('members')
+          .doc(uid);
+      batch.set(memberRef, memberUpdates, SetOptions(merge: true));
+    });
   }
 
   Future<void> signOut() async {

@@ -41,7 +41,9 @@ class NotificationsViewModel extends _$NotificationsViewModel {
   Future<void> markAsRead(AppNotificationModel notification) async {
     if (notification.isRead) return;
     try {
-      await ref.read(notificationRepositoryProvider).markAsRead(notification.id);
+      await ref
+          .read(notificationRepositoryProvider)
+          .markAsRead(notification.id);
     } catch (e) {
       debugPrint('markAsRead error: $e');
     }
@@ -81,7 +83,9 @@ class NotificationsViewModel extends _$NotificationsViewModel {
       busyAssignmentIds: {...state.busyAssignmentIds, assignment.id},
     );
     try {
-      await ref.read(workspaceRepositoryProvider).acceptAssignment(
+      await ref
+          .read(workspaceRepositoryProvider)
+          .acceptAssignment(
             assignment,
             user.uid,
             userData?.displayName ?? user.displayName,
@@ -113,7 +117,9 @@ class NotificationsViewModel extends _$NotificationsViewModel {
       busyAssignmentIds: {...state.busyAssignmentIds, assignmentId},
     );
     try {
-      await ref.read(workspaceRepositoryProvider).rejectAssignment(assignmentId);
+      await ref
+          .read(workspaceRepositoryProvider)
+          .rejectAssignment(assignmentId);
       Toast.info(l10n.invitationRejectedToast);
       return true;
     } catch (e) {

@@ -73,81 +73,85 @@ void main() {
       );
     });
 
-    testWidgets('hides invite/edit/delete controls when user lacks people RBAC permissions and supports search/filter', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authStateProvider.overrideWith((_) => Stream.value(null)),
-            workspacesProvider.overrideWith((_) => Stream.value([workspace])),
-            workspaceMembersProvider('w1').overrideWith(
-              (_) => Stream.value(members),
+    testWidgets(
+      'hides invite/edit/delete controls when user lacks people RBAC permissions and supports search/filter',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authStateProvider.overrideWith((_) => Stream.value(null)),
+              workspacesProvider.overrideWith((_) => Stream.value([workspace])),
+              workspaceMembersProvider(
+                'w1',
+              ).overrideWith((_) => Stream.value(members)),
+              rolePermissionsProvider(
+                'w1',
+              ).overrideWith((_) => Stream.value(allPerms)),
+              currentUserPermissionsProvider.overrideWithValue(
+                AsyncData(emptyPermissions()),
+              ),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              home: const WorkspaceUsersScreen(workspaceId: 'w1'),
             ),
-            rolePermissionsProvider('w1').overrideWith(
-              (_) => Stream.value(allPerms),
-            ),
-            currentUserPermissionsProvider.overrideWithValue(
-              AsyncData(emptyPermissions()),
-            ),
-          ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
-            home: const WorkspaceUsersScreen(workspaceId: 'w1'),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Invite card and mutating buttons are hidden for unauthorized viewers.
-      expect(find.text('دعوة عضو جديد'), findsNothing);
-      expect(find.text('تعديل الدور'), findsNothing);
-      expect(find.byTooltip('حذف العضو'), findsNothing);
+        // Invite card and mutating buttons are hidden for unauthorized viewers.
+        expect(find.text('دعوة عضو جديد'), findsNothing);
+        expect(find.text('تعديل الدور'), findsNothing);
+        expect(find.byTooltip('حذف العضو'), findsNothing);
 
-      // Search filters the live list cleanly.
-      await tester.enterText(find.byType(TextField), 'سارة');
-      await tester.pump();
-      expect(find.text('سارة المطورة'), findsOneWidget);
-      expect(find.text('خالد المدير'), findsNothing);
+        // Search filters the live list cleanly.
+        await tester.enterText(find.byType(TextField), 'سارة');
+        await tester.pump();
+        expect(find.text('سارة المطورة'), findsOneWidget);
+        expect(find.text('خالد المدير'), findsNothing);
 
-      // Filter button opens role chips.
-      await tester.tap(find.text('تصفية'));
-      await tester.pump();
-      expect(find.text('الكل'), findsOneWidget);
-      expect(find.text('بدون مسمى'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        // Filter button opens role chips.
+        await tester.tap(find.text('تصفية'));
+        await tester.pump();
+        expect(find.text('الكل'), findsOneWidget);
+        expect(find.text('بدون مسمى'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('shows MembersListSkeleton while workspace members are loading', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authStateProvider.overrideWith((_) => Stream.value(null)),
-            workspacesProvider.overrideWith((_) => Stream.value([workspace])),
-            workspaceMembersProvider('w1').overrideWith(
-              (_) => const Stream.empty(),
+    testWidgets(
+      'shows MembersListSkeleton while workspace members are loading',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authStateProvider.overrideWith((_) => Stream.value(null)),
+              workspacesProvider.overrideWith((_) => Stream.value([workspace])),
+              workspaceMembersProvider(
+                'w1',
+              ).overrideWith((_) => const Stream.empty()),
+              rolePermissionsProvider(
+                'w1',
+              ).overrideWith((_) => Stream.value(allPerms)),
+              currentUserPermissionsProvider.overrideWithValue(
+                AsyncData(emptyPermissions()),
+              ),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              home: const WorkspaceUsersScreen(workspaceId: 'w1'),
             ),
-            rolePermissionsProvider('w1').overrideWith((_) => Stream.value(allPerms)),
-            currentUserPermissionsProvider.overrideWithValue(
-              AsyncData(emptyPermissions()),
-            ),
-          ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
-            home: const WorkspaceUsersScreen(workspaceId: 'w1'),
           ),
-        ),
-      );
-      await tester.pump();
-      expect(find.byType(MembersListSkeleton), findsOneWidget);
-    });
+        );
+        await tester.pump();
+        expect(find.byType(MembersListSkeleton), findsOneWidget);
+      },
+    );
   });
 }

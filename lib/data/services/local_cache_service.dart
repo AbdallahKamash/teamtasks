@@ -36,7 +36,9 @@ class LocalCacheService {
         email: map['email'] as String? ?? '',
         displayName: map['displayName'] as String? ?? '',
         pfp: map['pfp'] as String?,
-        dob: map['dob'] is String ? DateTime.tryParse(map['dob'] as String) : null,
+        dob: map['dob'] is String
+            ? DateTime.tryParse(map['dob'] as String)
+            : null,
         createdAt: map['createdAt'] is String
             ? DateTime.tryParse(map['createdAt'] as String)
             : null,
@@ -122,7 +124,9 @@ class LocalCacheService {
     final prefs = _prefs;
     if (prefs == null || uid.isEmpty) return;
     try {
-      final capped = tasks.length > maxItems ? tasks.sublist(0, maxItems) : tasks;
+      final capped = tasks.length > maxItems
+          ? tasks.sublist(0, maxItems)
+          : tasks;
       final list = capped.map((t) => _sanitizeValue(t.toJson())).toList();
       await prefs.setString(_tasksKey(uid, scopeKey), jsonEncode(list));
     } catch (e) {
@@ -171,9 +175,7 @@ class LocalCacheService {
     if (value is Timestamp) return value.toDate().toIso8601String();
     if (value is DateTime) return value.toIso8601String();
     if (value is Map) {
-      return value.map(
-        (k, v) => MapEntry(k.toString(), _sanitizeValue(v)),
-      );
+      return value.map((k, v) => MapEntry(k.toString(), _sanitizeValue(v)));
     }
     if (value is List) {
       return value.map(_sanitizeValue).toList();

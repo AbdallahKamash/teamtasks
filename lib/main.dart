@@ -48,14 +48,16 @@ Widget buildFriendlyErrorWidget(FlutterErrorDetails details) {
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
       final isDark = theme.brightness == Brightness.dark;
-      final danger =
-          isDark ? AppSemanticColors.dark.danger : AppSemanticColors.light.danger;
+      final danger = isDark
+          ? AppSemanticColors.dark.danger
+          : AppSemanticColors.light.danger;
       final locale = Localizations.maybeLocaleOf(context);
       final resolvedLocale = locale?.languageCode == 'en'
           ? const Locale('en')
           : const Locale('ar');
       final l10n = lookupAppLocalizations(resolvedLocale);
-      final dir = Directionality.maybeOf(context) ??
+      final dir =
+          Directionality.maybeOf(context) ??
           (resolvedLocale.languageCode == 'ar'
               ? TextDirection.rtl
               : TextDirection.ltr);

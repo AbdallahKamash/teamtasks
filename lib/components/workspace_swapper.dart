@@ -50,11 +50,7 @@ class WorkspaceSwapper extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.refresh_rounded,
-                  size: 16,
-                  color: semantic.danger,
-                ),
+                Icon(Icons.refresh_rounded, size: 16, color: semantic.danger),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -195,7 +191,8 @@ class WorkspaceSwapper extends ConsumerWidget {
                       width: 7,
                       height: 7,
                       decoration: BoxDecoration(
-                        color: state.connectionStatus ==
+                        color:
+                            state.connectionStatus ==
                                 AppConnectionStatus.syncing
                             ? semantic.info
                             : semantic.warning,

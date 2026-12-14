@@ -87,90 +87,96 @@ void main() {
       },
     );
 
-    testWidgets('NotificationDetailScreen shows localized Arabic error state on failure', (
-      tester,
-    ) async {
-      final assignment = PendingAssignmentModel(
-        id: 'p1',
-        workspaceId: 'w_err',
-        email: 'u1@test.com',
-        roleId: 'r1',
-        inviterId: 'u_mgr',
-        inviterName: 'أحمد',
-        createdAt: DateTime(2026),
-      );
+    testWidgets(
+      'NotificationDetailScreen shows localized Arabic error state on failure',
+      (tester) async {
+        final assignment = PendingAssignmentModel(
+          id: 'p1',
+          workspaceId: 'w_err',
+          email: 'u1@test.com',
+          roleId: 'r1',
+          inviterId: 'u_mgr',
+          inviterName: 'أحمد',
+          createdAt: DateTime(2026),
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            currentUserDataProvider.overrideWith((_) => Stream.value(null)),
-            workspaceByIdProvider('w_err').overrideWith(
-              (_) => Future.error(Exception('network')),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentUserDataProvider.overrideWith((_) => Stream.value(null)),
+              workspaceByIdProvider(
+                'w_err',
+              ).overrideWith((_) => Future.error(Exception('network'))),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              home: NotificationDetailScreen(assignment: assignment),
             ),
-          ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
-            home: NotificationDetailScreen(assignment: assignment),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('تعذّر تحميل تفاصيل الدعوة.'), findsOneWidget);
-      expect(find.text('إعادة المحاولة'), findsOneWidget);
-      expect(find.textContaining('Error:'), findsNothing);
-    });
+        expect(find.text('تعذّر تحميل تفاصيل الدعوة.'), findsOneWidget);
+        expect(find.text('إعادة المحاولة'), findsOneWidget);
+        expect(find.textContaining('Error:'), findsNothing);
+      },
+    );
 
-    testWidgets('NotificationsScreen shows NotificationListSkeleton on initial load and retry CTA on error', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          key: const ValueKey('loading'),
-          overrides: [
-            currentUserDataProvider.overrideWith((_) => Stream.value(null)),
-            pendingAssignmentsProvider.overrideWith((_) => const Stream.empty()),
-            appNotificationsProvider.overrideWith((_) => const Stream.empty()),
-          ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
-            home: const NotificationsScreen(),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(find.byType(NotificationListSkeleton), findsOneWidget);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          key: const ValueKey('error'),
-          overrides: [
-            currentUserDataProvider.overrideWith((_) => Stream.value(null)),
-            pendingAssignmentsProvider.overrideWith(
-              (_) => Stream.error(Exception('offline')),
+    testWidgets(
+      'NotificationsScreen shows NotificationListSkeleton on initial load and retry CTA on error',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('loading'),
+            overrides: [
+              currentUserDataProvider.overrideWith((_) => Stream.value(null)),
+              pendingAssignmentsProvider.overrideWith(
+                (_) => const Stream.empty(),
+              ),
+              appNotificationsProvider.overrideWith(
+                (_) => const Stream.empty(),
+              ),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              home: const NotificationsScreen(),
             ),
-            appNotificationsProvider.overrideWith(
-              (_) => Stream.error(Exception('offline')),
-            ),
-          ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
-            home: const NotificationsScreen(),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('تعذّر تحميل التنبيهات حالياً'), findsOneWidget);
-      expect(find.text('إعادة المحاولة'), findsOneWidget);
-    });
+        );
+        await tester.pump();
+        expect(find.byType(NotificationListSkeleton), findsOneWidget);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('error'),
+            overrides: [
+              currentUserDataProvider.overrideWith((_) => Stream.value(null)),
+              pendingAssignmentsProvider.overrideWith(
+                (_) => Stream.error(Exception('offline')),
+              ),
+              appNotificationsProvider.overrideWith(
+                (_) => Stream.error(Exception('offline')),
+              ),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              home: const NotificationsScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('تعذّر تحميل التنبيهات حالياً'), findsOneWidget);
+        expect(find.text('إعادة المحاولة'), findsOneWidget);
+      },
+    );
   });
 }

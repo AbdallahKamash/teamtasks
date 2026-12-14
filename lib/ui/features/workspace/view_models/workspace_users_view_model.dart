@@ -51,8 +51,9 @@ class WorkspaceUsersUiState {
           ? null
           : (selectedInviteRoleId ?? this.selectedInviteRoleId),
       searchQuery: searchQuery ?? this.searchQuery,
-      filterRoleId:
-          clearFilterRole ? null : (filterRoleId ?? this.filterRoleId),
+      filterRoleId: clearFilterRole
+          ? null
+          : (filterRoleId ?? this.filterRoleId),
       showFilterChips: showFilterChips ?? this.showFilterChips,
       isInviting: isInviting ?? this.isInviting,
       busyMemberIds: busyMemberIds ?? this.busyMemberIds,
@@ -206,7 +207,9 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
 
       final userData = ref.read(currentUserDataProvider).value;
       final inviterName =
-          userData?.displayName ?? currentUser?.displayName ?? l10n.defaultUserName;
+          userData?.displayName ??
+          currentUser?.displayName ??
+          l10n.defaultUserName;
 
       await repo.addPendingAssignment(
         PendingAssignmentModel(
@@ -224,7 +227,10 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       if (ref.mounted) {
         state = state.copyWith(isInviting: false, clearInviteRole: true);
       }
-      Toast.success(l10n.inviteSuccessTitle, message: l10n.inviteSuccessMessage);
+      Toast.success(
+        l10n.inviteSuccessTitle,
+        message: l10n.inviteSuccessMessage,
+      );
       return true;
     } catch (e) {
       debugPrint('inviteUser error: $e');
@@ -263,9 +269,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       return;
     }
 
-    state = state.copyWith(
-      busyMemberIds: {...state.busyMemberIds, member.uid},
-    );
+    state = state.copyWith(busyMemberIds: {...state.busyMemberIds, member.uid});
     try {
       await ref
           .read(workspaceRepositoryProvider)
@@ -298,9 +302,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     final currentUid = ref.read(authStateProvider).value?.uid ?? '';
     final isSelf = member.uid == currentUid;
 
-    state = state.copyWith(
-      busyMemberIds: {...state.busyMemberIds, member.uid},
-    );
+    state = state.copyWith(busyMemberIds: {...state.busyMemberIds, member.uid});
     try {
       await ref
           .read(workspaceRepositoryProvider)

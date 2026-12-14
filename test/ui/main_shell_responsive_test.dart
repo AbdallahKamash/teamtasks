@@ -39,9 +39,8 @@ Widget _buildShellApp({
                         builder: (ctx) => ListView.builder(
                           controller: HomeScrollScope.controllerOf(ctx, 0),
                           itemCount: 40,
-                          itemBuilder: (_, i) => ListTile(
-                            title: Text('عنصر $i'),
-                          ),
+                          itemBuilder: (_, i) =>
+                              ListTile(title: Text('عنصر $i')),
                         ),
                       )
                     : const Center(child: Text('Tab 0')),
@@ -106,104 +105,109 @@ Widget _buildShellApp({
 
 void main() {
   group('Adaptive MainPage navigation shell', () {
-    testWidgets('shows BottomNavbar on 375px compact screen and switches tabs', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(375, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'shows BottomNavbar on 375px compact screen and switches tabs',
+      (tester) async {
+        tester.view.physicalSize = const Size(375, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        _buildShellApp(
-          size: const Size(375, 800),
-          shellState: const HomeShellState(
-            hasWorkspaces: true,
-            canEditWorkspace: true,
-            canAddTasks: true,
-            unreadCount: 3,
+        await tester.pumpWidget(
+          _buildShellApp(
+            size: const Size(375, 800),
+            shellState: const HomeShellState(
+              hasWorkspaces: true,
+              canEditWorkspace: true,
+              canAddTasks: true,
+              unreadCount: 3,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(BottomNavbar), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
-      expect(find.text('3'), findsOneWidget); // unread badge count
-      expect(find.text('Tab 0'), findsOneWidget);
+        expect(find.byType(BottomNavbar), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+        expect(find.text('3'), findsOneWidget); // unread badge count
+        expect(find.text('Tab 0'), findsOneWidget);
 
-      await tester.tap(find.text('المُسندة'));
-      await tester.pumpAndSettle();
-      expect(find.text('Tab 1'), findsOneWidget);
-    });
+        await tester.tap(find.text('المُسندة'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tab 1'), findsOneWidget);
+      },
+    );
 
-    testWidgets('shows NavigationRail on 900px wide screen and hides 4th tab without permission', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(900, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'shows NavigationRail on 900px wide screen and hides 4th tab without permission',
+      (tester) async {
+        tester.view.physicalSize = const Size(900, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        _buildShellApp(
-          size: const Size(900, 800),
-          shellState: const HomeShellState(
-            hasWorkspaces: true,
-            canEditWorkspace: false,
-            canAddTasks: false,
-            unreadCount: 0,
+        await tester.pumpWidget(
+          _buildShellApp(
+            size: const Size(900, 800),
+            shellState: const HomeShellState(
+              hasWorkspaces: true,
+              canEditWorkspace: false,
+              canAddTasks: false,
+              unreadCount: 0,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.byType(BottomNavbar), findsNothing);
-      expect(find.text('المساحة'), findsNothing);
-      expect(find.byType(WorkspaceSwapper), findsOneWidget);
-    });
+        expect(find.byType(NavigationRail), findsOneWidget);
+        expect(find.byType(BottomNavbar), findsNothing);
+        expect(find.text('المساحة'), findsNothing);
+        expect(find.byType(WorkspaceSwapper), findsOneWidget);
+      },
+    );
 
-    testWidgets('re-tapping active tab scrolls back to top and preserves state across tabs', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(375, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+    testWidgets(
+      're-tapping active tab scrolls back to top and preserves state across tabs',
+      (tester) async {
+        tester.view.physicalSize = const Size(375, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(
-        _buildShellApp(
-          size: const Size(375, 800),
-          scrollableTab0: true,
-          shellState: const HomeShellState(
-            hasWorkspaces: true,
-            canEditWorkspace: false,
-            canAddTasks: true,
-            unreadCount: 0,
+        await tester.pumpWidget(
+          _buildShellApp(
+            size: const Size(375, 800),
+            scrollableTab0: true,
+            shellState: const HomeShellState(
+              hasWorkspaces: true,
+              canEditWorkspace: false,
+              canAddTasks: true,
+              unreadCount: 0,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.drag(find.byType(ListView), const Offset(0, -600));
-      await tester.pumpAndSettle();
+        await tester.drag(find.byType(ListView), const Offset(0, -600));
+        await tester.pumpAndSettle();
 
-      final listFinder = find.byType(ListView);
-      final scrollController = tester.widget<ListView>(listFinder).controller!;
-      expect(scrollController.offset, greaterThan(0));
+        final listFinder = find.byType(ListView);
+        final scrollController = tester
+            .widget<ListView>(listFinder)
+            .controller!;
+        expect(scrollController.offset, greaterThan(0));
 
-      // Switch to Tab 1 and back to Tab 0 -> scroll position preserved
-      await tester.tap(find.text('المُسندة'));
-      await tester.pumpAndSettle();
-      expect(find.text('Tab 1'), findsOneWidget);
+        // Switch to Tab 1 and back to Tab 0 -> scroll position preserved
+        await tester.tap(find.text('المُسندة'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tab 1'), findsOneWidget);
 
-      await tester.tap(find.text('مهامي'));
-      await tester.pumpAndSettle();
-      expect(scrollController.offset, greaterThan(0));
+        await tester.tap(find.text('مهامي'));
+        await tester.pumpAndSettle();
+        expect(scrollController.offset, greaterThan(0));
 
-      // Re-tap active Tab 0 -> smoothly scrolls to top
-      await tester.tap(find.text('مهامي'));
-      await tester.pumpAndSettle();
-      expect(scrollController.offset, 0);
-    });
+        // Re-tap active Tab 0 -> smoothly scrolls to top
+        await tester.tap(find.text('مهامي'));
+        await tester.pumpAndSettle();
+        expect(scrollController.offset, 0);
+      },
+    );
 
     testWidgets('AppDrawer shows skeleton header while user profile loads', (
       tester,

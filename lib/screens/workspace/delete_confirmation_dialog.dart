@@ -47,10 +47,7 @@ class _DeleteConfirmationDialogState extends State<DeleteConfirmationDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.deleteConfirmBody,
-              textAlign: TextAlign.center,
-            ),
+            Text(l10n.deleteConfirmBody, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.md),
             Text(
               l10n.deleteConfirmPrompt(widget.workspaceName),

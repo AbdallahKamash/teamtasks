@@ -251,7 +251,8 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   bool _started = false;
   late int _seenBump = widget.data.bump;
 
-  bool get _reduceMotion => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  bool get _reduceMotion =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
   @override
   void didChangeDependencies() {

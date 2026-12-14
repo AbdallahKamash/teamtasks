@@ -57,59 +57,60 @@ void main() {
       expect(forDev.map((m) => m.uid), ['u_dev']);
     });
 
-    testWidgets('editing task with non-eligible assignee does not crash dropdown', (
-      tester,
-    ) async {
-      final staleTask = TaskModel(
-        id: 't1',
-        workspaceId: 'w1',
-        title: 'مهمة قديمة',
-        description: 'تفاصيل',
-        type: 'urgent',
-        assigneeId: 'u_removed_user',
-        workerId: 'u_removed_user',
-        creatorId: 'u_admin',
-        status: 'assigned',
-        createdAt: DateTime(2026),
-      );
+    testWidgets(
+      'editing task with non-eligible assignee does not crash dropdown',
+      (tester) async {
+        final staleTask = TaskModel(
+          id: 't1',
+          workspaceId: 'w1',
+          title: 'مهمة قديمة',
+          description: 'تفاصيل',
+          type: 'urgent',
+          assigneeId: 'u_removed_user',
+          workerId: 'u_removed_user',
+          creatorId: 'u_admin',
+          status: 'assigned',
+          createdAt: DateTime(2026),
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            selectedWorkspaceProvider.overrideWithValue(workspace),
-            authStateProvider.overrideWith((_) => Stream.value(null)),
-            workspaceMembersProvider('w1').overrideWith(
-              (_) => Stream.value(members),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              selectedWorkspaceProvider.overrideWithValue(workspace),
+              authStateProvider.overrideWith((_) => Stream.value(null)),
+              workspaceMembersProvider(
+                'w1',
+              ).overrideWith((_) => Stream.value(members)),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              home: AddTaskScreen(task: staleTask),
             ),
-          ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
-            home: AddTaskScreen(task: staleTask),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('تعديل المهمة'), findsOneWidget);
-      expect(find.text('مهمة قديمة'), findsOneWidget);
-      final scroll = tester.widget<SingleChildScrollView>(
-        find.byType(SingleChildScrollView),
-      );
-      expect(
-        scroll.keyboardDismissBehavior,
-        ScrollViewKeyboardDismissBehavior.onDrag,
-      );
-      final titleField = tester.widget<TextField>(
-        find.descendant(
-          of: find.byType(TextFormField).first,
-          matching: find.byType(TextField),
-        ),
-      );
-      expect(titleField.textInputAction, TextInputAction.next);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('تعديل المهمة'), findsOneWidget);
+        expect(find.text('مهمة قديمة'), findsOneWidget);
+        final scroll = tester.widget<SingleChildScrollView>(
+          find.byType(SingleChildScrollView),
+        );
+        expect(
+          scroll.keyboardDismissBehavior,
+          ScrollViewKeyboardDismissBehavior.onDrag,
+        );
+        final titleField = tester.widget<TextField>(
+          find.descendant(
+            of: find.byType(TextFormField).first,
+            matching: find.byType(TextField),
+          ),
+        );
+        expect(titleField.textInputAction, TextInputAction.next);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

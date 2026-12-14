@@ -78,8 +78,9 @@ class _MainPageState extends ConsumerState<MainPage> {
     final shell = ref.watch(homeShellProvider);
 
     final requestedIndex = widget.navigationShell.currentIndex;
-    final currentIndex =
-        (!shell.canEditWorkspace && requestedIndex >= 3) ? 0 : requestedIndex;
+    final currentIndex = (!shell.canEditWorkspace && requestedIndex >= 3)
+        ? 0
+        : requestedIndex;
     if (currentIndex != requestedIndex) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) widget.navigationShell.goBranch(0);
@@ -91,10 +92,7 @@ class _MainPageState extends ConsumerState<MainPage> {
       if (isReselect) {
         _scrollBranchToTop(index);
       }
-      widget.navigationShell.goBranch(
-        index,
-        initialLocation: isReselect,
-      );
+      widget.navigationShell.goBranch(index, initialLocation: isReselect);
     }
 
     final l10n = context.l10n;
@@ -212,7 +210,9 @@ class _MainPageState extends ConsumerState<MainPage> {
                                         tooltip: l10n.addTaskTooltip,
                                         onPressed: () {
                                           unawaited(AppHaptics.light());
-                                          unawaited(context.push(AppRoutes.addTask));
+                                          unawaited(
+                                            context.push(AppRoutes.addTask),
+                                          );
                                         },
                                         child: const Icon(Icons.add_rounded),
                                       ),

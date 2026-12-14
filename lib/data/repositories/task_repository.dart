@@ -20,7 +20,8 @@ class TaskRepository {
   final void Function({
     required bool isFromCache,
     required bool hasPendingWrites,
-  })? onSnapshotMetadata;
+  })?
+  onSnapshotMetadata;
 
   static const Duration _readTimeout = Duration(seconds: 12);
 

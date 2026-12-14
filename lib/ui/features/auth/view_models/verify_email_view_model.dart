@@ -141,7 +141,10 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
       }
     } catch (e) {
       if (!silent) {
-        final failure = describeAuthError(e, ref.read(appLocalizationsProvider));
+        final failure = describeAuthError(
+          e,
+          ref.read(appLocalizationsProvider),
+        );
         Toast.error(failure.title, message: failure.message);
       }
     }
@@ -188,7 +191,10 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
       }
     } catch (e) {
       if (manual) {
-        final failure = describeAuthError(e, ref.read(appLocalizationsProvider));
+        final failure = describeAuthError(
+          e,
+          ref.read(appLocalizationsProvider),
+        );
         Toast.error(failure.title, message: failure.message);
       }
     } finally {

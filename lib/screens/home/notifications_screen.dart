@@ -66,9 +66,7 @@ class NotificationsScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: SafeArea(
-        child: _buildList(context, ref, pendingAsync, appAsync),
-      ),
+      body: SafeArea(child: _buildList(context, ref, pendingAsync, appAsync)),
     );
   }
 
@@ -108,10 +106,8 @@ class NotificationsScreen extends ConsumerWidget {
       );
     }
 
-    final items = <Object>[
-      ...?pending.value,
-      ...?app.value,
-    ]..sort((a, b) {
+    final items = <Object>[...?pending.value, ...?app.value]
+      ..sort((a, b) {
         final da = a is PendingAssignmentModel
             ? a.createdAt
             : (a as AppNotificationModel).createdAt;
@@ -153,8 +149,8 @@ class NotificationsScreen extends ConsumerWidget {
                     Text(
                       l10n.notificationsEmpty,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: semantic.textMuted,
-                          ),
+                        color: semantic.textMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -213,9 +209,7 @@ class _AppNotificationCard extends ConsumerWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      color: unread
-          ? scheme.primaryContainer.withValues(alpha: 0.22)
-          : null,
+      color: unread ? scheme.primaryContainer.withValues(alpha: 0.22) : null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.lg),
         side: BorderSide(
@@ -232,7 +226,11 @@ class _AppNotificationCard extends ConsumerWidget {
               .read(notificationsViewModelProvider.notifier)
               .markAsRead(notification);
           if (canOpenTask && context.mounted) {
-            unawaited(ref.read(routerProvider).push(AppRoutes.taskDetail(relatedTaskId)));
+            unawaited(
+              ref
+                  .read(routerProvider)
+                  .push(AppRoutes.taskDetail(relatedTaskId)),
+            );
           }
         },
         child: Padding(
@@ -347,7 +345,7 @@ class _InvitationNotificationCard extends ConsumerWidget {
         final theme = Theme.of(context);
         final scheme = theme.colorScheme;
         final l10n = context.l10n;
-    final semantic = context.semanticColors;
+        final semantic = context.semanticColors;
 
         return Card(
           margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -356,11 +354,11 @@ class _InvitationNotificationCard extends ConsumerWidget {
             onTap: isBusy
                 ? null
                 : () => ref
-                    .read(routerProvider)
-                    .push(
-                      AppRoutes.invitationDetail(assignment.id),
-                      extra: assignment,
-                    ),
+                      .read(routerProvider)
+                      .push(
+                        AppRoutes.invitationDetail(assignment.id),
+                        extra: assignment,
+                      ),
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(

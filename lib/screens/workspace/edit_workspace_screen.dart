@@ -91,9 +91,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final uiState = ref.watch(
-      editWorkspaceViewModelProvider(widget.workspace),
-    );
+    final uiState = ref.watch(editWorkspaceViewModelProvider(widget.workspace));
     final vm = ref.read(
       editWorkspaceViewModelProvider(widget.workspace).notifier,
     );
@@ -171,7 +169,9 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                       controller: _logoUrlController,
                       focusNode: _logoUrlFocus,
                       textDirection: TextDirection.ltr,
-                      textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
+                      textAlign: context.isRtl
+                          ? TextAlign.right
+                          : TextAlign.left,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) {
                         if (!uiState.isBusy) unawaited(_submitSave(vm));

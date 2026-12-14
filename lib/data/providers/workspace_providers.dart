@@ -56,7 +56,9 @@ Stream<List<WorkspaceModel>> workspaces(Ref ref) {
     return cached != null ? Stream.value(cached) : const Stream.empty();
   }
   final list = key.isEmpty ? const <String>[] : key.split('|');
-  final live = ref.watch(workspaceRepositoryProvider).watchWorkspacesByIds(list);
+  final live = ref
+      .watch(workspaceRepositoryProvider)
+      .watchWorkspacesByIds(list);
   if (uid == null) return live;
   return LocalCacheService.staleWhileRevalidate<List<WorkspaceModel>>(
     readCached: () => cache.readWorkspaces(uid),

@@ -46,8 +46,7 @@ class AssignedTasksScreen extends ConsumerWidget {
       onRefresh: handleRefresh,
       onRetry: handleRefresh,
       scrollController: HomeScrollScope.controllerOf(context, 1),
-      filter: (tasks) =>
-          tasks.where((t) => !t.taskStatus.isCompleted).toList(),
+      filter: (tasks) => tasks.where((t) => !t.taskStatus.isCompleted).toList(),
     );
   }
 }

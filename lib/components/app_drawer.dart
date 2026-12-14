@@ -13,11 +13,7 @@ import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/home/view_models/home_shell_view_model.dart';
 
 class AppDrawer extends ConsumerWidget {
-  const AppDrawer({
-    super.key,
-    this.currentIndex = 0,
-    this.onSelectTab,
-  });
+  const AppDrawer({super.key, this.currentIndex = 0, this.onSelectTab});
 
   final int currentIndex;
   final ValueChanged<int>? onSelectTab;
@@ -74,9 +70,7 @@ class AppDrawer extends ConsumerWidget {
                                 l10n.defaultUserName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           if (user?.email != null && user!.email.isNotEmpty)
@@ -84,9 +78,7 @@ class AppDrawer extends ConsumerWidget {
                               user.email,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
+                              style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: semantic.textMuted),
                             ),
                         ],

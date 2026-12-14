@@ -25,9 +25,7 @@ void main() {
       scheme: const {'r_lead': 'r_admin', 'r_dev': 'r_lead'},
     );
 
-    final fullPerms = {
-      for (final key in allPermissionKeys) key: true,
-    };
+    final fullPerms = {for (final key in allPermissionKeys) key: true};
 
     testWidgets(
       'expanded role card renders at 320px width and 1.5x text scale without overflow',
@@ -80,9 +78,9 @@ void main() {
       () async {
         final container = ProviderContainer(
           overrides: [
-            rolePermissionsProvider('w1').overrideWith(
-              (_) => Stream.value({'r_admin': fullPerms}),
-            ),
+            rolePermissionsProvider(
+              'w1',
+            ).overrideWith((_) => Stream.value({'r_admin': fullPerms})),
           ],
         );
         addTearDown(container.dispose);
@@ -108,9 +106,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            rolePermissionsProvider('w1').overrideWith(
-              (_) => const Stream.empty(),
-            ),
+            rolePermissionsProvider(
+              'w1',
+            ).overrideWith((_) => const Stream.empty()),
           ],
           child: MaterialApp(
             theme: AppTheme.light,

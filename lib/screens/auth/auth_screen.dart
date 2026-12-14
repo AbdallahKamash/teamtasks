@@ -278,9 +278,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: AppBackButton(
-          onPressed: () => context.canPop()
-              ? context.pop()
-              : context.go(AppRoutes.launch),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.launch),
         ),
         actions: const [
           Padding(
