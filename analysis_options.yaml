@@ -6,6 +6,11 @@ analyzer:
     strict-casts: true
     strict-inference: true
     strict-raw-types: true
+  errors:
+    # Enabled below but silenced until guide steps 127-128 replace the
+    # ~50 catch-all blocks with typed AppFailure handling. Remove this
+    # line then so the rule is enforced.
+    avoid_catches_without_on_clauses: ignore
   exclude:
     - build/**
     - android/**
@@ -24,3 +29,5 @@ linter:
     - discarded_futures
     - cancel_subscriptions
     - close_sinks
+    # Batch 2: error handling (silenced above until step 128)
+    - avoid_catches_without_on_clauses
