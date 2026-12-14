@@ -51,6 +51,9 @@ dev_dependencies:
   freezed: ^4.0.3
   json_serializable: ^6.11.2
 
+  # Testing
+  fake_cloud_firestore: ^4.5.0
+
 flutter:
   uses-material-design: true
   generate: true

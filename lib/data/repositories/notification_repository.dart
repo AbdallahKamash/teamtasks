@@ -60,6 +60,31 @@ class NotificationRepository {
     await batch.commit();
   }
 
+  /// Adds a task notification to [batch], so it is written together with the
+  /// task change it describes: both land or neither does.
+  void addTaskNotification(
+    WriteBatch batch, {
+    required String recipientId,
+    required String workspaceId,
+    required String title,
+    required String body,
+    required NotificationType type,
+    required String taskId,
+  }) {
+    final docRef = _firestore.collection('notifications').doc();
+    final notification = AppNotificationModel(
+      id: docRef.id,
+      userId: recipientId,
+      workspaceId: workspaceId,
+      title: title,
+      body: body,
+      type: type.value,
+      relatedId: taskId,
+      createdAt: DateTime.now(),
+    );
+    batch.set(docRef, notification.toJson());
+  }
+
   Future<void> sendTaskNotification({
     required String recipientId,
     required String workspaceId,

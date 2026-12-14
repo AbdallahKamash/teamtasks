@@ -130,21 +130,20 @@ class TaskRepository {
     final assigneeId = data['assigneeId'] as String?;
     final creatorId = data['creatorId'] as String?;
     final taskTitle = (data['title'] as String?) ?? '';
-    // Start both writes together so going offline costs one grace period.
-    await awaitLocalCommit(
-      Future.wait([
-        docRef.set(taskWithId),
-        if (assigneeId != null && assigneeId != creatorId)
-          _notifications.sendTaskNotification(
-            recipientId: assigneeId,
-            workspaceId: data['workspaceId'] as String,
-            title: t.notifTaskAssignedTitle,
-            body: t.notifTaskAssignedBody(taskTitle),
-            type: NotificationType.taskAssigned,
-            taskId: docRef.id,
-          ),
-      ]),
-    );
+    // One batch: the task and its notification are written atomically.
+    final batch = _firestore.batch()..set(docRef, taskWithId);
+    if (assigneeId != null && assigneeId != creatorId) {
+      _notifications.addTaskNotification(
+        batch,
+        recipientId: assigneeId,
+        workspaceId: data['workspaceId'] as String,
+        title: t.notifTaskAssignedTitle,
+        body: t.notifTaskAssignedBody(taskTitle),
+        type: NotificationType.taskAssigned,
+        taskId: docRef.id,
+      );
+    }
+    await awaitLocalCommit(batch.commit());
 
     return docRef.id;
   }
