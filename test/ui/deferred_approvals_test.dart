@@ -110,4 +110,25 @@ void main() {
     expect(tapped, 1);
     expect(find.text('Task approved'), findsNothing);
   });
+
+  testWidgets('toasts follow the app text direction', (tester) async {
+    Future<TextDirection> directionFor(Locale locale) async {
+      Toast.reset();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: kAppLocalizationDelegates,
+          theme: AppTheme.light,
+          home: const AppToastHost(child: SizedBox.expand()),
+        ),
+      );
+      Toast.info('Saved');
+      await tester.pumpAndSettle();
+      return Directionality.of(tester.element(find.text('Saved')));
+    }
+
+    expect(await directionFor(const Locale('en')), TextDirection.ltr);
+    expect(await directionFor(const Locale('ar')), TextDirection.rtl);
+  });
 }

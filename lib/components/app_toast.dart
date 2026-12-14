@@ -211,42 +211,39 @@ class AppToastHost extends StatelessWidget {
       children: [
         child,
         Positioned.fill(
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Material(
-              type: MaterialType.transparency,
-              child: ListenableBuilder(
-                listenable: controller,
-                builder: (context, _) {
-                  final items = controller.items;
-                  if (items.isEmpty) return const SizedBox.shrink();
-                  return SafeArea(
-                    bottom: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 460),
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            alignment: Alignment.topCenter,
-                            children: [
-                              for (final (i, item) in items.indexed)
-                                _ToastCard(
-                                  key: ValueKey(item.id),
-                                  data: item,
-                                  depth: items.length - 1 - i,
-                                  onRemoved: () => controller.remove(item.id),
-                                ),
-                            ],
-                          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) {
+                final items = controller.items;
+                if (items.isEmpty) return const SizedBox.shrink();
+                return SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 460),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.topCenter,
+                          children: [
+                            for (final (i, item) in items.indexed)
+                              _ToastCard(
+                                key: ValueKey(item.id),
+                                data: item,
+                                depth: items.length - 1 - i,
+                                onRemoved: () => controller.remove(item.id),
+                              ),
+                          ],
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
           ),
         ),
