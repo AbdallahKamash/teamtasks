@@ -251,6 +251,15 @@ service cloud.firestore {
           || (isMember(resource.data.workspaceId)
             && resource.data.assigneeId == me()
             && assigneeTransition(resource.data, request.resource.data))
+          // Reopen: tasks_add may reassign a completed task to a member
+          // (the app's Reassign action on completed tasks).
+          || (can(resource.data.workspaceId, 'tasks_add')
+            && resource.data.status == 'completed'
+            && request.resource.data.status == 'assigned'
+            && changedKeys().hasOnly(['status', 'assigneeId', 'workerId', 'meta'])
+            && request.resource.data.assigneeId != null
+            && memberOrEmpty(resource.data.workspaceId,
+                             request.resource.data.assigneeId))
         );
 
       allow delete: if can(resource.data.workspaceId, 'tasks_delete')

@@ -97,6 +97,20 @@ describe('lifecycle', () => {
     await assertFails(updateDoc(doc(db, 'tasks/t1'), { assigneeId: 'eve' }));
   });
 
+  it('lets tasks_add reopen a completed task by reassigning it', async () => {
+    await seedTask({ status: 'completed', assigneeId: 'admin' });
+    const reassign = { status: 'assigned', assigneeId: 'dev', workerId: 'dev', meta: { reassignedAt: 'now' } };
+    await assertSucceeds(updateDoc(doc(as(env, 'dev'), 'tasks/t1'), reassign));
+  });
+
+  it('limits that reassign to completed tasks and to members', async () => {
+    await seedTask({ status: 'assigned', assigneeId: 'admin' });
+    await assertFails(updateDoc(doc(as(env, 'dev'), 'tasks/t1'), { status: 'assigned', assigneeId: 'dev', workerId: 'dev' }));
+    await seedTask({ status: 'completed', assigneeId: 'admin' });
+    await assertFails(updateDoc(doc(as(env, 'dev'), 'tasks/t1'), { status: 'assigned', assigneeId: 'eve', workerId: 'eve' }));
+    await assertFails(updateDoc(doc(as(env, 'dev'), 'tasks/t1'), { status: 'assigned', assigneeId: 'dev', workerId: 'dev', title: 'x' }));
+  });
+
   it('needs tasks_delete to delete', async () => {
     await seedTask();
     await assertFails(deleteDoc(doc(as(env, 'dev'), 'tasks/t1')));
