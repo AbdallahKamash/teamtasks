@@ -207,20 +207,27 @@ class WorkspaceRepository {
     return workspaceRef.id;
   }
 
+  /// Saves the details screen's fields only (name, description, color,
+  /// logo), so roles or permissions changed meanwhile are not overwritten.
   Future<void> updateWorkspace(WorkspaceModel workspace) async {
-    await _firestore
-        .collection('workspaces')
-        .doc(workspace.id)
-        .update(workspace.toJson());
+    await _firestore.collection('workspaces').doc(workspace.id).update({
+      'name': workspace.name,
+      'description': workspace.description,
+      'color': workspace.color,
+      'logoUrl': workspace.logoUrl,
+    });
   }
 
   /// Atomically updates roles, org-chart scheme, and rolePermissions together.
+  /// Saves the roles screen's fields only (roles, hierarchy, permissions),
+  /// so a name or description changed meanwhile is not overwritten.
   Future<void> updateWorkspaceSchemeAndPermissions(
     WorkspaceModel workspace,
     Map<String, dynamic> perms,
   ) async {
     await _firestore.collection('workspaces').doc(workspace.id).update({
-      ...workspace.toJson(),
+      'roles': workspace.roles,
+      'scheme': workspace.scheme,
       'rolePermissions': perms,
     });
   }
@@ -241,15 +248,6 @@ class WorkspaceRepository {
         .map(
           (doc) => doc.exists ? rolePermissionsFromDoc(doc.data()) : const {},
         );
-  }
-
-  Future<void> updateRolePermissions(
-    String workspaceId,
-    Map<String, dynamic> perms,
-  ) async {
-    await _firestore.collection('workspaces').doc(workspaceId).update({
-      'rolePermissions': perms,
-    });
   }
 
   static const Duration _readTimeout = Duration(seconds: 12);
