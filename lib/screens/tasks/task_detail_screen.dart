@@ -442,7 +442,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = context.l10n;
     final danger = context.semanticColors.danger;
-    showAppDialog(
+    showAppDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.taskDetailDeleteTitle),
@@ -499,7 +499,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           ? eligibleMembers[defaultIndex].uid
           : eligibleMembers.first.uid;
 
-      showAppDialog(
+      showAppDialog<void>(
         context: context,
         builder: (dialogContext) {
           var isSubmitting = false;

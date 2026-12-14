@@ -38,7 +38,7 @@ class WorkspaceColorPicker extends StatelessWidget {
     FocusManager.instance.primaryFocus?.unfocus();
     AppHaptics.selection();
     Color picked = selectedColor;
-    showAppDialog(
+    showAppDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.colorPickerTitle, textAlign: TextAlign.center),

@@ -72,7 +72,7 @@ class LocalCacheService {
       if (raw == null || raw.isEmpty) return null;
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded
-          .whereType<Map>()
+          .whereType<Map<dynamic, dynamic>>()
           .map((e) => WorkspaceModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } catch (e) {
@@ -103,7 +103,7 @@ class LocalCacheService {
       if (raw == null || raw.isEmpty) return null;
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded
-          .whereType<Map>()
+          .whereType<Map<dynamic, dynamic>>()
           .map((e) => TaskModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } catch (e) {
