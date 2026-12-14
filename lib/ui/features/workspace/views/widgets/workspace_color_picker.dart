@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
@@ -36,9 +37,9 @@ class WorkspaceColorPicker extends StatelessWidget {
   void _openDialog(BuildContext context) {
     final l10n = context.l10n;
     FocusManager.instance.primaryFocus?.unfocus();
-    AppHaptics.selection();
+    unawaited(AppHaptics.selection());
     Color picked = selectedColor;
-    showAppDialog<void>(
+    unawaited(showAppDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.colorPickerTitle, textAlign: TextAlign.center),
@@ -60,7 +61,7 @@ class WorkspaceColorPicker extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
-              AppHaptics.selection();
+              unawaited(AppHaptics.selection());
               onColorSelected(picked);
               Navigator.of(dialogContext).pop();
             },
@@ -68,7 +69,7 @@ class WorkspaceColorPicker extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 
   @override
@@ -93,7 +94,7 @@ class WorkspaceColorPicker extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadii.pill),
               onTap: enabled
                   ? () {
-                      AppHaptics.selection();
+                      unawaited(AppHaptics.selection());
                       onColorSelected(color);
                     }
                   : null,

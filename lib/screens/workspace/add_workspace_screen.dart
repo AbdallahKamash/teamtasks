@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -117,7 +118,7 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
                           description: _descriptionController.text,
                         );
                         if (ok) {
-                          AppHaptics.medium();
+                          unawaited(AppHaptics.medium());
                           if (context.mounted) {
                             _nameController.clear();
                             _descriptionController.clear();

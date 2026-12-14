@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -254,7 +255,7 @@ class _WorkspacePickerSheetState extends ConsumerState<WorkspacePickerSheet> {
             onPressed: () {
               final router = GoRouter.of(context);
               Navigator.of(context).pop();
-              router.push(AppRoutes.addWorkspace);
+              unawaited(router.push(AppRoutes.addWorkspace));
             },
           ),
         ),

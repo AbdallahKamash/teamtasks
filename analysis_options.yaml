@@ -19,3 +19,8 @@ analyzer:
 
 linter:
   rules:
+    # Batch 1: async safety
+    - unawaited_futures
+    - discarded_futures
+    - cancel_subscriptions
+    - close_sinks

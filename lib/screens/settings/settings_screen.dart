@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
@@ -49,7 +50,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     if (confirm != true || !mounted) return;
     await ref.read(localCacheServiceProvider).clearAll();
-    AppHaptics.medium();
+    unawaited(AppHaptics.medium());
     Toast.success(
       l10n.clearCacheSuccessTitle,
       message: l10n.clearCacheSuccessMessage,
@@ -184,10 +185,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 selected: {localePref},
                                 onSelectionChanged: (prefs) {
                                   if (prefs.isNotEmpty) {
-                                    AppHaptics.selection();
-                                    ref
-                                        .read(appLocaleModeProvider.notifier)
-                                        .setLocaleMode(prefs.first);
+                                    unawaited(AppHaptics.selection());
+                                    unawaited(
+                                      ref
+                                          .read(appLocaleModeProvider.notifier)
+                                          .setLocaleMode(prefs.first),
+                                    );
                                   }
                                 },
                               ),
@@ -230,7 +233,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 selected: {themeMode},
                                 onSelectionChanged: (modes) {
                                   if (modes.isNotEmpty) {
-                                    vm.setThemeMode(modes.first);
+                                    unawaited(vm.setThemeMode(modes.first));
                                   }
                                 },
                               ),

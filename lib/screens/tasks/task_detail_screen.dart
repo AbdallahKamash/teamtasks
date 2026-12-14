@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
@@ -266,7 +267,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         FocusManager.instance.primaryFocus?.unfocus();
                         final ok = await vm.submitForReviewOrComplete(task);
                         if (ok) {
-                          AppHaptics.medium();
+                          unawaited(AppHaptics.medium());
                           if (context.mounted) {
                             ref.read(routerProvider).pop();
                           }
@@ -307,7 +308,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                                               ?.unfocus();
                                           final ok = await vm.approveTask(task);
                                           if (ok) {
-                                            AppHaptics.medium();
+                                            unawaited(AppHaptics.medium());
                                             if (context.mounted) {
                                               ref.read(routerProvider).pop();
                                             }
@@ -332,7 +333,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                                       _reasonCtrl.text,
                                     );
                                     if (ok) {
-                                      AppHaptics.medium();
+                                      unawaited(AppHaptics.medium());
                                       if (context.mounted) {
                                         ref.read(routerProvider).pop();
                                       }
@@ -442,7 +443,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = context.l10n;
     final danger = context.semanticColors.danger;
-    showAppDialog<void>(
+    unawaited(showAppDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.taskDetailDeleteTitle),
@@ -459,7 +460,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   .read(taskDetailViewModelProvider(task.id).notifier)
                   .deleteTask(task.id);
               if (ok) {
-                AppHaptics.medium();
+                unawaited(AppHaptics.medium());
                 if (mounted) {
                   ref.read(routerProvider).pop();
                 }
@@ -470,7 +471,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Future<void> _showReassignDialog(TaskModel task) async {
@@ -499,7 +500,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           ? eligibleMembers[defaultIndex].uid
           : eligibleMembers.first.uid;
 
-      showAppDialog<void>(
+      unawaited(showAppDialog<void>(
         context: context,
         builder: (dialogContext) {
           var isSubmitting = false;
@@ -583,7 +584,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                           );
                           if (!dialogContext.mounted) return;
                           if (ok) {
-                            AppHaptics.medium();
+                            unawaited(AppHaptics.medium());
                             Navigator.of(dialogContext).pop();
                             if (mounted) ref.read(routerProvider).pop();
                           } else {
@@ -602,7 +603,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
             ),
           );
         },
-      );
+      ));
     } catch (e) {
       if (!mounted) return;
       debugPrint('reassign dialog load error: $e');

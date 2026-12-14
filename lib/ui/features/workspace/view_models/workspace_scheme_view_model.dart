@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
@@ -89,7 +90,7 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
   WorkspaceSchemeUiState build(WorkspaceModel workspace) {
     final initialRoles = Map<String, String>.from(workspace.roles ?? const {});
     final initialScheme = Map<String, String>.from(workspace.scheme ?? const {});
-    Future.microtask(loadPermissions);
+    unawaited(Future.microtask(loadPermissions));
     return WorkspaceSchemeUiState(
       roles: initialRoles,
       scheme: initialScheme,

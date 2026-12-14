@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -88,7 +89,7 @@ class BottomNavbar extends StatelessWidget {
       onDestinationSelected: (pos) {
         final dest = destinations[pos];
         if (!dest.enabled) return;
-        AppHaptics.selection();
+        unawaited(AppHaptics.selection());
         onSelectTab(dest.branchIndex);
       },
       destinations: [

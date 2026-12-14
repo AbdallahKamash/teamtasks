@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
@@ -65,7 +66,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
       logoUrl: _logoUrlController.text,
     );
     if (ok) {
-      AppHaptics.medium();
+      unawaited(AppHaptics.medium());
       if (mounted) {
         ref.read(routerProvider).pop();
       }
@@ -83,7 +84,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
 
     final deleted = await vm.deleteWorkspace();
     if (!deleted || !mounted) return;
-    AppHaptics.medium();
+    unawaited(AppHaptics.medium());
     final router = ref.read(routerProvider);
     router.canPop() ? router.pop() : router.go(AppRoutes.home);
   }
@@ -173,7 +174,7 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
                       textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) {
-                        if (!uiState.isBusy) _submitSave(vm);
+                        if (!uiState.isBusy) unawaited(_submitSave(vm));
                       },
                       enabled: !uiState.isBusy,
                       keyboardType: TextInputType.url,

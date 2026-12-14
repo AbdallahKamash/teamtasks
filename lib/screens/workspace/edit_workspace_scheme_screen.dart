@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -173,8 +174,8 @@ class _EditWorkspaceSchemeScreenState
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
                 onPressed: () {
-                  AppHaptics.light();
-                  vm.loadPermissions();
+                  unawaited(AppHaptics.light());
+                  unawaited(vm.loadPermissions());
                 },
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: Text(l10n.retryLabel),
@@ -209,7 +210,7 @@ class _EditWorkspaceSchemeScreenState
 
     return RefreshIndicator.adaptive(
       onRefresh: () {
-        AppHaptics.light();
+        unawaited(AppHaptics.light());
         return vm.loadPermissions();
       },
       child: ListView.builder(

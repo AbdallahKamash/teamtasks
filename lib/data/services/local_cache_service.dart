@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -158,7 +159,7 @@ class LocalCacheService {
   }) {
     final cached = readCached();
     final updatedLive = live.doOnData((data) {
-      writeCache(data);
+      unawaited(writeCache(data));
     });
     if (cached != null) {
       return Rx.concat([Stream.value(cached), updatedLive]);

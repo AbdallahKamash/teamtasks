@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
@@ -23,7 +24,7 @@ class VerifyEmailScreen extends ConsumerWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) vm.leaveAndSignOut();
+        if (!didPop) unawaited(vm.leaveAndSignOut());
       },
       child: Scaffold(
         body: SafeArea(

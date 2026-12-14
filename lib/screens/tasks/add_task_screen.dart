@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -211,7 +212,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         onPressed: () async {
                           FocusManager.instance.primaryFocus?.unfocus();
                           if (!_formKey.currentState!.validate()) {
-                            AppHaptics.light();
+                            unawaited(AppHaptics.light());
                             return;
                           }
                           final ok = await vm.submit(
@@ -220,7 +221,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                             eligibleAssignees: eligibleAssignees,
                           );
                           if (ok) {
-                            AppHaptics.medium();
+                            unawaited(AppHaptics.medium());
                             if (context.mounted) {
                               context.pop();
                             }

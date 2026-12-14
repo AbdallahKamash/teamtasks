@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
@@ -23,7 +24,7 @@ class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
-    AppHaptics.light();
+    unawaited(AppHaptics.light());
     ref.invalidate(pendingAssignmentsProvider);
     ref.invalidate(appNotificationsProvider);
     await ref.read(networkStatusProvider.notifier).recheck();
@@ -48,10 +49,12 @@ class NotificationsScreen extends ConsumerWidget {
               onPressed: uiState.isMarkingAllRead
                   ? null
                   : () {
-                      AppHaptics.selection();
-                      ref
-                          .read(notificationsViewModelProvider.notifier)
-                          .markAllAsRead();
+                      unawaited(AppHaptics.selection());
+                      unawaited(
+                        ref
+                            .read(notificationsViewModelProvider.notifier)
+                            .markAllAsRead(),
+                      );
                     },
               child: uiState.isMarkingAllRead
                   ? const SizedBox(
@@ -224,12 +227,12 @@ class _AppNotificationCard extends ConsumerWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.lg),
         onTap: () async {
-          AppHaptics.selection();
+          unawaited(AppHaptics.selection());
           await ref
               .read(notificationsViewModelProvider.notifier)
               .markAsRead(notification);
           if (canOpenTask && context.mounted) {
-            ref.read(routerProvider).push(AppRoutes.taskDetail(relatedTaskId));
+            unawaited(ref.read(routerProvider).push(AppRoutes.taskDetail(relatedTaskId)));
           }
         },
         child: Padding(
@@ -423,16 +426,16 @@ class _InvitationNotificationCard extends ConsumerWidget {
                         label: l10n.acceptLabel,
                         isLoading: isBusy,
                         onPressed: () {
-                          AppHaptics.medium();
-                          vm.acceptAssignment(assignment);
+                          unawaited(AppHaptics.medium());
+                          unawaited(vm.acceptAssignment(assignment));
                         },
                       );
                       final rejectBtn = AppDangerButton(
                         label: l10n.rejectLabel,
                         isLoading: isBusy,
                         onPressed: () {
-                          AppHaptics.medium();
-                          vm.rejectAssignment(assignment.id);
+                          unawaited(AppHaptics.medium());
+                          unawaited(vm.rejectAssignment(assignment.id));
                         },
                       );
                       if (constraints.maxWidth < 300) {

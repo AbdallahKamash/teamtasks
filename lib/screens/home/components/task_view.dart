@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +24,7 @@ Future<void> triggerTaskRefresh(
   String workspaceId,
   VoidCallback invalidateTasks,
 ) async {
-  AppHaptics.light();
+  unawaited(AppHaptics.light());
   invalidateTasks();
   ref.invalidate(workspaceMembersProvider(workspaceId));
   await ref.read(networkStatusProvider.notifier).recheck();
@@ -187,7 +188,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
                             label: Text(l10n.allLabel),
                             selected: ui.priorityFilter == null,
                             onSelected: (_) {
-                              AppHaptics.selection();
+                              unawaited(AppHaptics.selection());
                               vm.setPriorityFilter(null);
                               _scrollChipIntoView(_allChipKey, reduce);
                             },
@@ -201,7 +202,7 @@ class _TaskViewState extends ConsumerState<TaskView> {
                               label: Text(p.localizedLabel(l10n)),
                               selected: ui.priorityFilter == p,
                               onSelected: (_) {
-                                AppHaptics.selection();
+                                unawaited(AppHaptics.selection());
                                 vm.setPriorityFilter(p);
                                 _scrollChipIntoView(_priorityChipKeys[p]!, reduce);
                               },
@@ -624,8 +625,8 @@ class TaskItem extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
-          AppHaptics.light();
-          context.push(AppRoutes.taskDetail(task.id), extra: task);
+          unawaited(AppHaptics.light());
+          unawaited(context.push(AppRoutes.taskDetail(task.id), extra: task));
         },
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),

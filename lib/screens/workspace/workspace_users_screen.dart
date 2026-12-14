@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
@@ -42,7 +43,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
   }
 
   Future<void> _refresh() async {
-    AppHaptics.light();
+    unawaited(AppHaptics.light());
     ref.invalidate(workspacesProvider);
     ref.invalidate(workspaceMembersProvider(widget.workspaceId));
     ref.invalidate(rolePermissionsProvider(widget.workspaceId));

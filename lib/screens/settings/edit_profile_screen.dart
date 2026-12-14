@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
@@ -42,9 +43,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _seeded = true;
     _displayNameController.text = user.displayName;
     _pfpController.text = user.pfp ?? '';
-    Future.microtask(() {
+    unawaited(Future.microtask(() {
       if (mounted) vm.initFromUser(user);
-    });
+    }));
   }
 
   Future<void> _pickDob(EditProfileUiState uiState, EditProfileViewModel vm) async {
@@ -56,7 +57,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       lastDate: DateTime.now(),
     );
     if (picked != null && mounted) {
-      AppHaptics.selection();
+      unawaited(AppHaptics.selection());
       vm.setDob(picked);
     }
   }
@@ -68,7 +69,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       pfpUrl: _pfpController.text,
     );
     if (ok) {
-      AppHaptics.medium();
+      unawaited(AppHaptics.medium());
       if (mounted) {
         ref.read(routerProvider).pop();
       }
@@ -160,7 +161,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) {
-                            if (!uiState.isSaving) _submitSave(vm);
+                            if (!uiState.isSaving) unawaited(_submitSave(vm));
                           },
                           enabled: !uiState.isSaving,
                           keyboardType: TextInputType.url,

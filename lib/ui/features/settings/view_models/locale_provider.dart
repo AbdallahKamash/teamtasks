@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -80,7 +81,7 @@ Locale effectiveLocale(Ref ref) {
   final resolved = pref.resolve();
   intl.Intl.defaultLocale = resolved.languageCode;
   try {
-    FirebaseAuth.instance.setLanguageCode(resolved.languageCode);
+    unawaited(FirebaseAuth.instance.setLanguageCode(resolved.languageCode));
   } catch (_) {}
   return resolved;
 }

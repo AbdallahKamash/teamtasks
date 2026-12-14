@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -31,8 +32,8 @@ class LanguageToggleButton extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () {
-            AppHaptics.selection();
-            ref.read(appLocaleModeProvider.notifier).toggleLanguage();
+            unawaited(AppHaptics.selection());
+            unawaited(ref.read(appLocaleModeProvider.notifier).toggleLanguage());
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(

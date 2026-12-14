@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -96,8 +97,8 @@ class LaunchScreen extends StatelessWidget {
                             child: AppPrimaryButton(
                               label: l10n.getStarted,
                               onPressed: () {
-                                AppHaptics.light();
-                                context.push(AppRoutes.auth);
+                                unawaited(AppHaptics.light());
+                                unawaited(context.push(AppRoutes.auth));
                               },
                             ),
                           ),

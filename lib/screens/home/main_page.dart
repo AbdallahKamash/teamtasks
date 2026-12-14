@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -140,7 +141,7 @@ class _MainPageState extends ConsumerState<MainPage> {
                   tooltip: l10n.menuTooltip,
                   icon: const Icon(Icons.menu_rounded),
                   onPressed: () {
-                    AppHaptics.selection();
+                    unawaited(AppHaptics.selection());
                     Scaffold.of(ctx).openDrawer();
                   },
                 ),
@@ -153,8 +154,8 @@ class _MainPageState extends ConsumerState<MainPage> {
                 IconButton(
                   tooltip: l10n.navNotifications,
                   onPressed: () {
-                    AppHaptics.selection();
-                    context.push(AppRoutes.notifications);
+                    unawaited(AppHaptics.selection());
+                    unawaited(context.push(AppRoutes.notifications));
                   },
                   icon: Badge.count(
                     count: shell.unreadCount,
@@ -181,8 +182,8 @@ class _MainPageState extends ConsumerState<MainPage> {
                 ? FloatingActionButton(
                     tooltip: l10n.addTaskTooltip,
                     onPressed: () {
-                      AppHaptics.light();
-                      context.push(AppRoutes.addTask);
+                      unawaited(AppHaptics.light());
+                      unawaited(context.push(AppRoutes.addTask));
                     },
                     child: const Icon(Icons.add_rounded, size: 30),
                   )
@@ -210,8 +211,8 @@ class _MainPageState extends ConsumerState<MainPage> {
                                         elevation: 0,
                                         tooltip: l10n.addTaskTooltip,
                                         onPressed: () {
-                                          AppHaptics.light();
-                                          context.push(AppRoutes.addTask);
+                                          unawaited(AppHaptics.light());
+                                          unawaited(context.push(AppRoutes.addTask));
                                         },
                                         child: const Icon(Icons.add_rounded),
                                       ),
@@ -220,7 +221,7 @@ class _MainPageState extends ConsumerState<MainPage> {
                               onDestinationSelected: (pos) {
                                 final dest = destinations[pos];
                                 if (!dest.enabled) return;
-                                AppHaptics.selection();
+                                unawaited(AppHaptics.selection());
                                 selectTab(dest.branchIndex);
                               },
                               destinations: [

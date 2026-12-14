@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,10 +69,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       );
     }
     if (focusField != null && mounted) {
-      AppHaptics.light();
+      unawaited(AppHaptics.light());
       _focusFor(focusField).requestFocus();
     } else if (mounted) {
-      AppHaptics.medium();
+      unawaited(AppHaptics.medium());
       FocusScope.of(context).unfocus();
     }
   }

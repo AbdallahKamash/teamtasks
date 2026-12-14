@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,8 +88,8 @@ class WorkspaceSwapper extends ConsumerWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () {
-              AppHaptics.light();
-              context.push(AppRoutes.addWorkspace);
+              unawaited(AppHaptics.light());
+              unawaited(context.push(AppRoutes.addWorkspace));
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -134,8 +135,8 @@ class WorkspaceSwapper extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () {
-            AppHaptics.light();
-            showWorkspacePicker(context);
+            unawaited(AppHaptics.light());
+            unawaited(showWorkspacePicker(context));
           },
           child: SizedBox(
             height: 40,

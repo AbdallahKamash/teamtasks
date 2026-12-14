@@ -95,7 +95,7 @@ class _MarqueeTextState extends State<MarqueeText>
     if (_running || !_shouldScroll || !mounted) return;
     _running = true;
     final token = _cycleToken;
-    _runOnce(token);
+    unawaited(_runOnce(token));
   }
 
   Future<void> _runOnce(int token) async {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,15 +31,15 @@ class AppDrawer extends ConsumerWidget {
     final semantic = context.semanticColors;
 
     void goTab(int index) {
-      AppHaptics.selection();
+      unawaited(AppHaptics.selection());
       Navigator.of(context).pop();
       onSelectTab?.call(index);
     }
 
     void pushRoute(String path) {
-      AppHaptics.selection();
+      unawaited(AppHaptics.selection());
       Navigator.of(context).pop();
-      context.push(path);
+      unawaited(context.push(path));
     }
 
     return Drawer(

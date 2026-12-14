@@ -39,12 +39,12 @@ extension _ToastStyle on ToastType {
   void haptic() {
     switch (this) {
       case ToastType.error:
-        HapticFeedback.heavyImpact();
+        unawaited(HapticFeedback.heavyImpact());
       case ToastType.warning:
-        HapticFeedback.mediumImpact();
+        unawaited(HapticFeedback.mediumImpact());
       case ToastType.success:
       case ToastType.info:
-        HapticFeedback.lightImpact();
+        unawaited(HapticFeedback.lightImpact());
     }
   }
 }

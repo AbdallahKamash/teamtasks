@@ -52,7 +52,7 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
   VerifyEmailUiState build() {
     ref.onDispose(_disposeTimers);
     final user = ref.read(authRepositoryProvider).currentUser;
-    Future.microtask(_init);
+    unawaited(Future.microtask(_init));
     return VerifyEmailUiState(email: user?.email ?? '');
   }
 
@@ -70,7 +70,7 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
   void _startPolling() {
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) {
-      checkVerified(manual: false);
+      unawaited(checkVerified(manual: false));
     });
   }
 
