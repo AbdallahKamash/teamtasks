@@ -4,7 +4,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
-import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
 import 'package:teamtasks/domain/models/task_draft.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
@@ -94,17 +93,6 @@ class TaskRepository {
       if (!doc.exists || data == null) return null;
       return doc.toTask();
     });
-  }
-
-  Future<TaskModel?> getTaskById(String taskId) async {
-    final doc = await _firestore
-        .collection('tasks')
-        .doc(taskId)
-        .get()
-        .withReadTimeout();
-    final data = doc.data();
-    if (!doc.exists || data == null) return null;
-    return doc.toTask();
   }
 
   AppLocalizations _l10n(AppLocalizations? l10n) =>

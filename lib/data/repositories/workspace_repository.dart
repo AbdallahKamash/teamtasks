@@ -62,14 +62,6 @@ class WorkspaceRepository {
     return doc.toWorkspace();
   }
 
-  Stream<WorkspaceModel?> watchWorkspaceById(String id) {
-    return _firestore.collection('workspaces').doc(id).snapshots().map((doc) {
-      final data = doc.data();
-      if (!doc.exists || data == null) return null;
-      return doc.toWorkspace();
-    });
-  }
-
   Future<String> createWorkspace(
     WorkspaceModel workspace,
     String creatorId,
@@ -142,14 +134,6 @@ class WorkspaceRepository {
       'scheme': workspace.scheme,
       'rolePermissions': perms,
     });
-  }
-
-  Future<Map<String, dynamic>> getRolePermissions(String workspaceId) async {
-    final doc = await getDocCacheThenServer(
-      _firestore.collection('workspaces').doc(workspaceId),
-    );
-    if (!doc.exists) return {};
-    return rolePermissionsFromDoc(doc.data());
   }
 
   Stream<Map<String, dynamic>> watchRolePermissions(String workspaceId) {

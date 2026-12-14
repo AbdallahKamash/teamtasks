@@ -60,12 +60,6 @@ AuthFailure buildInvalidEmailFailure([AppLocalizations? l10n]) {
   });
 }
 
-const invalidEmailFailure = AuthFailure(
-  'بريد إلكتروني غير صالح',
-  'تأكد من كتابته بشكل صحيح، مثل name@example.com',
-  {AuthField.email},
-);
-
 AuthFailure describeAuthError(Object error, [AppLocalizations? l10n]) {
   final t = l10n ?? _fallbackL10n();
   if (error is FirebaseAuthException) {
