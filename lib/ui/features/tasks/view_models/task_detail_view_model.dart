@@ -129,7 +129,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     state = state.copyWith(isBusy: true);
     try {
       final members = await ref
-          .read(workspaceRepositoryProvider)
+          .read(membershipRepositoryProvider)
           .getWorkspaceMembers(workspace.id);
       final reviewer = findReviewer(
         workspace: workspace,
@@ -264,7 +264,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
   ) async {
     final user = ref.read(authStateProvider).value;
     final members = await ref
-        .read(workspaceRepositoryProvider)
+        .read(membershipRepositoryProvider)
         .getWorkspaceMembers(workspace.id);
     return computeEligibleReassignMembers(
       workspace: workspace,

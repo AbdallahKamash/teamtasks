@@ -58,7 +58,7 @@ final class AddTaskViewModelProvider
   }
 }
 
-String _$addTaskViewModelHash() => r'ae36c3ae08efd0b6f3faf4fdef6f754ba5b15365';
+String _$addTaskViewModelHash() => r'a5cbf4e9c768e99d6cd49e82a168da3a7cc86f99';
 
 final class AddTaskViewModelFamily extends $Family
     with

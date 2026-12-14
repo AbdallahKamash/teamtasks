@@ -332,6 +332,102 @@ final class WorkspaceRepositoryProvider
 String _$workspaceRepositoryHash() =>
     r'c204208afad2b99285bdfd9ad5ae5574e9c624ec';
 
+@ProviderFor(membershipRepository)
+final membershipRepositoryProvider = MembershipRepositoryProvider._();
+
+final class MembershipRepositoryProvider
+    extends
+        $FunctionalProvider<
+          MembershipRepository,
+          MembershipRepository,
+          MembershipRepository
+        >
+    with $Provider<MembershipRepository> {
+  MembershipRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'membershipRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$membershipRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<MembershipRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  MembershipRepository create(Ref ref) {
+    return membershipRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MembershipRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MembershipRepository>(value),
+    );
+  }
+}
+
+String _$membershipRepositoryHash() =>
+    r'34884992067f42da7ae6bacb4e5f8f30ca886838';
+
+@ProviderFor(invitationRepository)
+final invitationRepositoryProvider = InvitationRepositoryProvider._();
+
+final class InvitationRepositoryProvider
+    extends
+        $FunctionalProvider<
+          InvitationRepository,
+          InvitationRepository,
+          InvitationRepository
+        >
+    with $Provider<InvitationRepository> {
+  InvitationRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'invitationRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$invitationRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<InvitationRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  InvitationRepository create(Ref ref) {
+    return invitationRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(InvitationRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<InvitationRepository>(value),
+    );
+  }
+}
+
+String _$invitationRepositoryHash() =>
+    r'21cfb821d1fc300dcc3d005667eee876d09a8277';
+
 @ProviderFor(taskRepository)
 final taskRepositoryProvider = TaskRepositoryProvider._();
 

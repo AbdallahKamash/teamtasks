@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/repositories/auth_repository.dart';
+import 'package:teamtasks/data/repositories/invitation_repository.dart';
+import 'package:teamtasks/data/repositories/membership_repository.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
@@ -66,6 +68,16 @@ NotificationRepository notificationRepository(Ref ref) {
 @Riverpod(keepAlive: true)
 WorkspaceRepository workspaceRepository(Ref ref) {
   return WorkspaceRepository(ref.watch(fbFirestoreProvider));
+}
+
+@Riverpod(keepAlive: true)
+MembershipRepository membershipRepository(Ref ref) {
+  return MembershipRepository(ref.watch(fbFirestoreProvider));
+}
+
+@Riverpod(keepAlive: true)
+InvitationRepository invitationRepository(Ref ref) {
+  return InvitationRepository(ref.watch(fbFirestoreProvider));
 }
 
 @Riverpod(keepAlive: true)

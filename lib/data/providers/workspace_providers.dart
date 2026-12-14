@@ -36,7 +36,7 @@ Stream<List<String>> workspaceIds(Ref ref) {
   if (auth.waiting) return const Stream.empty();
   final uid = auth.uid;
   if (uid == null) return Stream.value(const []);
-  return ref.watch(workspaceRepositoryProvider).watchWorkspaceIds(uid);
+  return ref.watch(membershipRepositoryProvider).watchWorkspaceIds(uid);
 }
 
 @Riverpod(keepAlive: true)
@@ -124,7 +124,7 @@ Stream<List<WorkspaceMemberModel>> workspaceMembers(
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   if (uid == null) return Stream.value(const []);
   return ref
-      .watch(workspaceRepositoryProvider)
+      .watch(membershipRepositoryProvider)
       .watchWorkspaceMembers(workspaceId);
 }
 
@@ -145,7 +145,7 @@ Stream<List<PendingAssignmentModel>> pendingAssignments(Ref ref) {
     data: (user) {
       if (user == null || user.email == null) return Stream.value(const []);
       return ref
-          .watch(workspaceRepositoryProvider)
+          .watch(invitationRepositoryProvider)
           .watchPendingAssignments(user.email!);
     },
     loading: () => const Stream.empty(),

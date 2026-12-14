@@ -1,5 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:teamtasks/data/repositories/invitation_repository.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
 import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -7,7 +8,7 @@ import 'package:teamtasks/models/workspace_model.dart';
 void main() {
   test('inviteId is {workspaceId}_{lowercased email}, matching the rules', () {
     expect(
-      WorkspaceRepository.inviteId('w1', '  Sam@Example.Test '),
+      InvitationRepository.inviteId('w1', '  Sam@Example.Test '),
       'w1_sam@example.test',
     );
   });

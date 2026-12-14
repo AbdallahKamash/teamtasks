@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
-import 'package:teamtasks/data/repositories/workspace_repository.dart';
+import 'package:teamtasks/data/repositories/membership_repository.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/permissions_model.dart';
@@ -156,10 +156,10 @@ void main() {
       },
     );
     group('role picker', () {
-      late _RecordingWorkspaceRepository repo;
+      late _RecordingMembershipRepository repo;
 
       Future<void> openRolePickerForSara(WidgetTester tester) async {
-        repo = _RecordingWorkspaceRepository();
+        repo = _RecordingMembershipRepository();
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
@@ -178,7 +178,7 @@ void main() {
                   }),
                 ),
               ),
-              workspaceRepositoryProvider.overrideWithValue(repo),
+              membershipRepositoryProvider.overrideWithValue(repo),
             ],
             child: MaterialApp(
               locale: const Locale('ar'),
@@ -248,8 +248,8 @@ void main() {
 }
 
 /// Records role updates instead of writing to Firestore.
-class _RecordingWorkspaceRepository extends Fake
-    implements WorkspaceRepository {
+class _RecordingMembershipRepository extends Fake
+    implements MembershipRepository {
   final roleUpdates = <(String, String?)>[];
 
   @override

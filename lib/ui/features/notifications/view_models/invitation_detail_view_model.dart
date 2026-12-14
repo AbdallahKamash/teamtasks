@@ -24,7 +24,7 @@ class InvitationDetailViewModel extends _$InvitationDetailViewModel {
     state = true;
     try {
       await ref
-          .read(workspaceRepositoryProvider)
+          .read(invitationRepositoryProvider)
           .acceptAssignment(
             assignment,
             user.uid,
@@ -52,7 +52,7 @@ class InvitationDetailViewModel extends _$InvitationDetailViewModel {
     state = true;
     try {
       await ref
-          .read(workspaceRepositoryProvider)
+          .read(invitationRepositoryProvider)
           .rejectAssignment(assignmentId);
       Toast.info(l10n.invitationRejectedToast);
       return true;

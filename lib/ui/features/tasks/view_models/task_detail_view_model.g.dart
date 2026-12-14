@@ -59,7 +59,7 @@ final class TaskDetailViewModelProvider
 }
 
 String _$taskDetailViewModelHash() =>
-    r'465bc2bf47b988c05867f82bb5caf68c577eaca6';
+    r'448d0388711698c69b03c8b2b42f1ca739108858';
 
 final class TaskDetailViewModelFamily extends $Family
     with

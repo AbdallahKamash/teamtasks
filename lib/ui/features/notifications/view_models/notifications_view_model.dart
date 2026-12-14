@@ -84,7 +84,7 @@ class NotificationsViewModel extends _$NotificationsViewModel {
     );
     try {
       await ref
-          .read(workspaceRepositoryProvider)
+          .read(invitationRepositoryProvider)
           .acceptAssignment(
             assignment,
             user.uid,
@@ -118,7 +118,7 @@ class NotificationsViewModel extends _$NotificationsViewModel {
     );
     try {
       await ref
-          .read(workspaceRepositoryProvider)
+          .read(invitationRepositoryProvider)
           .rejectAssignment(assignmentId);
       Toast.info(l10n.invitationRejectedToast);
       return true;

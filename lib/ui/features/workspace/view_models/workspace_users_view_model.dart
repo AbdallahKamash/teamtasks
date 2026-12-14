@@ -187,7 +187,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
 
     state = state.copyWith(isInviting: true);
     try {
-      final repo = ref.read(workspaceRepositoryProvider);
+      final repo = ref.read(invitationRepositoryProvider);
       if (await repo.isUserPending(workspace.id, email)) {
         Toast.warning(
           l10n.inviteAlreadySentTitle,
@@ -272,7 +272,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     state = state.copyWith(busyMemberIds: {...state.busyMemberIds, member.uid});
     try {
       await ref
-          .read(workspaceRepositoryProvider)
+          .read(membershipRepositoryProvider)
           .updateMemberRole(workspaceId, member.uid, newRoleId);
       Toast.success(l10n.roleUpdatedToast);
     } catch (e) {
@@ -305,7 +305,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     state = state.copyWith(busyMemberIds: {...state.busyMemberIds, member.uid});
     try {
       await ref
-          .read(workspaceRepositoryProvider)
+          .read(membershipRepositoryProvider)
           .removeMemberFromWorkspace(workspaceId, member.uid);
       if (isSelf) {
         await ref.read(selectedWorkspaceIdProvider.notifier).clear();

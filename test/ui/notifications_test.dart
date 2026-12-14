@@ -8,8 +8,8 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/notification_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/repositories/invitation_repository.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
-import 'package:teamtasks/data/repositories/workspace_repository.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/notification_model.dart';
@@ -252,7 +252,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final repo = _RecordingWorkspaceRepository();
+      final repo = _RecordingInvitationRepository();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -282,7 +282,7 @@ void main() {
                 createdAt: DateTime(2026),
               ),
             ),
-            workspaceRepositoryProvider.overrideWithValue(repo),
+            invitationRepositoryProvider.overrideWithValue(repo),
           ],
           child: MaterialApp(
             locale: const Locale('en'),
@@ -318,8 +318,8 @@ void main() {
   });
 }
 
-class _RecordingWorkspaceRepository extends Fake
-    implements WorkspaceRepository {
+class _RecordingInvitationRepository extends Fake
+    implements InvitationRepository {
   final rejected = <String>[];
 
   @override

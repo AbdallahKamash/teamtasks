@@ -164,7 +164,7 @@ class _InvitationRouteLoaderState extends ConsumerState<InvitationRouteLoader> {
       return Future.value(widget.initialAssignment);
     }
     return ref
-        .read(workspaceRepositoryProvider)
+        .read(invitationRepositoryProvider)
         .getPendingAssignmentById(widget.assignmentId);
   }
 

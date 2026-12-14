@@ -183,11 +183,9 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
 
     state = state.copyWith(isCheckingRemoval: true);
     try {
-      final repo = ref.read(workspaceRepositoryProvider);
-      final pendingCount = await repo.getPendingAssignmentsCountForRole(
-        workspace.id,
-        roleId,
-      );
+      final pendingCount = await ref
+          .read(invitationRepositoryProvider)
+          .getPendingAssignmentsCountForRole(workspace.id, roleId);
       if (pendingCount > 0) {
         Toast.error(
           l10n.schemeCannotDeleteTitle,
@@ -196,10 +194,9 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
         return;
       }
 
-      final activeCount = await repo.getActiveMembersCountForRole(
-        workspace.id,
-        roleId,
-      );
+      final activeCount = await ref
+          .read(membershipRepositoryProvider)
+          .getActiveMembersCountForRole(workspace.id, roleId);
       if (activeCount > 0) {
         Toast.error(
           l10n.schemeCannotDeleteTitle,

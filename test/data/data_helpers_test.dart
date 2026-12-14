@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:teamtasks/data/repositories/workspace_repository.dart';
+import 'package:teamtasks/data/repositories/membership_repository.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 
 void main() {
@@ -17,9 +17,9 @@ void main() {
     });
   });
 
-  group('WorkspaceRepository.workspaceIdsFrom', () {
+  group('MembershipRepository.workspaceIdsFrom', () {
     test('extracts sorted deduplicated IDs from workspaces map list', () {
-      final ids = WorkspaceRepository.workspaceIdsFrom({
+      final ids = MembershipRepository.workspaceIdsFrom({
         'workspaces': [
           {'workspaceId': 'w_b'},
           {'workspaceId': 'w_a'},
@@ -31,9 +31,9 @@ void main() {
     });
 
     test('supports legacy workspaceIds list and null input', () {
-      expect(WorkspaceRepository.workspaceIdsFrom(null), isEmpty);
+      expect(MembershipRepository.workspaceIdsFrom(null), isEmpty);
       expect(
-        WorkspaceRepository.workspaceIdsFrom({
+        MembershipRepository.workspaceIdsFrom({
           'workspaceIds': ['w2', 'w1', 'w2'],
         }),
         ['w1', 'w2'],

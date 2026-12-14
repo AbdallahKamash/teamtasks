@@ -42,7 +42,7 @@ final class VerifyEmailViewModelProvider
 }
 
 String _$verifyEmailViewModelHash() =>
-    r'dfa16900e238f7fc3e8b264802c6bd93bfaf27f2';
+    r'bdfd1da5c17031f166a1a66aa764cfdf2589adf0';
 
 abstract class _$VerifyEmailViewModel extends $Notifier<VerifyEmailUiState> {
   VerifyEmailUiState build();
