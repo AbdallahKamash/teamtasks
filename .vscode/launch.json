@@ -9,6 +9,16 @@
       "deviceId": "chrome"
     },
     {
+      "name": "TeamTasks (Chrome, emulators)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--dart-define=USE_EMULATORS=true"
+      ]
+    },
+    {
       "name": "TeamTasks (macOS)",
       "request": "launch",
       "type": "dart",
