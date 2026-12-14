@@ -172,6 +172,37 @@ void main() {
       },
     );
 
+    testWidgets(
+      'password fields ask for a saved password on sign-in and a new one on '
+      'sign-up',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          SharedPrefKeys.localeMode: 'ar',
+        });
+        final prefs = await SharedPreferences.getInstance();
+        tester.view.physicalSize = const Size(375, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        Iterable<String> hints() => tester
+            .widgetList<TextField>(find.byType(TextField))
+            .expand((f) => f.autofillHints ?? const <String>[]);
+
+        await tester.pumpWidget(_wrapAuth(const AuthScreen(), prefs: prefs));
+        await tester.pumpAndSettle();
+        expect(hints(), contains(AutofillHints.password));
+        expect(hints(), isNot(contains(AutofillHints.newPassword)));
+
+        await tester.tap(find.text('أنشئ حسابك'));
+        await tester.pumpAndSettle();
+        expect(
+          hints().where((h) => h == AutofillHints.newPassword),
+          hasLength(2),
+        );
+        expect(hints(), isNot(contains(AutofillHints.password)));
+      },
+    );
+
     testWidgets('ForgotPasswordScreen fits landscape without overflow', (
       tester,
     ) async {

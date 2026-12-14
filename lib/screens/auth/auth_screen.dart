@@ -112,7 +112,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
             focusNode: _confirmPasswordFocus,
-            autofillHints: const [AutofillHints.password],
+            autofillHints: const [AutofillHints.newPassword],
           )
         : const SizedBox.shrink();
 
@@ -187,7 +187,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ? _confirmPasswordFocus.requestFocus()
                     : _submit(),
                 focusNode: _passwordFocus,
-                autofillHints: const [AutofillHints.password],
+                // newPassword lets password managers offer to generate and
+                // save one on sign-up.
+                autofillHints: ui.isSignup
+                    ? const [AutofillHints.newPassword]
+                    : const [AutofillHints.password],
               ),
               const SizedBox(height: 16),
               if (reduce)
