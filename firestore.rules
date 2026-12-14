@@ -7,7 +7,89 @@ rules_version = '2';
 // test/rules load it directly into the emulator.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Default: deny everything not explicitly allowed below.
+
+    // ---------------------------------------------------------------- helpers
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Workspace data requires a verified email: the router keeps unverified
+    // users on /verify, and invites are matched by email.
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function me() {
+      return request.auth.uid;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function wsPath(w) {
+      return /databases/$(database)/documents/workspaces/$(w);
+    }
+
+    function memberPath(w, uid) {
+      return /databases/$(database)/documents/workspaces/$(w)/members/$(uid);
+    }
+
+    function isMember(w) {
+      return verified() && exists(memberPath(w, me()));
+    }
+
+    // True when my role in workspace [w] grants [perm] (e.g. 'tasks_add').
+    // Members without a role have no permissions.
+    function can(w, perm) {
+      let role = get(memberPath(w, me())).data.get('roleId', null);
+      return isMember(w)
+        && role is string
+        && get(wsPath(w)).data.get('rolePermissions', {})
+             .get(role, {}).get(perm, false) == true;
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function unchanged(keys) {
+      return !changedKeys().hasAny(keys);
+    }
+
+    function optString(d, key, maxLen) {
+      return !(key in d) || d[key] == null
+        || (d[key] is string && d[key].size() <= maxLen);
+    }
+
+    // ------------------------------------------------------------------ users
+
+    // Private profile: only its owner can read or write it, and nobody can
+    // list users (that exposed every email). Writes at sign-up happen before
+    // the email is verified, so these only require being signed in.
+    function validUser(d) {
+      return d.keys().hasOnly(['email', 'displayName', 'pfp', 'dob', 'createdAt'])
+        && optString(d, 'displayName', 80)
+        && optString(d, 'pfp', 2048)
+        && (!('dob' in d) || d.dob == null || d.dob is timestamp);
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && me() == uid;
+      allow list: if false;
+      allow create: if signedIn() && me() == uid
+        && validUser(request.resource.data)
+        && (!('email' in request.resource.data)
+            || request.resource.data.email == myEmail());
+      allow update: if signedIn() && me() == uid
+        && validUser(request.resource.data)
+        && unchanged(['email', 'createdAt']);
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------------- default
+
     match /{document=**} {
       allow read, write: if false;
     }
