@@ -33,7 +33,6 @@ void main() {
                 body: 'تفاصيل',
                 type: 'task_assigned',
                 createdAt: DateTime(2026),
-                isRead: false,
               ),
               AppNotificationModel(
                 id: 'n2',

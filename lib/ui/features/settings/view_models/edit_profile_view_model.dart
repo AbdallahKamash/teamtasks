@@ -62,11 +62,9 @@ class EditProfileViewModel extends _$EditProfileViewModel {
     if (state.initialized) return;
     state = EditProfileUiState(
       selectedDob: user.dob,
-      clearDob: false,
       pfpPreviewUrl: user.pfp ?? '',
       displayNamePreview: user.displayName,
       initialized: true,
-      dirty: false,
     );
   }
 

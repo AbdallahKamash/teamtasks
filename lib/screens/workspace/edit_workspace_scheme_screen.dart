@@ -325,7 +325,6 @@ class _EditWorkspaceSchemeScreenState
                         ),
                         items: [
                           DropdownMenuItem<String?>(
-                            value: null,
                             child: Text(l10n.schemeNoManagerOption),
                           ),
                           ...possibleManagers.map(

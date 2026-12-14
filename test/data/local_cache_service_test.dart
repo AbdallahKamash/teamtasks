@@ -25,7 +25,7 @@ void main() {
         email: 'u1@team.com',
         displayName: 'أحمد',
         dob: DateTime(1999, 3, 4),
-        createdAt: DateTime(2026, 1, 1),
+        createdAt: DateTime(2026),
       );
       await cache.saveUser('u1', user);
       final readBackUser = cache.readUser('u1');
@@ -37,7 +37,7 @@ void main() {
           id: 'w1',
           name: 'الهندسة',
           color: '#7C3AED',
-          createdAt: DateTime(2026, 2, 1),
+          createdAt: DateTime(2026, 2),
         ),
       ];
       await cache.saveWorkspaces('u1', workspaces);
@@ -56,7 +56,7 @@ void main() {
           workerId: 'u1',
           creatorId: 'u1',
           status: 'assigned',
-          createdAt: DateTime(2026, 3, 1),
+          createdAt: DateTime(2026, 3),
           meta: {'ts': Timestamp.fromDate(DateTime(2026, 3, 2))},
         ),
       );

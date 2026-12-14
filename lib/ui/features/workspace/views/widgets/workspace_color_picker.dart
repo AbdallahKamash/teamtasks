@@ -49,7 +49,6 @@ class WorkspaceColorPicker extends StatelessWidget {
             onColorChanged: (color) => picked = color,
             enableAlpha: false,
             displayThumbColor: true,
-            paletteType: PaletteType.hsvWithHue,
             labelTypes: const [],
             pickerAreaHeightPercent: 0.8,
           ),

@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 
 /// In-app toasts styled like the app's own cards, sliding in from the top.
@@ -83,7 +83,7 @@ class Toast {
       );
 
   static void info(String title, {String? message, Duration? duration}) =>
-      show(title, message: message, type: ToastType.info, duration: duration);
+      show(title, message: message, duration: duration);
 
   static void dismissAll() => _controller.dismissAll();
 }

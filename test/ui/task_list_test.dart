@@ -71,7 +71,7 @@ void main() {
           workerId: 'u1',
           creatorId: 'u0',
           status: 'assigned',
-          createdAt: DateTime(2026, 5, 1),
+          createdAt: DateTime(2026, 5),
         ),
         TaskModel(
           id: 't2',
@@ -215,7 +215,7 @@ void main() {
         workerId: 'u1',
         creatorId: 'u0',
         status: 'assigned',
-        createdAt: DateTime(2026, 5, 1),
+        createdAt: DateTime(2026, 5),
       );
 
       await tester.pumpWidget(

@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'auth_curtain.dart';
-import 'motion.dart';
+import 'package:teamtasks/router/auth_curtain.dart';
+import 'package:teamtasks/router/motion.dart';
 
 bool _isCupertino(BuildContext context) {
   if (kIsWeb) return false;

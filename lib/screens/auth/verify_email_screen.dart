@@ -79,7 +79,7 @@ class VerifyEmailScreen extends ConsumerWidget {
                               AppPrimaryButton(
                                 label: l10n.verifyEmailAlreadyVerified,
                                 isLoading: ui.isChecking,
-                                onPressed: () => vm.checkVerified(manual: true),
+                                onPressed: () => vm.checkVerified(),
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               AppOutlinedButton(

@@ -120,7 +120,6 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           const MyTextField(hintText: 'البريد', fieldType: .email),
-          locale: const Locale('ar'),
         ),
       );
       final rtlEmail = tester.widget<TextField>(find.byType(TextField));
@@ -156,8 +155,8 @@ void main() {
 
     test('DisplayFormatters & orPlaceholder guard null, literal null, and blank text', () {
       String? missing;
-      String? literalNull = 'null';
-      String? valid = '  فريق التصميم  ';
+      final String literalNull = 'null';
+      final String valid = '  فريق التصميم  ';
 
       expect(missing.orPlaceholder(), '-');
       expect(literalNull.orPlaceholder('غير محدد'), 'غير محدد');

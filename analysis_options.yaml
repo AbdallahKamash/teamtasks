@@ -31,3 +31,12 @@ linter:
     - close_sinks
     # Batch 2: error handling (silenced above until step 128)
     - avoid_catches_without_on_clauses
+    # Batch 3: style and correctness
+    - directives_ordering
+    - prefer_single_quotes
+    - avoid_redundant_argument_values
+    - prefer_const_constructors
+    - prefer_final_locals
+    - always_use_package_imports
+    - use_build_context_synchronously
+    - use_super_parameters

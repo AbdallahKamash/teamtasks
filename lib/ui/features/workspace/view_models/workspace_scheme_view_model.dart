@@ -95,7 +95,6 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
       roles: initialRoles,
       scheme: initialScheme,
       permissions: const {},
-      isLoadingPermissions: true,
     );
   }
 

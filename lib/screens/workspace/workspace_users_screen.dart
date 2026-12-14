@@ -781,7 +781,7 @@ class _RoleSelectionDialog extends StatelessWidget {
                 return ListTile(
                   title: Text(l10n.workspaceUsersUnassignedFilter),
                   leading: const Radio<String?>(value: null),
-                  onTap: () => Navigator.of(dialogContext).pop(null),
+                  onTap: () => Navigator.of(dialogContext).pop(),
                 );
               }
               final entry = roles.entries.elementAt(index - 1);

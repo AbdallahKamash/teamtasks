@@ -115,7 +115,7 @@ void main() {
 
   group('AppNotificationModel', () {
     test('fromJson and copyWith handle isRead and Timestamp', () {
-      final date = DateTime.utc(2026, 7, 1, 12, 0);
+      final date = DateTime.utc(2026, 7, 1, 12);
       final notif = AppNotificationModel.fromJson({
         'id': 'n1',
         'userId': 'u1',

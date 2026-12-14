@@ -90,7 +90,7 @@ class WorkspaceRepository {
       final cached = await docRef.get(const GetOptions(source: Source.cache));
       if (cached.exists && cached.data() != null) return cached;
     } catch (_) {}
-    return docRef.get(const GetOptions(source: Source.serverAndCache));
+    return docRef.get(const GetOptions());
   }
 
   Future<WorkspaceModel?> getWorkspaceById(String id) async {

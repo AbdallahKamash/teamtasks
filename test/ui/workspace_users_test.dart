@@ -37,7 +37,6 @@ void main() {
         email: 'sara@team.com',
         displayName: 'سارة المطورة',
         roleId: 'r_dev',
-        pfp: null,
         joinedAt: DateTime(2026),
       ),
     ];

@@ -172,7 +172,7 @@ class TaskCardSkeleton extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                AppSkeletonBox(width: 78, height: 22, borderRadius: AppRadii.sm),
+                AppSkeletonBox(width: 78, height: 22),
                 AppSkeletonBox(width: 86, height: 11),
               ],
             ),

@@ -32,7 +32,6 @@ void main() {
             body: 'يرجى مراجعة التصميم قبل نهاية اليوم',
             type: 'task_assigned',
             relatedId: 'task_99',
-            isRead: false,
             createdAt: DateTime(2026, 3, 2),
           ),
         ];
@@ -44,7 +43,7 @@ void main() {
             roleId: 'r1',
             inviterId: 'u_mgr',
             inviterName: 'سعيد المدير',
-            createdAt: DateTime(2026, 3, 1),
+            createdAt: DateTime(2026, 3),
           ),
         ];
         final ws = WorkspaceModel(
