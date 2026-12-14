@@ -132,22 +132,7 @@ class AuthRepository {
     String uid,
     Map<String, dynamic> memberUpdates,
   ) async {
-    final userWorkspacesDoc = await _firestore
-        .collection('users_workspaces')
-        .doc(uid)
-        .get();
-    final data = userWorkspacesDoc.data();
-    if (data == null) return;
-
-    final workspaceIds = <String>{};
-    final list = data['workspaces'];
-    if (list is List) {
-      for (final entry in list) {
-        if (entry is Map && entry['workspaceId'] is String) {
-          workspaceIds.add(entry['workspaceId'] as String);
-        }
-      }
-    }
+    final workspaceIds = await _workspaceIdsOf(uid);
     if (workspaceIds.isEmpty) return;
 
     await FirestoreBatchHelper.runChunked(_firestore, workspaceIds.toList(), (
@@ -161,6 +146,39 @@ class AuthRepository {
           .doc(uid);
       batch.set(memberRef, memberUpdates, SetOptions(merge: true));
     });
+  }
+
+  /// Workspaces [uid] belongs to, from their own membership records, falling
+  /// back to the legacy users_workspaces doc while the query rolls out.
+  Future<Set<String>> _workspaceIdsOf(String uid) async {
+    try {
+      final snapshot = await _firestore
+          .collectionGroup('members')
+          .where('uid', isEqualTo: uid)
+          .get();
+      return {
+        for (final doc in snapshot.docs)
+          if (doc.reference.parent.parent case final workspace?) workspace.id,
+      };
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied' && e.code != 'failed-precondition') {
+        rethrow;
+      }
+    }
+    final legacy = await _firestore
+        .collection('users_workspaces')
+        .doc(uid)
+        .get();
+    final ids = <String>{};
+    final list = legacy.data()?['workspaces'];
+    if (list is List) {
+      for (final entry in list) {
+        if (entry is Map && entry['workspaceId'] is String) {
+          ids.add(entry['workspaceId'] as String);
+        }
+      }
+    }
+    return ids;
   }
 
   Future<void> signOut() async {

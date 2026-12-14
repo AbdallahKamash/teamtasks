@@ -34,13 +34,47 @@ class WorkspaceRepository {
     return ids.toSet().toList()..sort();
   }
 
+  /// Ids of the workspaces [userId] belongs to, from their own membership
+  /// records (collection-group query on `members`, see firestore.rules).
+  ///
+  /// Falls back to the legacy `users_workspaces` doc when the query is
+  /// refused or its index is still building, so workspaces never vanish
+  /// while rules or indexes roll out.
   Stream<List<String>> watchWorkspaceIds(String userId) {
-    return _firestore
+    final legacy = _firestore
         .collection('users_workspaces')
         .doc(userId)
         .snapshots()
         .map((doc) => workspaceIdsFrom(doc.data()));
+    return _firestore
+        .collectionGroup('members')
+        .where('uid', isEqualTo: userId)
+        .snapshots()
+        .map(workspaceIdsFromMemberships)
+        .onErrorResume((error, stackTrace) {
+          if (_isRolloutError(error)) return legacy;
+          return Stream.error(error, stackTrace);
+        });
   }
+
+  /// Workspace ids from a `members` collection-group snapshot: each member
+  /// doc lives at `workspaces/{workspaceId}/members/{uid}`.
+  static List<String> workspaceIdsFromMemberships(
+    QuerySnapshot<Map<String, dynamic>> snapshot,
+  ) {
+    final ids = <String>{
+      for (final doc in snapshot.docs)
+        if (doc.reference.parent.parent case final workspace?) workspace.id,
+    };
+    return ids.toList()..sort();
+  }
+
+  /// Errors expected while the membership query rolls out: rules that don't
+  /// allow it yet, or an index that is still building.
+  static bool _isRolloutError(Object error) =>
+      error is FirebaseException &&
+      (error.code == 'permission-denied' ||
+          error.code == 'failed-precondition');
 
   Stream<List<WorkspaceModel>> watchWorkspacesByIds(List<String> workspaceIds) {
     if (workspaceIds.isEmpty) return Stream.value(const []);
@@ -320,7 +354,12 @@ class WorkspaceRepository {
   }
 
   /// Cascading batched delete of workspace, members, invites, tasks, and notifications.
-  Future<void> deleteWorkspace(String workspaceId) async {
+  /// Deletes [workspaceId] with everything in it, client-side.
+  ///
+  /// Every delete is checked by the rules against the deleter's own
+  /// membership, so [callerUid]'s member doc is deleted last, just before
+  /// the workspace itself.
+  Future<void> deleteWorkspace(String workspaceId, {String? callerUid}) async {
     final workspaceRef = _firestore.collection('workspaces').doc(workspaceId);
     final membersSnapshot = await workspaceRef.collection('members').get();
     final pendingSnapshot = await _firestore
@@ -336,22 +375,16 @@ class WorkspaceRepository {
         .where('workspaceId', isEqualTo: workspaceId)
         .get();
 
+    final members = [...membersSnapshot.docs]
+      ..sort(
+        (a, b) => (a.id == callerUid ? 1 : 0) - (b.id == callerUid ? 1 : 0),
+      );
     final ops = <void Function(WriteBatch)>[
-      for (final memberDoc in membersSnapshot.docs) ...[
-        (b) => b.update(
-          _firestore.collection('users_workspaces').doc(memberDoc.id),
-          {
-            'workspaces': FieldValue.arrayRemove([
-              {'workspaceId': workspaceId},
-            ]),
-          },
-        ),
-        (b) => b.delete(memberDoc.reference),
-      ],
       for (final doc in pendingSnapshot.docs) (b) => b.delete(doc.reference),
       for (final doc in tasksSnapshot.docs) (b) => b.delete(doc.reference),
       for (final doc in notificationsSnapshot.docs)
         (b) => b.delete(doc.reference),
+      for (final memberDoc in members) (b) => b.delete(memberDoc.reference),
       (b) => b.delete(workspaceRef),
     ];
 
@@ -494,19 +527,14 @@ class WorkspaceRepository {
     String workspaceId,
     String memberId,
   ) async {
-    final batch = _firestore.batch()
-      ..delete(
-        _firestore
-            .collection('workspaces')
-            .doc(workspaceId)
-            .collection('members')
-            .doc(memberId),
-      )
-      ..set(_firestore.collection('users_workspaces').doc(memberId), {
-        'workspaces': FieldValue.arrayRemove([
-          {'workspaceId': workspaceId},
-        ]),
-      }, SetOptions(merge: true));
-    await batch.commit();
+    // Membership lives only in the member doc; other users' legacy
+    // users_workspaces docs are theirs to maintain (the rules forbid writing
+    // them).
+    await _firestore
+        .collection('workspaces')
+        .doc(workspaceId)
+        .collection('members')
+        .doc(memberId)
+        .delete();
   }
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/app_toast.dart';
+import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
@@ -130,7 +131,12 @@ class EditWorkspaceViewModel extends _$EditWorkspaceViewModel {
     final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {
-      await ref.read(workspaceRepositoryProvider).deleteWorkspace(workspace.id);
+      await ref
+          .read(workspaceRepositoryProvider)
+          .deleteWorkspace(
+            workspace.id,
+            callerUid: ref.read(authStateProvider).value?.uid,
+          );
 
       if (ref.read(selectedWorkspaceIdProvider) == workspace.id) {
         await ref.read(selectedWorkspaceIdProvider.notifier).clear();
