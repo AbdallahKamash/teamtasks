@@ -223,13 +223,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                                   task.assigneeId,
                                 ),
                               ),
-                              _MetaItem(
-                                icon: Icons.calendar_today_rounded,
-                                label: l10n.taskDetailCreatedAt,
-                                value: DisplayFormatters.formatDateTime(
-                                  task.createdAt,
+                              if (task.createdAt case final createdAt?)
+                                _MetaItem(
+                                  icon: Icons.calendar_today_rounded,
+                                  label: l10n.taskDetailCreatedAt,
+                                  value: DisplayFormatters.formatDateTime(
+                                    createdAt,
+                                  ),
                                 ),
-                              ),
                               if (submittedAt != null)
                                 _MetaItem(
                                   icon: Icons.upload_file_rounded,

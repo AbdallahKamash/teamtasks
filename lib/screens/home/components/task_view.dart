@@ -746,10 +746,11 @@ class TaskItem extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Text(
-                    DisplayFormatters.formatDateTime(task.createdAt),
-                    style: TextStyle(fontSize: 11, color: semantic.textMuted),
-                  ),
+                  if (task.createdAt case final createdAt?)
+                    Text(
+                      DisplayFormatters.formatDateTime(createdAt),
+                      style: TextStyle(fontSize: 11, color: semantic.textMuted),
+                    ),
                 ],
               ),
             ],

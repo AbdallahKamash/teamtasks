@@ -57,6 +57,37 @@ void main() {
   });
 
   group('TaskModel', () {
+    test('missing or invalid createdAt becomes null, not "now"', () {
+      Map<String, dynamic> json(Object? createdAt) => {
+        'id': 't1',
+        'workspaceId': 'w1',
+        'title': 'x',
+        'createdAt': createdAt,
+      };
+      expect(TaskModel.fromJson(json(null)).createdAt, isNull);
+      expect(TaskModel.fromJson(json('not a date')).createdAt, isNull);
+      expect(TaskModel.fromJson(json(null)).toJson()['createdAt'], isNull);
+      expect(
+        TaskModel.fromJson(json('2026-03-01T10:00:00.000')).createdAt,
+        DateTime(2026, 3, 1, 10),
+      );
+    });
+
+    test('newestFirst sorts by createdAt and puts undated tasks last', () {
+      TaskModel t(String id, DateTime? at) => TaskModel.fromJson({
+        'id': id,
+        'workspaceId': 'w1',
+        'title': id,
+        'createdAt': at?.toIso8601String(),
+      });
+      final sorted = [
+        t('undated', null),
+        t('old', DateTime(2026)),
+        t('new', DateTime(2026, 6)),
+      ]..sort(TaskModel.newestFirst);
+      expect(sorted.map((x) => x.id), ['new', 'old', 'undated']);
+    });
+
     test('fromJson parses Firestore Timestamp, DateTime, and ISO String', () {
       final date = DateTime.utc(2026, 6, 15, 10, 30);
 
@@ -71,7 +102,7 @@ void main() {
         'meta': {'rejectionReason': 'غير مكتملة'},
       });
 
-      expect(fromTimestamp.createdAt.toUtc(), date);
+      expect(fromTimestamp.createdAt?.toUtc(), date);
       expect(fromTimestamp.priority, TaskPriority.veryUrgent);
       expect(fromTimestamp.taskStatus, TaskStatus.underReview);
       expect(fromTimestamp.meta?['rejectionReason'], 'غير مكتملة');
@@ -81,7 +112,7 @@ void main() {
         'workspaceId': 'w1',
         'createdAt': date.toIso8601String(),
       });
-      expect(fromIso.createdAt.toUtc(), date);
+      expect(fromIso.createdAt?.toUtc(), date);
       expect(fromIso.priority, TaskPriority.normal);
       expect(fromIso.taskStatus, TaskStatus.assigned);
 

@@ -13,7 +13,9 @@ class TaskModel {
   final String
   status; // assigned, submitted_for_review, under_review, completed, rejected
   final Map<String, dynamic>? meta; // for comments, reasons, history
-  final DateTime createdAt;
+  /// When the task was created. Null when the stored value is missing or
+  /// unreadable, rather than pretending it was created now.
+  final DateTime? createdAt;
 
   TaskModel({
     required this.id,
@@ -32,7 +34,7 @@ class TaskModel {
   TaskPriority get priority => TaskPriority.fromValue(type);
   TaskStatus get taskStatus => TaskStatus.fromValue(status);
 
-  static DateTime _parseDateTime(dynamic raw) {
+  static DateTime? _parseDateTime(dynamic raw) {
     if (raw is Timestamp) return raw.toDate();
     if (raw is DateTime) return raw;
     if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw);
@@ -40,7 +42,17 @@ class TaskModel {
       final parsed = DateTime.tryParse(raw.toString());
       if (parsed != null) return parsed;
     }
-    return DateTime.now();
+    return null;
+  }
+
+  /// Sort comparator: newest first, tasks without a date last.
+  static int newestFirst(TaskModel a, TaskModel b) {
+    final x = a.createdAt;
+    final y = b.createdAt;
+    if (x == null && y == null) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return y.compareTo(x);
   }
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
@@ -72,7 +84,7 @@ class TaskModel {
       'workerId': workerId,
       'creatorId': creatorId,
       'status': status,
-      'createdAt': createdAt.toIso8601String(),
+      'createdAt': createdAt?.toIso8601String(),
       'meta': meta,
     };
   }

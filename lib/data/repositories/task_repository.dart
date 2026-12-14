@@ -88,7 +88,7 @@ class TaskRepository {
           unique.add(TaskModel.fromJson({...d.data(), 'id': d.id}));
         }
       }
-      unique.sort((x, y) => y.createdAt.compareTo(x.createdAt));
+      unique.sort(TaskModel.newestFirst);
       return unique;
     });
   }
