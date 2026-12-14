@@ -200,7 +200,29 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                             },
                           ),
                           loading: () => const LinearProgressIndicator(),
-                          error: (_, _) => const SizedBox.shrink(),
+                          error: (_, _) => Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline_rounded,
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  l10n.taskDetailMembersLoadError,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => ref.invalidate(
+                                  workspaceMembersProvider(workspace.id),
+                                ),
+                                child: Text(l10n.retryLabel),
+                              ),
+                            ],
+                          ),
                         ),
                       const SizedBox(height: AppSpacing.lg),
                       AppPrimaryButton(
@@ -208,24 +230,28 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                             ? l10n.taskSaveChangesButton
                             : l10n.taskSaveButton,
                         isLoading: ui.isSubmitting,
-                        onPressed: () async {
-                          FocusManager.instance.primaryFocus?.unfocus();
-                          if (!_formKey.currentState!.validate()) {
-                            unawaited(AppHaptics.light());
-                            return;
-                          }
-                          final ok = await vm.submit(
-                            title: _titleController.text,
-                            description: _descriptionController.text,
-                            eligibleAssignees: eligibleAssignees,
-                          );
-                          if (ok) {
-                            unawaited(AppHaptics.medium());
-                            if (context.mounted) {
-                              context.pop();
-                            }
-                          }
-                        },
+                        // Without a loaded member list the assignee can't be
+                        // validated, so saving would create an unassigned task.
+                        onPressed: !membersAsync.hasValue
+                            ? null
+                            : () async {
+                                FocusManager.instance.primaryFocus?.unfocus();
+                                if (!_formKey.currentState!.validate()) {
+                                  unawaited(AppHaptics.light());
+                                  return;
+                                }
+                                final ok = await vm.submit(
+                                  title: _titleController.text,
+                                  description: _descriptionController.text,
+                                  eligibleAssignees: eligibleAssignees,
+                                );
+                                if (ok) {
+                                  unawaited(AppHaptics.medium());
+                                  if (context.mounted) {
+                                    context.pop();
+                                  }
+                                }
+                              },
                       ),
                     ],
                   ),

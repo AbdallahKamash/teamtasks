@@ -10,6 +10,7 @@ import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/screens/tasks/add_task_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/add_task_view_model.dart';
 
 void main() {
@@ -112,5 +113,35 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+    testWidgets('blocks saving and offers retry when members fail to load', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            selectedWorkspaceProvider.overrideWithValue(workspace),
+            authStateProvider.overrideWith((_) => Stream.value(null)),
+            workspaceMembersProvider(
+              'w1',
+            ).overrideWith((_) => Stream.error(Exception('offline'))),
+          ],
+          child: MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
+            theme: AppTheme.light,
+            home: const AddTaskScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('تعذّر تحميل الأعضاء'), findsOneWidget);
+      expect(find.text('إعادة المحاولة'), findsOneWidget);
+      final save = tester.widget<AppPrimaryButton>(
+        find.widgetWithText(AppPrimaryButton, 'حفظ المهمة'),
+      );
+      expect(save.onPressed, isNull);
+    });
   });
 }
