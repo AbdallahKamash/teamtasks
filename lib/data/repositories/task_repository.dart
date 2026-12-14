@@ -155,6 +155,55 @@ class TaskRepository {
   Future<void> _updateTaskWrite(String taskId, Map<String, dynamic> updates) =>
       _firestore.collection('tasks').doc(taskId).update(updates);
 
+  // Status updates write individual `meta.<field>` paths, never the whole
+  // `meta` map: replacing the map from a possibly stale TaskModel would wipe
+  // fields someone else wrote meanwhile.
+
+  /// Fields changed when a worker submits a task to [reviewerId].
+  static Map<String, dynamic> submitUpdate({
+    required String? workerId,
+    required String reviewerId,
+    required String reviewerRoleId,
+    required DateTime now,
+  }) => {
+    'status': TaskStatus.submittedForReview.value,
+    'assigneeId': reviewerId,
+    'workerId': workerId,
+    'meta.lastSubmittedAt': now.toIso8601String(),
+    'meta.reviewerRoleId': reviewerRoleId,
+  };
+
+  /// Fields changed when a task is approved (or completed directly).
+  static Map<String, dynamic> approveUpdate({required DateTime now}) => {
+    'status': TaskStatus.completed.value,
+    'meta.completedAt': now.toIso8601String(),
+  };
+
+  /// Fields changed when a task is rejected and returned to [returnTo].
+  static Map<String, dynamic> rejectUpdate({
+    required String returnTo,
+    required String reason,
+    required DateTime now,
+  }) => {
+    'status': TaskStatus.rejected.value,
+    'assigneeId': returnTo,
+    'meta.rejectedAt': now.toIso8601String(),
+    'meta.rejectionReason': reason.trim(),
+  };
+
+  /// Applies [update] to [taskId] and, when [notify] is set, adds the
+  /// notification to the same batch so both land together.
+  Future<void> _commitTransition(
+    String taskId,
+    Map<String, dynamic> update, {
+    void Function(WriteBatch batch)? notify,
+  }) {
+    final batch = _firestore.batch()
+      ..update(_firestore.collection('tasks').doc(taskId), update);
+    notify?.call(batch);
+    return awaitLocalCommit(batch.commit());
+  }
+
   Future<void> submitTaskForReview({
     required TaskModel task,
     required String reviewerId,
@@ -162,28 +211,26 @@ class TaskRepository {
     AppLocalizations? l10n,
   }) async {
     final t = _l10n(l10n);
-    await awaitLocalCommit(
-      Future.wait([
-        _updateTaskWrite(task.id, {
-          'status': TaskStatus.submittedForReview.value,
-          'assigneeId': reviewerId,
-          'workerId': task.workerId ?? task.assigneeId,
-          'meta': {
-            ...?task.meta,
-            'lastSubmittedAt': DateTime.now().toIso8601String(),
-            'reviewerRoleId': reviewerRoleId,
-          },
-        }),
-        if (reviewerId != task.workerId)
-          _notifications.sendTaskNotification(
-            recipientId: reviewerId,
-            workspaceId: task.workspaceId,
-            title: t.notifTaskSubmittedTitle,
-            body: t.notifTaskSubmittedBody(task.title),
-            type: NotificationType.taskSubmitted,
-            taskId: task.id,
-          ),
-      ]),
+    final workerId = task.workerId ?? task.assigneeId;
+    await _commitTransition(
+      task.id,
+      submitUpdate(
+        workerId: workerId,
+        reviewerId: reviewerId,
+        reviewerRoleId: reviewerRoleId,
+        now: DateTime.now(),
+      ),
+      notify: reviewerId == task.workerId
+          ? null
+          : (batch) => _notifications.addTaskNotification(
+              batch,
+              recipientId: reviewerId,
+              workspaceId: task.workspaceId,
+              title: t.notifTaskSubmittedTitle,
+              body: t.notifTaskSubmittedBody(task.title),
+              type: NotificationType.taskSubmitted,
+              taskId: task.id,
+            ),
     );
   }
 
@@ -192,25 +239,20 @@ class TaskRepository {
     AppLocalizations? l10n,
   }) async {
     final t = _l10n(l10n);
-    await awaitLocalCommit(
-      Future.wait([
-        _updateTaskWrite(task.id, {
-          'status': TaskStatus.completed.value,
-          'meta': {
-            ...?task.meta,
-            'completedAt': DateTime.now().toIso8601String(),
-          },
-        }),
-        if (task.creatorId.isNotEmpty)
-          _notifications.sendTaskNotification(
-            recipientId: task.creatorId,
-            workspaceId: task.workspaceId,
-            title: t.notifTaskApprovedTitle,
-            body: t.notifTaskApprovedBody(task.title),
-            type: NotificationType.taskApproved,
-            taskId: task.id,
-          ),
-      ]),
+    await _commitTransition(
+      task.id,
+      approveUpdate(now: DateTime.now()),
+      notify: task.creatorId.isEmpty
+          ? null
+          : (batch) => _notifications.addTaskNotification(
+              batch,
+              recipientId: task.creatorId,
+              workspaceId: task.workspaceId,
+              title: t.notifTaskApprovedTitle,
+              body: t.notifTaskApprovedBody(task.title),
+              type: NotificationType.taskApproved,
+              taskId: task.id,
+            ),
     );
   }
 
@@ -224,29 +266,29 @@ class TaskRepository {
     final t = _l10n(l10n);
     final targetId = returnAssigneeId ?? task.workerId ?? task.creatorId;
     final trimmedReason = reason.trim();
-    await awaitLocalCommit(
-      Future.wait([
-        _updateTaskWrite(task.id, {
-          'status': TaskStatus.rejected.value,
-          'assigneeId': targetId,
-          'meta': {
-            ...?task.meta,
-            'rejectedAt': DateTime.now().toIso8601String(),
-            'rejectionReason': trimmedReason,
-          },
-        }),
-        if (targetId.isNotEmpty)
-          _notifications.sendTaskNotification(
-            recipientId: targetId,
-            workspaceId: task.workspaceId,
-            title: t.notifTaskRejectedTitle,
-            body: trimmedReason.isEmpty
-                ? t.notifTaskRejectedBody(task.title)
-                : t.notifTaskRejectedBodyWithReason(task.title, trimmedReason),
-            type: NotificationType.taskRejected,
-            taskId: task.id,
-          ),
-      ]),
+    await _commitTransition(
+      task.id,
+      rejectUpdate(
+        returnTo: targetId,
+        reason: trimmedReason,
+        now: DateTime.now(),
+      ),
+      notify: targetId.isEmpty
+          ? null
+          : (batch) => _notifications.addTaskNotification(
+              batch,
+              recipientId: targetId,
+              workspaceId: task.workspaceId,
+              title: t.notifTaskRejectedTitle,
+              body: trimmedReason.isEmpty
+                  ? t.notifTaskRejectedBody(task.title)
+                  : t.notifTaskRejectedBodyWithReason(
+                      task.title,
+                      trimmedReason,
+                    ),
+              type: NotificationType.taskRejected,
+              taskId: task.id,
+            ),
     );
   }
 

@@ -285,11 +285,9 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
         'status': TaskStatus.assigned.value,
         'assigneeId': newAssigneeId,
         'workerId': newAssigneeId,
-        'meta': {
-          ...?task.meta,
-          'rejectionReason': null,
-          'reassignedAt': DateTime.now().toIso8601String(),
-        },
+        // Field-level meta updates: never replace the whole map.
+        'meta.rejectionReason': null,
+        'meta.reassignedAt': DateTime.now().toIso8601String(),
       });
       Toast.success(l10n.taskReassignedToast);
       return true;

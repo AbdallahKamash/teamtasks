@@ -10,11 +10,6 @@ class NotificationRepository {
 
   static const int defaultLimit = 100;
 
-  Future<void> sendNotification(AppNotificationModel notification) async {
-    final docRef = _firestore.collection('notifications').doc();
-    await docRef.set({...notification.toJson(), 'id': docRef.id});
-  }
-
   Stream<List<AppNotificationModel>> watchNotifications(
     String userId, {
     int limit = defaultLimit,
@@ -83,27 +78,5 @@ class NotificationRepository {
       createdAt: DateTime.now(),
     );
     batch.set(docRef, notification.toJson());
-  }
-
-  Future<void> sendTaskNotification({
-    required String recipientId,
-    required String workspaceId,
-    required String title,
-    required String body,
-    required NotificationType type,
-    required String taskId,
-  }) {
-    return sendNotification(
-      AppNotificationModel(
-        id: '',
-        userId: recipientId,
-        workspaceId: workspaceId,
-        title: title,
-        body: body,
-        type: type.value,
-        relatedId: taskId,
-        createdAt: DateTime.now(),
-      ),
-    );
   }
 }
