@@ -793,6 +793,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rejectLabel => 'رفض';
 
   @override
+  String get declineInvitationTitle => 'رفض الدعوة؟';
+
+  @override
+  String declineInvitationMessage(String workspace) {
+    return 'لن تنضم إلى $workspace. يمكن لمن دعاك إرسال دعوة جديدة.';
+  }
+
+  @override
   String get notificationsAllReadToast => 'تم تحديد جميع التنبيهات كمقروءة';
 
   @override

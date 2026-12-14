@@ -9,6 +9,7 @@ import 'package:teamtasks/data/providers/notification_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
+import 'package:teamtasks/data/repositories/workspace_repository.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/notification_model.dart';
@@ -244,7 +245,87 @@ void main() {
         expect(find.text('task task_99'), findsOneWidget);
       },
     );
+    testWidgets('declining an invitation asks for confirmation first', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final repo = _RecordingWorkspaceRepository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentUserDataProvider.overrideWith((_) => Stream.value(null)),
+            appNotificationsProvider.overrideWith(
+              (_) => Stream.value(const []),
+            ),
+            pendingAssignmentsProvider.overrideWith(
+              (_) => Stream.value([
+                PendingAssignmentModel(
+                  id: 'p1',
+                  workspaceId: 'w1',
+                  email: 'u1@test.com',
+                  roleId: 'r1',
+                  inviterId: 'u_mgr',
+                  inviterName: 'Sam',
+                  createdAt: DateTime(2026, 3),
+                ),
+              ]),
+            ),
+            workspaceByIdProvider('w1').overrideWith(
+              (_) async => WorkspaceModel(
+                id: 'w1',
+                name: 'Design Team',
+                color: '#7C3AED',
+                roles: const {'r1': 'Designer'},
+                createdAt: DateTime(2026),
+              ),
+            ),
+            workspaceRepositoryProvider.overrideWithValue(repo),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: kAppLocalizationDelegates,
+            theme: AppTheme.light,
+            home: const NotificationsScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Cancel keeps the invitation.
+      await tester.tap(find.text('Decline'));
+      await tester.pumpAndSettle();
+      expect(find.text('Decline invitation?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(repo.rejected, isEmpty);
+
+      // Confirming declines it.
+      await tester.tap(find.text('Decline'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Decline'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(repo.rejected, ['p1']);
+    });
   });
+}
+
+class _RecordingWorkspaceRepository extends Fake
+    implements WorkspaceRepository {
+  final rejected = <String>[];
+
+  @override
+  Future<void> rejectAssignment(String assignmentId) async {
+    rejected.add(assignmentId);
+  }
 }
 
 /// markAsRead never completes, like a Firestore write while offline.

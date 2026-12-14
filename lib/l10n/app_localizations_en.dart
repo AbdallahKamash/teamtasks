@@ -793,6 +793,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejectLabel => 'Decline';
 
   @override
+  String get declineInvitationTitle => 'Decline invitation?';
+
+  @override
+  String declineInvitationMessage(String workspace) {
+    return 'You won\'t join $workspace. Whoever invited you can send a new invitation.';
+  }
+
+  @override
   String get notificationsAllReadToast => 'All notifications marked as read';
 
   @override

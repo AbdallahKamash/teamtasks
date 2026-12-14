@@ -255,6 +255,8 @@
   "notificationRoleBadge": "الدور: {role}",
   "acceptLabel": "قبول",
   "rejectLabel": "رفض",
+  "declineInvitationTitle": "رفض الدعوة؟",
+  "declineInvitationMessage": "لن تنضم إلى {workspace}. يمكن لمن دعاك إرسال دعوة جديدة.",
   "notificationsAllReadToast": "تم تحديد جميع التنبيهات كمقروءة",
   "notificationsUpdateErrorToast": "تعذّر تحديث التنبيهات",
   "invitationAcceptedToast": "تم قبول الدعوة بنجاح",

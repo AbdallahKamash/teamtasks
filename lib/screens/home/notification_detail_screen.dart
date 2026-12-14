@@ -13,6 +13,7 @@ import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/notifications/view_models/invitation_detail_view_model.dart';
+import 'package:teamtasks/ui/features/notifications/views/widgets/decline_invitation_dialog.dart';
 
 class NotificationDetailScreen extends ConsumerWidget {
   const NotificationDetailScreen({super.key, required this.assignment});
@@ -136,6 +137,11 @@ class NotificationDetailScreen extends ConsumerWidget {
                         label: l10n.invitationRejectAction,
                         isLoading: isProcessing,
                         onPressed: () async {
+                          final confirmed = await confirmDeclineInvitation(
+                            context,
+                            workspaceName: workspace.name,
+                          );
+                          if (!confirmed) return;
                           final ok = await vm.reject(assignment.id);
                           if (ok && context.mounted) {
                             ref.read(routerProvider).pop();

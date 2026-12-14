@@ -1526,6 +1526,18 @@ abstract class AppLocalizations {
   /// **'Decline'**
   String get rejectLabel;
 
+  /// No description provided for @declineInvitationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline invitation?'**
+  String get declineInvitationTitle;
+
+  /// No description provided for @declineInvitationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t join {workspace}. Whoever invited you can send a new invitation.'**
+  String declineInvitationMessage(String workspace);
+
   /// No description provided for @notificationsAllReadToast.
   ///
   /// In en, this message translates to:

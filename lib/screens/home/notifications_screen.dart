@@ -19,6 +19,7 @@ import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/notifications/view_models/notifications_view_model.dart';
+import 'package:teamtasks/ui/features/notifications/views/widgets/decline_invitation_dialog.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -435,7 +436,12 @@ class _InvitationNotificationCard extends ConsumerWidget {
                       final rejectBtn = AppDangerButton(
                         label: l10n.rejectLabel,
                         isLoading: isBusy,
-                        onPressed: () {
+                        onPressed: () async {
+                          final confirmed = await confirmDeclineInvitation(
+                            context,
+                            workspaceName: workspace.name,
+                          );
+                          if (!confirmed) return;
                           unawaited(AppHaptics.medium());
                           unawaited(vm.rejectAssignment(assignment.id));
                         },

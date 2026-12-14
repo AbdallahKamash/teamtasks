@@ -339,6 +339,15 @@
   },
   "acceptLabel": "Accept",
   "rejectLabel": "Decline",
+  "declineInvitationTitle": "Decline invitation?",
+  "declineInvitationMessage": "You won't join {workspace}. Whoever invited you can send a new invitation.",
+  "@declineInvitationMessage": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
   "notificationsAllReadToast": "All notifications marked as read",
   "notificationsUpdateErrorToast": "Could not update notifications",
   "invitationAcceptedToast": "Invitation accepted",
