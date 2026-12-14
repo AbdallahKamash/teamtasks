@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
+import 'package:teamtasks/data/services/firestore_write.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/task_model.dart';
@@ -126,28 +127,34 @@ class TaskRepository {
       'workerId': data['workerId'] ?? data['assigneeId'],
       'createdAt': DateTime.now().toIso8601String(),
     };
-    await docRef.set(taskWithId);
-
     final assigneeId = data['assigneeId'] as String?;
     final creatorId = data['creatorId'] as String?;
-    if (assigneeId != null && assigneeId != creatorId) {
-      final taskTitle = (data['title'] as String?) ?? '';
-      await _notifications.sendTaskNotification(
-        recipientId: assigneeId,
-        workspaceId: data['workspaceId'] as String,
-        title: t.notifTaskAssignedTitle,
-        body: t.notifTaskAssignedBody(taskTitle),
-        type: NotificationType.taskAssigned,
-        taskId: docRef.id,
-      );
-    }
+    final taskTitle = (data['title'] as String?) ?? '';
+    // Start both writes together so going offline costs one grace period.
+    await awaitLocalCommit(
+      Future.wait([
+        docRef.set(taskWithId),
+        if (assigneeId != null && assigneeId != creatorId)
+          _notifications.sendTaskNotification(
+            recipientId: assigneeId,
+            workspaceId: data['workspaceId'] as String,
+            title: t.notifTaskAssignedTitle,
+            body: t.notifTaskAssignedBody(taskTitle),
+            type: NotificationType.taskAssigned,
+            taskId: docRef.id,
+          ),
+      ]),
+    );
 
     return docRef.id;
   }
 
   Future<void> updateTask(String taskId, Map<String, dynamic> updates) async {
-    await _firestore.collection('tasks').doc(taskId).update(updates);
+    await awaitLocalCommit(_updateTaskWrite(taskId, updates));
   }
+
+  Future<void> _updateTaskWrite(String taskId, Map<String, dynamic> updates) =>
+      _firestore.collection('tasks').doc(taskId).update(updates);
 
   Future<void> submitTaskForReview({
     required TaskModel task,
@@ -156,27 +163,29 @@ class TaskRepository {
     AppLocalizations? l10n,
   }) async {
     final t = _l10n(l10n);
-    await updateTask(task.id, {
-      'status': TaskStatus.submittedForReview.value,
-      'assigneeId': reviewerId,
-      'workerId': task.workerId ?? task.assigneeId,
-      'meta': {
-        ...?task.meta,
-        'lastSubmittedAt': DateTime.now().toIso8601String(),
-        'reviewerRoleId': reviewerRoleId,
-      },
-    });
-
-    if (reviewerId != task.workerId) {
-      await _notifications.sendTaskNotification(
-        recipientId: reviewerId,
-        workspaceId: task.workspaceId,
-        title: t.notifTaskSubmittedTitle,
-        body: t.notifTaskSubmittedBody(task.title),
-        type: NotificationType.taskSubmitted,
-        taskId: task.id,
-      );
-    }
+    await awaitLocalCommit(
+      Future.wait([
+        _updateTaskWrite(task.id, {
+          'status': TaskStatus.submittedForReview.value,
+          'assigneeId': reviewerId,
+          'workerId': task.workerId ?? task.assigneeId,
+          'meta': {
+            ...?task.meta,
+            'lastSubmittedAt': DateTime.now().toIso8601String(),
+            'reviewerRoleId': reviewerRoleId,
+          },
+        }),
+        if (reviewerId != task.workerId)
+          _notifications.sendTaskNotification(
+            recipientId: reviewerId,
+            workspaceId: task.workspaceId,
+            title: t.notifTaskSubmittedTitle,
+            body: t.notifTaskSubmittedBody(task.title),
+            type: NotificationType.taskSubmitted,
+            taskId: task.id,
+          ),
+      ]),
+    );
   }
 
   Future<void> approveTask({
@@ -184,21 +193,26 @@ class TaskRepository {
     AppLocalizations? l10n,
   }) async {
     final t = _l10n(l10n);
-    await updateTask(task.id, {
-      'status': TaskStatus.completed.value,
-      'meta': {...?task.meta, 'completedAt': DateTime.now().toIso8601String()},
-    });
-
-    if (task.creatorId.isNotEmpty) {
-      await _notifications.sendTaskNotification(
-        recipientId: task.creatorId,
-        workspaceId: task.workspaceId,
-        title: t.notifTaskApprovedTitle,
-        body: t.notifTaskApprovedBody(task.title),
-        type: NotificationType.taskApproved,
-        taskId: task.id,
-      );
-    }
+    await awaitLocalCommit(
+      Future.wait([
+        _updateTaskWrite(task.id, {
+          'status': TaskStatus.completed.value,
+          'meta': {
+            ...?task.meta,
+            'completedAt': DateTime.now().toIso8601String(),
+          },
+        }),
+        if (task.creatorId.isNotEmpty)
+          _notifications.sendTaskNotification(
+            recipientId: task.creatorId,
+            workspaceId: task.workspaceId,
+            title: t.notifTaskApprovedTitle,
+            body: t.notifTaskApprovedBody(task.title),
+            type: NotificationType.taskApproved,
+            taskId: task.id,
+          ),
+      ]),
+    );
   }
 
   /// Rejects a submitted task and returns it to its worker (or creator fallback).
@@ -210,32 +224,34 @@ class TaskRepository {
   }) async {
     final t = _l10n(l10n);
     final targetId = returnAssigneeId ?? task.workerId ?? task.creatorId;
-    await updateTask(task.id, {
-      'status': TaskStatus.rejected.value,
-      'assigneeId': targetId,
-      'meta': {
-        ...?task.meta,
-        'rejectedAt': DateTime.now().toIso8601String(),
-        'rejectionReason': reason.trim(),
-      },
-    });
-
-    if (targetId.isNotEmpty) {
-      final trimmedReason = reason.trim();
-      await _notifications.sendTaskNotification(
-        recipientId: targetId,
-        workspaceId: task.workspaceId,
-        title: t.notifTaskRejectedTitle,
-        body: trimmedReason.isEmpty
-            ? t.notifTaskRejectedBody(task.title)
-            : t.notifTaskRejectedBodyWithReason(task.title, trimmedReason),
-        type: NotificationType.taskRejected,
-        taskId: task.id,
-      );
-    }
+    final trimmedReason = reason.trim();
+    await awaitLocalCommit(
+      Future.wait([
+        _updateTaskWrite(task.id, {
+          'status': TaskStatus.rejected.value,
+          'assigneeId': targetId,
+          'meta': {
+            ...?task.meta,
+            'rejectedAt': DateTime.now().toIso8601String(),
+            'rejectionReason': trimmedReason,
+          },
+        }),
+        if (targetId.isNotEmpty)
+          _notifications.sendTaskNotification(
+            recipientId: targetId,
+            workspaceId: task.workspaceId,
+            title: t.notifTaskRejectedTitle,
+            body: trimmedReason.isEmpty
+                ? t.notifTaskRejectedBody(task.title)
+                : t.notifTaskRejectedBodyWithReason(task.title, trimmedReason),
+            type: NotificationType.taskRejected,
+            taskId: task.id,
+          ),
+      ]),
+    );
   }
 
   Future<void> deleteTask(String taskId) async {
-    await _firestore.collection('tasks').doc(taskId).delete();
+    await awaitLocalCommit(_firestore.collection('tasks').doc(taskId).delete());
   }
 }
