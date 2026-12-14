@@ -5,6 +5,7 @@ import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/domain/models/task_draft.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/services/hierarchy_service.dart';
 import 'package:teamtasks/models/task_model.dart';
@@ -135,23 +136,23 @@ class AddTaskViewModel extends _$AddTaskViewModel {
               ? validAssigneeId
               : (existing.workerId ?? validAssigneeId));
 
-    final data = <String, dynamic>{
-      'workspaceId': workspace.id,
-      'title': title.trim(),
-      'description': description.trim(),
-      'type': state.type.value,
-      'assigneeId': validAssigneeId,
-      'workerId': nextWorkerId,
-      'creatorId': existing?.creatorId ?? currentUser.uid,
-      'status': existing?.status ?? TaskStatus.assigned.value,
-    };
+    final draft = TaskDraft(
+      workspaceId: workspace.id,
+      title: title,
+      description: description,
+      priority: state.type,
+      assigneeId: validAssigneeId,
+      workerId: nextWorkerId,
+      creatorId: existing?.creatorId ?? currentUser.uid,
+      status: existing?.taskStatus ?? TaskStatus.assigned,
+    );
 
     try {
       final repo = ref.read(taskRepositoryProvider);
       if (existing != null) {
-        await repo.updateTask(existing.id, data);
+        await repo.editTask(existing.id, draft);
       } else {
-        await repo.createTask(data, l10n: l10n);
+        await repo.createTask(draft, l10n: l10n);
       }
       if (ref.mounted) {
         state = state.copyWith(isSubmitting: false, dirty: false);

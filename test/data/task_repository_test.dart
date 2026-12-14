@@ -2,6 +2,8 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
+import 'package:teamtasks/domain/models/task_draft.dart';
+import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/models/task_model.dart';
 
 void main() {
@@ -13,16 +15,15 @@ void main() {
     repo = TaskRepository(db, NotificationRepository(db));
   });
 
-  Map<String, dynamic> newTask({String assigneeId = 'dev'}) => {
-    'workspaceId': 'w1',
-    'title': 'Fix login',
-    'description': '',
-    'type': 'normal',
-    'assigneeId': assigneeId,
-    'workerId': assigneeId,
-    'creatorId': 'lead',
-    'status': 'assigned',
-  };
+  TaskDraft newTask({String assigneeId = 'dev'}) => TaskDraft(
+    workspaceId: 'w1',
+    title: 'Fix login',
+    description: '',
+    priority: TaskPriority.normal,
+    assigneeId: assigneeId,
+    workerId: assigneeId,
+    creatorId: 'lead',
+  );
 
   group('createTask', () {
     test('stores the task and notifies the assignee', () async {

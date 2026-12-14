@@ -6,6 +6,7 @@ import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
+import 'package:teamtasks/domain/models/task_draft.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/task_model.dart';
@@ -109,28 +110,23 @@ class TaskRepository {
   AppLocalizations _l10n(AppLocalizations? l10n) =>
       l10n ?? lookupAppLocalizations(const Locale('ar'));
 
-  Future<String> createTask(
-    Map<String, dynamic> data, {
-    AppLocalizations? l10n,
-  }) async {
+  Future<String> createTask(TaskDraft draft, {AppLocalizations? l10n}) async {
     final t = _l10n(l10n);
     final docRef = _firestore.collection('tasks').doc();
     final taskWithId = {
-      ...data,
+      ...draft.toFirestore(),
       'id': docRef.id,
-      'workerId': data['workerId'] ?? data['assigneeId'],
       'createdAt': DateTime.now().toIso8601String(),
     };
-    final assigneeId = data['assigneeId'] as String?;
-    final creatorId = data['creatorId'] as String?;
-    final taskTitle = (data['title'] as String?) ?? '';
+    final assigneeId = draft.assigneeId;
+    final taskTitle = draft.title.trim();
     // One batch: the task and its notification are written atomically.
     final batch = _firestore.batch()..set(docRef, taskWithId);
-    if (assigneeId != null && assigneeId != creatorId) {
+    if (assigneeId != null && assigneeId != draft.creatorId) {
       _notifications.addTaskNotification(
         batch,
         recipientId: assigneeId,
-        workspaceId: data['workspaceId'] as String,
+        workspaceId: draft.workspaceId,
         title: t.notifTaskAssignedTitle,
         body: t.notifTaskAssignedBody(taskTitle),
         type: NotificationType.taskAssigned,
@@ -141,6 +137,10 @@ class TaskRepository {
 
     return docRef.id;
   }
+
+  /// Saves the edit form's fields for [taskId].
+  Future<void> editTask(String taskId, TaskDraft draft) =>
+      updateTask(taskId, draft.toFirestore());
 
   Future<void> updateTask(String taskId, Map<String, dynamic> updates) async {
     await awaitLocalCommit(_updateTaskWrite(taskId, updates));
