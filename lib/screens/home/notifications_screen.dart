@@ -18,6 +18,7 @@ import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
+import 'package:teamtasks/ui/features/notifications/notification_text.dart';
 import 'package:teamtasks/ui/features/notifications/view_models/notifications_view_model.dart';
 import 'package:teamtasks/ui/features/notifications/views/widgets/decline_invitation_dialog.dart';
 
@@ -261,9 +262,9 @@ class _AppNotificationCard extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            notification.title.orPlaceholder(
-                              l10n.notificationDefaultTitle,
-                            ),
+                            notification
+                                .localizedTitle(l10n)
+                                .orPlaceholder(l10n.notificationDefaultTitle),
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: unread
                                   ? FontWeight.w700
@@ -284,9 +285,9 @@ class _AppNotificationCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      notification.body.orPlaceholder(
-                        l10n.notificationDefaultBody,
-                      ),
+                      notification
+                          .localizedBody(l10n)
+                          .orPlaceholder(l10n.notificationDefaultBody),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: semantic.textMuted,
                       ),

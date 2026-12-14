@@ -2,7 +2,7 @@
 
 ## Current
 
-The deployed ruleset is [`firestore.rules`](../../firestore.rules) in this repo. It was first deployed on 2026-12-14 (guide step 68) from commit `d135879`. Deploy changes with:
+The deployed ruleset is [`firestore.rules`](../../firestore.rules) in this repo. It was first deployed on 2026-12-14 (guide step 68) from commit `d135879`, and redeployed the same day from `34decaa` to allow notification `params` (step 94). Deploy changes with:
 
 ```bash
 cd test/rules && npm test
