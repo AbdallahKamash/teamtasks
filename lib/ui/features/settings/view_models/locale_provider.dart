@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -80,9 +80,15 @@ Locale effectiveLocale(Ref ref) {
   final pref = ref.watch(appLocaleModeProvider);
   final resolved = pref.resolve();
   intl.Intl.defaultLocale = resolved.languageCode;
+  // Without Firebase (tests, previews) reading the repository throws; the
+  // language for Firebase's emails is best effort, so skip it then.
   try {
-    unawaited(FirebaseAuth.instance.setLanguageCode(resolved.languageCode));
-  } catch (_) {}
+    unawaited(
+      ref.read(authRepositoryProvider).setLanguageCode(resolved.languageCode),
+    );
+  } on Object catch (e) {
+    debugPrint('Firebase Auth language not set: $e');
+  }
   return resolved;
 }
 

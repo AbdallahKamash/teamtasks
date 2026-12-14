@@ -18,6 +18,16 @@ class AuthRepository {
 
   User? get currentUser => _auth.currentUser;
 
+  /// Language for Firebase Auth's own emails (verification, password reset).
+  /// Best effort: failures are logged, never shown.
+  Future<void> setLanguageCode(String languageCode) async {
+    try {
+      await _auth.setLanguageCode(languageCode);
+    } on FirebaseException catch (e) {
+      debugPrint('setLanguageCode failed: ${e.code}');
+    }
+  }
+
   /// Publishes `email_lookup/{email}` = `{uid, displayName}` for [user] so
   /// others can invite them by email without reading the users collection.
   /// Only verified accounts are published (the rules require it); safe to

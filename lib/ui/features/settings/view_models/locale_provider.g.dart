@@ -110,7 +110,7 @@ final class EffectiveLocaleProvider
   }
 }
 
-String _$effectiveLocaleHash() => r'408e83f5ee6740ec7f6b72815eda5fac06cd218c';
+String _$effectiveLocaleHash() => r'00ca66dd1ffe3e88be0d600948fa84764e3518ce';
 
 /// Synchronous [AppLocalizations] bound to [effectiveLocaleProvider] so ViewModels,
 /// formatters, and non-widget services stay localized without `BuildContext`.

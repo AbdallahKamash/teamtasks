@@ -60,7 +60,7 @@ final class InvitationDetailViewModelProvider
 }
 
 String _$invitationDetailViewModelHash() =>
-    r'fd63c6f861598d15061b286b5da80c9f48122555';
+    r'9be8702d6a42e9d5695a6691aeb275486c097d3a';
 
 final class InvitationDetailViewModelFamily extends $Family
     with

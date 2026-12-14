@@ -60,7 +60,7 @@ final class WorkspaceUsersViewModelProvider
 }
 
 String _$workspaceUsersViewModelHash() =>
-    r'1666f60c6969ca6352ea64773f9d24c65535b6d9';
+    r'cd5d66193b4687a182d46588cc8d3d438da78589';
 
 final class WorkspaceUsersViewModelFamily extends $Family
     with

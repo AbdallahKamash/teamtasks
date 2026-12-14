@@ -46,7 +46,7 @@ final class WorkspaceIdsProvider
   }
 }
 
-String _$workspaceIdsHash() => r'5ae27b6b284dccff9a9c7cb0d1edea7121e6a7e9';
+String _$workspaceIdsHash() => r'3960c35f8ebaf07292c53e8b3e0f6e1d125efddf';
 
 @ProviderFor(workspaces)
 final workspacesProvider = WorkspacesProvider._();
@@ -241,7 +241,7 @@ final class WorkspaceMembersProvider
   }
 }
 
-String _$workspaceMembersHash() => r'eb54f594e12fba139112e423b89ff9d2c3f2d5b5';
+String _$workspaceMembersHash() => r'04f91f7cc771eb42df30cdbcf394643447adfeda';
 
 final class WorkspaceMembersFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<WorkspaceMemberModel>>, String> {
@@ -378,7 +378,7 @@ final class PendingAssignmentsProvider
 }
 
 String _$pendingAssignmentsHash() =>
-    r'7e923a5cd49f1e6bc55e35d6de191d324db30672';
+    r'2475e4fd996585675ee1f223b941eedcdc6a2669';
 
 @ProviderFor(workspaceById)
 final workspaceByIdProvider = WorkspaceByIdFamily._();
