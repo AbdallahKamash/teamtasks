@@ -1,0 +1,12 @@
+{
+  "name": "teamtasks-emulator-seed",
+  "private": true,
+  "type": "module",
+  "description": "Writes demo data into the local Firebase emulators (never production).",
+  "scripts": {
+    "seed": "node seed.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

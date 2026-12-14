@@ -49,3 +49,6 @@ app.*.map.json
 # Firebase emulator logs and exports
 *-debug.log
 firebase-export-*/
+
+# Node tooling (seed script, rules tests)
+node_modules/
