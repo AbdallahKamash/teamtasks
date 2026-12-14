@@ -39,6 +39,8 @@ void main() {
       expect(note.data()['userId'], 'dev');
       expect(note.data()['relatedId'], id);
       expect(note.data()['id'], note.id);
+      expect(note.data()['type'], 'task_assigned');
+      expect(note.data()['params'], {'taskTitle': 'Fix login'});
     });
 
     test('does not notify you about a task you assigned to yourself', () async {
@@ -141,6 +143,39 @@ void main() {
       expect(data['assigneeId'], 'dev');
       final notes = await db.collection('notifications').get();
       expect(notes.docs.single.data()['userId'], 'dev');
+      expect(notes.docs.single.data()['params'], {
+        'taskTitle': 'Fix login',
+        'reason': 'Spacing',
+      });
     });
   });
+
+  test(
+    'a very long rejection reason is shortened in the notification only',
+    () async {
+      final task = TaskModel(
+        id: 't2',
+        workspaceId: 'w1',
+        title: 'Fix login',
+        description: '',
+        type: 'normal',
+        assigneeId: 'lead',
+        workerId: 'dev',
+        creatorId: 'lead',
+        status: 'submitted_for_review',
+        createdAt: DateTime(2026),
+      );
+      await db.collection('tasks').doc('t2').set(task.toJson());
+      final reason = 'x' * 2000;
+
+      await repo.rejectTask(task: task, reason: reason);
+
+      final stored = (await db.collection('tasks').doc('t2').get()).data()!;
+      expect((stored['meta'] as Map)['rejectionReason'], reason);
+      final note = (await db.collection('notifications').get()).docs.single;
+      final noteReason = (note.data()['params'] as Map)['reason'] as String;
+      expect(noteReason.length, lessThanOrEqualTo(501));
+      expect((note.data()['body'] as String).length, lessThan(1000));
+    },
+  );
 }

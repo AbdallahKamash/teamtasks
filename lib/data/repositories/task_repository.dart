@@ -119,6 +119,7 @@ class TaskRepository {
         body: t.notifTaskAssignedBody(taskTitle),
         type: NotificationType.taskAssigned,
         taskId: docRef.id,
+        params: {'taskTitle': taskTitle},
       );
     }
     await awaitLocalCommit(batch.commit());
@@ -212,6 +213,7 @@ class TaskRepository {
               body: t.notifTaskSubmittedBody(task.title),
               type: NotificationType.taskSubmitted,
               taskId: task.id,
+              params: {'taskTitle': task.title},
             ),
     );
   }
@@ -234,6 +236,7 @@ class TaskRepository {
               body: t.notifTaskApprovedBody(task.title),
               type: NotificationType.taskApproved,
               taskId: task.id,
+              params: {'taskTitle': task.title},
             ),
     );
   }
@@ -248,6 +251,11 @@ class TaskRepository {
     final t = _l10n(l10n);
     final targetId = returnAssigneeId ?? task.workerId ?? task.creatorId;
     final trimmedReason = reason.trim();
+    // The task keeps the full reason; the notification copy is capped so it
+    // stays within the rules' notification size limits.
+    final noteReason = trimmedReason.length > 500
+        ? '${trimmedReason.substring(0, 500)}…'
+        : trimmedReason;
     await _commitTransition(
       task.id,
       rejectUpdate(
@@ -264,12 +272,13 @@ class TaskRepository {
               title: t.notifTaskRejectedTitle,
               body: trimmedReason.isEmpty
                   ? t.notifTaskRejectedBody(task.title)
-                  : t.notifTaskRejectedBodyWithReason(
-                      task.title,
-                      trimmedReason,
-                    ),
+                  : t.notifTaskRejectedBodyWithReason(task.title, noteReason),
               type: NotificationType.taskRejected,
               taskId: task.id,
+              params: {
+                'taskTitle': task.title,
+                if (noteReason.isNotEmpty) 'reason': noteReason,
+              },
             ),
     );
   }

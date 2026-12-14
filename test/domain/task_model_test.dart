@@ -56,6 +56,32 @@ void main() {
     });
   });
 
+  group('AppNotificationModel params', () {
+    test('round-trips params and omits them when absent', () {
+      final withParams = AppNotificationModel.fromJson({
+        'id': 'n1',
+        'userId': 'dev',
+        'workspaceId': 'w1',
+        'type': 'task_rejected',
+        'params': {'taskTitle': 'Fix login', 'reason': 'Spacing', 'odd': 3},
+      });
+      // Non-string values are dropped.
+      expect(withParams.params, {
+        'taskTitle': 'Fix login',
+        'reason': 'Spacing',
+      });
+      expect(withParams.toJson()['params'], withParams.params);
+
+      final without = AppNotificationModel.fromJson({
+        'id': 'n2',
+        'type': 'info',
+      });
+      expect(without.params, isNull);
+      // The rules reject a null params field, so it must not be written.
+      expect(without.toJson().containsKey('params'), isFalse);
+    });
+  });
+
   group('TaskModel', () {
     test('missing or invalid createdAt becomes null, not "now"', () {
       Map<String, dynamic> json(Object? createdAt) => {

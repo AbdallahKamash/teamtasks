@@ -64,6 +64,7 @@ class NotificationRepository {
     required String body,
     required NotificationType type,
     required String taskId,
+    Map<String, String>? params,
   }) {
     final docRef = _firestore.collection('notifications').doc();
     final notification = AppNotificationModel(
@@ -75,6 +76,7 @@ class NotificationRepository {
       type: type.value,
       relatedId: taskId,
       createdAt: DateTime.now(),
+      params: params,
     );
     batch.set(docRef, notification.toJson());
   }

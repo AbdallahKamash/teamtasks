@@ -13,6 +13,11 @@ class AppNotificationModel {
   final DateTime createdAt;
   final bool isRead;
 
+  /// Values filled into the reader's own language at display time (for
+  /// example `taskTitle`, `reason`). Null for notifications written by older
+  /// app versions, which only have the finished [title] and [body].
+  final Map<String, String>? params;
+
   AppNotificationModel({
     required this.id,
     required this.userId,
@@ -23,6 +28,7 @@ class AppNotificationModel {
     this.relatedId,
     required this.createdAt,
     this.isRead = false,
+    this.params,
   });
 
   NotificationType get notificationType => NotificationType.fromValue(type);
@@ -49,7 +55,17 @@ class AppNotificationModel {
       relatedId: json['relatedId'] as String?,
       createdAt: _parseDateTime(json['createdAt']),
       isRead: json['isRead'] as bool? ?? false,
+      params: _parseParams(json['params']),
     );
+  }
+
+  static Map<String, String>? _parseParams(Object? raw) {
+    if (raw is! Map) return null;
+    return {
+      for (final entry in raw.entries)
+        if (entry.key is String && entry.value is String)
+          entry.key as String: entry.value as String,
+    };
   }
 
   Map<String, dynamic> toJson() {
@@ -63,6 +79,8 @@ class AppNotificationModel {
       'relatedId': relatedId,
       'createdAt': Timestamp.fromDate(createdAt),
       'isRead': isRead,
+      // Omitted when absent: the rules reject a null params field.
+      if (params != null) 'params': params,
     };
   }
 
@@ -76,6 +94,7 @@ class AppNotificationModel {
     String? relatedId,
     DateTime? createdAt,
     bool? isRead,
+    Map<String, String>? params,
   }) {
     return AppNotificationModel(
       id: id ?? this.id,
@@ -87,6 +106,7 @@ class AppNotificationModel {
       relatedId: relatedId ?? this.relatedId,
       createdAt: createdAt ?? this.createdAt,
       isRead: isRead ?? this.isRead,
+      params: params ?? this.params,
     );
   }
 }
