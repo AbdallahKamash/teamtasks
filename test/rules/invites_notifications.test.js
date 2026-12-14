@@ -78,6 +78,16 @@ describe('notifications', () => {
     await assertFails(setDoc(doc(as(env, 'eve'), 'notifications/n3'), note('n3', 'dev')));
   });
 
+  it('accepts display params, with or without them, but only known string values', async () => {
+    const db = as(env, 'admin');
+    await assertSucceeds(setDoc(doc(db, 'notifications/p1'), note('p1', 'dev', { params: { taskTitle: 'Fix login' } })));
+    await assertSucceeds(setDoc(doc(db, 'notifications/p2'), note('p2', 'dev', { params: { taskTitle: 'Fix', reason: 'Spacing' } })));
+    await assertSucceeds(setDoc(doc(db, 'notifications/p3'), note('p3', 'dev')));
+    await assertFails(setDoc(doc(db, 'notifications/p4'), note('p4', 'dev', { params: { link: 'https://evil.test' } })));
+    await assertFails(setDoc(doc(db, 'notifications/p5'), note('p5', 'dev', { params: { taskTitle: 42 } })));
+    await assertFails(setDoc(doc(db, 'notifications/p6'), note('p6', 'dev', { params: 'x' })));
+  });
+
   it('keeps notifications private and only lets the recipient mark them read', async () => {
     await seed(env, (db) => setDoc(doc(db, 'notifications/n1'), note('n1', 'dev')));
     await assertSucceeds(getDocs(query(collection(as(env, 'dev'), 'notifications'), where('userId', '==', 'dev'))));

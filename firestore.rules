@@ -302,6 +302,16 @@ service cloud.firestore {
 
     // ---------------------------------------------------------- notifications
 
+    // Values the app fills into the reader's own language at display time.
+    // Optional: older app versions write only the finished title/body.
+    function validNotificationParams(d) {
+      return !('params' in d)
+        || (d.params is map
+            && d.params.keys().hasOnly(['taskTitle', 'reason'])
+            && optString(d.params, 'taskTitle', 200)
+            && optString(d.params, 'reason', 1000));
+    }
+
     match /notifications/{notificationId} {
       allow read: if signedIn() && resource.data.userId == me();
       // Workspace deletion removes every notification of that workspace.
@@ -312,7 +322,8 @@ service cloud.firestore {
       // Members notify other members of the same workspace.
       allow create: if isMember(request.resource.data.workspaceId)
         && request.resource.data.keys().hasOnly(['id', 'userId', 'workspaceId', 'title',
-             'body', 'type', 'relatedId', 'createdAt', 'isRead'])
+             'body', 'type', 'relatedId', 'createdAt', 'isRead', 'params'])
+        && validNotificationParams(request.resource.data)
         && exists(memberPath(request.resource.data.workspaceId,
                              request.resource.data.userId))
         && request.resource.data.isRead == false
