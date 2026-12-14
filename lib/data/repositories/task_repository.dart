@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
+import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
@@ -23,8 +24,6 @@ class TaskRepository {
     required bool hasPendingWrites,
   })?
   onSnapshotMetadata;
-
-  static const Duration _readTimeout = Duration(seconds: 12);
 
   Stream<List<TaskModel>> watchAssignedTasks(
     String workspaceId,
@@ -106,7 +105,7 @@ class TaskRepository {
         .collection('tasks')
         .doc(taskId)
         .get()
-        .timeout(_readTimeout);
+        .withReadTimeout();
     final data = doc.data();
     if (!doc.exists || data == null) return null;
     return TaskModel.fromJson({...data, 'id': doc.id});

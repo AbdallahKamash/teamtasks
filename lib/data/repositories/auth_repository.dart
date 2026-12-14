@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
+import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/models/user_model.dart';
 
 /// Encapsulates Firebase Auth and user profile persistence, including
@@ -157,7 +158,8 @@ class AuthRepository {
       final snapshot = await _firestore
           .collectionGroup('members')
           .where('uid', isEqualTo: uid)
-          .get();
+          .get()
+          .withReadTimeout();
       return {
         for (final doc in snapshot.docs)
           if (doc.reference.parent.parent case final workspace?) workspace.id,
@@ -170,7 +172,8 @@ class AuthRepository {
     final legacy = await _firestore
         .collection('users_workspaces')
         .doc(uid)
-        .get();
+        .get()
+        .withReadTimeout();
     final ids = <String>{};
     final list = legacy.data()?['workspaces'];
     if (list is List) {

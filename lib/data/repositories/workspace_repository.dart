@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
+import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/permissions_model.dart';
@@ -124,8 +125,10 @@ class WorkspaceRepository {
     try {
       final cached = await docRef.get(const GetOptions(source: Source.cache));
       if (cached.exists && cached.data() != null) return cached;
-    } catch (_) {}
-    return docRef.get(const GetOptions());
+    } on FirebaseException {
+      // Not in the local cache yet: read from the server below.
+    }
+    return docRef.get(const GetOptions()).withReadTimeout();
   }
 
   Future<WorkspaceModel?> getWorkspaceById(String id) async {
@@ -237,8 +240,6 @@ class WorkspaceRepository {
         );
   }
 
-  static const Duration _readTimeout = Duration(seconds: 12);
-
   /// Finds a registered, verified user by email through `email_lookup`,
   /// which holds only `{uid, displayName}` (the users collection is private).
   Future<UserModel?> getUserByEmail(String email) async {
@@ -248,7 +249,7 @@ class WorkspaceRepository {
         .collection('email_lookup')
         .doc(normalized)
         .get()
-        .timeout(_readTimeout);
+        .withReadTimeout();
     final data = doc.data();
     final uid = data?['uid'];
     if (doc.exists && uid is String && uid.isNotEmpty) {
@@ -272,7 +273,7 @@ class WorkspaceRepository {
           .where('email', isEqualTo: normalized)
           .limit(1)
           .get()
-          .timeout(_readTimeout);
+          .withReadTimeout();
       if (snapshot.docs.isEmpty) return null;
       final doc = snapshot.docs.first;
       return UserModel.fromJson({...doc.data(), 'uid': doc.id});
@@ -295,7 +296,7 @@ class WorkspaceRepository {
         .collection('pending_assignments')
         .doc(id)
         .set(assignment.copyWith(id: id, email: email).toJson())
-        .timeout(_readTimeout);
+        .withReadTimeout();
   }
 
   Future<bool> isUserPending(String workspaceId, String email) async {
@@ -305,7 +306,7 @@ class WorkspaceRepository {
         .where('email', isEqualTo: email.trim().toLowerCase())
         .limit(1)
         .get()
-        .timeout(_readTimeout);
+        .withReadTimeout();
     return snapshot.docs.isNotEmpty;
   }
 
@@ -319,7 +320,7 @@ class WorkspaceRepository {
         .where('roleId', isEqualTo: roleId)
         .count()
         .get()
-        .timeout(_readTimeout);
+        .withReadTimeout();
     return snapshot.count ?? 0;
   }
 
@@ -334,7 +335,7 @@ class WorkspaceRepository {
         .where('roleId', isEqualTo: roleId)
         .count()
         .get()
-        .timeout(_readTimeout);
+        .withReadTimeout();
     return snapshot.count ?? 0;
   }
 
@@ -346,19 +347,25 @@ class WorkspaceRepository {
   /// the workspace itself.
   Future<void> deleteWorkspace(String workspaceId, {String? callerUid}) async {
     final workspaceRef = _firestore.collection('workspaces').doc(workspaceId);
-    final membersSnapshot = await workspaceRef.collection('members').get();
+    final membersSnapshot = await workspaceRef
+        .collection('members')
+        .get()
+        .withReadTimeout();
     final pendingSnapshot = await _firestore
         .collection('pending_assignments')
         .where('workspaceId', isEqualTo: workspaceId)
-        .get();
+        .get()
+        .withReadTimeout();
     final tasksSnapshot = await _firestore
         .collection('tasks')
         .where('workspaceId', isEqualTo: workspaceId)
-        .get();
+        .get()
+        .withReadTimeout();
     final notificationsSnapshot = await _firestore
         .collection('notifications')
         .where('workspaceId', isEqualTo: workspaceId)
-        .get();
+        .get()
+        .withReadTimeout();
 
     final members = [...membersSnapshot.docs]
       ..sort(
@@ -422,7 +429,11 @@ class WorkspaceRepository {
         ? pfp.trim()
         : null;
     if (resolvedPfp == null) {
-      final userDoc = await _firestore.collection('users').doc(userId).get();
+      final userDoc = await _firestore
+          .collection('users')
+          .doc(userId)
+          .get()
+          .withReadTimeout();
       final rawPfp = userDoc.data()?['pfp'] as String?;
       if (rawPfp != null && rawPfp.trim().isNotEmpty) {
         resolvedPfp = rawPfp.trim();
@@ -486,7 +497,7 @@ class WorkspaceRepository {
         .doc(workspaceId)
         .collection('members')
         .get()
-        .timeout(_readTimeout);
+        .withReadTimeout();
     return snapshot.docs
         .map(
           (doc) =>

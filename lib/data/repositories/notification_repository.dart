@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
+import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/models/notification_model.dart';
 
@@ -46,7 +47,8 @@ class NotificationRepository {
         .collection('notifications')
         .where('userId', isEqualTo: userId)
         .where('isRead', isEqualTo: false)
-        .get();
+        .get()
+        .withReadTimeout();
     // Firestore caps a batch at 500 writes, so commit in chunks.
     await FirestoreBatchHelper.runChunked(
       _firestore,
