@@ -168,9 +168,12 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
       await repo.reloadUser();
       if (!ref.mounted || _leaving) return;
 
-      if (repo.currentUser?.emailVerified ?? false) {
+      final user = repo.currentUser;
+      if (user != null && user.emailVerified) {
         _leaving = true;
         _pollTimer?.cancel();
+        // Verification doesn't re-emit auth state, so publish here.
+        unawaited(repo.syncEmailLookup(user));
         final arrived = await ref.read(authTransitionProvider).enterApp();
         if (arrived) {
           final l10n = ref.read(appLocalizationsProvider);

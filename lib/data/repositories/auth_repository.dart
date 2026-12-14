@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/models/user_model.dart';
 
@@ -14,6 +15,24 @@ class AuthRepository {
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
   User? get currentUser => _auth.currentUser;
+
+  /// Publishes `email_lookup/{email}` = `{uid, displayName}` for [user] so
+  /// others can invite them by email without reading the users collection.
+  /// Only verified accounts are published (the rules require it); safe to
+  /// call repeatedly.
+  Future<void> syncEmailLookup(User user, {String? displayName}) async {
+    final email = user.email?.trim().toLowerCase();
+    if (!user.emailVerified || email == null || email.isEmpty) return;
+    try {
+      await _firestore.collection('email_lookup').doc(email).set({
+        'uid': user.uid,
+        'displayName': (displayName ?? user.displayName ?? '').trim(),
+      });
+    } on FirebaseException catch (e) {
+      // Best effort: runs in the background and is retried on next launch.
+      debugPrint('syncEmailLookup failed: ${e.code}');
+    }
+  }
 
   Stream<UserModel?> watchUserData(String uid) {
     return _firestore.collection('users').doc(uid).snapshots().map((snapshot) {
@@ -103,6 +122,9 @@ class AuthRepository {
 
     if (memberUpdates.isNotEmpty) {
       await _propagateMemberMetadata(user.uid, memberUpdates);
+    }
+    if (displayName != null) {
+      await syncEmailLookup(user, displayName: displayName);
     }
   }
 

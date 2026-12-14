@@ -88,6 +88,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ----------------------------------------------------------- email lookup
+
+    // email_lookup/{lowercased email} -> { uid, displayName }, used to invite
+    // someone by email without exposing the users collection. Anyone verified
+    // may fetch one entry by exact address but never list them; only the
+    // verified owner of that address can write it.
+    match /email_lookup/{email} {
+      allow get: if verified();
+      allow list: if false;
+      allow create, update: if verified()
+        && email == myEmail()
+        && request.resource.data.keys().hasOnly(['uid', 'displayName'])
+        && request.resource.data.uid == me()
+        && optString(request.resource.data, 'displayName', 80);
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
     // ---------------------------------------------------------------- default
 
     match /{document=**} {

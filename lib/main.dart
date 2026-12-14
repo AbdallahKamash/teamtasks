@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -151,6 +153,14 @@ class MyApp extends ConsumerWidget {
     // revoked remotely); AuthTransition clears them itself on logout.
     ref.listen(authStateProvider, (prev, next) {
       if (prev?.value != null && next.value == null) Toast.dismissAll();
+    });
+    // Keep the signed-in user's email_lookup entry current so teammates can
+    // invite them. Fires when the restored session loads at startup, so it
+    // also backfills accounts created before the lookup existed.
+    ref.listen(authStateProvider.select((a) => a.value), (_, user) {
+      if (user != null && user.emailVerified) {
+        unawaited(ref.read(authRepositoryProvider).syncEmailLookup(user));
+      }
     });
 
     return MaterialApp.router(

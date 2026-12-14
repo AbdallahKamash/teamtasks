@@ -220,27 +220,47 @@ class WorkspaceRepository {
 
   static const Duration _readTimeout = Duration(seconds: 12);
 
+  /// Finds a registered, verified user by email through `email_lookup`,
+  /// which holds only `{uid, displayName}` (the users collection is private).
   Future<UserModel?> getUserByEmail(String email) async {
     final normalized = email.trim().toLowerCase();
-    var querySnapshot = await _firestore
-        .collection('users')
-        .where('email', isEqualTo: normalized)
-        .limit(1)
+    if (normalized.isEmpty) return null;
+    final doc = await _firestore
+        .collection('email_lookup')
+        .doc(normalized)
         .get()
         .timeout(_readTimeout);
+    final data = doc.data();
+    final uid = data?['uid'];
+    if (doc.exists && uid is String && uid.isNotEmpty) {
+      return UserModel(
+        uid: uid,
+        email: normalized,
+        displayName: (data?['displayName'] as String?) ?? '',
+      );
+    }
+    return _legacyUserByEmail(normalized);
+  }
 
-    if (querySnapshot.docs.isEmpty && normalized != email.trim()) {
-      querySnapshot = await _firestore
+  /// Transition fallback for accounts that have not opened a version which
+  /// publishes `email_lookup` yet. The new Firestore rules (guide step 68)
+  /// forbid this query, so it then finds nobody. Remove once all active
+  /// users have a lookup entry.
+  Future<UserModel?> _legacyUserByEmail(String normalized) async {
+    try {
+      final snapshot = await _firestore
           .collection('users')
-          .where('email', isEqualTo: email.trim())
+          .where('email', isEqualTo: normalized)
           .limit(1)
           .get()
           .timeout(_readTimeout);
+      if (snapshot.docs.isEmpty) return null;
+      final doc = snapshot.docs.first;
+      return UserModel.fromJson({...doc.data(), 'uid': doc.id});
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') return null;
+      rethrow;
     }
-
-    if (querySnapshot.docs.isEmpty) return null;
-    final doc = querySnapshot.docs.first;
-    return UserModel.fromJson({...doc.data(), 'uid': doc.id});
   }
 
   Future<void> addPendingAssignment(PendingAssignmentModel assignment) async {
