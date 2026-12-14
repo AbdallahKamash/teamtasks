@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
@@ -25,11 +26,7 @@ class NotificationRepository {
         .limit(limit)
         .snapshots()
         .map((snap) {
-          final list = snap.docs
-              .map(
-                (d) => AppNotificationModel.fromJson({...d.data(), 'id': d.id}),
-              )
-              .toList();
+          final list = snap.docs.map((d) => d.toNotification()).toList();
           list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
           return list;
         });

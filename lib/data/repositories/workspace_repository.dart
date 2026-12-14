@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
@@ -86,11 +87,7 @@ class WorkspaceRepository {
         .where(FieldPath.documentId, whereIn: ids)
         .snapshots()
         .map(
-          (snapshot) => snapshot.docs
-              .map(
-                (doc) => WorkspaceModel.fromJson({...doc.data(), 'id': doc.id}),
-              )
-              .toList(),
+          (snapshot) => snapshot.docs.map((doc) => doc.toWorkspace()).toList(),
         );
 
     List<WorkspaceModel> newestFirst(Iterable<WorkspaceModel> all) =>
@@ -137,14 +134,14 @@ class WorkspaceRepository {
     );
     final data = doc.data();
     if (!doc.exists || data == null) return null;
-    return WorkspaceModel.fromJson({...data, 'id': doc.id});
+    return doc.toWorkspace();
   }
 
   Stream<WorkspaceModel?> watchWorkspaceById(String id) {
     return _firestore.collection('workspaces').doc(id).snapshots().map((doc) {
       final data = doc.data();
       if (!doc.exists || data == null) return null;
-      return WorkspaceModel.fromJson({...data, 'id': doc.id});
+      return doc.toWorkspace();
     });
   }
 
@@ -276,7 +273,7 @@ class WorkspaceRepository {
           .withReadTimeout();
       if (snapshot.docs.isEmpty) return null;
       final doc = snapshot.docs.first;
-      return UserModel.fromJson({...doc.data(), 'uid': doc.id});
+      return doc.toUser();
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') return null;
       rethrow;
@@ -389,16 +386,7 @@ class WorkspaceRepository {
         .collection('pending_assignments')
         .where('email', isEqualTo: normalized)
         .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map(
-                (doc) => PendingAssignmentModel.fromJson({
-                  ...doc.data(),
-                  'id': doc.id,
-                }),
-              )
-              .toList(),
-        );
+        .map((snapshot) => snapshot.docs.map((doc) => doc.toInvite()).toList());
   }
 
   Future<PendingAssignmentModel?> getPendingAssignmentById(String id) async {
@@ -407,7 +395,7 @@ class WorkspaceRepository {
     );
     final data = doc.data();
     if (!doc.exists || data == null) return null;
-    return PendingAssignmentModel.fromJson({...data, 'id': doc.id});
+    return doc.toInvite();
   }
 
   Future<void> rejectAssignment(String assignmentId) async {
@@ -477,16 +465,7 @@ class WorkspaceRepository {
         .doc(workspaceId)
         .collection('members')
         .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map(
-                (doc) => WorkspaceMemberModel.fromJson({
-                  ...doc.data(),
-                  'uid': doc.id,
-                }),
-              )
-              .toList(),
-        );
+        .map((snapshot) => snapshot.docs.map((doc) => doc.toMember()).toList());
   }
 
   Future<List<WorkspaceMemberModel>> getWorkspaceMembers(
@@ -498,12 +477,7 @@ class WorkspaceRepository {
         .collection('members')
         .get()
         .withReadTimeout();
-    return snapshot.docs
-        .map(
-          (doc) =>
-              WorkspaceMemberModel.fromJson({...doc.data(), 'uid': doc.id}),
-        )
-        .toList();
+    return snapshot.docs.map((doc) => doc.toMember()).toList();
   }
 
   Future<void> updateMemberRole(

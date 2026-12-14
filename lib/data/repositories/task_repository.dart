@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
@@ -39,9 +40,7 @@ class TaskRepository {
             isFromCache: snap.metadata.isFromCache,
             hasPendingWrites: snap.metadata.hasPendingWrites,
           );
-          return snap.docs
-              .map((d) => TaskModel.fromJson({...d.data(), 'id': d.id}))
-              .toList();
+          return snap.docs.map((d) => d.toTask()).toList();
         });
   }
 
@@ -54,11 +53,7 @@ class TaskRepository {
         .where('workspaceId', isEqualTo: workspaceId)
         .where('creatorId', isEqualTo: creatorId)
         .snapshots()
-        .map(
-          (snap) => snap.docs
-              .map((d) => TaskModel.fromJson({...d.data(), 'id': d.id}))
-              .toList(),
-        );
+        .map((snap) => snap.docs.map((d) => d.toTask()).toList());
   }
 
   Stream<List<TaskModel>> watchTaskHistory(String workspaceId, String userId) {
@@ -84,7 +79,7 @@ class TaskRepository {
       final unique = <TaskModel>[];
       for (final d in [...a.docs, ...b.docs]) {
         if (seen.add(d.id)) {
-          unique.add(TaskModel.fromJson({...d.data(), 'id': d.id}));
+          unique.add(d.toTask());
         }
       }
       unique.sort(TaskModel.newestFirst);
@@ -96,7 +91,7 @@ class TaskRepository {
     return _firestore.collection('tasks').doc(taskId).snapshots().map((doc) {
       final data = doc.data();
       if (!doc.exists || data == null) return null;
-      return TaskModel.fromJson({...data, 'id': doc.id});
+      return doc.toTask();
     });
   }
 
@@ -108,7 +103,7 @@ class TaskRepository {
         .withReadTimeout();
     final data = doc.data();
     if (!doc.exists || data == null) return null;
-    return TaskModel.fromJson({...data, 'id': doc.id});
+    return doc.toTask();
   }
 
   AppLocalizations _l10n(AppLocalizations? l10n) =>

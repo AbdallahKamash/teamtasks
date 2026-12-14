@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/models/user_model.dart';
@@ -39,7 +40,7 @@ class AuthRepository {
     return _firestore.collection('users').doc(uid).snapshots().map((snapshot) {
       final data = snapshot.data();
       if (!snapshot.exists || data == null) return null;
-      return UserModel.fromJson({...data, 'uid': uid});
+      return snapshot.toUser();
     });
   }
 
