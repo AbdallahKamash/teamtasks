@@ -89,9 +89,7 @@ class AuthViewModel extends _$AuthViewModel {
       final repo = ref.read(authRepositoryProvider);
       final ran = await ref
           .read(authTransitionProvider)
-          .signIn(
-            () => repo.signIn(email: email.trim(), password: password.trim()),
-          );
+          .signIn(() => repo.signIn(email: email.trim(), password: password));
       if (!ran) return null;
 
       final user = repo.currentUser;
@@ -153,7 +151,7 @@ class AuthViewModel extends _$AuthViewModel {
           .signIn(
             () => repo.signUp(
               email: trimmedEmail,
-              password: password.trim(),
+              password: password,
               displayName: displayName.trim(),
             ),
           );

@@ -28,10 +28,11 @@ abstract final class ValidationService {
   }) {
     final t = _l10n(l10n);
     final trimmedEmail = email.trim();
-    final trimmedPassword = password.trim();
+    // Passwords are never trimmed: spaces are part of them. Whitespace-only
+    // input still counts as missing.
     final missing = [
       if (trimmedEmail.isEmpty) AuthField.email,
-      if (trimmedPassword.isEmpty) AuthField.password,
+      if (password.trim().isEmpty) AuthField.password,
     ];
     if (missing.isNotEmpty) return missingFields(missing, t);
     if (!isValidEmail(trimmedEmail)) return buildInvalidEmailFailure(t);
@@ -48,14 +49,14 @@ abstract final class ValidationService {
     final t = _l10n(l10n);
     final name = displayName.trim();
     final trimmedEmail = email.trim();
-    final trimmedPassword = password.trim();
-    final trimmedConfirm = confirmPassword.trim();
 
+    // Passwords are never trimmed: spaces are part of them. Whitespace-only
+    // input still counts as missing.
     final missing = [
       if (name.isEmpty) AuthField.name,
       if (trimmedEmail.isEmpty) AuthField.email,
-      if (trimmedPassword.isEmpty) AuthField.password,
-      if (trimmedConfirm.isEmpty) AuthField.confirmPassword,
+      if (password.trim().isEmpty) AuthField.password,
+      if (confirmPassword.trim().isEmpty) AuthField.confirmPassword,
     ];
     if (missing.isNotEmpty) return missingFields(missing, t);
 
@@ -67,14 +68,14 @@ abstract final class ValidationService {
       );
     }
     if (!isValidEmail(trimmedEmail)) return buildInvalidEmailFailure(t);
-    if (trimmedPassword.length < 6) {
+    if (password.length < 6) {
       return AuthFailure(
         t.validationPasswordTooShortTitle,
         t.validationPasswordTooShortMessage,
         const {AuthField.password},
       );
     }
-    if (trimmedPassword != trimmedConfirm) {
+    if (password != confirmPassword) {
       return AuthFailure(
         t.validationPasswordsMismatchTitle,
         t.validationPasswordsMismatchMessage,

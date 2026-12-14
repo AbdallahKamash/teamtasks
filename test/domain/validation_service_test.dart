@@ -48,6 +48,33 @@ void main() {
       );
       expect(ok, isNull);
     });
+
+    test('passwords are used exactly as typed (not trimmed)', () {
+      // Spaces are part of the password: these do not match.
+      final spaced = ValidationService.validateSignUp(
+        displayName: 'Sam',
+        email: 'a@b.com',
+        password: ' secret1 ',
+        confirmPassword: 'secret1',
+      );
+      expect(spaced?.fields, {AuthField.confirmPassword});
+
+      // Surrounding spaces count toward the minimum length.
+      final padded = ValidationService.validateSignUp(
+        displayName: 'Sam',
+        email: 'a@b.com',
+        password: ' abcd ',
+        confirmPassword: ' abcd ',
+      );
+      expect(padded, isNull);
+
+      // A password of only spaces still counts as missing.
+      final blank = ValidationService.validateLogin(
+        email: 'a@b.com',
+        password: '   ',
+      );
+      expect(blank?.fields, {AuthField.password});
+    });
   });
 
   group('ColorUtils', () {
