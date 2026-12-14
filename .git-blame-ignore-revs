@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by `git blame`.
+# Enable locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format all hand-written Dart with dart format
+b7d5942d22c807c28557294def3e87937a7e7f6e
