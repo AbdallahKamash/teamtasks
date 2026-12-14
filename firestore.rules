@@ -105,6 +105,100 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == me();
     }
 
+    // ------------------------------------------------------------- workspaces
+
+    // Invites have deterministic ids: {workspaceId}_{lowercased email}.
+    function invitePath(w, email) {
+      return /databases/$(database)/documents/pending_assignments/$(w + '_' + email);
+    }
+
+    function invitedTo(w) {
+      return verified() && exists(invitePath(w, myEmail()));
+    }
+
+    function canManageRoles(w) {
+      return can(w, 'roles_add') || can(w, 'roles_edit') || can(w, 'roles_delete');
+    }
+
+    function validWorkspace(d) {
+      return d.keys().hasOnly(['id', 'name', 'color', 'createdAt', 'description',
+                               'logoUrl', 'roles', 'scheme', 'rolePermissions'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && optString(d, 'description', 250)
+        && optString(d, 'logoUrl', 2048)
+        && optString(d, 'color', 16)
+        && (!('roles' in d) || d.roles == null || d.roles is map)
+        && (!('scheme' in d) || d.scheme == null || d.scheme is map)
+        && (!('rolePermissions' in d) || d.rolePermissions is map);
+    }
+
+    match /workspaces/{w} {
+      // Invitees may see the workspace they are invited to before joining.
+      allow get: if isMember(w) || invitedTo(w);
+      allow list: if isMember(w);
+
+      // The creator must add themself as a member, in the same batch, with a
+      // role defined in the new workspace.
+      allow create: if verified()
+        && validWorkspace(request.resource.data)
+        && existsAfter(memberPath(w, me()))
+        && getAfter(memberPath(w, me())).data.roleId
+             in request.resource.data.rolePermissions;
+
+      allow update: if validWorkspace(request.resource.data)
+        && unchanged(['id', 'createdAt'])
+        && (!changedKeys().hasAny(['name', 'color', 'description', 'logoUrl'])
+            || can(w, 'workspace_edit'))
+        && (!changedKeys().hasAny(['roles', 'scheme', 'rolePermissions'])
+            || canManageRoles(w));
+
+      allow delete: if can(w, 'workspace_delete');
+
+      // ------------------------------------------------------------ members
+
+      function validMember(d, uid) {
+        return d.keys().hasOnly(['uid', 'email', 'displayName', 'roleId', 'pfp', 'joinedAt'])
+          && d.uid == uid
+          && optString(d, 'displayName', 80)
+          && optString(d, 'pfp', 2048)
+          && (!('roleId' in d) || d.roleId == null || d.roleId is string);
+      }
+
+      match /members/{uid} {
+        allow read: if isMember(w);
+
+        allow create: if verified() && me() == uid
+          && validMember(request.resource.data, uid)
+          && request.resource.data.email is string
+          && request.resource.data.email.lower() == myEmail()
+          && (
+            // Bootstrap: the workspace is being created in this same batch.
+            (!exists(wsPath(w)) && existsAfter(wsPath(w)))
+            // Accepting an invite: role must match the invitation.
+            || (invitedTo(w)
+                && get(invitePath(w, myEmail())).data.roleId
+                     == request.resource.data.roleId)
+          );
+
+        allow update: if validMember(request.resource.data, uid)
+          && unchanged(['uid', 'email', 'joinedAt'])
+          && (
+            // Members keep their own name and avatar current.
+            (me() == uid && verified() && changedKeys().hasOnly(['displayName', 'pfp']))
+            // Assigning a role defined in the workspace (or none).
+            || (can(w, 'people_edit') && changedKeys().hasOnly(['roleId'])
+                && (request.resource.data.roleId == null
+                    || request.resource.data.roleId
+                         in get(wsPath(w)).data.get('roles', {})))
+          );
+
+        // Leave, remove a member, or delete the whole workspace.
+        allow delete: if (me() == uid && verified())
+          || can(w, 'people_delete')
+          || can(w, 'workspace_delete');
+      }
+    }
+
     // ---------------------------------------------------------------- default
 
     match /{document=**} {
