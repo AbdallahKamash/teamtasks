@@ -263,10 +263,20 @@ class WorkspaceRepository {
     }
   }
 
+  /// Invitation document id: `{workspaceId}_{lowercased email}`. Fixed ids
+  /// make duplicate invites impossible and let the security rules find the
+  /// invite when the invitee joins.
+  static String inviteId(String workspaceId, String email) =>
+      '${workspaceId}_${email.trim().toLowerCase()}';
+
   Future<void> addPendingAssignment(PendingAssignmentModel assignment) async {
-    final docRef = _firestore.collection('pending_assignments').doc();
-    final assignmentWithId = assignment.copyWith(id: docRef.id);
-    await docRef.set(assignmentWithId.toJson()).timeout(_readTimeout);
+    final email = assignment.email.trim().toLowerCase();
+    final id = inviteId(assignment.workspaceId, email);
+    await _firestore
+        .collection('pending_assignments')
+        .doc(id)
+        .set(assignment.copyWith(id: id, email: email).toJson())
+        .timeout(_readTimeout);
   }
 
   Future<bool> isUserPending(String workspaceId, String email) async {
