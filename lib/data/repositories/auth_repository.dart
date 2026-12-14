@@ -144,7 +144,9 @@ class AuthRepository {
           .doc(workspaceId)
           .collection('members')
           .doc(uid);
-      batch.set(memberRef, memberUpdates, SetOptions(merge: true));
+      // update(), not a merge: a merge would create a membership record if
+      // the user has left (the rules refuse that, failing the whole batch).
+      batch.update(memberRef, memberUpdates);
     });
   }
 
