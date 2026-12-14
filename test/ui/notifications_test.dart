@@ -1,14 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/notification_providers.dart';
+import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/notification_model.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/screens/home/notification_detail_screen.dart';
 import 'package:teamtasks/screens/home/notifications_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
@@ -178,5 +184,77 @@ void main() {
         expect(find.text('إعادة المحاولة'), findsOneWidget);
       },
     );
+    testWidgets(
+      'tapping a task notification opens the task without waiting for the '
+      'mark-as-read write (offline)',
+      (tester) async {
+        final repo = _HangingNotificationRepository();
+        final router = GoRouter(
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => const NotificationsScreen()),
+            GoRoute(
+              path: '/tasks/:taskId',
+              builder: (_, state) =>
+                  Text('task ${state.pathParameters['taskId']}'),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentUserDataProvider.overrideWith((_) => Stream.value(null)),
+              pendingAssignmentsProvider.overrideWith(
+                (_) => Stream.value(const []),
+              ),
+              appNotificationsProvider.overrideWith(
+                (_) => Stream.value([
+                  AppNotificationModel(
+                    id: 'n1',
+                    userId: 'u1',
+                    workspaceId: 'w1',
+                    title: 'تم إسناد مهمة جديدة',
+                    body: 'راجع التصميم',
+                    type: 'task_assigned',
+                    relatedId: 'task_99',
+                    createdAt: DateTime(2026, 3, 2),
+                  ),
+                ]),
+              ),
+              workspaceByIdProvider('w1').overrideWith((_) async => null),
+              notificationRepositoryProvider.overrideWithValue(repo),
+              routerProvider.overrideWithValue(router),
+            ],
+            child: MaterialApp.router(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: kAppLocalizationDelegates,
+              theme: AppTheme.light,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('تم إسناد مهمة جديدة'));
+        await tester.pumpAndSettle();
+
+        expect(repo.markedRead, ['n1']);
+        expect(find.text('task task_99'), findsOneWidget);
+      },
+    );
   });
+}
+
+/// markAsRead never completes, like a Firestore write while offline.
+class _HangingNotificationRepository extends Fake
+    implements NotificationRepository {
+  final markedRead = <String>[];
+
+  @override
+  Future<void> markAsRead(String notificationId) {
+    markedRead.add(notificationId);
+    return Completer<void>().future;
+  }
 }

@@ -220,18 +220,22 @@ class _AppNotificationCard extends ConsumerWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.lg),
-        onTap: () async {
+        onTap: () {
           unawaited(AppHaptics.selection());
-          await ref
-              .read(notificationsViewModelProvider.notifier)
-              .markAsRead(notification);
-          if (canOpenTask && context.mounted) {
+          // Navigate first: a Firestore write only completes when the server
+          // acknowledges it, so awaiting it would block the tap offline.
+          if (canOpenTask) {
             unawaited(
               ref
                   .read(routerProvider)
                   .push(AppRoutes.taskDetail(relatedTaskId)),
             );
           }
+          unawaited(
+            ref
+                .read(notificationsViewModelProvider.notifier)
+                .markAsRead(notification),
+          );
         },
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
