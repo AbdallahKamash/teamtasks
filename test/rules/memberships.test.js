@@ -1,0 +1,70 @@
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import {
+  collection, collectionGroup, doc, getDocs, query, setDoc, where, writeBatch,
+} from 'firebase/firestore';
+import { as, createEnv, seed } from './helpers.js';
+import { seedInvite, seedWorkspace, W } from './fixtures.js';
+
+let env;
+beforeAll(async () => { env = await createEnv(); });
+beforeEach(async () => {
+  await env.clearFirestore();
+  await seedWorkspace(env);
+});
+afterAll(async () => { await env.cleanup(); });
+
+describe('my workspaces (collection-group query)', () => {
+  it('lets users list only their own memberships', async () => {
+    const mine = query(collectionGroup(as(env, 'dev'), 'members'), where('uid', '==', 'dev'));
+    await assertSucceeds(getDocs(mine));
+    const theirs = query(collectionGroup(as(env, 'eve'), 'members'), where('uid', '==', 'dev'));
+    await assertFails(getDocs(theirs));
+  });
+});
+
+describe('users_workspaces (legacy)', () => {
+  it("allows your own document but not anyone else's", async () => {
+    await assertSucceeds(setDoc(doc(as(env, 'dev'), 'users_workspaces/dev'), { workspaces: [] }));
+    await assertFails(setDoc(doc(as(env, 'admin'), 'users_workspaces/dev'), { workspaces: [] }));
+  });
+});
+
+describe('deleting a workspace (client cascade)', () => {
+  it('succeeds in one batch for a workspace_delete holder', async () => {
+    await seedInvite(env, 'sam', 'r_dev');
+    await seed(env, async (db) => {
+      await setDoc(doc(db, 'tasks/t1'), {
+        id: 't1', workspaceId: W, title: 'x', description: '', type: 'normal',
+        assigneeId: 'dev', workerId: 'dev', creatorId: 'admin', status: 'assigned',
+        createdAt: '2026-01-03T00:00:00.000', meta: null,
+      });
+      await setDoc(doc(db, 'notifications/n1'), {
+        id: 'n1', userId: 'dev', workspaceId: W, title: 't', body: 'b',
+        type: 'task_assigned', relatedId: 't1', createdAt: new Date(), isRead: false,
+      });
+    });
+
+    const db = as(env, 'admin');
+    // The same reads the app makes before deleting.
+    const members = await getDocs(collection(db, `workspaces/${W}/members`));
+    const invites = await getDocs(query(collection(db, 'pending_assignments'), where('workspaceId', '==', W)));
+    const tasks = await getDocs(query(collection(db, 'tasks'), where('workspaceId', '==', W)));
+    const notes = await getDocs(query(collection(db, 'notifications'), where('workspaceId', '==', W)));
+
+    const batch = writeBatch(db);
+    for (const d of [...invites.docs, ...tasks.docs, ...notes.docs, ...members.docs]) {
+      batch.delete(d.ref);
+    }
+    batch.delete(doc(db, `workspaces/${W}`));
+    await assertSucceeds(batch.commit());
+  });
+
+  it('is refused for members without workspace_delete', async () => {
+    const db = as(env, 'dev');
+    const batch = writeBatch(db);
+    batch.delete(doc(db, `workspaces/${W}/members/admin`));
+    batch.delete(doc(db, `workspaces/${W}`));
+    await assertFails(batch.commit());
+  });
+});

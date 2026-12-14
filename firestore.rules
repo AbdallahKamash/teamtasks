@@ -321,6 +321,21 @@ service cloud.firestore {
             || can(resource.data.workspaceId, 'workspace_delete'));
     }
 
+    // ------------------------------------------------------------ memberships
+
+    // "Which workspaces am I in?" is a collection-group query over members
+    // filtered by uid; each user may only see their own membership records.
+    match /{path=**}/members/{memberId} {
+      allow read: if verified() && resource.data.uid == me();
+    }
+
+    // Legacy per-user membership index. Users may still maintain their own
+    // copy (older app versions read it), but never anyone else's. Remove once
+    // all clients use the collection-group query.
+    match /users_workspaces/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
     // ---------------------------------------------------------------- default
 
     match /{document=**} {
