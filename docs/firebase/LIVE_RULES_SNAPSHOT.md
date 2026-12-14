@@ -1,15 +1,27 @@
-# Live Firestore rules snapshot (guide step 8)
+# Live Firestore rules
 
-**Status: waiting on the project owner.** The Firebase CLI has no command that downloads the deployed Firestore ruleset, so this snapshot has to be copied by hand.
+## Current
 
-1. In the Firebase console, open project `team-tasks-203`, then **Firestore Database → Rules**.
-2. Copy the whole ruleset, including the "Last published" timestamp shown in the console.
-3. Paste it into the code block below and commit it with `chore(firebase): snapshot live Firestore rules`.
+The deployed ruleset is [`firestore.rules`](../../firestore.rules) in this repo. It was first deployed on 2026-12-14 (guide step 68) from commit `d135879`. Deploy changes with:
 
-This file is documentation only. It is deliberately **not** named `firestore.rules`, and `firebase.json` has no `firestore` block, so nothing here can be deployed by accident. Phase 3 (steps 49–68) writes the real `firestore.rules` and tests it against this snapshot.
-
-Published: _fill in_
-
+```bash
+cd test/rules && npm test
 ```
-// paste the live rules here
+
+```bash
+firebase deploy --only firestore:rules --project team-tasks-203
 ```
+
+## Rollback
+
+The Firebase console keeps every published ruleset. Open project `team-tasks-203`, then **Firestore Database → Rules**, open the history panel, pick the version from before 2026-12-14 and publish it.
+
+The rules from before step 68 were not copied into this repo. The console history is the only record of them.
+
+## What changed for users at the 2026-12-14 deploy
+
+- **Older app builds:** they can no longer remove members or delete workspaces, because those actions wrote other users' `users_workspaces` docs. Everything else keeps working.
+- **Invitations sent before 2026-12-14:** they have random ids and can't be accepted. Re-send them.
+- **Inviting existing users:** someone can be invited by email only after they've opened the app once on the current version, which publishes their `email_lookup` entry.
+- **Unverified accounts:** they can't read workspace data. The app already keeps them on the verify screen.
+- **Not covered without Cloud Functions:** protecting a workspace's last admin, and deleting very large workspaces (over about 450 documents) in one go.
