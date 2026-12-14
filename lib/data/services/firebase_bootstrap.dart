@@ -15,6 +15,9 @@ const kEmulatorHost = String.fromEnvironment(
   defaultValue: 'localhost',
 );
 
+/// Maximum size of Firestore's offline cache on mobile and desktop.
+const kFirestoreCacheBytes = 100 * 1024 * 1024;
+
 /// Initializes Firebase and configures Firestore before the app starts.
 abstract final class FirebaseBootstrap {
   static Future<void> initialize({bool useEmulators = kUseEmulators}) async {
@@ -31,10 +34,16 @@ abstract final class FirebaseBootstrap {
     try {
       FirebaseFirestore.instance.settings = const Settings(
         persistenceEnabled: true,
-        cacheSizeBytes: kIsWeb ? null : Settings.CACHE_SIZE_UNLIMITED,
+        // Bounded so the offline cache can't grow without limit on a phone;
+        // Firestore evicts the least recently used data past this size.
+        cacheSizeBytes: kIsWeb ? null : kFirestoreCacheBytes,
+        // Share one offline cache across browser tabs instead of only the
+        // first tab getting persistence.
+        webPersistentTabManager: WebPersistentMultipleTabManager(),
       );
+      debugPrint('Firestore offline cache enabled.');
     } on Exception catch (e) {
-      debugPrint('Firestore persistence settings skipped: $e');
+      debugPrint('Firestore offline cache settings skipped: $e');
     }
 
     if (useEmulators) {
