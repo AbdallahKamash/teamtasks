@@ -42,7 +42,7 @@ final class EditProfileViewModelProvider
 }
 
 String _$editProfileViewModelHash() =>
-    r'3a685270b4224f9727b22a96cc734696ea2421fe';
+    r'6e6e72eaa3173ae5bed358d55ecbf4340593a28c';
 
 abstract class _$EditProfileViewModel extends $Notifier<EditProfileUiState> {
   EditProfileUiState build();

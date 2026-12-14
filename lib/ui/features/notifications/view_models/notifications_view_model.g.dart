@@ -42,7 +42,7 @@ final class NotificationsViewModelProvider
 }
 
 String _$notificationsViewModelHash() =>
-    r'037ae9e4045abe48985cdff7410b15893b09605d';
+    r'922929b9d6290210c53ea5b433595ce3c4921cf0';
 
 abstract class _$NotificationsViewModel
     extends $Notifier<NotificationsUiState> {
