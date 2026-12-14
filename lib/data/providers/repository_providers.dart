@@ -44,28 +44,28 @@ abstract final class SharedPrefKeys {
   static String verifyLastSentFor(String uid) => 'verify_last_sent_time_$uid';
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 FirebaseAuth fbAuth(Ref ref) => FirebaseAuth.instance;
 
-@riverpod
+@Riverpod(keepAlive: true)
 FirebaseFirestore fbFirestore(Ref ref) => FirebaseFirestore.instance;
 
-@riverpod
+@Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
   return AuthRepository(ref.watch(fbAuthProvider), ref.watch(fbFirestoreProvider));
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 NotificationRepository notificationRepository(Ref ref) {
   return NotificationRepository(ref.watch(fbFirestoreProvider));
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 WorkspaceRepository workspaceRepository(Ref ref) {
   return WorkspaceRepository(ref.watch(fbFirestoreProvider));
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 TaskRepository taskRepository(Ref ref) {
   return TaskRepository(
     ref.watch(fbFirestoreProvider),

@@ -119,7 +119,7 @@ final class FbAuthProvider
         argument: null,
         retry: null,
         name: r'fbAuthProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -146,7 +146,7 @@ final class FbAuthProvider
   }
 }
 
-String _$fbAuthHash() => r'd0e4b958087f27879dc582b2bbf96b8c91729091';
+String _$fbAuthHash() => r'a2392d38b614160a044e1a97678449d3c89956ff';
 
 @ProviderFor(fbFirestore)
 final fbFirestoreProvider = FbFirestoreProvider._();
@@ -165,7 +165,7 @@ final class FbFirestoreProvider
         argument: null,
         retry: null,
         name: r'fbFirestoreProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -193,7 +193,7 @@ final class FbFirestoreProvider
   }
 }
 
-String _$fbFirestoreHash() => r'22e0d08ae4f38d57595ccf1f1d4d36056bb06f0f';
+String _$fbFirestoreHash() => r'562c874558ec14d986513c1cf804c926399d490f';
 
 @ProviderFor(authRepository)
 final authRepositoryProvider = AuthRepositoryProvider._();
@@ -207,7 +207,7 @@ final class AuthRepositoryProvider
         argument: null,
         retry: null,
         name: r'authRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -234,7 +234,7 @@ final class AuthRepositoryProvider
   }
 }
 
-String _$authRepositoryHash() => r'a281315da52cc0bcb3b0c21bb0f2b6fd93ba5959';
+String _$authRepositoryHash() => r'f4802ffafd725fd7f266d4ff6b8aa1da426e585a';
 
 @ProviderFor(notificationRepository)
 final notificationRepositoryProvider = NotificationRepositoryProvider._();
@@ -253,7 +253,7 @@ final class NotificationRepositoryProvider
         argument: null,
         retry: null,
         name: r'notificationRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -282,7 +282,7 @@ final class NotificationRepositoryProvider
 }
 
 String _$notificationRepositoryHash() =>
-    r'23539c6a916da16b710cdffe8469aa3f713ee8ab';
+    r'089865f961f2ab2c250b19f38ae904ced4e316a0';
 
 @ProviderFor(workspaceRepository)
 final workspaceRepositoryProvider = WorkspaceRepositoryProvider._();
@@ -301,7 +301,7 @@ final class WorkspaceRepositoryProvider
         argument: null,
         retry: null,
         name: r'workspaceRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -330,7 +330,7 @@ final class WorkspaceRepositoryProvider
 }
 
 String _$workspaceRepositoryHash() =>
-    r'18b7f0e352bca8624965bcba0340ef9ed62a9fb4';
+    r'c204208afad2b99285bdfd9ad5ae5574e9c624ec';
 
 @ProviderFor(taskRepository)
 final taskRepositoryProvider = TaskRepositoryProvider._();
@@ -344,7 +344,7 @@ final class TaskRepositoryProvider
         argument: null,
         retry: null,
         name: r'taskRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -371,4 +371,4 @@ final class TaskRepositoryProvider
   }
 }
 
-String _$taskRepositoryHash() => r'9e54aa635d65d0e61182f07867ad2563c2f9ff15';
+String _$taskRepositoryHash() => r'6454d5aa74a9cf52b0f14d9e4ccac9033285a95d';

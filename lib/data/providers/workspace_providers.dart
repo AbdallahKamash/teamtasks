@@ -166,7 +166,10 @@ AsyncValue<Permissions> currentUserPermissions(Ref ref) {
     return AsyncData(emptyPermissions());
   }
 
+  // TODO(guide step 149): derive from the user's own member doc instead.
+  // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
   final membersAsync = ref.watch(workspaceMembersProvider(workspace.id));
+  // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
   final rolesAsync = ref.watch(rolePermissionsProvider(workspace.id));
 
   final members = membersAsync.value;
