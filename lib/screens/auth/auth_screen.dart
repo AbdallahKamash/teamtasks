@@ -85,41 +85,33 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final scheme = theme.colorScheme;
     final semantic = context.semanticColors;
     final reduce = MediaQuery.disableAnimationsOf(context);
-    final sizeDur = reduce ? Duration.zero : const Duration(milliseconds: 300);
-    final fadeDur = reduce ? Duration.zero : const Duration(milliseconds: 220);
 
     final nameField = ui.isSignup
-        ? Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: MyTextField(
-              hintText: l10n.authFullNameHint,
-              controller: _displayNameCtrl,
-              hasError: ui.fieldErrors.contains(AuthField.name),
-              errorTick: ui.errorTick,
-              onChanged: (_) => vm.clearFieldError(AuthField.name),
-              textInputAction: TextInputAction.next,
-              onSubmitted: (_) => _emailFocus.requestFocus(),
-              focusNode: _displayNameFocus,
-              autofillHints: const [AutofillHints.name],
-            ),
+        ? MyTextField(
+            hintText: l10n.authFullNameHint,
+            controller: _displayNameCtrl,
+            hasError: ui.fieldErrors.contains(AuthField.name),
+            errorTick: ui.errorTick,
+            onChanged: (_) => vm.clearFieldError(AuthField.name),
+            textInputAction: TextInputAction.next,
+            onSubmitted: (_) => _emailFocus.requestFocus(),
+            focusNode: _displayNameFocus,
+            autofillHints: const [AutofillHints.name],
           )
         : const SizedBox.shrink();
 
     final confirmField = ui.isSignup
-        ? Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md),
-            child: MyTextField(
-              hintText: l10n.authConfirmPasswordHint,
-              fieldType: .password,
-              controller: _confirmPasswordCtrl,
-              hasError: ui.fieldErrors.contains(AuthField.confirmPassword),
-              errorTick: ui.errorTick,
-              onChanged: (_) => vm.clearFieldError(AuthField.confirmPassword),
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              focusNode: _confirmPasswordFocus,
-              autofillHints: const [AutofillHints.password],
-            ),
+        ? MyTextField(
+            hintText: l10n.authConfirmPasswordHint,
+            fieldType: .password,
+            controller: _confirmPasswordCtrl,
+            hasError: ui.fieldErrors.contains(AuthField.confirmPassword),
+            errorTick: ui.errorTick,
+            onChanged: (_) => vm.clearFieldError(AuthField.confirmPassword),
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+            focusNode: _confirmPasswordFocus,
+            autofillHints: const [AutofillHints.password],
           )
         : const SizedBox.shrink();
 
@@ -143,7 +135,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             fontWeight: FontWeight.w400,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         AutofillGroup(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -153,14 +145,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 nameField
               else
                 AnimatedSize(
-                  duration: sizeDur,
+                  duration: const Duration(milliseconds: 400),
                   curve: Curves.easeOutCubic,
                   child: AnimatedOpacity(
-                    duration: fadeDur,
+                    duration: const Duration(milliseconds: 300),
                     opacity: ui.isSignup ? 1 : 0,
-                    child: nameField,
+                    child: AnimatedSlide(
+                      duration: const Duration(milliseconds: 400),
+                      offset: ui.isSignup ? Offset.zero : const Offset(0, -0.1),
+                      curve: Curves.easeOutCubic,
+                      child: nameField,
+                    ),
                   ),
                 ),
+              const SizedBox(height: 16),
               MyTextField(
                 hintText: l10n.authEmailHint,
                 fieldType: .email,
@@ -173,7 +171,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 focusNode: _emailFocus,
                 autofillHints: const [AutofillHints.email],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: 16),
               MyTextField(
                 hintText: l10n.authPasswordHint,
                 fieldType: .password,
@@ -190,38 +188,50 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 focusNode: _passwordFocus,
                 autofillHints: const [AutofillHints.password],
               ),
+              const SizedBox(height: 16),
               if (reduce)
                 confirmField
               else
                 AnimatedSize(
-                  duration: sizeDur,
+                  duration: const Duration(milliseconds: 400),
                   curve: Curves.easeOutCubic,
                   child: AnimatedOpacity(
-                    duration: fadeDur,
+                    duration: const Duration(milliseconds: 300),
                     opacity: ui.isSignup ? 1 : 0,
-                    child: confirmField,
+                    child: AnimatedSlide(
+                      duration: const Duration(milliseconds: 400),
+                      offset: ui.isSignup ? Offset.zero : const Offset(0, -0.1),
+                      curve: Curves.easeOutCubic,
+                      child: confirmField,
+                    ),
                   ),
                 ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(
-            onPressed: ui.isLoading
-                ? null
-                : () => context.push(AppRoutes.forgotPassword),
-            style: TextButton.styleFrom(
-              foregroundColor: scheme.primary,
-              textStyle: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+        const SizedBox(height: 5),
+        Row(
+          children: [
+            const Spacer(),
+            GestureDetector(
+              onTap: ui.isLoading
+                  ? null
+                  : () => context.push(AppRoutes.forgotPassword),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  l10n.authForgotPasswordLink,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: scheme.primary,
+                  ),
+                ),
               ),
             ),
-            child: Text(l10n.authForgotPasswordLink),
-          ),
+          ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         AppPrimaryButton(
           label: ui.isSignup ? l10n.authSignUpButton : l10n.authSignInButton,
           isLoading: ui.isLoading,
@@ -231,23 +241,36 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 6,
           children: [
             Text(
               ui.isSignup
                   ? l10n.authHaveAccountPrompt
                   : l10n.authNoAccountPrompt,
               style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 12,
                 color: semantic.textMuted,
               ),
             ),
-            TextButton(
-              onPressed: ui.isLoading ? null : vm.toggleMode,
-              child: Text(
-                ui.isSignup ? l10n.authSwitchToSignIn : l10n.authSwitchToSignUp,
+            GestureDetector(
+              onTap: ui.isLoading ? null : vm.toggleMode,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  ui.isSignup
+                      ? l10n.authSwitchToSignIn
+                      : l10n.authSwitchToSignUp,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: scheme.primary,
+                  ),
+                ),
               ),
             ),
           ],
         ),
+        const SizedBox(height: 24),
       ],
     );
 
@@ -265,39 +288,26 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-            final topPad = AppSpacing.md;
-            final bottomPad = AppSpacing.lg + bottomInset;
-            final minHeight =
-                (constraints.maxHeight - topPad - bottomPad).clamp(
-                  0.0,
-                  double.infinity,
-                );
-
-            return SingleChildScrollView(
+      body: Container(
+        constraints: BoxConstraints(
+          minHeight: MediaQuery.of(context).size.height,
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SingleChildScrollView(
               reverse: true,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                topPad,
-                AppSpacing.md,
-                bottomPad,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: minHeight),
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: formContent,
-                  ),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: formContent,
                 ),
               ),
-            );
-          },
+            ),
+          ),
         ),
       ),
     );

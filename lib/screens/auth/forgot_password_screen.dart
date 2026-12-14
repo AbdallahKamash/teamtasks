@@ -91,13 +91,24 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           isLoading: ui.isLoading,
           onPressed: _submit,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         Center(
-          child: TextButton(
-            onPressed: ui.isLoading ? null : () => context.pop(),
-            child: Text(l10n.forgotPasswordBackToLogin),
+          child: GestureDetector(
+            onTap: ui.isLoading ? null : () => context.pop(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(
+                l10n.forgotPasswordBackToLogin,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
           ),
         ),
+        const SizedBox(height: 24),
       ],
     );
 
@@ -111,20 +122,24 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.xl + MediaQuery.viewPaddingOf(context).bottom,
-          ),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: content,
+      body: Container(
+        constraints: BoxConstraints(
+          minHeight: MediaQuery.of(context).size.height,
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SingleChildScrollView(
+              reverse: true,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: content,
+                ),
+              ),
             ),
           ),
         ),
