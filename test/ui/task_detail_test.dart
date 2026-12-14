@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/permissions_model.dart';
@@ -13,6 +15,7 @@ import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/screens/tasks/task_detail_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 
 class _FakeUser extends Fake implements User {
@@ -220,5 +223,79 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+    group('rejectTask', () {
+      final submitted = TaskModel(
+        id: 't9',
+        workspaceId: 'w1',
+        title: 'مراجعة التصميم',
+        description: '',
+        type: 'normal',
+        assigneeId: 'u_mgr',
+        workerId: 'u_dev',
+        creatorId: 'u_mgr',
+        status: 'submitted_for_review',
+        createdAt: DateTime(2026),
+      );
+
+      ProviderContainer containerWith(_RecordingTaskRepository repo) {
+        final container = ProviderContainer(
+          overrides: [
+            taskRepositoryProvider.overrideWithValue(repo),
+            appLocalizationsProvider.overrideWithValue(
+              lookupAppLocalizations(const Locale('en')),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        return container;
+      }
+
+      test('requires a reason and does not reject without one', () async {
+        final repo = _RecordingTaskRepository();
+        final container = containerWith(repo);
+        final vm = container.read(taskDetailViewModelProvider('t9').notifier);
+
+        final ok = await vm.rejectTask(submitted, '   ');
+
+        expect(ok, isFalse);
+        expect(repo.rejectedReasons, isEmpty);
+        expect(
+          container.read(taskDetailViewModelProvider('t9')).showReasonError,
+          isTrue,
+        );
+
+        vm.clearReasonError();
+        expect(
+          container.read(taskDetailViewModelProvider('t9')).showReasonError,
+          isFalse,
+        );
+      });
+
+      test('rejects with a trimmed reason', () async {
+        final repo = _RecordingTaskRepository();
+        final vm = containerWith(
+          repo,
+        ).read(taskDetailViewModelProvider('t9').notifier);
+
+        final ok = await vm.rejectTask(submitted, '  Fix the spacing  ');
+
+        expect(ok, isTrue);
+        expect(repo.rejectedReasons, ['Fix the spacing']);
+      });
+    });
   });
+}
+
+class _RecordingTaskRepository extends Fake implements TaskRepository {
+  final rejectedReasons = <String>[];
+
+  @override
+  Future<void> rejectTask({
+    required TaskModel task,
+    required String reason,
+    String? returnAssigneeId,
+    AppLocalizations? l10n,
+  }) async {
+    rejectedReasons.add(reason);
+  }
 }

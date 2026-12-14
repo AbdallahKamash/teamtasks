@@ -657,7 +657,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get taskDetailReviewerDecision => 'قرار المراجع';
 
   @override
-  String get taskDetailNotesLabel => 'ملاحظات (عند الرفض)';
+  String get taskDetailNotesLabel => 'سبب الرفض (مطلوب عند الرفض)';
+
+  @override
+  String get taskDetailRejectReasonRequired =>
+      'أضف سببًا ليعرف المكلَّف ما يجب تعديله.';
 
   @override
   String get taskDetailApproveButton => 'موافقة';

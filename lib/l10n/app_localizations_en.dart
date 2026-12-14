@@ -656,7 +656,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDetailReviewerDecision => 'Reviewer decision';
 
   @override
-  String get taskDetailNotesLabel => 'Notes (if rejecting)';
+  String get taskDetailNotesLabel =>
+      'Reason for rejection (required to reject)';
+
+  @override
+  String get taskDetailRejectReasonRequired =>
+      'Add a reason so the assignee knows what to change.';
 
   @override
   String get taskDetailApproveButton => 'Approve';

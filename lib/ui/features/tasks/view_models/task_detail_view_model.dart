@@ -16,12 +16,18 @@ part 'task_detail_view_model.g.dart';
 
 @immutable
 class TaskDetailUiState {
-  const TaskDetailUiState({this.isBusy = false});
+  const TaskDetailUiState({this.isBusy = false, this.showReasonError = false});
 
   final bool isBusy;
 
-  TaskDetailUiState copyWith({bool? isBusy}) =>
-      TaskDetailUiState(isBusy: isBusy ?? this.isBusy);
+  /// True after the reviewer tried to reject without giving a reason.
+  final bool showReasonError;
+
+  TaskDetailUiState copyWith({bool? isBusy, bool? showReasonError}) =>
+      TaskDetailUiState(
+        isBusy: isBusy ?? this.isBusy,
+        showReasonError: showReasonError ?? this.showReasonError,
+      );
 }
 
 @riverpod
@@ -148,8 +154,21 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     }
   }
 
+  /// Clears the "reason required" error once the reviewer edits the field.
+  void clearReasonError() {
+    if (state.showReasonError) {
+      state = state.copyWith(showReasonError: false);
+    }
+  }
+
+  /// Rejects [task]. A non-empty [reason] is required so the assignee knows
+  /// what to change; without one this only flags the field and returns false.
   Future<bool> rejectTask(TaskModel task, String reason) async {
     if (state.isBusy) return false;
+    if (reason.trim().isEmpty) {
+      state = state.copyWith(showReasonError: true);
+      return false;
+    }
     final l10n = ref.read(appLocalizationsProvider);
     state = state.copyWith(isBusy: true);
     try {

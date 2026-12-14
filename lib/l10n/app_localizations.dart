@@ -1283,8 +1283,14 @@ abstract class AppLocalizations {
   /// No description provided for @taskDetailNotesLabel.
   ///
   /// In en, this message translates to:
-  /// **'Notes (if rejecting)'**
+  /// **'Reason for rejection (required to reject)'**
   String get taskDetailNotesLabel;
+
+  /// No description provided for @taskDetailRejectReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reason so the assignee knows what to change.'**
+  String get taskDetailRejectReasonRequired;
 
   /// No description provided for @taskDetailApproveButton.
   ///

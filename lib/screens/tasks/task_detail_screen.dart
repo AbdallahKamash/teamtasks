@@ -297,9 +297,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               controller: _reasonCtrl,
                               maxLines: 4,
                               enabled: !uiState.isBusy,
+                              onChanged: (_) => vm.clearReasonError(),
                               decoration: InputDecoration(
                                 labelText: l10n.taskDetailNotesLabel,
                                 alignLabelWithHint: true,
+                                errorText: uiState.showReasonError
+                                    ? l10n.taskDetailRejectReasonRequired
+                                    : null,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.md),
