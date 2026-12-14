@@ -654,6 +654,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'وضع علامة كمنتهية (أرسل للمراجعة)';
 
   @override
+  String get taskDetailCompleteTask => 'إنهاء المهمة';
+
+  @override
+  String taskDetailSendTo(String name) {
+    return 'أرسل إلى $name للمراجعة';
+  }
+
+  @override
+  String taskDetailResubmitTo(String name) {
+    return 'أعد الإرسال إلى $name للمراجعة';
+  }
+
+  @override
   String get taskDetailReviewerDecision => 'قرار المراجع';
 
   @override

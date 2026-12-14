@@ -223,6 +223,84 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+    group('submit target and label', () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      TaskModel taskWithStatus(String status) => TaskModel(
+        id: 't5',
+        workspaceId: 'w1',
+        title: 'Build screen',
+        description: '',
+        type: 'normal',
+        assigneeId: 'u_dev',
+        workerId: 'u_dev',
+        creatorId: 'u_mgr',
+        status: status,
+        createdAt: DateTime(2026),
+      );
+
+      test(
+        'findReviewer returns the parent-role member, or null at the top',
+        () {
+          expect(
+            TaskDetailViewModel.findReviewer(
+              workspace: workspace,
+              members: members,
+              uid: 'u_dev',
+            )?.uid,
+            'u_mgr',
+          );
+          expect(
+            TaskDetailViewModel.findReviewer(
+              workspace: workspace,
+              members: members,
+              uid: 'u_mgr',
+            ),
+            isNull,
+          );
+        },
+      );
+
+      test('label names the reviewer, or says "complete" without one', () {
+        expect(
+          TaskDetailViewModel.submitLabel(
+            en,
+            task: taskWithStatus('assigned'),
+            reviewer: members.first,
+            membersLoaded: true,
+          ),
+          'Send to أحمد المدير for review',
+        );
+        expect(
+          TaskDetailViewModel.submitLabel(
+            en,
+            task: taskWithStatus('rejected'),
+            reviewer: members.first,
+            membersLoaded: true,
+          ),
+          'Resubmit to أحمد المدير for review',
+        );
+        expect(
+          TaskDetailViewModel.submitLabel(
+            en,
+            task: taskWithStatus('assigned'),
+            reviewer: null,
+            membersLoaded: true,
+          ),
+          'Complete task',
+        );
+        // Until members load the outcome is unknown: keep the generic label.
+        expect(
+          TaskDetailViewModel.submitLabel(
+            en,
+            task: taskWithStatus('assigned'),
+            reviewer: null,
+            membersLoaded: false,
+          ),
+          en.taskDetailMarkCompleteReview,
+        );
+      });
+    });
+
     group('rejectTask', () {
       final submitted = TaskModel(
         id: 't9',

@@ -7,7 +7,6 @@ import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
-import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/task_model.dart';
@@ -65,10 +64,11 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         ref.watch(taskByIdProvider(widget.task.id)).value ?? widget.task;
     final currentUser = ref.watch(authStateProvider).value;
     final workspace = ref.watch(selectedWorkspaceProvider);
-    final members = workspace == null
+    final membersValue = workspace == null
         ? const <WorkspaceMemberModel>[]
-        : (ref.watch(workspaceMembersProvider(workspace.id)).value ??
-              const <WorkspaceMemberModel>[]);
+        : ref.watch(workspaceMembersProvider(workspace.id)).value;
+    final membersLoaded = membersValue != null;
+    final members = membersValue ?? const <WorkspaceMemberModel>[];
     final uiState = ref.watch(taskDetailViewModelProvider(task.id));
     final vm = ref.read(taskDetailViewModelProvider(task.id).notifier);
 
@@ -263,9 +263,18 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   if (canSubmit) ...[
                     const SizedBox(height: AppSpacing.md),
                     AppPrimaryButton(
-                      label: task.taskStatus == TaskStatus.rejected
-                          ? l10n.taskDetailResubmitReview
-                          : l10n.taskDetailMarkCompleteReview,
+                      label: TaskDetailViewModel.submitLabel(
+                        l10n,
+                        task: task,
+                        reviewer: workspace == null
+                            ? null
+                            : TaskDetailViewModel.findReviewer(
+                                workspace: workspace,
+                                members: members,
+                                uid: currentUser?.uid,
+                              ),
+                        membersLoaded: membersLoaded,
+                      ),
                       icon: Icons.send_rounded,
                       isLoading: uiState.isBusy,
                       onPressed: () async {

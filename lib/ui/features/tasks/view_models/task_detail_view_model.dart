@@ -7,6 +7,7 @@ import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/services/hierarchy_service.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -45,6 +46,43 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
   static bool canCurrentUserReview(TaskModel task, String? currentUid) {
     if (currentUid == null || !task.taskStatus.isPendingReview) return false;
     return task.assigneeId == currentUid;
+  }
+
+  /// The member who reviews work submitted by [uid]: the first member holding
+  /// the parent role in the workspace scheme. Null when [uid] is at the top
+  /// of the hierarchy (or the parent role is empty), in which case submitting
+  /// completes the task directly.
+  static WorkspaceMemberModel? findReviewer({
+    required WorkspaceModel workspace,
+    required List<WorkspaceMemberModel> members,
+    required String? uid,
+  }) {
+    final currentMember = members.where((m) => m.uid == uid).firstOrNull;
+    final parentRole = HierarchyService.findParentRole(
+      currentMember?.roleId,
+      workspace.scheme ?? const <String, String>{},
+    );
+    if (parentRole == null) return null;
+    return members.where((m) => m.roleId == parentRole).firstOrNull;
+  }
+
+  /// Label for the worker's submit button, stating what will actually happen.
+  static String submitLabel(
+    AppLocalizations l10n, {
+    required TaskModel task,
+    required WorkspaceMemberModel? reviewer,
+    required bool membersLoaded,
+  }) {
+    final resubmitting = task.taskStatus == TaskStatus.rejected;
+    if (!membersLoaded) {
+      return resubmitting
+          ? l10n.taskDetailResubmitReview
+          : l10n.taskDetailMarkCompleteReview;
+    }
+    if (reviewer == null) return l10n.taskDetailCompleteTask;
+    return resubmitting
+        ? l10n.taskDetailResubmitTo(reviewer.displayName)
+        : l10n.taskDetailSendTo(reviewer.displayName);
   }
 
   /// Extracts a non-empty rejection reason from [task.meta], if present.
@@ -92,17 +130,13 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
       final members = await ref
           .read(workspaceRepositoryProvider)
           .getWorkspaceMembers(workspace.id);
-      final currentMember = members.where((m) => m.uid == user.uid).firstOrNull;
-
-      final parentRole = HierarchyService.findParentRole(
-        currentMember?.roleId,
-        workspace.scheme ?? const <String, String>{},
+      final reviewer = findReviewer(
+        workspace: workspace,
+        members: members,
+        uid: user.uid,
       );
-      final reviewer = parentRole == null
-          ? null
-          : members.where((m) => m.roleId == parentRole).firstOrNull;
 
-      if (parentRole == null || reviewer == null) {
+      if (reviewer == null) {
         await ref
             .read(taskRepositoryProvider)
             .approveTask(task: task, l10n: l10n);
@@ -115,7 +149,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
           .submitTaskForReview(
             task: task,
             reviewerId: reviewer.uid,
-            reviewerRoleId: parentRole,
+            reviewerRoleId: reviewer.roleId ?? '',
             l10n: l10n,
           );
       Toast.success(l10n.taskSubmittedToast);

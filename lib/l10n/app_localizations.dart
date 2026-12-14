@@ -1274,6 +1274,24 @@ abstract class AppLocalizations {
   /// **'Mark complete (send for review)'**
   String get taskDetailMarkCompleteReview;
 
+  /// No description provided for @taskDetailCompleteTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete task'**
+  String get taskDetailCompleteTask;
+
+  /// No description provided for @taskDetailSendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to {name} for review'**
+  String taskDetailSendTo(String name);
+
+  /// No description provided for @taskDetailResubmitTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmit to {name} for review'**
+  String taskDetailResubmitTo(String name);
+
   /// No description provided for @taskDetailReviewerDecision.
   ///
   /// In en, this message translates to:

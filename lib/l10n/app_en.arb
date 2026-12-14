@@ -272,6 +272,23 @@
   "taskDetailCompletedAt": "Completed",
   "taskDetailResubmitReview": "Resubmit for review",
   "taskDetailMarkCompleteReview": "Mark complete (send for review)",
+  "taskDetailCompleteTask": "Complete task",
+  "taskDetailSendTo": "Send to {name} for review",
+  "@taskDetailSendTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "taskDetailResubmitTo": "Resubmit to {name} for review",
+  "@taskDetailResubmitTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "taskDetailReviewerDecision": "Reviewer decision",
   "taskDetailNotesLabel": "Reason for rejection (required to reject)",
   "taskDetailRejectReasonRequired": "Add a reason so the assignee knows what to change.",

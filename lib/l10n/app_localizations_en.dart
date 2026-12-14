@@ -653,6 +653,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDetailMarkCompleteReview => 'Mark complete (send for review)';
 
   @override
+  String get taskDetailCompleteTask => 'Complete task';
+
+  @override
+  String taskDetailSendTo(String name) {
+    return 'Send to $name for review';
+  }
+
+  @override
+  String taskDetailResubmitTo(String name) {
+    return 'Resubmit to $name for review';
+  }
+
+  @override
   String get taskDetailReviewerDecision => 'Reviewer decision';
 
   @override
