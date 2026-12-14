@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'network_status_service.g.dart';
@@ -19,11 +19,14 @@ Future<bool> _defaultConnectivityProbe() async {
       'firestore.googleapis.com',
     ).timeout(const Duration(seconds: 4));
     return result.isNotEmpty && result.first.rawAddress.isNotEmpty;
-  } on SocketException catch (_) {
+  } on SocketException {
     return false;
-  } on TimeoutException catch (_) {
+  } on TimeoutException {
     return false;
-  } catch (_) {
+  } on Exception catch (e) {
+    // Inconclusive: assume online rather than show a false offline banner,
+    // but say why. Programming errors (Error) are no longer swallowed.
+    debugPrint('Connectivity check inconclusive: $e');
     return true;
   }
 }
