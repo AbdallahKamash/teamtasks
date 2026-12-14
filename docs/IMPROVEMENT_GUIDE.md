@@ -95,7 +95,7 @@ When Phase 0 is done, I'll report each commit with its SHA, the baseline numbers
 
 ## Phase 1: Tooling, lints, dependencies and CI (steps 13–32)
 
-13. **Pin `material_ui`.** Change `material_ui: any` to `material_ui: ^1.11.1` in `pubspec.yaml`. 55 files import it.
+13. **Pin `material_ui` to the latest release.** Change `material_ui: any` to `material_ui: ^1.13.0` in `pubspec.yaml` (the lockfile currently resolves 1.11.1). Run `flutter pub upgrade material_ui`, then `flutter analyze` and the full test suite. 55 files import it, so check the 1.12 and 1.13 changelogs for breaking changes.
 14. **Remove `hooks_riverpod` and `flutter_hooks`.** Nothing imports them.
 15. **Remove `cupertino_icons`.** There are no `CupertinoIcons.` uses. Keep `cupertino_ui`: `app_dialog.dart`, `app_pages.dart` and `app_theme.dart` use it.
 16. **Keep `json_annotation`.** `json_serializable` needs it. Add a comment saying so, so nobody "cleans it up".
