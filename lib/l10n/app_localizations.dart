@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancelLabel;
 
+  /// No description provided for @undoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoLabel;
+
   /// No description provided for @applyLabel.
   ///
   /// In en, this message translates to:
@@ -1417,6 +1423,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Task approved'**
   String get taskApprovedToast;
+
+  /// No description provided for @taskApprovalUndoneToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval undone'**
+  String get taskApprovalUndoneToast;
 
   /// No description provided for @taskApproveErrorToast.
   ///

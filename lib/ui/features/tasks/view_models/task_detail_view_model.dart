@@ -12,6 +12,7 @@ import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/deferred_approvals.dart';
 
 part 'task_detail_view_model.g.dart';
 
@@ -166,26 +167,36 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     }
   }
 
+  /// Approves [task] after a short undo window (see [DeferredApprovals]).
+  /// Returns true at once so the screen can close; the toast offers Undo.
   Future<bool> approveTask(TaskModel task) async {
     if (state.isBusy) return false;
     final l10n = ref.read(appLocalizationsProvider);
-    state = state.copyWith(isBusy: true);
-    try {
-      await ref
-          .read(taskRepositoryProvider)
-          .approveTask(task: task, l10n: l10n);
-      Toast.success(l10n.taskApprovedToast);
-      return true;
-    } catch (e) {
-      debugPrint('approveTask error: $e');
-      Toast.error(
-        l10n.taskApproveErrorToast,
-        message: describeAuthError(e, l10n).message,
-      );
-      return false;
-    } finally {
-      if (ref.mounted) state = state.copyWith(isBusy: false);
-    }
+    // Capture dependencies now: this view model is disposed when the screen
+    // closes, but the deferred write runs later.
+    final repository = ref.read(taskRepositoryProvider);
+    final approvals = ref.read(deferredApprovalsProvider.notifier);
+
+    approvals.schedule(
+      task.id,
+      commit: () => repository.approveTask(task: task, l10n: l10n),
+      onError: (e) {
+        debugPrint('approveTask error: $e');
+        Toast.error(
+          l10n.taskApproveErrorToast,
+          message: describeAuthError(e, l10n).message,
+        );
+      },
+    );
+    Toast.success(
+      l10n.taskApprovedToast,
+      duration: kApprovalUndoWindow,
+      actionLabel: l10n.undoLabel,
+      onAction: () {
+        if (approvals.cancel(task.id)) Toast.info(l10n.taskApprovalUndoneToast);
+      },
+    );
+    return true;
   }
 
   /// Clears the "reason required" error once the reviewer edits the field.

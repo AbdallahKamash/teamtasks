@@ -54,22 +54,40 @@ class Toast {
 
   static final _ToastController _controller = _ToastController();
 
+  /// Shows a toast. With [actionLabel] and [onAction] it gets a button
+  /// (for example Undo) that runs [onAction] and dismisses the toast.
   static void show(
     String title, {
     String? message,
     ToastType type = ToastType.info,
     Duration? duration,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
-    _controller.add(title, message, type, duration ?? type.defaultDuration);
+    _controller.add(
+      title,
+      message,
+      type,
+      duration ?? type.defaultDuration,
+      actionLabel: actionLabel,
+      onAction: onAction,
+    );
   }
 
-  static void success(String title, {String? message, Duration? duration}) =>
-      show(
-        title,
-        message: message,
-        type: ToastType.success,
-        duration: duration,
-      );
+  static void success(
+    String title, {
+    String? message,
+    Duration? duration,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) => show(
+    title,
+    message: message,
+    type: ToastType.success,
+    duration: duration,
+    actionLabel: actionLabel,
+    onAction: onAction,
+  );
 
   static void error(String title, {String? message, Duration? duration}) =>
       show(title, message: message, type: ToastType.error, duration: duration);
@@ -86,16 +104,31 @@ class Toast {
       show(title, message: message, duration: duration);
 
   static void dismissAll() => _controller.dismissAll();
+
+  /// Removes every toast immediately. The controller is a static singleton,
+  /// so tests call this to start from an empty queue.
+  @visibleForTesting
+  static void reset() => _controller.clear();
 }
 
 class _ToastData {
-  _ToastData(this.id, this.title, this.message, this.type, this.duration);
+  _ToastData(
+    this.id,
+    this.title,
+    this.message,
+    this.type,
+    this.duration, {
+    this.actionLabel,
+    this.onAction,
+  });
 
   final int id;
   final String title;
   final String? message;
   final ToastType type;
   final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   /// Incremented when the same toast is requested again while visible.
   int bump = 0;
@@ -106,12 +139,23 @@ class _ToastController extends ChangeNotifier {
   final List<_ToastData> items = [];
   int _nextId = 0;
 
-  void add(String title, String? message, ToastType type, Duration duration) {
+  void add(
+    String title,
+    String? message,
+    ToastType type,
+    Duration duration, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
     type.haptic();
 
     // Same toast already on screen → nudge it instead of stacking a copy.
+    // Toasts with an action are never merged: each action (e.g. Undo) must
+    // act on its own event.
     for (final t in items.reversed) {
-      if (!t.dismissing &&
+      if (onAction == null &&
+          t.onAction == null &&
+          !t.dismissing &&
           t.title == title &&
           t.message == message &&
           t.type == type) {
@@ -121,12 +165,27 @@ class _ToastController extends ChangeNotifier {
       }
     }
 
-    items.add(_ToastData(_nextId++, title, message, type, duration));
+    items.add(
+      _ToastData(
+        _nextId++,
+        title,
+        message,
+        type,
+        duration,
+        actionLabel: actionLabel,
+        onAction: onAction,
+      ),
+    );
     notifyListeners();
   }
 
   void remove(int id) {
     items.removeWhere((t) => t.id == id);
+    notifyListeners();
+  }
+
+  void clear() {
+    items.clear();
     notifyListeners();
   }
 
@@ -407,6 +466,14 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                       ],
                     ),
                   ),
+                  if (widget.data.actionLabel != null)
+                    TextButton(
+                      onPressed: () {
+                        widget.data.onAction?.call();
+                        _dismiss();
+                      },
+                      child: Text(widget.data.actionLabel!),
+                    ),
                 ],
               ),
             ),

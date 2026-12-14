@@ -45,6 +45,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelLabel => 'Cancel';
 
   @override
+  String get undoLabel => 'Undo';
+
+  @override
   String get applyLabel => 'Apply';
 
   @override
@@ -733,6 +736,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskApprovedToast => 'Task approved';
+
+  @override
+  String get taskApprovalUndoneToast => 'Approval undone';
 
   @override
   String get taskApproveErrorToast => 'Could not approve task';

@@ -45,6 +45,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancelLabel => 'إلغاء';
 
   @override
+  String get undoLabel => 'تراجع';
+
+  @override
   String get applyLabel => 'تطبيق';
 
   @override
@@ -733,6 +736,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get taskApprovedToast => 'تمت الموافقة على المهمة';
+
+  @override
+  String get taskApprovalUndoneToast => 'تم التراجع عن الموافقة';
 
   @override
   String get taskApproveErrorToast => 'تعذّر الموافقة على المهمة';
