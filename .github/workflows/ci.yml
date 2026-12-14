@@ -31,6 +31,8 @@ jobs:
         run: flutter analyze --fatal-infos
       - name: Test
         run: flutter test --coverage
+      - name: Coverage gate (raise toward 70% in step 234)
+        run: tool/coverage_gate.sh 50
       - name: Generated code is up to date
         run: tool/check_generated.sh
 
