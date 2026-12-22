@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/repositories/auth_repository.dart';
@@ -20,9 +19,11 @@ import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_empty_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
-import 'package:teamtasks/ui/core/theme/app_theme.dart';
-import 'package:teamtasks/ui/core/theme/app_tokens.dart';
+import 'package:teamtasks/ui/core/design_system/theme/app_theme.dart';
+import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/settings/view_models/theme_mode_provider.dart';
 import 'package:teamtasks/ui/features/shell/views/widgets/late_write_listener.dart';
@@ -148,34 +149,22 @@ class _StartupFailureAppState extends State<StartupFailureApp> {
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: kAppLocalizationDelegates,
-      theme: AppTheme.lightFor(locale),
-      darkTheme: AppTheme.darkFor(locale),
+      theme: AppTheme.light(locale),
+      darkTheme: AppTheme.dark(locale),
       home: Builder(
         builder: (context) => Scaffold(
           body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.acctStartupFailedTitle,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.acctStartupFailedMessage,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    FilledButton(
-                      onPressed: _retrying ? null : _retry,
-                      child: Text(l10n.acctStartupRetryButton),
-                    ),
-                  ],
-                ),
+            child: TTStateLayout(
+              icon: AppIcons.error,
+              iconColor: context.colors.signal,
+              title: l10n.acctStartupFailedTitle,
+              message: l10n.acctStartupFailedMessage,
+              live: true,
+              action: TTButton(
+                label: l10n.acctStartupRetryButton,
+                onPressed: _retrying ? null : _retry,
+                loading: _retrying,
+                icon: AppIcons.refresh,
               ),
             ),
           ),
@@ -185,58 +174,52 @@ class _StartupFailureAppState extends State<StartupFailureApp> {
   }
 }
 
-/// Branded localized fallback shown if a widget fails to build in release mode.
+/// Shown in place of a widget that failed to build, in release builds.
+///
+/// It may be built anywhere, also above the app's theme and localizations, so
+/// it takes nothing from the context that might be missing there.
 Widget buildFriendlyErrorWidget(FlutterErrorDetails details) {
   return Builder(
     builder: (context) {
-      final theme = Theme.of(context);
-      final scheme = theme.colorScheme;
-      final isDark = theme.brightness == Brightness.dark;
-      final danger = isDark
-          ? AppSemanticColors.dark.danger
-          : AppSemanticColors.light.danger;
-      final locale = Localizations.maybeLocaleOf(context);
-      final resolvedLocale = AppLocalePreference.system.resolve(locale);
-      final l10n = lookupAppLocalizations(resolvedLocale);
-      final dir =
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      final colors = dark ? AppColors.dark : AppColors.light;
+      final locale = AppLocalePreference.system.resolve(
+        Localizations.maybeLocaleOf(context),
+      );
+      final l10n = lookupAppLocalizations(locale);
+      final type = AppType.forLocale(locale, colors);
+      final direction =
           Directionality.maybeOf(context) ??
-          (resolvedLocale.languageCode == 'ar'
-              ? TextDirection.rtl
-              : TextDirection.ltr);
+          (locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr);
       return Directionality(
-        textDirection: dir,
-        child: Material(
-          color: scheme.surface,
-          borderRadius: BorderRadius.circular(AppRadii.md),
+        textDirection: direction,
+        child: ColoredBox(
+          color: colors.canvas,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpace.x4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.error_outline_rounded, color: danger, size: 32),
-                const SizedBox(height: AppSpacing.xs),
+                Icon(
+                  AppIcons.error,
+                  color: colors.signal,
+                  size: AppIconSizes.lg,
+                ),
+                const SizedBox(height: AppSpace.x2),
                 Text(
                   l10n.renderErrorFallback,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: AppTheme.fontFamilyForLocale(resolvedLocale),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                  style: type.bodyStrong,
                 ),
                 if (kDebugMode) ...[
-                  const SizedBox(height: AppSpacing.xxs),
+                  const SizedBox(height: AppSpace.x1),
                   Text(
                     details.exceptionAsString(),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: AppTheme.fontFamilyForLocale(resolvedLocale),
-                      fontSize: 11,
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    style: type.caption,
                   ),
                 ],
               ],
@@ -248,7 +231,7 @@ Widget buildFriendlyErrorWidget(FlutterErrorDetails details) {
   );
 }
 
-/// Global scroll behavior displaying a crisp themed scrollbar on vertical lists.
+/// Shows the themed scrollbar on every vertical list.
 class AppScrollBehavior extends MaterialScrollBehavior {
   const AppScrollBehavior();
 
@@ -278,11 +261,10 @@ class MyApp extends ConsumerWidget {
     final locale = ref.watch(effectiveLocaleProvider);
     final l10n = ref.watch(appLocalizationsProvider);
 
-    // Clear toasts when the session ends outside AuthTransition (e.g. token
-    // revoked remotely); AuthTransition clears them itself on logout.
+    // Clear messages when the session ends outside AuthTransition (a token
+    // revoked remotely, say); AuthTransition clears them itself on sign-out.
     ref.listen(authStateProvider, (prev, next) {
       if (prev?.value == null || next.value != null) return;
-      Toast.dismissAll();
       TTSnackbar.messengerKey.currentState?.clearSnackBars();
     });
     // Keep the signed-in user's email_lookup entry current so teammates can
@@ -302,8 +284,8 @@ class MyApp extends ConsumerWidget {
       localizationsDelegates: kAppLocalizationDelegates,
       scrollBehavior: const AppScrollBehavior(),
       scaffoldMessengerKey: TTSnackbar.messengerKey,
-      // Layering, outermost first: TextScaler clamp -> Title -> toasts -> curtain -> Navigator.
-      // RTL / LTR Directionality is driven automatically by MaterialApp.router's locale.
+      // Outermost first: text scale limit, title, late-write notices, the
+      // sign-in curtain, then the navigator.
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(
@@ -316,16 +298,13 @@ class MyApp extends ConsumerWidget {
           child: _RouteTitle(
             router: router,
             l10n: l10n,
-            child: LateWriteListener(
-              child: AppToastHost(child: AuthCurtainHost(child: child!)),
-            ),
+            child: LateWriteListener(child: AuthCurtainHost(child: child!)),
           ),
         );
       },
       title: 'TeamTasks',
-      // The design system theme plus the colours that legacy toasts read.
-      theme: AppTheme.lightFor(locale),
-      darkTheme: AppTheme.darkFor(locale),
+      theme: AppTheme.light(locale),
+      darkTheme: AppTheme.dark(locale),
       themeMode: themeMode,
     );
   }

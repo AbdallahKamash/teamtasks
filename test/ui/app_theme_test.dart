@@ -3,27 +3,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
-import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/main.dart';
+import 'package:teamtasks/ui/core/design_system/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
-import 'package:teamtasks/ui/core/theme/app_theme.dart';
-import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/settings/view_models/theme_mode_provider.dart';
 
 void main() {
   group('AppTheme & AppThemeMode', () {
-    for (final (name, theme, colors, semantic) in [
-      ('light', AppTheme.light, AppColors.light, AppSemanticColors.light),
-      ('dark', AppTheme.dark, AppColors.dark, AppSemanticColors.dark),
+    const arabic = Locale('ar');
+    for (final (name, theme, colors) in [
+      ('light', AppTheme.light(arabic), AppColors.light),
+      ('dark', AppTheme.dark(arabic), AppColors.dark),
     ]) {
       group(name, () {
-        test('carries the Mistara and the legacy extensions', () {
+        test('carries the colour and type tokens', () {
           expect(theme.extension<AppColors>(), same(colors));
           expect(theme.extension<AppType>(), isNotNull);
-          expect(theme.extension<AppSemanticColors>(), same(semantic));
         });
 
         test('primary is ink and signal is only the error colour', () {
@@ -100,7 +98,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light,
+          theme: AppTheme.light(const Locale('ar')),
           home: Scaffold(
             body: Column(
               children: [
@@ -122,48 +120,12 @@ void main() {
     });
 
     test('each locale gets its own type metrics', () {
-      final ar = AppTheme.lightFor(const Locale('ar')).textTheme;
-      final en = AppTheme.lightFor(const Locale('en')).textTheme;
+      final ar = AppTheme.light(const Locale('ar')).textTheme;
+      final en = AppTheme.light(const Locale('en')).textTheme;
       expect(ar.bodyMedium!.fontSize, 16);
       expect(en.bodyMedium!.fontSize, 15);
       expect(ar.bodyMedium!.fontFamily, AppFonts.arabic);
       expect(en.bodyMedium!.fontFamily, AppFonts.latin);
-      expect(AppTheme.fontFamilyForLocale(const Locale('ar')), AppFonts.arabic);
-      expect(AppTheme.fontFamilyForLocale(const Locale('en')), AppFonts.latin);
-    });
-
-    testWidgets('legacy status and priority colours use ink and signal', (
-      tester,
-    ) async {
-      late BuildContext context;
-      await tester.pumpWidget(
-        Theme(
-          data: AppTheme.light,
-          child: Builder(
-            builder: (c) {
-              context = c;
-              return const SizedBox();
-            },
-          ),
-        ),
-      );
-      const colors = AppColors.light;
-      final ink = {colors.textPrimary, colors.textSecondary};
-      for (final status in TaskStatus.values) {
-        expect(
-          status.color(context),
-          status == TaskStatus.rejected ? colors.signal : isIn(ink),
-          reason: '$status',
-        );
-      }
-      expect(TaskStatus.completed.color(context), colors.textPrimary);
-      for (final priority in TaskPriority.values) {
-        expect(
-          priority.color(context),
-          priority == TaskPriority.veryUrgent ? colors.signal : isIn(ink),
-          reason: '$priority',
-        );
-      }
     });
 
     testWidgets(
@@ -174,7 +136,7 @@ void main() {
             locale: const Locale('ar'),
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: kAppLocalizationDelegates,
-            theme: AppTheme.light,
+            theme: AppTheme.light(const Locale('ar')),
             home: buildFriendlyErrorWidget(
               FlutterErrorDetails(exception: StateError('boom')),
             ),
@@ -184,6 +146,33 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('a failed start says so and can be tried again', (
+      tester,
+    ) async {
+      var attempts = 0;
+      await tester.pumpWidget(
+        StartupFailureApp(
+          start: () async {
+            attempts++;
+            return null;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l10n = lookupAppLocalizations(AppLocalePreference.system.resolve());
+      expect(find.text(l10n.acctStartupFailedTitle), findsOneWidget);
+      expect(find.text(l10n.acctStartupFailedMessage), findsOneWidget);
+
+      await tester.tap(find.text(l10n.acctStartupRetryButton));
+      await tester.pumpAndSettle();
+      expect(attempts, 1);
+      // Still failing: the screen stays and the button works again.
+      await tester.tap(find.text(l10n.acctStartupRetryButton));
+      await tester.pumpAndSettle();
+      expect(attempts, 2);
+      expect(tester.takeException(), isNull);
+    });
 
     test(
       'AppLocaleMode loads and persists AppLocalePreference via SharedPreferences',

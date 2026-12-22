@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/activity_providers.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/invitation_providers.dart';
@@ -96,7 +95,6 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     addTearDown(container.dispose);
     addTearDown(router.dispose);
-    addTearDown(Toast.dismissAll);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
