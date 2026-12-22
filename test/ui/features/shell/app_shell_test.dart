@@ -431,6 +431,23 @@ void main() {
       expect(find.byType(FloatingActionButton), findsNothing);
     });
 
+    testWidgets('names an account without a name by its email, whole', (
+      tester,
+    ) async {
+      const email = '7.sara@example.com';
+      await _open(
+        tester,
+        locale: kArabic,
+        size: TestSizes.desktop,
+        overrides: [
+          shellAccountProvider.overrideWithValue((name: email, imageUrl: null)),
+        ],
+      );
+      final text = tester.widget<Text>(find.text(email));
+      expect(text.textDirection, TextDirection.ltr);
+      expect(text.textAlign, TextAlign.right);
+    });
+
     testWidgets('needs the permission in the sidebar', (tester) async {
       await _open(tester, canAddTasks: false, size: TestSizes.desktop);
       expect(find.text('New task'), findsNothing);

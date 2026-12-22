@@ -83,6 +83,34 @@ void main() {
     expect(draft.dueAt, DateTime(2026, 5, 6, 23, 59, 59));
   });
 
+  testWidgets('people without a name go by their email, left-to-right', (
+    tester,
+  ) async {
+    const email = '7.omar@test.com';
+    const isolated = '\u2066$email\u2069';
+    final harness = FormHarness(tester);
+    await harness.pump(
+      locale: kArabic,
+      context: () => testContext(
+        members: [
+          for (final member in testMembers)
+            member.uid == 'u_omar'
+                ? member.copyWith(displayName: '', email: email)
+                : member,
+        ],
+      ),
+    );
+    await harness.openSheet();
+    await choose(tester, l10nAr.tfmMe, isolated);
+    expect(find.text(isolated), findsOneWidget);
+    expect(find.text(email), findsNothing);
+
+    await tester.tap(find.text(isolated));
+    await tester.pumpAndSettle();
+    expect(find.text('سارة المصري'), findsOneWidget);
+    expect(find.text(email), findsNothing);
+  });
+
   testWidgets('a date can be picked from the calendar and removed', (
     tester,
   ) async {

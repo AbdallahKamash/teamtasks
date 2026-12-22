@@ -16,6 +16,8 @@ import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/shell/view_models/shell_view_model.dart';
 import 'package:teamtasks/ui/features/shell/views/widgets/shell_destination.dart';
 import 'package:teamtasks/ui/features/tasks/views/quick_add_sheet.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart'
+    show NameText;
 import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_switcher.dart';
 
 /// The frame around the four destinations: navigation, connection banner and
@@ -162,7 +164,8 @@ class _Account extends ConsumerWidget {
       margin: AdaptiveScaffold.sidebarMargin,
       showDivider: false,
       leading: TTAvatar(name: account.name, imageUrl: account.imageUrl),
-      title: Text(named ? account.name : l10n.settingsTitle, maxLines: 1),
+      // Without a name it is the email, which must stay left-to-right.
+      title: NameText(named ? account.name : l10n.settingsTitle, maxLines: 1),
       semanticLabel: named
           ? l10n.shellAccountSemantics(account.name)
           : l10n.settingsTitle,

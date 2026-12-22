@@ -13,13 +13,15 @@ import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart'
+    show isolateLtr;
 
-/// How a member is called in the task form.
+/// How a member is called in the task form: by name, or else by email.
 String memberName(BuildContext context, WorkspaceMemberModel member) {
-  for (final name in [member.displayName, member.email]) {
-    if (name.trim().isNotEmpty) return name.trim();
-  }
-  return context.l10n.memberFallback;
+  final name = member.displayName.trim();
+  if (name.isNotEmpty) return name;
+  final email = member.email.trim();
+  return email.isEmpty ? context.l10n.memberFallback : isolateLtr(email);
 }
 
 /// The people a task may go to, with their role under the name.

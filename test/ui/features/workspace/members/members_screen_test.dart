@@ -65,6 +65,29 @@ void main() {
       expect(find.text('5 people in \u2068Studio North\u2069'), findsOneWidget);
     });
 
+    testWidgets('keeps emails left-to-right in Arabic', (tester) async {
+      final fixture = PeopleFixture(
+        arabic: true,
+        invitations: [invitation('wait@example.com')],
+      );
+      await pump(tester, fixture, locale: kArabic, size: const Size(412, 2000));
+      for (final email in ['omar@example.com', 'wait@example.com']) {
+        expect(find.text('\u2066$email\u2069'), findsOneWidget);
+        expect(find.text(email), findsNothing);
+      }
+
+      await tester.tap(find.widgetWithIcon(TTIconButton, AppIcons.invite));
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(EditableText),
+      );
+      expect(
+        tester.widget<EditableText>(field).textDirection,
+        TextDirection.ltr,
+      );
+    });
+
     testWidgets('searches Arabic names without regard to hamza', (
       tester,
     ) async {
