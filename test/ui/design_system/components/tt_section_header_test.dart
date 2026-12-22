@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
+import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 import '../../../helpers/pump_app.dart';
 
@@ -115,5 +118,88 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('One'), findsNothing);
     expect(find.text('Two').hitTestable(), findsOne);
+  });
+
+  group('scrollToSection', () {
+    late Map<String, GlobalKey> keys;
+    final body = GlobalKey();
+
+    Future<ScrollPosition> pump(
+      WidgetTester tester, {
+      bool bar = true,
+      bool reducedMotion = false,
+    }) async {
+      keys = {
+        for (final name in ['One', 'Two', 'Three']) name: GlobalKey(),
+      };
+      await tester.pumpApp(
+        CustomScrollView(
+          slivers: [
+            if (bar)
+              const PinnedHeaderSliver(
+                child: SizedBox(height: 80, child: Text('Bar')),
+              ),
+            SliverToBoxAdapter(key: body, child: const SizedBox(height: 100)),
+            for (final MapEntry(key: name, value: key) in keys.entries)
+              SliverMainAxisGroup(
+                key: key,
+                slivers: [
+                  TTStickySectionHeader(title: name),
+                  SliverList.builder(
+                    itemCount: 30,
+                    // Later rows are taller, which spoils any estimate.
+                    itemBuilder: (_, i) => SizedBox(height: 40.0 + 2 * i),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        size: TestSizes.phone,
+        reducedMotion: reducedMotion,
+      );
+      return tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    }
+
+    double top(WidgetTester tester, String title) =>
+        tester.getTopLeft(find.widgetWithText(TTSectionHeader, title)).dy;
+
+    for (final reducedMotion in [false, true]) {
+      testWidgets('puts the section under the pinned bar, both ways '
+          '(reduced motion: $reducedMotion)', (tester) async {
+        await pump(tester, reducedMotion: reducedMotion);
+        for (final name in ['Three', 'One', 'Two']) {
+          unawaited(
+            scrollToSection(
+              keys[name]!.currentContext!,
+              firstContent: body.currentContext,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(top(tester, name), moreOrLessEquals(80, epsilon: 1));
+        }
+      });
+    }
+
+    testWidgets('needs no bar', (tester) async {
+      await pump(tester, bar: false);
+      unawaited(scrollToSection(keys['Two']!.currentContext!));
+      await tester.pumpAndSettle();
+      expect(top(tester, 'Two'), moreOrLessEquals(0, epsilon: 1));
+    });
+
+    testWidgets('gives way to the user', (tester) async {
+      final position = await pump(tester);
+      unawaited(
+        scrollToSection(
+          keys['Three']!.currentContext!,
+          firstContent: body.currentContext,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(AppMotion.fast);
+      position.jumpTo(10);
+      await tester.pumpAndSettle();
+      expect(position.pixels, 10);
+    });
   });
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart' show RenderSliver;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
@@ -6,7 +5,7 @@ import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 /// A pinned header and the rows of its group.
 ///
-/// Give it a [GlobalKey] to scroll to it with [offsetOf].
+/// Give it a [GlobalKey] to scroll to it with [scrollToSection].
 class TodaySection extends StatelessWidget {
   const TodaySection({
     super.key,
@@ -18,18 +17,6 @@ class TodaySection extends StatelessWidget {
   final String title;
   final List<TaskModel> tasks;
   final Widget Function(TaskModel task) rowBuilder;
-
-  /// The scroll offset that puts the section under a bar of [pinnedExtent], or
-  /// null when it is not laid out.
-  ///
-  /// Not `Scrollable.ensureVisible`: that counts the headers of all earlier
-  /// sections as still pinned. It is an estimate while there are rows before
-  /// the section that have not been built.
-  static double? offsetOf(GlobalKey key, {required double pinnedExtent}) {
-    final sliver = key.currentContext?.findRenderObject();
-    if (sliver is! RenderSliver || !sliver.attached) return null;
-    return sliver.constraints.precedingScrollExtent - pinnedExtent;
-  }
 
   @override
   Widget build(BuildContext context) => SliverMainAxisGroup(

@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/rendering.dart'
-    show RenderAbstractViewport, RenderSliver;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -41,17 +39,10 @@ class TodayScreen extends ConsumerStatefulWidget {
 }
 
 class _TodayScreenState extends ConsumerState<TodayScreen> {
-  final _scroll = ScrollController();
   final _numerals = GlobalKey();
   final _overdue = GlobalKey();
   final _dueToday = GlobalKey();
   final _toReview = GlobalKey();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
 
   Future<void> _refresh() async {
     final done = await ref.read(todayViewModelProvider.notifier).refresh();
@@ -61,42 +52,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     TTSnackbar.error(context, context.l10n.tasksLoadError);
   }
 
-  /// Where to scroll for [section] to start right under the top bar.
-  double? _offsetOf(GlobalKey section) {
-    final first = _numerals.currentContext?.findRenderObject();
-    if (first is! RenderSliver || !_scroll.hasClients) return null;
-    // Only the top bar is pinned before the numerals.
-    final pinned =
-        first.constraints.precedingScrollExtent -
-        RenderAbstractViewport.of(first).getOffsetToReveal(first, 0).offset;
-    final offset = TodaySection.offsetOf(section, pinnedExtent: pinned);
-    if (offset == null) return null;
-    final position = _scroll.position;
-    return offset.clamp(position.minScrollExtent, position.maxScrollExtent);
-  }
-
-  Future<void> _showSection(GlobalKey section) async {
-    final target = _offsetOf(section);
+  void _showSection(GlobalKey section) {
+    final target = section.currentContext;
     if (target == null) return;
-    if (AppMotion.reduced(context)) {
-      _scroll.jumpTo(target);
-      await WidgetsBinding.instance.endOfFrame;
-    } else {
-      await _scroll.animateTo(
-        target,
-        duration: AppMotion.slow,
-        curve: AppMotion.standard,
-      );
-      // The user took over.
-      if (!mounted || !_scroll.hasClients) return;
-      if ((_scroll.offset - target).abs() > 1) return;
-    }
-    // The rows passed on the way are measured now, no longer estimated.
-    if (!mounted) return;
-    final exact = _offsetOf(section);
-    if (exact != null && (exact - _scroll.offset).abs() > 0.5) {
-      _scroll.jumpTo(exact);
-    }
+    // Only the top bar is pinned before the numerals.
+    unawaited(scrollToSection(target, firstContent: _numerals.currentContext));
   }
 
   @override
@@ -109,7 +69,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     return ShellScreen(
       title: l10n.shellToday,
       subtitle: _date(l10n, now),
-      controller: _scroll,
       onRefresh: _refresh,
       slivers: [
         if (state.error == null)
@@ -157,7 +116,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       caption: caption,
       semanticLabel: spoken(count),
       needsAttention: needsAttention,
-      onTap: count == 0 ? null : () => unawaited(_showSection(section)),
+      onTap: count == 0 ? null : () => _showSection(section),
     );
     return [
       numeral(
