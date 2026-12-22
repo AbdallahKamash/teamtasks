@@ -70,8 +70,11 @@ describe('lifecycle', () => {
   });
 
   it('lets a worker with no reviewer complete directly', async () => {
+    // r_admin is at the top of the hierarchy; r_dev has a manager.
+    await seedTask({ assigneeId: 'admin', workerId: 'admin' });
+    await assertSucceeds(updateDoc(doc(as(env, 'admin'), 'tasks/t1'), { status: 'completed' }));
     await seedTask();
-    await assertSucceeds(updateDoc(doc(as(env, 'dev'), 'tasks/t1'), { status: 'completed' }));
+    await assertFails(updateDoc(doc(as(env, 'dev'), 'tasks/t1'), { status: 'completed' }));
   });
 
   it('lets the reviewer approve or reject, but not the worker', async () => {
