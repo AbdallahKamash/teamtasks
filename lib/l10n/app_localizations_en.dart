@@ -2216,4 +2216,293 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tdtLoadError =>
       'The task did not load. Check your connection and try again.';
+
+  @override
+  String get stgAccount => 'Account';
+
+  @override
+  String get stgProfile => 'Profile';
+
+  @override
+  String get stgOffline => 'Offline';
+
+  @override
+  String get stgOfflineNote =>
+      'What you have opened stays on this device, so you can read and change it offline. Changes are sent when you reconnect.';
+
+  @override
+  String get stgAbout => 'About';
+
+  @override
+  String get stgVersion => 'Version';
+
+  @override
+  String get stgLicences => 'Open-source licences';
+
+  @override
+  String get stgGallery => 'Design gallery';
+
+  @override
+  String get stgUnsyncedTitle => 'Some changes are not synced';
+
+  @override
+  String get stgUnsyncedMessage =>
+      'They have not reached the server. If you sign out now, they are lost. Reconnect first to keep them.';
+
+  @override
+  String get stgSignOutAnyway => 'Sign out anyway';
+
+  @override
+  String get stgNameLabel => 'Display name';
+
+  @override
+  String stgTooLong(int max) {
+    return 'Use $max characters or fewer.';
+  }
+
+  @override
+  String get stgPictureLabel => 'Picture link';
+
+  @override
+  String get stgPictureHelper =>
+      'The web address of an image. Without a picture, your initials are shown.';
+
+  @override
+  String get stgDobPlaceholder => 'Not set';
+
+  @override
+  String get stgEmailNote => 'Your email cannot be changed here.';
+
+  @override
+  String get stgSave => 'Save';
+
+  @override
+  String get stgProfileLoadError =>
+      'Your profile did not load. Check your connection and try again.';
+
+  @override
+  String get stgCurrentPassword => 'Current password';
+
+  @override
+  String get stgNewPassword => 'New password';
+
+  @override
+  String get stgPasswordRule =>
+      'At least 6 characters. Mixing letters and numbers makes it stronger.';
+
+  @override
+  String get stgNoPasswordTitle => 'This account has no password';
+
+  @override
+  String get stgNoPasswordMessage =>
+      'You sign in another way, so there is nothing to change here.';
+
+  @override
+  String get stgNoPasswordDelete =>
+      'Deleting an account is confirmed with its password. This account signs in another way, so it cannot be deleted here.';
+
+  @override
+  String get stgDeleteIntro =>
+      'This is permanent. Nobody can bring the account back.';
+
+  @override
+  String get stgDeleteGoneTitle => 'What is deleted';
+
+  @override
+  String get stgDeleteGoneProfile =>
+      'Your name, picture, birth date and sign-in';
+
+  @override
+  String get stgDeleteGoneMemberships => 'Your place in every workspace';
+
+  @override
+  String get stgDeleteGoneInbox =>
+      'Your notifications and the invitations sent to you';
+
+  @override
+  String get stgDeleteStaysTitle => 'What stays';
+
+  @override
+  String get stgDeleteStaysTasks =>
+      'Your tasks stay in their workspaces, under “Former member”';
+
+  @override
+  String get stgDeleteStaysComments =>
+      'Your comments stay, with the name you wrote them under';
+
+  @override
+  String get stgBlockedTitle => 'Hand these over first';
+
+  @override
+  String get stgBlockedMessage =>
+      'Your account can be deleted once you are no longer an admin here. Make someone else an admin and ask them to remove you, or delete the workspace.';
+
+  @override
+  String get stgBlockedOnlyAdmin => 'You are the only admin';
+
+  @override
+  String get stgBlockedAdmin => 'You are an admin';
+
+  @override
+  String get stgCheckAgain => 'Check again';
+
+  @override
+  String get stgDeleteConfirmTitle => 'Confirm it is you';
+
+  @override
+  String get stgDeleteWord => 'DELETE';
+
+  @override
+  String get tfmTitleLabel => 'Title';
+
+  @override
+  String get tfmTitleHint => 'What needs doing?';
+
+  @override
+  String get tfmTitleEmpty => 'Give the task a title';
+
+  @override
+  String tfmTitleTooLong(int max) {
+    return 'Keep the title to $max characters';
+  }
+
+  @override
+  String get tfmDescriptionLabel => 'Description';
+
+  @override
+  String tfmDescriptionTooLong(int max) {
+    return 'Keep the description to $max characters';
+  }
+
+  @override
+  String get tfmAssigneeLabel => 'Assignee';
+
+  @override
+  String get tfmAssigneeMissing => 'Choose who does this task';
+
+  @override
+  String get tfmAssigneeReviewHelper =>
+      'This task is in review, so this is the reviewer.';
+
+  @override
+  String get tfmMe => 'Me';
+
+  @override
+  String get tfmDueLabel => 'Due date';
+
+  @override
+  String get tfmPriorityLabel => 'Priority';
+
+  @override
+  String tfmFieldValue(String field, String value) {
+    return '$field: $value';
+  }
+
+  @override
+  String get tfmCreate => 'Create';
+
+  @override
+  String get tfmMoreOptions => 'More options';
+
+  @override
+  String get tfmOpen => 'Open';
+
+  @override
+  String get tfmSave => 'Save';
+
+  @override
+  String get tfmSavedOffline => 'Saved. It will sync when you are back online';
+
+  @override
+  String get tfmChecklistLabel => 'Checklist';
+
+  @override
+  String get tfmStepAdd => 'Add a step';
+
+  @override
+  String get tfmStepAddAction => 'Add step';
+
+  @override
+  String tfmStepLabel(int number) {
+    return 'Step $number';
+  }
+
+  @override
+  String get tfmStepDone => 'Done';
+
+  @override
+  String get tfmStepEmpty => 'Describe this step or delete it';
+
+  @override
+  String tfmStepTooLong(int max) {
+    return 'Keep the step to $max characters';
+  }
+
+  @override
+  String tfmStepCount(int count, int max) {
+    return '$count of $max steps';
+  }
+
+  @override
+  String tfmStepLimit(int max) {
+    return 'A checklist holds up to $max steps. Delete one to add another.';
+  }
+
+  @override
+  String tfmStepOptions(int number) {
+    return 'Options for step $number';
+  }
+
+  @override
+  String tfmStepReorder(int number) {
+    return 'Drag to reorder step $number';
+  }
+
+  @override
+  String get tfmStepMoveUp => 'Move up';
+
+  @override
+  String get tfmStepMoveDown => 'Move down';
+
+  @override
+  String get tfmStepDelete => 'Delete step';
+
+  @override
+  String get tfmGoBack => 'Go back';
+
+  @override
+  String get tfmGoneMessage =>
+      'It was deleted, or you no longer have access to it.';
+
+  @override
+  String get tfmReadOnlyTitle => 'You cannot edit this task';
+
+  @override
+  String get tfmReadOnlyMessage =>
+      'Your role in this workspace does not allow it. A workspace admin can change that.';
+
+  @override
+  String get tfmCannotAddTitle => 'You cannot add tasks here';
+
+  @override
+  String get tfmNoWorkspaceTitle => 'No workspace yet';
+
+  @override
+  String get tfmNoWorkspaceMessage =>
+      'Tasks live in a workspace. Create or join one first.';
+
+  @override
+  String get tfmLoadError => 'Could not load this form';
+
+  @override
+  String get tfmUpdatedElsewhere => 'This task was updated by someone else';
+
+  @override
+  String get tfmDiscardMessage => 'What you changed will not be saved.';
+
+  @override
+  String get tfmDiscard => 'Discard';
+
+  @override
+  String get tfmKeepEditing => 'Keep editing';
 }

@@ -2239,4 +2239,288 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tdtLoadError =>
       'تعذّر تحميل المهمة. تحقق من الاتصال ثم أعد المحاولة.';
+
+  @override
+  String get stgAccount => 'الحساب';
+
+  @override
+  String get stgProfile => 'الملف الشخصي';
+
+  @override
+  String get stgOffline => 'دون اتصال';
+
+  @override
+  String get stgOfflineNote =>
+      'يبقى ما فتحته محفوظًا على هذا الجهاز، فيمكنك قراءته وتعديله دون اتصال. تُرسل التغييرات عند عودة الاتصال.';
+
+  @override
+  String get stgAbout => 'حول التطبيق';
+
+  @override
+  String get stgVersion => 'الإصدار';
+
+  @override
+  String get stgLicences => 'تراخيص البرمجيات المفتوحة';
+
+  @override
+  String get stgGallery => 'معرض التصميم';
+
+  @override
+  String get stgUnsyncedTitle => 'بعض التغييرات لم تُرسل بعد';
+
+  @override
+  String get stgUnsyncedMessage =>
+      'لم تصل إلى الخادم. إذا سجّلت الخروج الآن فستضيع. أعد الاتصال أولًا للاحتفاظ بها.';
+
+  @override
+  String get stgSignOutAnyway => 'الخروج على أي حال';
+
+  @override
+  String get stgNameLabel => 'الاسم المعروض';
+
+  @override
+  String stgTooLong(int max) {
+    return 'استخدم $max حرفًا أو أقل.';
+  }
+
+  @override
+  String get stgPictureLabel => 'رابط الصورة';
+
+  @override
+  String get stgPictureHelper =>
+      'عنوان صورة على الويب. تظهر الأحرف الأولى من اسمك إن لم توجد صورة.';
+
+  @override
+  String get stgDobPlaceholder => 'غير محدد';
+
+  @override
+  String get stgEmailNote => 'لا يمكن تغيير بريدك الإلكتروني من هنا.';
+
+  @override
+  String get stgSave => 'حفظ';
+
+  @override
+  String get stgProfileLoadError =>
+      'لم يُحمَّل ملفك الشخصي. تحقق من اتصالك ثم أعد المحاولة.';
+
+  @override
+  String get stgCurrentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get stgNewPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get stgPasswordRule =>
+      '6 أحرف على الأقل. المزج بين الحروف والأرقام يجعلها أقوى.';
+
+  @override
+  String get stgNoPasswordTitle => 'لا توجد كلمة مرور لهذا الحساب';
+
+  @override
+  String get stgNoPasswordMessage =>
+      'أنت تسجّل الدخول بطريقة أخرى، فلا يوجد ما يمكن تغييره هنا.';
+
+  @override
+  String get stgNoPasswordDelete =>
+      'يُؤكَّد حذف الحساب بكلمة مروره. هذا الحساب يسجّل الدخول بطريقة أخرى، فلا يمكن حذفه من هنا.';
+
+  @override
+  String get stgDeleteIntro => 'هذا الحذف نهائي، ولا يمكن لأحد استعادة الحساب.';
+
+  @override
+  String get stgDeleteGoneTitle => 'ما الذي يُحذف';
+
+  @override
+  String get stgDeleteGoneProfile => 'اسمك وصورتك وتاريخ ميلادك وبيانات دخولك';
+
+  @override
+  String get stgDeleteGoneMemberships => 'عضويتك في كل مساحات العمل';
+
+  @override
+  String get stgDeleteGoneInbox => 'إشعاراتك والدعوات المرسلة إليك';
+
+  @override
+  String get stgDeleteStaysTitle => 'ما الذي يبقى';
+
+  @override
+  String get stgDeleteStaysTasks =>
+      'تبقى مهامك في مساحات عملها باسم «عضو سابق»';
+
+  @override
+  String get stgDeleteStaysComments => 'تبقى تعليقاتك بالاسم الذي كتبتها به';
+
+  @override
+  String get stgBlockedTitle => 'سلّم هذه المساحات أولًا';
+
+  @override
+  String get stgBlockedMessage =>
+      'يمكن حذف حسابك بعد ألا تكون مديرًا هنا. عيّن شخصًا آخر مديرًا واطلب منه إزالتك، أو احذف مساحة العمل.';
+
+  @override
+  String get stgBlockedOnlyAdmin => 'أنت المدير الوحيد';
+
+  @override
+  String get stgBlockedAdmin => 'أنت مدير';
+
+  @override
+  String get stgCheckAgain => 'تحقق مجددًا';
+
+  @override
+  String get stgDeleteConfirmTitle => 'أكّد هويتك';
+
+  @override
+  String get stgDeleteWord => 'حذف';
+
+  @override
+  String get tfmTitleLabel => 'العنوان';
+
+  @override
+  String get tfmTitleHint => 'ما المطلوب إنجازه؟';
+
+  @override
+  String get tfmTitleEmpty => 'اكتب عنوانًا للمهمة';
+
+  @override
+  String tfmTitleTooLong(int max) {
+    return 'اجعل العنوان في حدود $max حرف';
+  }
+
+  @override
+  String get tfmDescriptionLabel => 'الوصف';
+
+  @override
+  String tfmDescriptionTooLong(int max) {
+    return 'اجعل الوصف في حدود $max حرف';
+  }
+
+  @override
+  String get tfmAssigneeLabel => 'المكلَّف';
+
+  @override
+  String get tfmAssigneeMissing => 'اختر من ينجز هذه المهمة';
+
+  @override
+  String get tfmAssigneeReviewHelper =>
+      'هذه المهمة قيد المراجعة، لذا يظهر هنا المراجع.';
+
+  @override
+  String get tfmMe => 'أنا';
+
+  @override
+  String get tfmDueLabel => 'موعد الاستحقاق';
+
+  @override
+  String get tfmPriorityLabel => 'الأولوية';
+
+  @override
+  String tfmFieldValue(String field, String value) {
+    return '$field: $value';
+  }
+
+  @override
+  String get tfmCreate => 'إنشاء';
+
+  @override
+  String get tfmMoreOptions => 'خيارات أكثر';
+
+  @override
+  String get tfmOpen => 'فتح';
+
+  @override
+  String get tfmSave => 'حفظ';
+
+  @override
+  String get tfmSavedOffline => 'حُفظت، وستُزامَن عند عودة الاتصال';
+
+  @override
+  String get tfmChecklistLabel => 'قائمة الخطوات';
+
+  @override
+  String get tfmStepAdd => 'أضف خطوة';
+
+  @override
+  String get tfmStepAddAction => 'إضافة الخطوة';
+
+  @override
+  String tfmStepLabel(int number) {
+    return 'الخطوة $number';
+  }
+
+  @override
+  String get tfmStepDone => 'منجزة';
+
+  @override
+  String get tfmStepEmpty => 'اكتب هذه الخطوة أو احذفها';
+
+  @override
+  String tfmStepTooLong(int max) {
+    return 'اجعل الخطوة في حدود $max حرف';
+  }
+
+  @override
+  String tfmStepCount(int count, int max) {
+    return '$count من $max خطوة';
+  }
+
+  @override
+  String tfmStepLimit(int max) {
+    return 'تتسع القائمة لـ $max خطوة. احذف خطوة لتضيف أخرى.';
+  }
+
+  @override
+  String tfmStepOptions(int number) {
+    return 'خيارات الخطوة $number';
+  }
+
+  @override
+  String tfmStepReorder(int number) {
+    return 'اسحب لترتيب الخطوة $number';
+  }
+
+  @override
+  String get tfmStepMoveUp => 'نقل لأعلى';
+
+  @override
+  String get tfmStepMoveDown => 'نقل لأسفل';
+
+  @override
+  String get tfmStepDelete => 'حذف الخطوة';
+
+  @override
+  String get tfmGoBack => 'رجوع';
+
+  @override
+  String get tfmGoneMessage => 'حُذفت، أو لم يعد بإمكانك الوصول إليها.';
+
+  @override
+  String get tfmReadOnlyTitle => 'لا يمكنك تعديل هذه المهمة';
+
+  @override
+  String get tfmReadOnlyMessage =>
+      'دورك في مساحة العمل هذه لا يسمح بذلك. يمكن لمدير المساحة تغييره.';
+
+  @override
+  String get tfmCannotAddTitle => 'لا يمكنك إضافة مهام هنا';
+
+  @override
+  String get tfmNoWorkspaceTitle => 'لا توجد مساحة عمل بعد';
+
+  @override
+  String get tfmNoWorkspaceMessage =>
+      'تُضاف المهام داخل مساحة عمل. أنشئ واحدة أو انضم إليها أولًا.';
+
+  @override
+  String get tfmLoadError => 'تعذّر تحميل النموذج';
+
+  @override
+  String get tfmUpdatedElsewhere => 'حدّث شخص آخر هذه المهمة';
+
+  @override
+  String get tfmDiscardMessage => 'لن يُحفظ ما غيّرته.';
+
+  @override
+  String get tfmDiscard => 'تجاهل';
+
+  @override
+  String get tfmKeepEditing => 'متابعة التعديل';
 }

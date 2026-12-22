@@ -3888,6 +3888,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The task did not load. Check your connection and try again.'**
   String get tdtLoadError;
+
+  /// No description provided for @stgAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get stgAccount;
+
+  /// No description provided for @stgProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get stgProfile;
+
+  /// No description provided for @stgOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get stgOffline;
+
+  /// No description provided for @stgOfflineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have opened stays on this device, so you can read and change it offline. Changes are sent when you reconnect.'**
+  String get stgOfflineNote;
+
+  /// No description provided for @stgAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get stgAbout;
+
+  /// No description provided for @stgVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get stgVersion;
+
+  /// No description provided for @stgLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get stgLicences;
+
+  /// No description provided for @stgGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Design gallery'**
+  String get stgGallery;
+
+  /// No description provided for @stgUnsyncedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes are not synced'**
+  String get stgUnsyncedTitle;
+
+  /// No description provided for @stgUnsyncedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They have not reached the server. If you sign out now, they are lost. Reconnect first to keep them.'**
+  String get stgUnsyncedMessage;
+
+  /// No description provided for @stgSignOutAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out anyway'**
+  String get stgSignOutAnyway;
+
+  /// No description provided for @stgNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get stgNameLabel;
+
+  /// No description provided for @stgTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {max} characters or fewer.'**
+  String stgTooLong(int max);
+
+  /// No description provided for @stgPictureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture link'**
+  String get stgPictureLabel;
+
+  /// No description provided for @stgPictureHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'The web address of an image. Without a picture, your initials are shown.'**
+  String get stgPictureHelper;
+
+  /// No description provided for @stgDobPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get stgDobPlaceholder;
+
+  /// No description provided for @stgEmailNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email cannot be changed here.'**
+  String get stgEmailNote;
+
+  /// No description provided for @stgSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get stgSave;
+
+  /// No description provided for @stgProfileLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile did not load. Check your connection and try again.'**
+  String get stgProfileLoadError;
+
+  /// No description provided for @stgCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get stgCurrentPassword;
+
+  /// No description provided for @stgNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get stgNewPassword;
+
+  /// No description provided for @stgPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters. Mixing letters and numbers makes it stronger.'**
+  String get stgPasswordRule;
+
+  /// No description provided for @stgNoPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no password'**
+  String get stgNoPasswordTitle;
+
+  /// No description provided for @stgNoPasswordMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in another way, so there is nothing to change here.'**
+  String get stgNoPasswordMessage;
+
+  /// No description provided for @stgNoPasswordDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting an account is confirmed with its password. This account signs in another way, so it cannot be deleted here.'**
+  String get stgNoPasswordDelete;
+
+  /// No description provided for @stgDeleteIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This is permanent. Nobody can bring the account back.'**
+  String get stgDeleteIntro;
+
+  /// No description provided for @stgDeleteGoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is deleted'**
+  String get stgDeleteGoneTitle;
+
+  /// No description provided for @stgDeleteGoneProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, picture, birth date and sign-in'**
+  String get stgDeleteGoneProfile;
+
+  /// No description provided for @stgDeleteGoneMemberships.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place in every workspace'**
+  String get stgDeleteGoneMemberships;
+
+  /// No description provided for @stgDeleteGoneInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notifications and the invitations sent to you'**
+  String get stgDeleteGoneInbox;
+
+  /// No description provided for @stgDeleteStaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays'**
+  String get stgDeleteStaysTitle;
+
+  /// No description provided for @stgDeleteStaysTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tasks stay in their workspaces, under “Former member”'**
+  String get stgDeleteStaysTasks;
+
+  /// No description provided for @stgDeleteStaysComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Your comments stay, with the name you wrote them under'**
+  String get stgDeleteStaysComments;
+
+  /// No description provided for @stgBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand these over first'**
+  String get stgBlockedTitle;
+
+  /// No description provided for @stgBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account can be deleted once you are no longer an admin here. Make someone else an admin and ask them to remove you, or delete the workspace.'**
+  String get stgBlockedMessage;
+
+  /// No description provided for @stgBlockedOnlyAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only admin'**
+  String get stgBlockedOnlyAdmin;
+
+  /// No description provided for @stgBlockedAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'You are an admin'**
+  String get stgBlockedAdmin;
+
+  /// No description provided for @stgCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get stgCheckAgain;
+
+  /// No description provided for @stgDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it is you'**
+  String get stgDeleteConfirmTitle;
+
+  /// No description provided for @stgDeleteWord.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get stgDeleteWord;
+
+  /// No description provided for @tfmTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tfmTitleLabel;
+
+  /// No description provided for @tfmTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs doing?'**
+  String get tfmTitleHint;
+
+  /// No description provided for @tfmTitleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the task a title'**
+  String get tfmTitleEmpty;
+
+  /// No description provided for @tfmTitleTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the title to {max} characters'**
+  String tfmTitleTooLong(int max);
+
+  /// No description provided for @tfmDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get tfmDescriptionLabel;
+
+  /// No description provided for @tfmDescriptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the description to {max} characters'**
+  String tfmDescriptionTooLong(int max);
+
+  /// No description provided for @tfmAssigneeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get tfmAssigneeLabel;
+
+  /// No description provided for @tfmAssigneeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who does this task'**
+  String get tfmAssigneeMissing;
+
+  /// No description provided for @tfmAssigneeReviewHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'This task is in review, so this is the reviewer.'**
+  String get tfmAssigneeReviewHelper;
+
+  /// No description provided for @tfmMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get tfmMe;
+
+  /// No description provided for @tfmDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get tfmDueLabel;
+
+  /// No description provided for @tfmPriorityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get tfmPriorityLabel;
+
+  /// No description provided for @tfmFieldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: {value}'**
+  String tfmFieldValue(String field, String value);
+
+  /// No description provided for @tfmCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get tfmCreate;
+
+  /// No description provided for @tfmMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get tfmMoreOptions;
+
+  /// No description provided for @tfmOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get tfmOpen;
+
+  /// No description provided for @tfmSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get tfmSave;
+
+  /// No description provided for @tfmSavedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It will sync when you are back online'**
+  String get tfmSavedOffline;
+
+  /// No description provided for @tfmChecklistLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get tfmChecklistLabel;
+
+  /// No description provided for @tfmStepAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a step'**
+  String get tfmStepAdd;
+
+  /// No description provided for @tfmStepAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add step'**
+  String get tfmStepAddAction;
+
+  /// No description provided for @tfmStepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String tfmStepLabel(int number);
+
+  /// No description provided for @tfmStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tfmStepDone;
+
+  /// No description provided for @tfmStepEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe this step or delete it'**
+  String get tfmStepEmpty;
+
+  /// No description provided for @tfmStepTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the step to {max} characters'**
+  String tfmStepTooLong(int max);
+
+  /// No description provided for @tfmStepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} steps'**
+  String tfmStepCount(int count, int max);
+
+  /// No description provided for @tfmStepLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A checklist holds up to {max} steps. Delete one to add another.'**
+  String tfmStepLimit(int max);
+
+  /// No description provided for @tfmStepOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for step {number}'**
+  String tfmStepOptions(int number);
+
+  /// No description provided for @tfmStepReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder step {number}'**
+  String tfmStepReorder(int number);
+
+  /// No description provided for @tfmStepMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get tfmStepMoveUp;
+
+  /// No description provided for @tfmStepMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get tfmStepMoveDown;
+
+  /// No description provided for @tfmStepDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete step'**
+  String get tfmStepDelete;
+
+  /// No description provided for @tfmGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get tfmGoBack;
+
+  /// No description provided for @tfmGoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It was deleted, or you no longer have access to it.'**
+  String get tfmGoneMessage;
+
+  /// No description provided for @tfmReadOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot edit this task'**
+  String get tfmReadOnlyTitle;
+
+  /// No description provided for @tfmReadOnlyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role in this workspace does not allow it. A workspace admin can change that.'**
+  String get tfmReadOnlyMessage;
+
+  /// No description provided for @tfmCannotAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot add tasks here'**
+  String get tfmCannotAddTitle;
+
+  /// No description provided for @tfmNoWorkspaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No workspace yet'**
+  String get tfmNoWorkspaceTitle;
+
+  /// No description provided for @tfmNoWorkspaceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks live in a workspace. Create or join one first.'**
+  String get tfmNoWorkspaceMessage;
+
+  /// No description provided for @tfmLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this form'**
+  String get tfmLoadError;
+
+  /// No description provided for @tfmUpdatedElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'This task was updated by someone else'**
+  String get tfmUpdatedElsewhere;
+
+  /// No description provided for @tfmDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed will not be saved.'**
+  String get tfmDiscardMessage;
+
+  /// No description provided for @tfmDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get tfmDiscard;
+
+  /// No description provided for @tfmKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get tfmKeepEditing;
 }
 
 class _AppLocalizationsDelegate
