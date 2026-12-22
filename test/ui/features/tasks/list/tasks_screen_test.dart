@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
@@ -18,6 +22,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/shell/view_models/shell_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/task_detail_screen.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_active_filters.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_list_row.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_search_field.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/task_row.dart';
@@ -480,6 +485,8 @@ void main() {
     for (final (size, beside) in [
       (TestSizes.desktop, true),
       (TestSizes.tablet, false),
+      (const Size(943, 900), false),
+      (const Size(944, 900), true),
     ]) {
       testWidgets('in the real shell at ${size.width} dp: $beside', (
         tester,
@@ -716,4 +723,193 @@ void main() {
       expect(tester.getSize(title.first).width, greaterThan(40));
     });
   });
+
+  group('for a screen reader', () {
+    testWidgets('a row says everything and offers its actions', (tester) async {
+      await h.pump(
+        tester,
+        mine: [testTask('a', dueAt: DateTime(2026, 5, 14, 17))],
+        workspace: testWorkspace(edit: true, delete: true),
+      );
+      final node = tester.getSemantics(find.byType(TasksListRow));
+      expect(node.getSemanticsData().label, 'Task a, Assigned, Due Tomorrow');
+      expect(node.mergeAllDescendantsIntoThisNode, isTrue);
+      expect(_customActions(node), {'Submit', 'Edit', 'Delete'});
+
+      node.owner!.performAction(
+        node.id,
+        SemanticsAction.customAction,
+        CustomSemanticsAction.getIdentifier(
+          const CustomSemanticsAction(label: 'Edit'),
+        ),
+      );
+      await h.settle(tester);
+      expect(find.text('edit a'), findsOneWidget);
+    });
+
+    testWidgets('a row offers only what the user may do', (tester) async {
+      await h.pump(
+        tester,
+        assigned: [testTask('a', assigneeId: 'omar')],
+        at: '/tasks?tab=assigned',
+      );
+      final node = tester.getSemantics(find.byType(TasksListRow));
+      expect(node.getSemanticsData().label, endsWith('Assigned to عمر حسن'));
+      expect(_customActions(node), isEmpty);
+    });
+
+    testWidgets('groups, tabs and the order say where one is', (tester) async {
+      await h.pump(
+        tester,
+        mine: [
+          testTask('a', dueAt: DateTime(2026, 5, 11)),
+          testTask('b', dueAt: DateTime(2026, 5, 12)),
+        ],
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Overdue, 2 tasks')),
+        isSemantics(isHeader: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^Mine'))),
+        isSemantics(isSelected: true),
+      );
+      expect(find.bySemanticsLabel(RegExp('^Sort')), findsWidgets);
+      await h.tap(tester, find.byIcon(AppIcons.filter));
+      await h.tap(tester, find.text('Urgent').last);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Urgent').last),
+        isSemantics(isSelected: true),
+      );
+    });
+  });
+
+  testWidgets('a keyboard moves through the rows and opens one', (
+    tester,
+  ) async {
+    await h.pump(
+      tester,
+      mine: [testTask('a'), testTask('b'), testTask('c')],
+      size: _body,
+    );
+    String? focused() => FocusManager.instance.primaryFocus?.context
+        ?.findAncestorWidgetOfExactType<TaskRow>()
+        ?.task
+        .id;
+    for (var i = 0; i < 20 && focused() == null; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(focused(), 'a');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(focused(), 'b');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(focused(), 'c');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(focused(), 'b');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await h.settle(tester);
+    expect(h.location, '/tasks?tab=mine&task=b');
+  });
+
+  testWidgets('a title in the other script ends where it ends', (tester) async {
+    await h.pump(
+      tester,
+      mine: [
+        testTask('a', title: 'Ready?'),
+        testTask('b', title: 'جاهز؟'),
+      ],
+      locale: kArabic,
+    );
+    for (final (title, direction) in [
+      ('Ready?', TextDirection.ltr),
+      ('جاهز؟', TextDirection.rtl),
+    ]) {
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(title), matching: find.byType(RichText)),
+      );
+      expect(text.textDirection, direction);
+      expect(text.textAlign, TextAlign.right);
+    }
+    expect(
+      tester.getTopRight(find.text('Ready?')).dx,
+      tester.getTopRight(find.text('جاهز؟')).dx,
+    );
+  });
+
+  for (final locale in [kEnglish, kArabic]) {
+    for (final tab in TasksTab.values) {
+      testWidgets('filtered ${tab.name} at 200% on 360 dp: $locale', (
+        tester,
+      ) async {
+        final tasks = sampleTasks(arabic: locale == kArabic);
+        await h.pump(
+          tester,
+          mine: tasks,
+          assigned: tasks,
+          done: () => FakeDoneTasks(DoneTasksState(items: _done(0, 6))),
+          at: '/tasks?tab=${tab.name}',
+          size: TestSizes.smallPhone,
+          locale: locale,
+          textScale: 2,
+        );
+        final l10n = lookupAppLocalizations(locale);
+        await h.tap(tester, find.byIcon(AppIcons.filter));
+        expectNoLayoutErrors(tester);
+        await tester.tap(find.text(TaskPriority.normal.localizedLabel(l10n)));
+        await tester.pump();
+        final apply = find.widgetWithText(TTButton, l10n.tslApply);
+        await tester.ensureVisible(apply);
+        await h.settle(tester);
+        expect(tester.getRect(apply).bottom, lessThanOrEqualTo(740));
+        await h.tap(tester, apply);
+        expectNoLayoutErrors(tester);
+        expect(find.byType(TasksActiveFilters), findsOneWidget);
+        expect(find.byType(TaskRow), findsWidgets);
+        await expectMeetsA11yGuidelines(tester);
+      });
+    }
+
+    testWidgets('the filter sheet is accessible at 200%: $locale', (
+      tester,
+    ) async {
+      await h.pump(
+        tester,
+        at: '/tasks?tab=assigned',
+        // Tall enough to cut no chip in half.
+        size: const Size(360, 2000),
+        locale: locale,
+        textScale: 2,
+      );
+      await h.tap(tester, find.byIcon(AppIcons.filter));
+      await expectMeetsA11yGuidelines(tester);
+    });
+
+    testWidgets('fits a phone on its side: $locale', (tester) async {
+      await h.pump(
+        tester,
+        mine: sampleTasks(arabic: locale == kArabic),
+        size: const Size(740, 360),
+        locale: locale,
+      );
+      expectNoLayoutErrors(tester);
+      expect(find.byType(TaskRow), findsWidgets);
+      await h.tap(tester, find.byIcon(AppIcons.search));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+      await h.settle(tester);
+      expectNoLayoutErrors(tester);
+      expect(
+        tester.getRect(find.byType(TextField)).bottom,
+        lessThanOrEqualTo(160),
+      );
+    });
+  }
 }
+
+Set<String> _customActions(SemanticsNode node) => {
+  for (final id in node.getSemanticsData().customSemanticsActionIds ?? <int>[])
+    CustomSemanticsAction.getAction(id)!.label!,
+};

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/written_text.dart';
 
 final _random = Random();
 
@@ -107,7 +108,7 @@ class ChecklistStep extends StatelessWidget {
                     child: AnimatedDefaultTextStyle(
                       duration: AppMotion.resolve(context, AppMotion.fast),
                       style: checklistStepStyle(context, done: done),
-                      child: Text(title),
+                      child: WrittenText(title),
                     ),
                   ),
                 ],

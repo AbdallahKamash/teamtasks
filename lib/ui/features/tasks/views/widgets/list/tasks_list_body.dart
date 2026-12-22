@@ -8,10 +8,10 @@ import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_empty_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/tasks_list_view_model.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/counted_section_header.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_list_labels.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/live_rows.dart';
 
@@ -112,7 +112,7 @@ class TasksListBody extends StatelessWidget {
           groupBuilder: (group, rows) => switch (group.key) {
             final DueWindow window => SliverMainAxisGroup(
               slivers: [
-                TTStickySectionHeader(
+                CountedSectionHeader(
                   title: window.label(l10n),
                   count: group.items.length,
                 ),

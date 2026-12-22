@@ -4,6 +4,7 @@ import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_chip.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_list_labels.dart';
 
 /// What the list is narrowed down to, one removable chip each, and how many
@@ -37,7 +38,7 @@ class TasksActiveFilters extends StatelessWidget {
     final count = resultCount;
     final chips = <(String, TaskQuery)>[
       if (query.text.isNotEmpty)
-        (l10n.tslSearchChip(query.text), query.copyWith(text: '')),
+        (l10n.tslSearchChip(isolated(query.text)), query.copyWith(text: '')),
       for (final status in query.statuses)
         (
           status.localizedLabel(l10n),

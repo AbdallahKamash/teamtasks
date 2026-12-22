@@ -11,6 +11,7 @@ import 'package:teamtasks/ui/core/design_system/components/status_glyph.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/written_text.dart';
 
 /// One task in a list: status, title, then priority, due date and checklist
 /// progress, with the assignee at the end.
@@ -81,7 +82,7 @@ class TaskRow extends StatelessWidget {
         when: overdue,
         child: StatusGlyph(status: status),
       ),
-      title: Text(
+      title: WrittenText(
         task.title,
         style: completed
             ? TextStyle(

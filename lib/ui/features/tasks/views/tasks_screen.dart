@@ -27,6 +27,7 @@ import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.d
 import 'package:teamtasks/ui/features/tasks/view_models/tasks_list_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/quick_add_sheet.dart';
 import 'package:teamtasks/ui/features/tasks/views/task_detail_screen.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_active_filters.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_filter_sheet.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_list_body.dart';
@@ -142,7 +143,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final confirmed = await showTTConfirm(
       context,
       title: l10n.tslDeleteTitle,
-      message: l10n.tslDeleteMessage(task.title),
+      message: l10n.tslDeleteMessage(isolated(task.title)),
       confirmLabel: l10n.deleteLabel,
       destructive: true,
     );

@@ -10,6 +10,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_chip.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_list_labels.dart';
 
 /// Lets the user change [query] and returns the result, or null when they
@@ -121,7 +122,9 @@ class _FilterFormState extends State<_FilterForm> {
                   TTOption(
                     value: member.uid,
                     label: member.uid == widget.uid
-                        ? l10n.taskAssigneeSelfSuffix(member.displayName)
+                        ? l10n.taskAssigneeSelfSuffix(
+                            isolated(member.displayName),
+                          )
                         : member.displayName,
                     leading: TTAvatar(
                       name: member.displayName,

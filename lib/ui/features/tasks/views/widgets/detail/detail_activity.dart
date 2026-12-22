@@ -22,6 +22,7 @@ import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/live_rows.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/written_text.dart';
 
 /// What happened to the task and what was said about it, oldest first, as a
 /// sliver.
@@ -290,7 +291,7 @@ class _Comment extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpace.x1),
-                  Text(entry.body, style: type.body),
+                  WrittenText(entry.body, style: type.body),
                 ],
               ),
             ),

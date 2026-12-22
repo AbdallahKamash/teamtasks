@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
@@ -135,14 +136,31 @@ class TasksListRow extends ConsumerWidget {
               ),
       ),
     );
-    if (!compact || !may.canSubmit) return row;
+    // Wide rows have a button for the menu.
+    if (!compact) return row;
+    final swipes = may.canSubmit;
+    // What a long press offers, for those who cannot see that it does. The
+    // swipe brings its own action.
+    final actions = {
+      for (final item in items)
+        if (item.value != TaskRowAction.open &&
+            !(swipes && item.value == TaskRowAction.submit))
+          CustomSemanticsAction(label: item.label): () => onAction(item.value),
+    };
+    final described = MergeSemantics(
+      child: Semantics(
+        customSemanticsActions: actions.isEmpty ? null : actions,
+        child: row,
+      ),
+    );
+    if (!swipes) return described;
     return TTSwipeAction(
       label: workspace!.completesDirectly
           ? l10n.tslSwipeComplete
           : l10n.tslSwipeSubmit,
       icon: workspace!.completesDirectly ? AppIcons.check : AppIcons.send,
       onTriggered: () => onAction(TaskRowAction.submit),
-      child: row,
+      child: described,
     );
   }
 }

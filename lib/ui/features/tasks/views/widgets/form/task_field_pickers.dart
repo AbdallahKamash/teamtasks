@@ -12,6 +12,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
 
 /// How a member is called in the task form.
 String memberName(BuildContext context, WorkspaceMemberModel member) {
@@ -31,7 +32,9 @@ List<TTOption<String>> assigneeOptions(
     TTOption(
       value: member.uid,
       label: member.uid == workspace.uid
-          ? context.l10n.taskAssigneeSelfSuffix(memberName(context, member))
+          ? context.l10n.taskAssigneeSelfSuffix(
+              isolated(memberName(context, member)),
+            )
           : memberName(context, member),
       subtitle:
           workspace.workspace.roles?[member.roleId] ?? context.l10n.noRole,

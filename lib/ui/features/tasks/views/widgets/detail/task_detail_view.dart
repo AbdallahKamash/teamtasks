@@ -21,7 +21,6 @@ import 'package:teamtasks/ui/core/design_system/components/tt_page.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
-import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/local_task_changes.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_access.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
@@ -33,6 +32,7 @@ import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_composer
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_header.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_properties.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_skeleton.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/written_text.dart';
 
 /// Decides what there is to show for one task, and frames it as a page or as
 /// a pane. Give it the task id as key: it keeps what the user types.
@@ -89,7 +89,6 @@ class _TaskDetailViewState extends ConsumerState<TaskDetailView> {
       setState(() => _deleting = false);
       return;
     }
-    unawaited(AppHaptics.selection());
     TTSnackbar.success(context, l10n.taskDeletedToast);
     if (!widget.embedded && context.canPop()) {
       context.pop();
@@ -635,7 +634,9 @@ class _Description extends StatelessWidget {
                   size: TTButtonSize.sm,
                   onPressed: onAdd,
                 )
-              : SelectionArea(child: Text(body, style: context.type.body)),
+              : SelectionArea(
+                  child: WrittenText(body, style: context.type.body),
+                ),
         ),
       ),
     );

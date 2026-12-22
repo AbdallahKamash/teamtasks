@@ -16,6 +16,7 @@ import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/due_now.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/written_text.dart';
 
 /// The head of the document: title, one line about its state, and the chain
 /// of people it passes through.
@@ -51,7 +52,7 @@ class DetailHeader extends ConsumerWidget {
               const SizedBox(height: AppSpace.x2),
               Semantics(
                 header: true,
-                child: Text(
+                child: WrittenText(
                   task.title.orPlaceholder(l10n.taskDetailTitleFallback),
                   style: context.type.title,
                 ),

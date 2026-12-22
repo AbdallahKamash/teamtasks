@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/counted_section_header.dart';
 
 /// A pinned header and the [rows] of its group.
 ///
@@ -22,7 +22,7 @@ class TodaySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SliverMainAxisGroup(
     slivers: [
-      TTStickySectionHeader(title: title, count: count),
+      CountedSectionHeader(title: title, count: count),
       rows,
       const SliverToBoxAdapter(child: SizedBox(height: AppSpace.x6)),
     ],
