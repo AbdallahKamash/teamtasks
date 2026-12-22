@@ -2,7 +2,7 @@
 
 ## Current
 
-The live ruleset is `firestore.rules` as of commit `34decaa`, deployed on 2026-12-14 to allow notification `params` (step 94). The first deploy was the same day, from `d135879` (guide step 68). The [`firestore.rules`](../../firestore.rules) in this repo is newer: see [Pending deploy](#pending-deploy-not-yet-live). Deploy changes with:
+The live ruleset is `firestore.rules` as of commit `74971ce`, deployed on 2026-12-22 together with `firestore.indexes.json` (indexes first, then rules). Before that the live rules were those of commit `34decaa`, deployed on 2026-12-14 to allow notification `params` (step 94); the first deploy was the same day, from `d135879` (guide step 68). Deploy changes with:
 
 ```bash
 cd test/rules && npm test
@@ -16,7 +16,7 @@ The tests start their own Firestore emulator on port 8089 (`test/rules/firebase.
 
 ## Rollback
 
-The Firebase console keeps every published ruleset. Open project `team-tasks-203`, then **Firestore Database → Rules**, open the history panel, pick the version from before 2026-12-14 and publish it.
+The Firebase console keeps every published ruleset. Open project `team-tasks-203`, then **Firestore Database → Rules**, open the history panel, pick the version to return to and publish it.
 
 The rules from before step 68 were not copied into this repo. The console history is the only record of them.
 
@@ -28,13 +28,9 @@ The rules from before step 68 were not copied into this repo. The console histor
 - **Unverified accounts:** they can't read workspace data. The app already keeps them on the verify screen.
 - **Not covered without Cloud Functions:** protecting a workspace's last admin, and deleting very large workspaces (over about 450 documents) in one go.
 
-## Pending deploy (not yet live)
+## What changed for users at the 2026-12-22 deploy
 
-Nothing in this section applies to users until the owner deploys the rules. Deploy the indexes first and wait until they are built, because the new task queries fail without them:
-
-```bash
-firebase deploy --only firestore:indexes --project team-tasks-203
-```
+To go back to the rules of 2026-12-14, publish that version from the console history, or deploy `firestore.rules` as it is in commit `34decaa`. The indexes can stay: an unused index refuses nothing.
 
 ### Older installed builds
 
