@@ -9,6 +9,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_menu.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/written_direction.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/checklist_step.dart';
 
 /// From this many steps on, the editor says how many there are.
@@ -401,6 +402,10 @@ class _StepRowState extends State<_StepRow> {
                     ],
                     textInputAction: TextInputAction.next,
                     textCapitalization: TextCapitalization.sentences,
+                    // As in a TTTextField: the step runs in the direction of
+                    // its own script, so its question mark ends the sentence.
+                    textDirection: writtenDirection(_controller.text),
+                    textAlign: context.isRtl ? TextAlign.right : TextAlign.left,
                     style: widget.item.done && !focused
                         ? checklistStepStyle(context, done: true)
                         : type.body,
