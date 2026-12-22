@@ -4,17 +4,18 @@ import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_tag.dart';
-import 'package:teamtasks/ui/core/design_system/components/workspace_plate.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
-import 'package:teamtasks/ui/core/utils/color_utils.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_switcher.dart';
 
 /// Which workspace this is: plate, name, the user's role and the description.
+/// The plate and the name open the switcher where [canSwitch].
 class WorkspaceHeader extends StatelessWidget {
   const WorkspaceHeader({
     super.key,
     required this.workspace,
     required this.role,
     this.isLoadingRole = false,
+    this.canSwitch = false,
   });
 
   static const double _plateSize = 56;
@@ -27,48 +28,32 @@ class WorkspaceHeader extends StatelessWidget {
   final String? role;
   final bool isLoadingRole;
 
+  /// False where another switcher is in view, as in the sidebar.
+  final bool canSwitch;
+
   @override
   Widget build(BuildContext context) {
     final description = workspace.description?.trim() ?? '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // The name follows right after it.
-            ExcludeSemantics(
-              child: WorkspacePlate(
-                name: workspace.name,
-                color: ColorUtils.parseHexColor(workspace.color),
-                logoUrl: workspace.logoUrl,
-                size: _plateSize,
-              ),
-            ),
-            const SizedBox(width: AppSpace.x4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpace.x1,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(workspace.name, style: context.type.title),
-                  ),
-                  if (role case final role?)
-                    TTTag(label: role)
-                  else if (isLoadingRole)
-                    const TTSkeletonGroup(
-                      child: TTSkeleton.box(
-                        width: _tagWidth,
-                        height: _tagHeight,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
+        WorkspaceSwitcherHeading(
+          workspace: workspace,
+          plateSize: _plateSize,
+          enabled: canSwitch,
         ),
+        if (role != null || isLoadingRole) ...[
+          const SizedBox(height: AppSpace.x3),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: switch (role) {
+              final role? => TTTag(label: role),
+              null => const TTSkeletonGroup(
+                child: TTSkeleton.box(width: _tagWidth, height: _tagHeight),
+              ),
+            },
+          ),
+        ],
         if (description.isNotEmpty) ...[
           const SizedBox(height: AppSpace.x4),
           _Description(description, key: ValueKey(workspace.id)),

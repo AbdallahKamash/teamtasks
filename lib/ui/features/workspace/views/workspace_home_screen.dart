@@ -16,6 +16,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/shell/views/widgets/shell_avatar_action.dart';
 import 'package:teamtasks/ui/features/shell/views/widgets/shell_screen.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_home_view_model.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/home/workspace_exit_section.dart';
@@ -53,6 +54,8 @@ class WorkspaceHomeScreen extends ConsumerWidget {
     void refresh() => unawaited(_refresh(context, ref, workspace.id));
     return ShellScreen(
       title: context.l10n.shellWorkspace,
+      // The header below names it, and switches.
+      showWorkspaceSwitcher: false,
       onRefresh: () => _refresh(context, ref, workspace.id),
       slivers: [
         SliverToBoxAdapter(
@@ -101,6 +104,7 @@ class _Body extends ConsumerWidget {
             workspace: workspace,
             role: role,
             isLoadingRole: isLoading,
+            canSwitch: ShellAvatarAction.isShown(context),
           ),
         ),
         const SizedBox(height: AppSpace.x8),

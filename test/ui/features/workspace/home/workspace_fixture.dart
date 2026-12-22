@@ -194,6 +194,7 @@ class WorkspaceHarness {
     double textScale = 1,
     Size size = TestSizes.phone,
     bool pushed = false,
+    bool reducedMotion = false,
     bool shot = false,
   }) async {
     tester.useScreen(size);
@@ -217,16 +218,14 @@ class WorkspaceHarness {
         membershipRepositoryProvider.overrideWithValue(membershipRepository),
         workspaceIdsProvider.overrideWith((_) => Stream.value(const [])),
         workspacesProvider.overrideWith((_) => source?.call() ?? list.stream),
-        workspaceMembersProvider.overrideWith(
-          (_, id) {
-            membersOpened.add(id);
-            return membersSource?.call() ??
-                Stream.value([
-                  kPeople.first.copyWith(roleId: role),
-                  ...kPeople.skip(1),
-                ]);
-          },
-        ),
+        workspaceMembersProvider.overrideWith((_, id) {
+          membersOpened.add(id);
+          return membersSource?.call() ??
+              Stream.value([
+                kPeople.first.copyWith(roleId: role),
+                ...kPeople.skip(1),
+              ]);
+        }),
         myRoleIdsProvider.overrideWith(
           (_) => list.stream.map((all) => {for (final w in all) w.id: role}),
         ),
@@ -271,9 +270,10 @@ class WorkspaceHarness {
               ? AppTheme.light(locale)
               : AppTheme.dark(locale),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reducedMotion,
+            ),
             child: shot
                 ? RepaintBoundary(key: const Key('shot'), child: child)
                 : child!,

@@ -4,6 +4,8 @@ import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_list.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_switcher.dart';
 import 'package:teamtasks/ui/features/workspace/views/workspace_home_screen.dart';
 
 import '../../../../helpers/pump_app.dart';
@@ -30,6 +32,48 @@ void main() {
     expect(find.text('Edit workspace'), findsOneWidget);
     expect(find.text('Leave workspace'), findsOneWidget);
     expect(find.text('Delete workspace'), findsOneWidget);
+  });
+
+  testWidgets('its header is the only switcher, one tap away', (tester) async {
+    final handle = tester.ensureSemantics();
+    final h = WorkspaceHarness();
+    await h.pump(tester, _screen);
+    expect(find.byType(WorkspaceSwitcherButton), findsNothing);
+    expect(find.text('Studio North'), findsOneWidget);
+    final header = find.bySemanticsLabel(
+      'Workspace: Studio North. Switch workspace',
+    );
+    expect(
+      tester.getSemantics(header),
+      isSemantics(isButton: true, isHeader: true, hasTapAction: true),
+    );
+
+    await tester.tap(header);
+    await h.settle(tester);
+    expect(find.byType(WorkspaceList), findsOneWidget);
+    await tester.tap(find.text('Head office'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    // One name fades into the other.
+    final heading = find.byType(WorkspaceSwitcherHeading);
+    for (final name in ['Studio North', 'Head office']) {
+      expect(
+        find.descendant(of: heading, matching: find.text(name)),
+        findsOneWidget,
+      );
+    }
+    await h.settle(tester);
+    expect(h.selectedId, 'w2');
+    expect(find.text('Studio North'), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('leaves switching to the sidebar on a desktop', (tester) async {
+    final h = WorkspaceHarness();
+    await h.pump(tester, _screen, size: TestSizes.desktop);
+    await tester.tap(find.text('Studio North'));
+    await h.settle(tester);
+    expect(find.byType(WorkspaceList), findsNothing);
   });
 
   testWidgets('a plain member sees members and leave only', (tester) async {
@@ -89,7 +133,7 @@ void main() {
       },
     );
     await h.pump(tester, _screen);
-    expect(find.text('Studio North'), findsNWidgets(2));
+    expect(find.text('Studio North'), findsOneWidget);
     expect(find.text('Leave workspace'), findsOneWidget);
     expect(find.text('Delete workspace'), findsNothing);
     final before = loads;

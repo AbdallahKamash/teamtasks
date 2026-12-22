@@ -38,8 +38,15 @@ class WorkspaceSwitcherButton extends ConsumerWidget {
     return TTListRow(
       margin: margin,
       showDivider: false,
-      leading: _plate(workspace),
-      title: Text(workspace.name),
+      leading: _Fade(id: workspace.id, child: _plate(workspace)),
+      title: _Fade(
+        id: workspace.id,
+        child: Text(
+          workspace.name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       trailing: Icon(
         AppIcons.chevronDown,
         size: AppIconSizes.md,
@@ -74,13 +81,19 @@ class WorkspaceSwitcherButton extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: AppSpace.x2,
                     children: [
-                      _plate(workspace, size: _compactPlate),
+                      _Fade(
+                        id: workspace.id,
+                        child: _plate(workspace, size: _compactPlate),
+                      ),
                       Flexible(
-                        child: Text(
-                          workspace.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.type.label,
+                        child: _Fade(
+                          id: workspace.id,
+                          child: Text(
+                            workspace.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.type.label,
+                          ),
                         ),
                       ),
                       Icon(
@@ -108,6 +121,88 @@ class WorkspaceSwitcherButton extends ConsumerWidget {
           size: size,
         ),
       );
+}
+
+/// The large form, for the page of the workspace itself: [child] says which one
+/// it is, and touching it opens [showWorkspaceSwitcher].
+class WorkspaceSwitcherHeading extends StatelessWidget {
+  const WorkspaceSwitcherHeading({
+    super.key,
+    required this.workspace,
+    required this.plateSize,
+    this.enabled = true,
+  });
+
+  final WorkspaceModel workspace;
+  final double plateSize;
+
+  /// When false it only says which workspace this is.
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: plateSize),
+      child: Row(
+        children: [
+          _Fade(
+            id: workspace.id,
+            child: WorkspaceSwitcherButton._plate(workspace, size: plateSize),
+          ),
+          const SizedBox(width: AppSpace.x4),
+          Flexible(
+            child: _Fade(
+              id: workspace.id,
+              child: Text(workspace.name, style: context.type.title),
+            ),
+          ),
+          if (enabled) ...[
+            const SizedBox(width: AppSpace.x2),
+            Icon(
+              AppIcons.chevronDown,
+              size: AppIconSizes.md,
+              color: context.colors.textSecondary,
+            ),
+          ],
+        ],
+      ),
+    );
+    if (!enabled) return Semantics(header: true, child: content);
+    return Semantics(
+      container: true,
+      header: true,
+      button: true,
+      label: context.l10n.wspSwitchSemantics(workspace.name),
+      child: TTTappable(
+        borderRadius: AppShape.controlRadius,
+        onTap: () => unawaited(showWorkspaceSwitcher(context)),
+        child: ExcludeSemantics(child: content),
+      ),
+    );
+  }
+}
+
+/// Fades from one workspace to the next, in place.
+class _Fade extends StatelessWidget {
+  const _Fade({required this.id, required this.child});
+
+  final String id;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: AppMotion.resolve(context, AppMotion.base),
+    switchInCurve: AppMotion.enter,
+    switchOutCurve: AppMotion.exit,
+    layoutBuilder: (current, previous) => Stack(
+      alignment: AlignmentDirectional.centerStart,
+      children: [
+        for (final child in previous) ExcludeSemantics(child: child),
+        ?current,
+      ],
+    ),
+    child: KeyedSubtree(key: ValueKey(id), child: child),
+  );
 }
 
 /// Lists the user's workspaces, selects the one they pick and offers to create
