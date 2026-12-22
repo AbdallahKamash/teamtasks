@@ -1,0 +1,227 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
+import 'package:teamtasks/data/providers/task_providers.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/domain/services/due_date.dart';
+import 'package:teamtasks/domain/services/task_query.dart';
+import 'package:teamtasks/domain/services/task_sort.dart';
+import 'package:teamtasks/router/app_routes.dart';
+
+/// How the Tasks screen of one workspace is filtered, sorted and searched.
+///
+/// Each tab keeps its own filters and order. The search is shared, so that a
+/// task can be looked for in one tab after another. Which tab is open is not
+/// here: the route says so.
+@immutable
+class TasksListControls {
+  const TasksListControls({
+    this.filters = const {},
+    this.sorts = const {},
+    this.searchOpen = false,
+    this.searchInput = '',
+    this.searchText = '',
+  });
+
+  final Map<TasksTab, TaskQuery> filters;
+  final Map<TasksTab, TaskSort> sorts;
+  final bool searchOpen;
+
+  /// What is in the search field.
+  final String searchInput;
+
+  /// What is searched for; follows [searchInput] once typing pauses.
+  final String searchText;
+
+  /// Filters and search together.
+  TaskQuery queryOf(TasksTab tab) =>
+      (filters[tab] ?? const TaskQuery()).copyWith(text: searchText);
+
+  /// Finished tasks load newest first, so in any other order every page would
+  /// reshuffle the ones before it.
+  TaskSort sortOf(TasksTab tab) =>
+      sorts[tab] ?? (tab == TasksTab.done ? TaskSort.newest : TaskSort.dueDate);
+
+  TasksListControls copyWith({
+    Map<TasksTab, TaskQuery>? filters,
+    Map<TasksTab, TaskSort>? sorts,
+    bool? searchOpen,
+    String? searchInput,
+    String? searchText,
+  }) => TasksListControls(
+    filters: filters ?? this.filters,
+    sorts: sorts ?? this.sorts,
+    searchOpen: searchOpen ?? this.searchOpen,
+    searchInput: searchInput ?? this.searchInput,
+    searchText: searchText ?? this.searchText,
+  );
+}
+
+/// By workspace id.
+final tasksListControlsProvider = NotifierProvider.autoDispose
+    .family<TasksListController, TasksListControls, String>(
+      TasksListController.new,
+    );
+
+class TasksListController extends Notifier<TasksListControls> {
+  TasksListController(this.workspaceId);
+
+  static const searchDelay = Duration(milliseconds: 250);
+
+  final String workspaceId;
+  Timer? _debounce;
+
+  @override
+  TasksListControls build() {
+    ref.onDispose(() => _debounce?.cancel());
+    return const TasksListControls();
+  }
+
+  void setSort(TasksTab tab, TaskSort sort) =>
+      state = state.copyWith(sorts: {...state.sorts, tab: sort});
+
+  /// Replaces the filters of [tab]. The text of [query] is ignored, see
+  /// [search].
+  void setFilters(TasksTab tab, TaskQuery query) => state = state.copyWith(
+    filters: {
+      ...state.filters,
+      tab: query.copyWith(text: ''),
+    },
+  );
+
+  void openSearch() => state = state.copyWith(searchOpen: true);
+
+  /// Hides the field and stops searching.
+  void closeSearch() {
+    clearSearch();
+    state = state.copyWith(searchOpen: false);
+  }
+
+  /// Searches for [input] once typing pauses.
+  void search(String input) {
+    _debounce?.cancel();
+    state = state.copyWith(searchInput: input);
+    final text = input.trim();
+    if (text.isEmpty) {
+      state = state.copyWith(searchText: '');
+    } else {
+      _debounce = Timer(
+        searchDelay,
+        () => state = state.copyWith(searchText: text),
+      );
+    }
+  }
+
+  void clearSearch() {
+    _debounce?.cancel();
+    state = state.copyWith(searchInput: '', searchText: '');
+  }
+
+  /// Shows everything in [tab] again.
+  void clear(TasksTab tab) {
+    setFilters(tab, const TaskQuery());
+    clearSearch();
+  }
+}
+
+/// Tasks that are due in the same [window]. A task is in one group only.
+typedef TaskDueGroup = ({DueWindow window, List<TaskModel> tasks});
+
+/// What one tab shows.
+@immutable
+class TasksListView {
+  const TasksListView({required this.tasks, required this.total, this.groups});
+
+  /// Filtered and sorted.
+  final List<TaskModel> tasks;
+
+  /// How many there are without the filters.
+  final int total;
+
+  /// The same [tasks] by due window, when that is how they are sorted.
+  final List<TaskDueGroup>? groups;
+}
+
+/// The tasks of one tab as the user filtered and sorted them.
+final tasksListViewProvider = Provider.autoDispose
+    .family<AsyncValue<TasksListView>, ({String workspaceId, TasksTab tab})>((
+      ref,
+      key,
+    ) {
+      final (:workspaceId, :tab) = key;
+      final source = switch (tab) {
+        TasksTab.mine => ref.watch(myOpenTasksProvider(workspaceId)),
+        TasksTab.assigned => ref.watch(
+          assignedByMeOpenTasksProvider(workspaceId),
+        ),
+        TasksTab.done =>
+          ref
+              .watch(doneTasksProvider(workspaceId))
+              .whenData((done) => done.items),
+      };
+      final (query, sort) = ref.watch(
+        tasksListControlsProvider(
+          workspaceId,
+        ).select((c) => (c.queryOf(tab), c.sortOf(tab))),
+      );
+      final now = ref.watch(nowProvider);
+      return source.whenData((all) {
+        final tasks = sortTasks(query.apply(all, now: now), sort);
+        return TasksListView(
+          tasks: tasks,
+          total: all.length,
+          groups: sort == TaskSort.dueDate && tab != TasksTab.done
+              ? groupByDue(tasks, now: now)
+              : null,
+        );
+      });
+    });
+
+/// Splits open [tasks] by when they are due, in the order of [DueWindow] and
+/// without empty groups. [DueWindow]s overlap; here the first that fits wins.
+List<TaskDueGroup> groupByDue(
+  Iterable<TaskModel> tasks, {
+  required DateTime now,
+}) {
+  final groups = <DueWindow, List<TaskModel>>{};
+  for (final task in tasks) {
+    final dueAt = task.dueAt;
+    final window = dueAt == null
+        ? DueWindow.noDate
+        : task.isOverdue(now)
+        ? DueWindow.overdue
+        : switch (calendarDaysBetween(now, dueAt)) {
+            <= 0 => DueWindow.today,
+            <= 6 => DueWindow.thisWeek,
+            _ => DueWindow.later,
+          };
+    (groups[window] ??= []).add(task);
+  }
+  return [
+    for (final window in DueWindow.values)
+      if (groups[window] case final tasks?) (window: window, tasks: tasks),
+  ];
+}
+
+/// How many tasks each tab has, and how many different open ones there are.
+/// Null while unknown, which finished tasks are until all pages are loaded.
+typedef TasksCounts = ({int? mine, int? assigned, int? done, int? open});
+
+final tasksCountsProvider = Provider.autoDispose.family<TasksCounts, String>((
+  ref,
+  workspaceId,
+) {
+  final mine = ref.watch(myOpenTasksProvider(workspaceId)).value;
+  final assigned = ref.watch(assignedByMeOpenTasksProvider(workspaceId)).value;
+  final done = ref.watch(doneTasksProvider(workspaceId)).value;
+  return (
+    mine: mine?.length,
+    assigned: assigned?.length,
+    done: done == null || done.hasMore ? null : done.items.length,
+    open: mine == null || assigned == null
+        ? null
+        : {for (final task in mine.followedBy(assigned)) task.id}.length,
+  );
+});
