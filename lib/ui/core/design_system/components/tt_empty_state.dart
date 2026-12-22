@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart' show RenderConstrainedBox;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
@@ -113,10 +116,7 @@ class TTStateLayout extends StatelessWidget {
       horizontal: AppBreakpoints.margin(context),
       vertical: AppSpace.x8,
     ),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _maxWidth),
-      child: _content(context, centred: centred),
-    ),
+    child: _MaxWidth(_maxWidth, child: _content(context, centred: centred)),
   );
 
   Widget _content(BuildContext context, {required bool centred}) {
@@ -148,4 +148,33 @@ class TTStateLayout extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A [ConstrainedBox] that also says how tall it is at that width. The original
+/// answers for the full width, where text needs fewer lines, and
+/// `SliverFillRemaining` would then leave too little room for it.
+class _MaxWidth extends SingleChildRenderObjectWidget {
+  const _MaxWidth(this.width, {required super.child});
+
+  final double width;
+
+  @override
+  RenderConstrainedBox createRenderObject(BuildContext context) =>
+      _RenderMaxWidth(additionalConstraints: BoxConstraints(maxWidth: width));
+}
+
+class _RenderMaxWidth extends RenderConstrainedBox {
+  _RenderMaxWidth({required super.additionalConstraints});
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      super.computeMinIntrinsicHeight(
+        math.min(width, additionalConstraints.maxWidth),
+      );
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      super.computeMaxIntrinsicHeight(
+        math.min(width, additionalConstraints.maxWidth),
+      );
 }

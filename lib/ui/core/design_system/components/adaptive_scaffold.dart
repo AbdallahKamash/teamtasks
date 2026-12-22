@@ -25,7 +25,8 @@ class AdaptiveDestination {
 }
 
 /// The frame of the primary screens: a bottom bar on compact widths, a rail at
-/// the start edge on medium ones and a sidebar on expanded and wider.
+/// the start edge on medium ones and in short windows, and a sidebar on
+/// expanded and wider. See [NavigationKind].
 ///
 /// [body] keeps its state when the window crosses a breakpoint.
 class AdaptiveScaffold extends StatelessWidget {
@@ -65,25 +66,20 @@ class AdaptiveScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final windowClass = context.windowClass;
-    final compact = windowClass == WindowClass.compact;
+    final navigation = context.navigationKind;
+    final bar = navigation == NavigationKind.bar;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final sideWidth = switch (windowClass) {
-      WindowClass.compact => 0.0,
-      WindowClass.medium => railWidth,
-      WindowClass.expanded || WindowClass.large => sidebarWidth,
-    };
 
     // The side navigation is beside the Scaffold, not in it, so that snackbars
     // line up with the body and never cover the navigation.
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!compact)
+        if (!bar)
           _SideNavigation(
             key: const ValueKey(_Part.navigation),
-            width: sideWidth,
-            child: windowClass == WindowClass.medium
+            width: navigation == NavigationKind.rail ? railWidth : sidebarWidth,
+            child: navigation == NavigationKind.rail
                 ? _Rail(
                     destinations: destinations,
                     index: index,
@@ -102,12 +98,12 @@ class AdaptiveScaffold extends StatelessWidget {
           child: MediaQuery.removePadding(
             context: context,
             // The side navigation has taken the inset on its side.
-            removeLeft: !compact && !rtl,
-            removeRight: !compact && rtl,
+            removeLeft: !bar && !rtl,
+            removeRight: !bar && rtl,
             child: Scaffold(
               backgroundColor: context.colors.canvas,
               floatingActionButton: floatingAction,
-              bottomNavigationBar: compact
+              bottomNavigationBar: bar
                   ? _BottomBar(
                       destinations: destinations,
                       index: index,

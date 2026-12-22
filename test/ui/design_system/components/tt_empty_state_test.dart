@@ -92,4 +92,27 @@ void main() {
       );
     }
   });
+
+  testWidgets('fits a short, wide pane at 200% in a filling sliver', (
+    tester,
+  ) async {
+    await tester.pumpApp(
+      const CustomScrollView(
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: TTEmptyState(
+              icon: AppIcons.tasks,
+              title: 'A title that needs a second line at this width',
+              message: 'And a message that needs a second line as well here.',
+              fill: true,
+            ),
+          ),
+        ],
+      ),
+      size: const Size(740, 200),
+      textScale: 2,
+    );
+    expectNoLayoutErrors(tester);
+  });
 }

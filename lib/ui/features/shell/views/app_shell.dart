@@ -71,10 +71,7 @@ class AppShell extends ConsumerWidget {
     // Includes the pending invitations.
     final unread = ref.watch(unreadNotificationsCountProvider);
     final canAdd = ref.watch(canAddTasksProvider);
-    final sidebar = switch (context.windowClass) {
-      WindowClass.compact || WindowClass.medium => false,
-      WindowClass.expanded || WindowClass.large => true,
-    };
+    final sidebar = context.navigationKind == NavigationKind.sidebar;
     void addTask() => unawaited(showQuickAddSheet(context));
 
     return PopScope(

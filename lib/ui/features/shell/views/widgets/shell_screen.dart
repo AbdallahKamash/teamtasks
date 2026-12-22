@@ -30,8 +30,7 @@ import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace
 /// )
 /// ```
 ///
-/// On compact and medium widths, where there is no sidebar, a row under the
-/// title names the selected workspace and opens the switcher, unless
+/// Where there is no sidebar, a row under the title names the selected workspace and opens the switcher, unless
 /// [showWorkspaceSwitcher] is false.
 ///
 /// For an empty or an error state, pass one sliver that does not scroll:
@@ -69,8 +68,8 @@ class ShellScreen extends ConsumerStatefulWidget {
   /// For a screen that has to read or set the scroll position.
   final ScrollController? controller;
 
-  /// Whether the row that names the selected workspace is shown on compact and
-  /// medium widths. Turn it off on a screen that spans all workspaces, or that
+  /// Whether the row that names the selected workspace is shown where there is
+  /// no sidebar. Turn it off on a screen that spans all workspaces, or that
   /// names the workspace itself.
   final bool showWorkspaceSwitcher;
 

@@ -489,7 +489,7 @@ Future<R?> showTTPicker<R>({
   final size = MediaQuery.sizeOf(context);
   final asSheet =
       context.windowClass == WindowClass.compact ||
-      size.height < _PopoverRoute.minWindowHeight;
+      size.height < AppBreakpoints.shortHeight;
   if (asSheet) {
     return showModalBottomSheet<R>(
       context: context,
@@ -538,8 +538,6 @@ class _PopoverRoute<R> extends PopupRoute<R> {
     required this.reverseTransitionDuration,
     required this.builder,
   });
-
-  static const double minWindowHeight = 480;
 
   final Rect anchor;
   final String title;

@@ -14,7 +14,7 @@ import 'package:teamtasks/ui/features/shell/view_models/shell_view_model.dart';
 /// The signed-in user's avatar as the last action of a top bar. It opens the
 /// settings.
 ///
-/// Shows nothing on expanded and large widths, where the sidebar has it.
+/// Shows nothing beside the sidebar, which has it.
 /// `ShellScreen` adds it by itself; a screen with its own top bar uses:
 ///
 /// ```dart
@@ -29,10 +29,8 @@ class ShellAvatarAction extends ConsumerWidget {
   static const double _target = 48;
   static const double _avatar = 32;
 
-  static bool isShown(BuildContext context) => switch (context.windowClass) {
-    WindowClass.compact || WindowClass.medium => true,
-    WindowClass.expanded || WindowClass.large => false,
-  };
+  static bool isShown(BuildContext context) =>
+      context.navigationKind != NavigationKind.sidebar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

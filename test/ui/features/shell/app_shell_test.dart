@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -163,6 +165,124 @@ void main() {
       expect(find.text('Workspaces'), findsOneWidget);
     });
   }
+
+  group('every window', () {
+    final windows = {
+      const Size(360, 740): NavigationKind.bar,
+      const Size(600, 900): NavigationKind.rail,
+      const Size(840, 1180): NavigationKind.sidebar,
+      const Size(1200, 900): NavigationKind.sidebar,
+      const Size(1720, 1000): NavigationKind.sidebar,
+      // Phones on their side.
+      const Size(568, 320): NavigationKind.rail,
+      const Size(740, 360): NavigationKind.rail,
+      const Size(932, 430): NavigationKind.rail,
+    };
+
+    for (final MapEntry(key: size, value: kind) in windows.entries) {
+      final name = '${size.width.round()}×${size.height.round()}';
+
+      testWidgets('$name has a ${kind.name}', (tester) async {
+        final h = await _open(tester, size: size);
+        final navigation = switch (kind) {
+          NavigationKind.bar => 0.0,
+          NavigationKind.rail => AdaptiveScaffold.railWidth,
+          NavigationKind.sidebar => AdaptiveScaffold.sidebarWidth,
+        };
+        final screen = tester.getRect(find.byType(ShellScreen).first);
+        expect(screen.left, greaterThanOrEqualTo(navigation));
+        expect(
+          screen.width,
+          moreOrLessEquals(
+            math.min(AppBreakpoints.contentMaxWidth, size.width - navigation),
+            epsilon: 1,
+          ),
+        );
+        // The account, the switcher and "New task" are there exactly once.
+        final sidebar = kind == NavigationKind.sidebar;
+        expect(find.byType(ShellAvatarAction).evaluate().isEmpty, sidebar);
+        expect(find.byType(FloatingActionButton).evaluate().isEmpty, sidebar);
+        expect(find.byType(WorkspaceSwitcherButton), findsOneWidget);
+        for (final label in ['Tasks', 'Inbox', 'Workspace', 'Today']) {
+          await tester.ensureVisible(_destination(label));
+          await tester.tap(_destination(label));
+          await h.settle(tester);
+          expectNoLayoutErrors(tester);
+        }
+      });
+
+      for (final locale in [kEnglish, kArabic]) {
+        testWidgets('$name fits at 200%: $locale', (tester) async {
+          final h = await _open(
+            tester,
+            size: size,
+            locale: locale,
+            textScale: 2,
+            unread: 120,
+          );
+          expectNoLayoutErrors(tester);
+          for (final path in ['/tasks', '/inbox', '/workspace']) {
+            h.router.go(path);
+            await h.settle(tester);
+            expectNoLayoutErrors(tester);
+          }
+        });
+      }
+    }
+
+    for (final locale in [kEnglish, kArabic]) {
+      testWidgets('a phone on its side keeps clear of the cutouts: $locale', (
+        tester,
+      ) async {
+        tester.view
+          ..padding = const FakeViewPadding(left: 47, right: 47, bottom: 21)
+          ..viewPadding = const FakeViewPadding(
+            left: 47,
+            right: 47,
+            bottom: 21,
+          );
+        const size = Size(844, 390);
+        await _open(tester, size: size, locale: locale);
+        const safe = Rect.fromLTRB(47, 0, 844 - 47, 390 - 21);
+        final screen = tester.getRect(find.byType(ShellScreen).first);
+        expect(screen.left, greaterThanOrEqualTo(safe.left));
+        expect(screen.right, lessThanOrEqualTo(safe.right));
+        expect(
+          screen.width,
+          closeTo(safe.width - AdaptiveScaffold.railWidth, 1),
+        );
+        final button = tester.getRect(find.byType(FloatingActionButton));
+        expect(safe.contains(button.topLeft), isTrue);
+        expect(safe.contains(button.bottomRight), isTrue);
+      });
+    }
+
+    testWidgets('the keyboard changes neither the navigation nor its place', (
+      tester,
+    ) async {
+      for (final size in [TestSizes.phone, TestSizes.tablet]) {
+        await _open(tester, size: size);
+        final before = _navigationWidth(tester);
+        final kind = tester
+            .element(find.byType(ShellScreen).first)
+            .navigationKind;
+        tester.view.viewInsets = const FakeViewPadding(bottom: 500);
+        await tester.pump();
+        expect(_navigationWidth(tester), before);
+        expect(
+          tester.element(find.byType(ShellScreen).first).navigationKind,
+          kind,
+        );
+        expect(
+          tester.getRect(find.byType(ShellScreen).first).bottom,
+          lessThanOrEqualTo(size.height - 500),
+        );
+        expectNoLayoutErrors(tester);
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await tester.pump();
+      }
+    });
+  });
 
   group('destinations', () {
     testWidgets('keep their state and their query', (tester) async {
