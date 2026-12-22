@@ -182,7 +182,7 @@ class _DetailActionsState extends ConsumerState<DetailActions> {
         );
 
     if (permissions.canSubmit) {
-      return Builder(
+      final button = Builder(
         builder: (anchor) => TTButton(
           label: widget.workspace.completesDirectly
               ? l10n.tdtMarkDone
@@ -195,6 +195,13 @@ class _DetailActionsState extends ConsumerState<DetailActions> {
               : () => unawaited(_submit(anchor)),
         ),
       );
+      return widget.expand
+          ? button
+          : Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: button,
+            );
     }
     if (!permissions.canReview) return const SizedBox.shrink();
 

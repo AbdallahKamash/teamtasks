@@ -172,6 +172,8 @@ void main() {
       log.gate!.complete();
       await tester.pumpAndSettle();
       _expectActions(const []);
+      await tester.tapText('Undo');
+      expect(log.calls, ['approve', 'undo:t1']);
     });
 
     testWidgets('a failed approval offers no Undo', (tester) async {

@@ -6,6 +6,7 @@ import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_activity.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/features/tasks/views/task_detail_screen.dart';
 
 import '../../../../helpers/pump_app.dart';
@@ -61,6 +62,8 @@ extension PumpDetail on WidgetTester {
       onClose: onClose,
     );
     if (embedded) screen = Scaffold(body: screen);
+    // As in the app: for messages that outlive the screen or its buttons.
+    screen = ScaffoldMessenger(key: TTSnackbar.messengerKey, child: screen);
     if (routes != null) {
       addTearDown(routes.router.dispose);
       screen = InheritedGoRouter(goRouter: routes.router, child: screen);

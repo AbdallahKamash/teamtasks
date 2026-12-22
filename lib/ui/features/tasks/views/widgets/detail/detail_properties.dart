@@ -16,6 +16,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_form_rules.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_header.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
 
@@ -210,13 +211,7 @@ class DetailProperties extends ConsumerWidget {
     if (day == null ? current == null : _isSameDay(current, day)) return;
     await ref
         .read(taskDetailViewModelProvider(task.id).notifier)
-        .setDueDate(
-          task,
-          // Its last second: at midnight it would be overdue all day.
-          day == null
-              ? null
-              : DateTime(day.year, day.month, day.day, 23, 59, 59),
-        );
+        .setDueDate(task, dueAtForDay(day, current: current));
   }
 }
 

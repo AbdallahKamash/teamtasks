@@ -120,6 +120,19 @@ void main() {
       expect(log.calls, ['due:2026-05-14 23:59:59.000']);
     });
 
+    testWidgets('due today is not overdue at noon', (tester) async {
+      final log = ActionLog();
+      await tester.pumpDetail(
+        context: team('omar', permissions: kEditor),
+        log: log,
+      );
+      await tester.tapText('Due');
+      await tester.tapText('Today');
+      final saved = DateTime.parse(log.calls.single.substring('due:'.length));
+      expect(saved, DateTime(2026, 5, 13, 23, 59, 59));
+      expect(sampleTask(dueAt: saved).isOverdue(kNow), isFalse);
+    });
+
     testWidgets('a reader does not', (tester) async {
       final log = ActionLog();
       await tester.pumpDetail(log: log);
