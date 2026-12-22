@@ -4129,6 +4129,12 @@ abstract class AppLocalizations {
   /// **'DELETE'**
   String get stgDeleteWord;
 
+  /// No description provided for @tfmNewTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get tfmNewTask;
+
   /// No description provided for @tfmTitleLabel.
   ///
   /// In en, this message translates to:

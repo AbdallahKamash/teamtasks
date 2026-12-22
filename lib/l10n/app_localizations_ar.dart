@@ -2371,6 +2371,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stgDeleteWord => 'حذف';
+  @override
+  String get tfmNewTask => 'مهمة جديدة';
+
 
   @override
   String get tfmTitleLabel => 'العنوان';

@@ -1085,6 +1085,7 @@
   "stgCheckAgain": "Check again",
   "stgDeleteConfirmTitle": "Confirm it is you",
   "stgDeleteWord": "DELETE",
+  "tfmNewTask": "New task",
   "tfmTitleLabel": "Title",
   "tfmTitleHint": "What needs doing?",
   "tfmTitleEmpty": "Give the task a title",

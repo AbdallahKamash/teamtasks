@@ -2352,6 +2352,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stgDeleteWord => 'DELETE';
+  @override
+  String get tfmNewTask => 'New task';
+
 
   @override
   String get tfmTitleLabel => 'Title';
