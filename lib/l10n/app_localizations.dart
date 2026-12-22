@@ -4560,6 +4560,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, other{Showing the latest {count}}}'**
   String inbLatest(int count);
+
+  /// No description provided for @wspSwitchSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace: {name}. Switch workspace'**
+  String wspSwitchSemantics(String name);
+
+  /// No description provided for @wspSwitchedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched to {name}'**
+  String wspSwitchedTo(String name);
+
+  /// No description provided for @wspCreateRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a workspace'**
+  String get wspCreateRow;
+
+  /// No description provided for @wspMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get wspMembers;
+
+  /// No description provided for @wspMyOpenTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My open tasks'**
+  String get wspMyOpenTasks;
+
+  /// No description provided for @wspDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get wspDone;
+
+  /// No description provided for @wspMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String wspMembersCount(int count);
+
+  /// No description provided for @wspOpenTasksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No open tasks for you} =1{1 open task for you} other{{count} open tasks for you}}'**
+  String wspOpenTasksCount(int count);
+
+  /// No description provided for @wspDoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tasks done} =1{1 task done} other{{count} tasks done}}'**
+  String wspDoneCount(int count);
+
+  /// No description provided for @wspDoneCountMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{More than {count} tasks done}}'**
+  String wspDoneCountMore(int count);
+
+  /// No description provided for @wspNoRole.
+  ///
+  /// In en, this message translates to:
+  /// **'No role'**
+  String get wspNoRole;
+
+  /// No description provided for @wspShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get wspShowMore;
+
+  /// No description provided for @wspShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get wspShowLess;
+
+  /// No description provided for @wspRolesPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles and permissions'**
+  String get wspRolesPermissions;
+
+  /// No description provided for @wspDetailsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Members and permissions did not load.'**
+  String get wspDetailsError;
+
+  /// No description provided for @wspRefreshError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh. Check your connection and try again.'**
+  String get wspRefreshError;
+
+  /// No description provided for @wspLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave workspace'**
+  String get wspLeave;
+
+  /// No description provided for @wspLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave “{name}”?'**
+  String wspLeaveTitle(String name);
+
+  /// No description provided for @wspLeaveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose access to its tasks and members. To come back you need a new invitation.'**
+  String get wspLeaveMessage;
+
+  /// No description provided for @wspLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get wspLeaveConfirm;
+
+  /// No description provided for @wspDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String wspDeleteTitle(String name);
+
+  /// No description provided for @wspDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Its tasks are deleted and all members removed, for everyone. This cannot be undone.'**
+  String get wspDeleteMessage;
+
+  /// No description provided for @wspDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get wspDeleteConfirm;
+
+  /// No description provided for @wspNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New workspace'**
+  String get wspNewTitle;
+
+  /// No description provided for @wspCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get wspCreate;
+
+  /// No description provided for @wspSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get wspSave;
+
+  /// No description provided for @wspNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get wspNameRequired;
+
+  /// No description provided for @wspTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{max, plural, other{Use {max} characters or fewer}}'**
+  String wspTooLong(int max);
+
+  /// No description provided for @wspDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed will not be saved.'**
+  String get wspDiscardMessage;
+
+  /// No description provided for @wspDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get wspDiscard;
+
+  /// No description provided for @wspKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get wspKeepEditing;
+
+  /// No description provided for @wspGoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace no longer exists'**
+  String get wspGoneTitle;
+
+  /// No description provided for @wspGoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It was deleted, or you are no longer a member of it.'**
+  String get wspGoneMessage;
+
+  /// No description provided for @wspGoToWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my workspace'**
+  String get wspGoToWorkspace;
+
+  /// No description provided for @wspReadOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot edit this workspace'**
+  String get wspReadOnlyTitle;
+
+  /// No description provided for @wspReadOnlyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role does not allow it. An admin can change that.'**
+  String get wspReadOnlyMessage;
+
+  /// No description provided for @wspLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The workspace did not load. Check your connection and try again.'**
+  String get wspLoadError;
+
+  /// No description provided for @wspColorCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current color'**
+  String get wspColorCurrent;
+
+  /// No description provided for @wspColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get wspColorBlue;
+
+  /// No description provided for @wspColorIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get wspColorIndigo;
+
+  /// No description provided for @wspColorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get wspColorPurple;
+
+  /// No description provided for @wspColorRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get wspColorRose;
+
+  /// No description provided for @wspColorBrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get wspColorBrown;
+
+  /// No description provided for @wspColorAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get wspColorAmber;
+
+  /// No description provided for @wspColorOlive.
+  ///
+  /// In en, this message translates to:
+  /// **'Olive'**
+  String get wspColorOlive;
+
+  /// No description provided for @wspColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get wspColorGreen;
+
+  /// No description provided for @wspColorTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get wspColorTeal;
+
+  /// No description provided for @wspColorSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get wspColorSlate;
 }
 
 class _AppLocalizationsDelegate

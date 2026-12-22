@@ -2624,4 +2624,202 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String wspSwitchSemantics(String name) {
+    return 'Workspace: $name. Switch workspace';
+  }
+
+  @override
+  String wspSwitchedTo(String name) {
+    return 'Switched to $name';
+  }
+
+  @override
+  String get wspCreateRow => 'Create a workspace';
+
+  @override
+  String get wspMembers => 'Members';
+
+  @override
+  String get wspMyOpenTasks => 'My open tasks';
+
+  @override
+  String get wspDone => 'Done';
+
+  @override
+  String wspMembersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wspOpenTasksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open tasks for you',
+      one: '1 open task for you',
+      zero: 'No open tasks for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wspDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks done',
+      one: '1 task done',
+      zero: 'No tasks done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wspDoneCountMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'More than $count tasks done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wspNoRole => 'No role';
+
+  @override
+  String get wspShowMore => 'Show more';
+
+  @override
+  String get wspShowLess => 'Show less';
+
+  @override
+  String get wspRolesPermissions => 'Roles and permissions';
+
+  @override
+  String get wspDetailsError => 'Members and permissions did not load.';
+
+  @override
+  String get wspRefreshError =>
+      'Could not refresh. Check your connection and try again.';
+
+  @override
+  String get wspLeave => 'Leave workspace';
+
+  @override
+  String wspLeaveTitle(String name) {
+    return 'Leave “$name”?';
+  }
+
+  @override
+  String get wspLeaveMessage =>
+      'You lose access to its tasks and members. To come back you need a new invitation.';
+
+  @override
+  String get wspLeaveConfirm => 'Leave';
+
+  @override
+  String wspDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get wspDeleteMessage =>
+      'Its tasks are deleted and all members removed, for everyone. This cannot be undone.';
+
+  @override
+  String get wspDeleteConfirm => 'Delete';
+
+  @override
+  String get wspNewTitle => 'New workspace';
+
+  @override
+  String get wspCreate => 'Create';
+
+  @override
+  String get wspSave => 'Save';
+
+  @override
+  String get wspNameRequired => 'Enter a name';
+
+  @override
+  String wspTooLong(int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'Use $max characters or fewer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wspDiscardMessage => 'What you changed will not be saved.';
+
+  @override
+  String get wspDiscard => 'Discard';
+
+  @override
+  String get wspKeepEditing => 'Keep editing';
+
+  @override
+  String get wspGoneTitle => 'This workspace no longer exists';
+
+  @override
+  String get wspGoneMessage =>
+      'It was deleted, or you are no longer a member of it.';
+
+  @override
+  String get wspGoToWorkspace => 'Go to my workspace';
+
+  @override
+  String get wspReadOnlyTitle => 'You cannot edit this workspace';
+
+  @override
+  String get wspReadOnlyMessage =>
+      'Your role does not allow it. An admin can change that.';
+
+  @override
+  String get wspLoadError =>
+      'The workspace did not load. Check your connection and try again.';
+
+  @override
+  String get wspColorCurrent => 'Current color';
+
+  @override
+  String get wspColorBlue => 'Blue';
+
+  @override
+  String get wspColorIndigo => 'Indigo';
+
+  @override
+  String get wspColorPurple => 'Purple';
+
+  @override
+  String get wspColorRose => 'Rose';
+
+  @override
+  String get wspColorBrown => 'Brown';
+
+  @override
+  String get wspColorAmber => 'Amber';
+
+  @override
+  String get wspColorOlive => 'Olive';
+
+  @override
+  String get wspColorGreen => 'Green';
+
+  @override
+  String get wspColorTeal => 'Teal';
+
+  @override
+  String get wspColorSlate => 'Slate';
 }

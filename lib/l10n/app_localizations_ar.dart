@@ -2674,4 +2674,215 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String wspSwitchSemantics(String name) {
+    return 'مساحة العمل: $name. تبديل المساحة';
+  }
+
+  @override
+  String wspSwitchedTo(String name) {
+    return 'انتقلت إلى $name';
+  }
+
+  @override
+  String get wspCreateRow => 'إنشاء مساحة عمل';
+
+  @override
+  String get wspMembers => 'الأعضاء';
+
+  @override
+  String get wspMyOpenTasks => 'مهامي المفتوحة';
+
+  @override
+  String get wspDone => 'المنجزة';
+
+  @override
+  String wspMembersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو',
+      many: '$count عضوًا',
+      few: '$count أعضاء',
+      two: 'عضوان',
+      one: 'عضو واحد',
+      zero: 'لا أعضاء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wspOpenTasksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لديك $count مهمة مفتوحة',
+      many: 'لديك $count مهمة مفتوحة',
+      few: 'لديك $count مهام مفتوحة',
+      two: 'لديك مهمتان مفتوحتان',
+      one: 'لديك مهمة مفتوحة واحدة',
+      zero: 'لا مهام مفتوحة لديك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wspDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة منجزة',
+      many: '$count مهمة منجزة',
+      few: '$count مهام منجزة',
+      two: 'مهمتان منجزتان',
+      one: 'مهمة منجزة واحدة',
+      zero: 'لا مهام منجزة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wspDoneCountMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أكثر من $count مهمة منجزة',
+      many: 'أكثر من $count مهمة منجزة',
+      few: 'أكثر من $count مهام منجزة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wspNoRole => 'بلا دور';
+
+  @override
+  String get wspShowMore => 'عرض المزيد';
+
+  @override
+  String get wspShowLess => 'عرض أقل';
+
+  @override
+  String get wspRolesPermissions => 'الأدوار والصلاحيات';
+
+  @override
+  String get wspDetailsError => 'لم تُحمَّل بيانات الأعضاء والصلاحيات.';
+
+  @override
+  String get wspRefreshError =>
+      'تعذّر التحديث. تحقّق من الاتصال وأعد المحاولة.';
+
+  @override
+  String get wspLeave => 'مغادرة مساحة العمل';
+
+  @override
+  String wspLeaveTitle(String name) {
+    return 'مغادرة «$name»؟';
+  }
+
+  @override
+  String get wspLeaveMessage =>
+      'لن تصل بعدها إلى مهامها وأعضائها، ولن تعود إليها إلا بدعوة جديدة.';
+
+  @override
+  String get wspLeaveConfirm => 'مغادرة';
+
+  @override
+  String wspDeleteTitle(String name) {
+    return 'حذف «$name»؟';
+  }
+
+  @override
+  String get wspDeleteMessage =>
+      'ستُحذف مهامها ويُزال جميع أعضائها، لدى الجميع. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get wspDeleteConfirm => 'حذف';
+
+  @override
+  String get wspNewTitle => 'مساحة عمل جديدة';
+
+  @override
+  String get wspCreate => 'إنشاء';
+
+  @override
+  String get wspSave => 'حفظ';
+
+  @override
+  String get wspNameRequired => 'أدخل اسمًا';
+
+  @override
+  String wspTooLong(int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'استخدم $max حرف أو أقل',
+      many: 'استخدم $max حرفًا أو أقل',
+      few: 'استخدم $max أحرف أو أقل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wspDiscardMessage => 'لن يُحفظ ما غيّرته.';
+
+  @override
+  String get wspDiscard => 'تجاهل';
+
+  @override
+  String get wspKeepEditing => 'متابعة التعديل';
+
+  @override
+  String get wspGoneTitle => 'لم تعد مساحة العمل هذه موجودة';
+
+  @override
+  String get wspGoneMessage => 'حُذفت، أو لم تعد عضوًا فيها.';
+
+  @override
+  String get wspGoToWorkspace => 'الانتقال إلى مساحة عملي';
+
+  @override
+  String get wspReadOnlyTitle => 'لا يمكنك تعديل مساحة العمل هذه';
+
+  @override
+  String get wspReadOnlyMessage =>
+      'دورك لا يسمح بذلك. يمكن لمدير المساحة تغييره.';
+
+  @override
+  String get wspLoadError =>
+      'لم تُحمَّل مساحة العمل. تحقّق من الاتصال وأعد المحاولة.';
+
+  @override
+  String get wspColorCurrent => 'اللون الحالي';
+
+  @override
+  String get wspColorBlue => 'أزرق';
+
+  @override
+  String get wspColorIndigo => 'نيلي';
+
+  @override
+  String get wspColorPurple => 'بنفسجي';
+
+  @override
+  String get wspColorRose => 'وردي';
+
+  @override
+  String get wspColorBrown => 'بني';
+
+  @override
+  String get wspColorAmber => 'كهرماني';
+
+  @override
+  String get wspColorOlive => 'زيتوني';
+
+  @override
+  String get wspColorGreen => 'أخضر';
+
+  @override
+  String get wspColorTeal => 'أزرق مخضر';
+
+  @override
+  String get wspColorSlate => 'رمادي مزرق';
 }
