@@ -2885,4 +2885,122 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wspColorSlate => 'رمادي مزرق';
+
+  @override
+  String get onbPromise =>
+      'وزّع المهام على فريقك، وتابعها حتى الاعتماد، واعرف ما ينتظرك.';
+
+  @override
+  String onbSwitchLanguage(String language) {
+    return 'تغيير اللغة إلى $language';
+  }
+
+  @override
+  String get onbNameRequired => 'أدخل اسمك.';
+
+  @override
+  String get onbEmailRequired => 'أدخل بريدك الإلكتروني.';
+
+  @override
+  String get onbPasswordRequired => 'أدخل كلمة المرور.';
+
+  @override
+  String get onbNewPasswordRequired => 'اختر كلمة مرور.';
+
+  @override
+  String get onbPasswordRule => '6 أحرف على الأقل، وكلما طالت كانت أقوى.';
+
+  @override
+  String onbResetSentMessage(String email) {
+    return 'إذا كان هناك حساب مرتبط بالبريد $email، فسيصله رابط لإعادة تعيين كلمة المرور.';
+  }
+
+  @override
+  String get onbResendLink => 'إعادة إرسال الرابط';
+
+  @override
+  String onbResendIn(String time) {
+    return 'يمكنك إعادة الإرسال بعد $time.';
+  }
+
+  @override
+  String get onbResentNotice => 'أُعيد إرسال الطلب.';
+
+  @override
+  String get onbUseOtherEmail => 'استخدام بريد آخر';
+
+  @override
+  String onbVerifyMessage(String email) {
+    return 'أرسلنا رابطًا إلى $email. افتحه لتأكيد هذا البريد.';
+  }
+
+  @override
+  String get onbVerifyAuto => 'ستتابع هذه الصفحة تلقائيًا بعد التأكيد.';
+
+  @override
+  String get onbVerifyContinue => 'أكّدت بريدي، متابعة';
+
+  @override
+  String get onbVerifySpam =>
+      'لم تصلك الرسالة؟ ابحث في مجلد الرسائل غير المرغوب فيها.';
+
+  @override
+  String get onbUseOtherAccount => 'استخدام حساب آخر';
+
+  @override
+  String onbWelcomeName(String name) {
+    return 'أهلًا، $name';
+  }
+
+  @override
+  String get onbWelcome => 'أهلًا بك';
+
+  @override
+  String get onbStartMessage =>
+      'أنشئ مساحة عمل لفريقك، أو انضم إلى واحدة عندما تُدعى إليها.';
+
+  @override
+  String get onbStartInvitedMessage =>
+      'انضم إلى مساحة عمل دُعيت إليها، أو أنشئ مساحتك.';
+
+  @override
+  String get onbInvitations => 'الدعوات';
+
+  @override
+  String get onbInvitationsError => 'لم تُحمَّل دعواتك.';
+
+  @override
+  String onbInvitedBy(String name) {
+    return 'دعوة من $name';
+  }
+
+  @override
+  String onbInvitedRole(String role) {
+    return 'الدور: $role';
+  }
+
+  @override
+  String get onbJoin => 'انضمام';
+
+  @override
+  String onbJoinNamed(String workspace) {
+    return 'الانضمام إلى $workspace';
+  }
+
+  @override
+  String get onbDecline => 'رفض';
+
+  @override
+  String onbDeclineNamed(String workspace) {
+    return 'رفض الدعوة إلى $workspace';
+  }
+
+  @override
+  String get onbCreateWorkspace => 'إنشاء مساحة عمل';
+
+  @override
+  String get onbWorkspaceGone => 'لم تعد مساحة العمل هذه موجودة.';
+
+  @override
+  String get onbWorkspaceUnknown => 'مساحة عمل';
 }

@@ -1302,5 +1302,100 @@
   "wspColorOlive": "Olive",
   "wspColorGreen": "Green",
   "wspColorTeal": "Teal",
-  "wspColorSlate": "Slate"
+  "wspColorSlate": "Slate",
+  "onbPromise": "Give your team clear tasks, follow them through review, and see what needs you.",
+  "onbSwitchLanguage": "Switch language to {language}",
+  "@onbSwitchLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "onbNameRequired": "Enter your name.",
+  "onbEmailRequired": "Enter your email.",
+  "onbPasswordRequired": "Enter your password.",
+  "onbNewPasswordRequired": "Choose a password.",
+  "onbPasswordRule": "At least 6 characters. Longer is safer.",
+  "onbResetSentMessage": "If {email} has an account, a link to reset its password is on the way.",
+  "@onbResetSentMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "onbResendLink": "Resend link",
+  "onbResendIn": "You can resend in {time}.",
+  "@onbResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onbResentNotice": "Request sent again.",
+  "onbUseOtherEmail": "Use another email",
+  "onbVerifyMessage": "We sent a link to {email}. Open it to confirm this address.",
+  "@onbVerifyMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "onbVerifyAuto": "This page continues on its own once you do.",
+  "onbVerifyContinue": "I've verified — continue",
+  "onbVerifySpam": "Nothing yet? Look in your spam or junk folder.",
+  "onbUseOtherAccount": "Use another account",
+  "onbWelcomeName": "Welcome, {name}",
+  "@onbWelcomeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onbWelcome": "Welcome",
+  "onbStartMessage": "Create a workspace for your team, or join one when you are invited.",
+  "onbStartInvitedMessage": "Join a workspace you were invited to, or create your own.",
+  "onbInvitations": "Invitations",
+  "onbInvitationsError": "Your invitations did not load.",
+  "onbInvitedBy": "Invited by {name}",
+  "@onbInvitedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onbInvitedRole": "Role: {role}",
+  "@onbInvitedRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "onbJoin": "Join",
+  "onbJoinNamed": "Join {workspace}",
+  "@onbJoinNamed": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "onbDecline": "Decline",
+  "onbDeclineNamed": "Decline the invitation to {workspace}",
+  "@onbDeclineNamed": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "onbCreateWorkspace": "Create a workspace",
+  "onbWorkspaceGone": "This workspace no longer exists.",
+  "onbWorkspaceUnknown": "A workspace"
 }

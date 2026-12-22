@@ -2822,4 +2822,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wspColorSlate => 'Slate';
+
+  @override
+  String get onbPromise =>
+      'Give your team clear tasks, follow them through review, and see what needs you.';
+
+  @override
+  String onbSwitchLanguage(String language) {
+    return 'Switch language to $language';
+  }
+
+  @override
+  String get onbNameRequired => 'Enter your name.';
+
+  @override
+  String get onbEmailRequired => 'Enter your email.';
+
+  @override
+  String get onbPasswordRequired => 'Enter your password.';
+
+  @override
+  String get onbNewPasswordRequired => 'Choose a password.';
+
+  @override
+  String get onbPasswordRule => 'At least 6 characters. Longer is safer.';
+
+  @override
+  String onbResetSentMessage(String email) {
+    return 'If $email has an account, a link to reset its password is on the way.';
+  }
+
+  @override
+  String get onbResendLink => 'Resend link';
+
+  @override
+  String onbResendIn(String time) {
+    return 'You can resend in $time.';
+  }
+
+  @override
+  String get onbResentNotice => 'Request sent again.';
+
+  @override
+  String get onbUseOtherEmail => 'Use another email';
+
+  @override
+  String onbVerifyMessage(String email) {
+    return 'We sent a link to $email. Open it to confirm this address.';
+  }
+
+  @override
+  String get onbVerifyAuto => 'This page continues on its own once you do.';
+
+  @override
+  String get onbVerifyContinue => 'I\'ve verified — continue';
+
+  @override
+  String get onbVerifySpam => 'Nothing yet? Look in your spam or junk folder.';
+
+  @override
+  String get onbUseOtherAccount => 'Use another account';
+
+  @override
+  String onbWelcomeName(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get onbWelcome => 'Welcome';
+
+  @override
+  String get onbStartMessage =>
+      'Create a workspace for your team, or join one when you are invited.';
+
+  @override
+  String get onbStartInvitedMessage =>
+      'Join a workspace you were invited to, or create your own.';
+
+  @override
+  String get onbInvitations => 'Invitations';
+
+  @override
+  String get onbInvitationsError => 'Your invitations did not load.';
+
+  @override
+  String onbInvitedBy(String name) {
+    return 'Invited by $name';
+  }
+
+  @override
+  String onbInvitedRole(String role) {
+    return 'Role: $role';
+  }
+
+  @override
+  String get onbJoin => 'Join';
+
+  @override
+  String onbJoinNamed(String workspace) {
+    return 'Join $workspace';
+  }
+
+  @override
+  String get onbDecline => 'Decline';
+
+  @override
+  String onbDeclineNamed(String workspace) {
+    return 'Decline the invitation to $workspace';
+  }
+
+  @override
+  String get onbCreateWorkspace => 'Create a workspace';
+
+  @override
+  String get onbWorkspaceGone => 'This workspace no longer exists.';
+
+  @override
+  String get onbWorkspaceUnknown => 'A workspace';
 }

@@ -4848,6 +4848,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Slate'**
   String get wspColorSlate;
+
+  /// No description provided for @onbPromise.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your team clear tasks, follow them through review, and see what needs you.'**
+  String get onbPromise;
+
+  /// No description provided for @onbSwitchLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch language to {language}'**
+  String onbSwitchLanguage(String language);
+
+  /// No description provided for @onbNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get onbNameRequired;
+
+  /// No description provided for @onbEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email.'**
+  String get onbEmailRequired;
+
+  /// No description provided for @onbPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get onbPasswordRequired;
+
+  /// No description provided for @onbNewPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password.'**
+  String get onbNewPasswordRequired;
+
+  /// No description provided for @onbPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters. Longer is safer.'**
+  String get onbPasswordRule;
+
+  /// No description provided for @onbResetSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account, a link to reset its password is on the way.'**
+  String onbResetSentMessage(String email);
+
+  /// No description provided for @onbResendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend link'**
+  String get onbResendLink;
+
+  /// No description provided for @onbResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You can resend in {time}.'**
+  String onbResendIn(String time);
+
+  /// No description provided for @onbResentNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent again.'**
+  String get onbResentNotice;
+
+  /// No description provided for @onbUseOtherEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another email'**
+  String get onbUseOtherEmail;
+
+  /// No description provided for @onbVerifyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Open it to confirm this address.'**
+  String onbVerifyMessage(String email);
+
+  /// No description provided for @onbVerifyAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'This page continues on its own once you do.'**
+  String get onbVerifyAuto;
+
+  /// No description provided for @onbVerifyContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve verified — continue'**
+  String get onbVerifyContinue;
+
+  /// No description provided for @onbVerifySpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet? Look in your spam or junk folder.'**
+  String get onbVerifySpam;
+
+  /// No description provided for @onbUseOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another account'**
+  String get onbUseOtherAccount;
+
+  /// No description provided for @onbWelcomeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String onbWelcomeName(String name);
+
+  /// No description provided for @onbWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get onbWelcome;
+
+  /// No description provided for @onbStartMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a workspace for your team, or join one when you are invited.'**
+  String get onbStartMessage;
+
+  /// No description provided for @onbStartInvitedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a workspace you were invited to, or create your own.'**
+  String get onbStartInvitedMessage;
+
+  /// No description provided for @onbInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get onbInvitations;
+
+  /// No description provided for @onbInvitationsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invitations did not load.'**
+  String get onbInvitationsError;
+
+  /// No description provided for @onbInvitedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited by {name}'**
+  String onbInvitedBy(String name);
+
+  /// No description provided for @onbInvitedRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role: {role}'**
+  String onbInvitedRole(String role);
+
+  /// No description provided for @onbJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get onbJoin;
+
+  /// No description provided for @onbJoinNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Join {workspace}'**
+  String onbJoinNamed(String workspace);
+
+  /// No description provided for @onbDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get onbDecline;
+
+  /// No description provided for @onbDeclineNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline the invitation to {workspace}'**
+  String onbDeclineNamed(String workspace);
+
+  /// No description provided for @onbCreateWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a workspace'**
+  String get onbCreateWorkspace;
+
+  /// No description provided for @onbWorkspaceGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace no longer exists.'**
+  String get onbWorkspaceGone;
+
+  /// No description provided for @onbWorkspaceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A workspace'**
+  String get onbWorkspaceUnknown;
 }
 
 class _AppLocalizationsDelegate
