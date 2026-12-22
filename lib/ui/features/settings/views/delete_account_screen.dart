@@ -20,6 +20,7 @@ import 'package:teamtasks/ui/core/utils/color_utils.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/account_view_model.dart';
 import 'package:teamtasks/ui/features/settings/views/widgets/settings_page.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart';
 
 /// Says what deleting the account does, then either what stands in the way or
 /// the form that does it.
@@ -137,7 +138,7 @@ class _Blocked extends ConsumerWidget {
               ),
               logoUrl: workspaces[block.id]?.logoUrl,
             ),
-            title: Text(block.name),
+            title: NameText(block.name),
             subtitle: Text(
               block.isLastAdmin
                   ? l10n.stgBlockedOnlyAdmin
@@ -156,12 +157,15 @@ class _Blocked extends ConsumerWidget {
             },
           ),
         const SizedBox(height: AppSpace.x8),
+        _WhyOff(l10n.polCDeleteBlocked),
         Wrap(
           spacing: AppSpace.x3,
           runSpacing: AppSpace.x2,
           children: [
             TTButton(
               label: l10n.shellDeleteAccount,
+              semanticLabel:
+                  '${l10n.shellDeleteAccount}. ${l10n.polCDeleteBlocked}',
               variant: TTButtonVariant.destructive,
               size: TTButtonSize.lg,
               onPressed: null,
@@ -244,6 +248,8 @@ class _DeleteFormState extends ConsumerState<_DeleteForm> {
       final failure? => failure.message ?? failure.title,
       null => null,
     };
+    final ready = _ready;
+    final needs = l10n.polCDeleteNeeds(isolate(l10n.stgDeleteWord));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -278,17 +284,34 @@ class _DeleteFormState extends ConsumerState<_DeleteForm> {
           InlineError(failure),
         ],
         const SizedBox(height: AppSpace.x8),
+        if (!ready) _WhyOff(needs),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TTButton(
             label: l10n.shellDeleteAccount,
+            semanticLabel: ready ? null : '${l10n.shellDeleteAccount}. $needs',
             variant: TTButtonVariant.destructive,
             size: TTButtonSize.lg,
             loading: state.isBusy,
-            onPressed: _ready ? () => unawaited(_delete()) : null,
+            onPressed: ready ? () => unawaited(_delete()) : null,
           ),
         ),
       ],
     );
   }
+}
+
+/// Why the button below is off. Screen readers hear it with the button.
+class _WhyOff extends StatelessWidget {
+  const _WhyOff(this.reason);
+
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.x3),
+      child: Text(reason, style: context.type.label),
+    ),
+  );
 }

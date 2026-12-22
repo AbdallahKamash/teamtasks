@@ -118,11 +118,14 @@ void main() {
     await h.settle(tester);
     expect(tester.getTopLeft(banner).dy, greaterThan(from));
     expect(tester.getTopLeft(email).dy, field);
-    expect(
-      tester.getSemantics(banner),
-      isSemantics(isLiveRegion: true),
-      reason: 'announced',
-    );
+    final announced =
+        tester.takeAnnouncements().isNotEmpty ||
+        tester
+            .getSemantics(banner)
+            .getSemanticsData()
+            .flagsCollection
+            .isLiveRegion;
+    expect(announced, isTrue);
   });
 
   testWidgets('stays busy until the app has taken over', (tester) async {

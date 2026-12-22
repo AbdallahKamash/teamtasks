@@ -118,6 +118,10 @@ class _Form extends ConsumerStatefulWidget {
 
 class _FormState extends ConsumerState<_Form> {
   static const double _plateSize = 48;
+
+  /// Below this height, at 100% text, a pinned button would leave no room for
+  /// the field being typed in.
+  static const double _minPinnedHeight = 240;
   static final WorkspaceDetails _blank = WorkspaceDetails(
     name: '',
     description: '',
@@ -256,13 +260,19 @@ class _FormState extends ConsumerState<_Form> {
       return;
     }
     setState(() => _saved = true);
-    unawaited(AppHaptics.medium());
     final l10n = context.l10n;
-    TTSnackbar.success(
-      context,
-      isNew ? l10n.workspaceCreatedToast : l10n.workspaceUpdatedToast,
-    );
-    isNew ? context.go(AppRoutes.today) : _leave();
+    if (isNew) {
+      unawaited(AppHaptics.medium());
+      TTSnackbar.show(
+        context,
+        l10n.workspaceCreatedToast,
+        tone: TTSnackTone.success,
+      );
+      context.go(AppRoutes.today);
+    } else {
+      TTSnackbar.success(context, l10n.workspaceUpdatedToast);
+      _leave();
+    }
   }
 
   /// A page opened from a link has nothing below it.
@@ -289,6 +299,13 @@ class _FormState extends ConsumerState<_Form> {
     final colors = context.colors;
     final isBusy = ref.watch(_provider);
     final isCompact = context.windowClass == WindowClass.compact;
+    final visibleHeight =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.viewInsetsOf(context).bottom;
+    final isPinned =
+        isCompact &&
+        visibleHeight >=
+            MediaQuery.textScalerOf(context).scale(_minPinnedHeight);
     final isDirty = _wasDirty = _isDirty;
     final submit = TTButton(
       label: widget.workspace == null ? l10n.wspCreate : l10n.wspSave,
@@ -309,7 +326,7 @@ class _FormState extends ConsumerState<_Form> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!isCompact) ?error,
+          if (!isPinned) ?error,
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -324,7 +341,7 @@ class _FormState extends ConsumerState<_Form> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ..._fields(context, isEnabled: !isBusy),
-                      if (!isCompact) ...[
+                      if (!isPinned) ...[
                         const SizedBox(height: AppSpace.x8),
                         submit,
                       ],
@@ -334,7 +351,7 @@ class _FormState extends ConsumerState<_Form> {
               ),
             ),
           ),
-          if (isCompact) ...[
+          if (isPinned) ...[
             ?error,
             DecoratedBox(
               decoration: BoxDecoration(

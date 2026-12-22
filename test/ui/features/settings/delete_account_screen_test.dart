@@ -7,6 +7,7 @@ import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
+import 'package:teamtasks/ui/features/settings/view_models/account_view_model.dart';
 import 'package:teamtasks/ui/features/settings/views/widgets/settings_page.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -47,6 +48,31 @@ void main() {
     expect(_enabled(tester), isFalse);
     await _fill(tester);
     expect(_enabled(tester), isTrue);
+  });
+
+  testWidgets('says why the button is off, until it is not', (tester) async {
+    final handle = tester.ensureSemantics();
+    final h = SettingsHarness();
+    await h.pump(tester, AppRoutes.settingsDeleteAccount);
+    const why =
+        'To delete the account, enter your password and type '
+        '\u2068DELETE\u2069.';
+    expect(find.text(why), findsOneWidget);
+    expect(find.bySemanticsLabel('Delete account. $why'), findsOneWidget);
+    await _fill(tester);
+    expect(find.text(why), findsNothing);
+    expect(find.bySemanticsLabel('Delete account. $why'), findsNothing);
+
+    h.blocks = kBlocks;
+    h.container.invalidate(accountDeletionBlocksProvider);
+    await tester.pumpAndSettle();
+    expect(
+      find.bySemanticsLabel(
+        'Delete account. Not available while you are an admin of a workspace.',
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
   });
 
   testWidgets('the word is Arabic in Arabic', (tester) async {

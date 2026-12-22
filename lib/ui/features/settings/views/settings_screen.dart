@@ -21,9 +21,10 @@ import 'package:teamtasks/ui/features/settings/app_version.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/settings/view_models/settings_view_model.dart';
 import 'package:teamtasks/ui/features/settings/views/widgets/settings_page.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart';
 
 /// Account, appearance, language and the ways out.
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     @visibleForTesting this.showDesignGallery = kDebugMode,
@@ -32,28 +33,14 @@ class SettingsScreen extends ConsumerWidget {
   final bool showDesignGallery;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final margin = AppBreakpoints.margin(context);
-    final language = ref.watch(effectiveLocaleProvider).languageCode;
 
     Widget link(String title, String route) => TTListRow(
       title: Text(title),
       trailing: const _Chevron(),
       onTap: () => unawaited(context.push(route)),
-    );
-
-    Widget languageRow(AppLocalePreference value, String label) => TTRadio(
-      value: value.explicitLocale!.languageCode,
-      groupValue: language,
-      label: label,
-      padding: EdgeInsetsDirectional.symmetric(
-        horizontal: margin,
-        vertical: AppSpace.x2,
-      ),
-      onChanged: (_) => unawaited(
-        ref.read(appLocaleModeProvider.notifier).setLocaleMode(value),
-      ),
     );
 
     return SettingsPage(
@@ -74,23 +61,11 @@ class SettingsScreen extends ConsumerWidget {
             margin,
             0,
           ),
-          child: TTSegmented<ThemeMode>(
-            semanticLabel: l10n.settingsThemeTitle,
-            segments: [
-              TTSegment(value: ThemeMode.system, label: l10n.themeSystem),
-              TTSegment(value: ThemeMode.light, label: l10n.themeLight),
-              TTSegment(value: ThemeMode.dark, label: l10n.themeDark),
-            ],
-            selected: ref.watch(settingsViewModelProvider),
-            onChanged: (mode) => unawaited(
-              ref.read(settingsViewModelProvider.notifier).setThemeMode(mode),
-            ),
-          ),
+          child: const _ThemeChoice(),
         ),
         const _GroupGap(),
         TTSectionHeader(title: l10n.languageSectionTitle),
-        languageRow(AppLocalePreference.english, l10n.languageEnglish),
-        languageRow(AppLocalePreference.arabic, l10n.languageArabic),
+        const _LanguageChoice(),
         const _GroupGap(),
         TTSectionHeader(title: l10n.stgOffline),
         Padding(
@@ -147,6 +122,58 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+class _ThemeChoice extends ConsumerWidget {
+  const _ThemeChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return TTSegmented<ThemeMode>(
+      semanticLabel: l10n.settingsThemeTitle,
+      segments: [
+        TTSegment(value: ThemeMode.system, label: l10n.themeSystem),
+        TTSegment(value: ThemeMode.light, label: l10n.themeLight),
+        TTSegment(value: ThemeMode.dark, label: l10n.themeDark),
+      ],
+      selected: ref.watch(settingsViewModelProvider),
+      onChanged: (mode) => unawaited(
+        ref.read(settingsViewModelProvider.notifier).setThemeMode(mode),
+      ),
+    );
+  }
+}
+
+class _LanguageChoice extends ConsumerWidget {
+  const _LanguageChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final selected = ref.watch(effectiveLocaleProvider).languageCode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (value, label) in [
+          (AppLocalePreference.english, l10n.languageEnglish),
+          (AppLocalePreference.arabic, l10n.languageArabic),
+        ])
+          TTRadio(
+            value: value.explicitLocale!.languageCode,
+            groupValue: selected,
+            label: label,
+            padding: EdgeInsetsDirectional.symmetric(
+              horizontal: AppBreakpoints.margin(context),
+              vertical: AppSpace.x2,
+            ),
+            onChanged: (_) => unawaited(
+              ref.read(appLocaleModeProvider.notifier).setLocaleMode(value),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _GroupGap extends StatelessWidget {
   const _GroupGap();
 
@@ -197,7 +224,7 @@ class _ProfileHeader extends ConsumerWidget {
           ? email
           : '$name${context.l10n.shellSemanticSeparator}$email',
       leading: TTAvatar(name: name, imageUrl: data?.pfp, size: _avatar),
-      title: Text(name, style: context.type.heading),
+      title: NameText(name, style: context.type.heading),
       subtitle: name == email
           ? null
           : Text(

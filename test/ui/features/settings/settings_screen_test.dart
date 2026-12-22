@@ -44,6 +44,35 @@ void main() {
     expect(Directionality.of(h.context(tester)), TextDirection.ltr);
   });
 
+  testWidgets('neither the theme nor the language moves the page', (
+    tester,
+  ) async {
+    final h = SettingsHarness();
+    await h.pump(tester, AppRoutes.settings, size: const Size(412, 500));
+    final scroll = find.byType(SingleChildScrollView).first;
+    await tester.drag(scroll, const Offset(0, -260));
+    await tester.pumpAndSettle();
+    double offset() => tester
+        .state<ScrollableState>(
+          find.descendant(of: scroll, matching: find.byType(Scrollable)).first,
+        )
+        .position
+        .pixels;
+    final page = tester.state(find.byType(Scaffold));
+    expect(offset(), greaterThan(100));
+
+    for (final choice in [h.l10n.themeDark, h.l10n.languageArabic]) {
+      await tester.ensureVisible(find.text(choice));
+      await tester.pumpAndSettle();
+      final before = offset();
+      await tester.tap(find.text(choice));
+      await tester.pumpAndSettle();
+      expect(offset(), closeTo(before, 1), reason: choice);
+      // The same page, not a new one in its place.
+      expect(tester.state(find.byType(Scaffold)), same(page));
+    }
+  });
+
   testWidgets('shows who is signed in and the version', (tester) async {
     final h = SettingsHarness();
     await h.pump(tester, AppRoutes.settings, locale: kArabic);

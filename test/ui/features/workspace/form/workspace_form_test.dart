@@ -8,6 +8,7 @@ import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/color_picker/workspace_palette.dart';
 import 'package:teamtasks/ui/features/workspace/views/workspace_form_screen.dart';
 
+import '../../../../helpers/haptics.dart';
 import '../../../../helpers/pump_app.dart';
 import '../home/workspace_fixture.dart';
 
@@ -49,7 +50,10 @@ void main() {
       await tester.enterText(_description, 'Orders and stock');
       await tester.tap(find.bySemanticsLabel('Green'));
       await h.settle(tester);
+      final haptics = recordHaptics(tester);
       await _submit(tester, h, 'Create');
+      // The tap, then the workspace being made: no third for the message.
+      expect(haptics, ['selectionClick', 'mediumImpact']);
       final created = h.workspaceRepository.created.single;
       expect(created.name, 'Bookshop');
       expect(created.description, 'Orders and stock');
