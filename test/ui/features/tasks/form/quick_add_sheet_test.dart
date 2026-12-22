@@ -116,6 +116,34 @@ void main() {
     expect(harness.repository.created, hasLength(1));
   });
 
+  testWidgets('closing the sheet while it saves leaves the page below alone', (
+    tester,
+  ) async {
+    final harness = FormHarness(tester);
+    await harness.pump(location: '/tasks/abc');
+    unawaited(
+      showQuickAddSheet(
+        tester.element(find.text('detail abc')),
+        workspaceId: 'w1',
+      ),
+    );
+    await tester.pumpAndSettle();
+    harness.repository.gate = Completer();
+    await tester.enterText(find.byType(TextField), 'Call the bank');
+    await tester.pump();
+    await tester.tap(create());
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    // The sheet is still sliding away.
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(TextField), findsOneWidget);
+    harness.repository.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('detail abc'), findsOneWidget);
+    expect(find.text('Task created'), findsOneWidget);
+  });
+
   testWidgets('a failure keeps the text and says so in the sheet', (
     tester,
   ) async {

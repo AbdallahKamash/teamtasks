@@ -118,7 +118,10 @@ class _QuickAddState extends ConsumerState<_QuickAdd> {
         message: l10n.taskCreatedToast,
         openTaskId: id,
       );
-      Navigator.pop(context, false);
+      // Unless it is on its way out already: that would close the page below.
+      if (ModalRoute.of(context)?.isCurrent ?? false) {
+        Navigator.pop(context, false);
+      }
     } on Object catch (e) {
       debugPrint('Creating a task failed: $e');
       final message = e is MissingAssigneeException

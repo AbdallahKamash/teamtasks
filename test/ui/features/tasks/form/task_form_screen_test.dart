@@ -325,6 +325,27 @@ void main() {
       expect(find.byType(TextField), findsNothing);
     });
 
+    testWidgets('an overdue task can be given a new date', (tester) async {
+      final harness = FormHarness(tester);
+      await harness.pump(
+        location: _edit,
+        initialTask: testTask().copyWith(dueAt: DateTime(2026, 4, 20, 15)),
+        size: _tall,
+      );
+      await tester.tap(find.text('Mon, Apr 20, 2026'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pick a date…'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('20'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text('Wed, May 20, 2026'), findsOneWidget);
+      await save(tester);
+      final draft = harness.repository.edited.single;
+      expect(draft.toFirestore().keys, ['dueAt']);
+      expect(draft.dueAt!.day, 20);
+    });
+
     testWidgets('an assignee who has left is no obstacle', (tester) async {
       final harness = FormHarness(tester);
       await harness.pump(
