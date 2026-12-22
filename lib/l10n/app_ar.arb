@@ -965,5 +965,8 @@
   "polCInvitationPlain": "دعوة إلى {workspace} من {person}",
   "polCDeleteNeeds": "لحذف الحساب، أدخل كلمة مرورك واكتب {word}.",
   "polCDeleteBlocked": "غير متاح ما دمت مديرًا في مساحة عمل.",
-  "polCCellLocked": "{cell}، مقفل. {reason}"
+  "polCCellLocked": "{cell}، مقفل. {reason}",
+  "polBStep": "{title}، الخطوة {index} من {total}",
+  "polBStepDone": "{title}، الخطوة {index} من {total}، تمت",
+  "polBSection": "{title}، {count, plural, =0{لا مهام} one{مهمة واحدة} two{مهمتان} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}"
 }

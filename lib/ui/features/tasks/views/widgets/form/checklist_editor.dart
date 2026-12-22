@@ -9,14 +9,10 @@ import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_menu.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/checklist_step.dart';
 
 /// From this many steps on, the editor says how many there are.
 const int _countFrom = ChecklistItem.maxItems - 10;
-
-/// An id no other step has, on this device or a teammate's.
-String _newId() =>
-    '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
-    '${math.Random().nextInt(1 << 30).toRadixString(36)}';
 
 /// The steps of a task, edited in place on ruled lines.
 class ChecklistEditor extends StatefulWidget {
@@ -84,7 +80,7 @@ class ChecklistEditorState extends State<ChecklistEditor> {
     widget.newStep.clear();
     widget.onChanged([
       ...widget.items,
-      ChecklistItem(id: _newId(), title: title),
+      ChecklistItem(id: newStepId(), title: title),
     ]);
   }
 
@@ -358,7 +354,6 @@ class _StepRowState extends State<_StepRow> {
                   height: firstRow,
                   // The glyph sits on the margin; its target does not.
                   alignment: AlignmentDirectional.centerStart,
-                  color: Colors.transparent,
                   child: Icon(
                     AppIcons.dragHandle,
                     size: AppIconSizes.md,
@@ -373,11 +368,9 @@ class _StepRowState extends State<_StepRow> {
               height: firstRow,
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(end: AppSpace.x2),
-                child: Icon(
-                  AppIcons.check,
-                  size: AppIconSizes.md,
-                  color: colors.textPrimary,
-                  semanticLabel: l10n.tfmStepDone,
+                child: Semantics(
+                  label: l10n.tfmStepDone,
+                  child: const Center(child: ChecklistBox(done: true)),
                 ),
               ),
             ),
@@ -408,7 +401,9 @@ class _StepRowState extends State<_StepRow> {
                     ],
                     textInputAction: TextInputAction.next,
                     textCapitalization: TextCapitalization.sentences,
-                    style: type.body,
+                    style: widget.item.done && !focused
+                        ? checklistStepStyle(context, done: true)
+                        : type.body,
                     decoration: InputDecoration(
                       filled: false,
                       isDense: true,

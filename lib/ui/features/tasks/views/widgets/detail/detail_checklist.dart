@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +7,6 @@ import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_checkbox.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_menu.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_page.dart';
@@ -17,7 +15,9 @@ import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dar
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/checklist_step.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
 
 /// A change to the checklist. Applied to whatever the list is at that moment,
@@ -49,8 +49,6 @@ class DetailChecklist extends ConsumerStatefulWidget {
 }
 
 class _DetailChecklistState extends ConsumerState<DetailChecklist> {
-  static final _random = Random();
-
   /// Edits on their way, oldest first.
   final _edits = <_Edit>[];
 
@@ -64,13 +62,6 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
   final _renameFocus = FocusNode();
   String? _renamingId;
   bool _renameEmpty = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _add.addListener(_rebuild);
-    _rename.addListener(_rebuild);
-  }
 
   @override
   void didUpdateWidget(DetailChecklist old) {
@@ -111,6 +102,13 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
   /// carried out even when the user leaves meanwhile.
   Future<void> _toggle(String id, bool done) async {
     setState(() => _ticks[id] = done);
+    // The last step is felt as an end. Before anything is awaited, so that it
+    // stands in for the haptic of the tap.
+    unawaited(
+      done && _items.every((item) => item.done)
+          ? AppHaptics.light()
+          : AppHaptics.selection(),
+    );
     if (!_ticking.add(id)) return;
     final task = widget.task;
     final container = ProviderScope.containerOf(context, listen: false);
@@ -177,18 +175,13 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
     final title = _add.text.trim();
     if (title.isEmpty || _tooLong(context.l10n, title) != null) return;
     if (_items.length >= ChecklistItem.maxItems) return;
-    final item = ChecklistItem(id: _newId(), title: title);
+    final item = ChecklistItem(id: newStepId(), title: title);
     _add.clear();
     final saved = await _save(
       (items) => items.any((i) => i.id == item.id) ? items : [...items, item],
     );
     // Nothing typed is lost, unless the next step is being typed already.
     if (!saved && mounted && _add.text.isEmpty) _add.text = title;
-  }
-
-  String _newId() {
-    String part() => _random.nextInt(1 << 32).toRadixString(36);
-    return 'c${part()}${part()}';
   }
 
   void _startRename(ChecklistItem item) {
@@ -284,7 +277,10 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
                 border: Border(bottom: BorderSide(color: context.colors.line)),
               ),
               child: items[index].id == _renamingId && canEdit
-                  ? _renameRow()
+                  ? ListenableBuilder(
+                      listenable: _rename,
+                      builder: (_, _) => _renameRow(),
+                    )
                   : _row(items, index),
             ),
           ),
@@ -295,7 +291,10 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
               reading: true,
               child: Padding(
                 padding: const EdgeInsets.only(top: AppSpace.x3),
-                child: _addRow(items.length),
+                child: ListenableBuilder(
+                  listenable: _add,
+                  builder: (_, _) => _addRow(items.length),
+                ),
               ),
             ),
           ),
@@ -336,9 +335,11 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
     return Row(
       children: [
         Expanded(
-          child: TTCheckbox(
-            value: item.done,
-            label: item.title,
+          child: ChecklistStep(
+            title: item.title,
+            done: item.done,
+            index: index,
+            total: items.length,
             onChanged: canEdit && !widget.busy
                 ? (done) => unawaited(_toggle(item.id, done))
                 : null,

@@ -1599,5 +1599,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "polBStep": "{title}, item {index} of {total}",
+  "@polBStep": {"placeholders": {"title": {"type": "String"}, "index": {"type": "int"}, "total": {"type": "int"}}},
+  "polBStepDone": "{title}, item {index} of {total}, done",
+  "@polBStepDone": {"placeholders": {"title": {"type": "String"}, "index": {"type": "int"}, "total": {"type": "int"}}},
+  "polBSection": "{title}, {count, plural, =0{no tasks} one{1 task} other{{count} tasks}}",
+  "@polBSection": {"placeholders": {"title": {"type": "String"}, "count": {"type": "int"}}}
 }

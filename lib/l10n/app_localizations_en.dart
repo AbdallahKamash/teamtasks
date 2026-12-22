@@ -3392,4 +3392,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String polCCellLocked(String cell, String reason) {
     return '$cell, locked. $reason';
   }
+
+  @override
+  String polBStep(String title, int index, int total) {
+    return '$title, item $index of $total';
+  }
+
+  @override
+  String polBStepDone(String title, int index, int total) {
+    return '$title, item $index of $total, done';
+  }
+
+  @override
+  String polBSection(String title, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+      zero: 'no tasks',
+    );
+    return '$title, $_temp0';
+  }
 }

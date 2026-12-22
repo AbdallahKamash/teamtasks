@@ -5718,6 +5718,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{cell}, locked. {reason}'**
   String polCCellLocked(String cell, String reason);
+
+  /// No description provided for @polBStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, item {index} of {total}'**
+  String polBStep(String title, int index, int total);
+
+  /// No description provided for @polBStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, item {index} of {total}, done'**
+  String polBStepDone(String title, int index, int total);
+
+  /// No description provided for @polBSection.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {count, plural, =0{no tasks} one{1 task} other{{count} tasks}}'**
+  String polBSection(String title, int count);
 }
 
 class _AppLocalizationsDelegate

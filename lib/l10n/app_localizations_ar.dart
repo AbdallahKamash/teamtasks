@@ -3470,4 +3470,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String polCCellLocked(String cell, String reason) {
     return '$cell، مقفل. $reason';
   }
+
+  @override
+  String polBStep(String title, int index, int total) {
+    return '$title، الخطوة $index من $total';
+  }
+
+  @override
+  String polBStepDone(String title, int index, int total) {
+    return '$title، الخطوة $index من $total، تمت';
+  }
+
+  @override
+  String polBSection(String title, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة',
+      many: '$count مهمة',
+      few: '$count مهام',
+      two: 'مهمتان',
+      one: 'مهمة واحدة',
+      zero: 'لا مهام',
+    );
+    return '$title، $_temp0';
+  }
 }

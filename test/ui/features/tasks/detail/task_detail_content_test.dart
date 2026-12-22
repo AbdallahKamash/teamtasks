@@ -9,11 +9,11 @@ import 'package:teamtasks/domain/models/task_activity.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_banner.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_checkbox.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/checklist_step.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_properties.dart';
 
 import '../../../../helpers/pump_app.dart';
@@ -39,12 +39,15 @@ final _history = [
   entry('e3', TaskActivityType.comment, body: 'Done.'),
 ];
 
-bool _ticked(WidgetTester tester, String title) =>
-    tester.widget<TTCheckbox>(find.widgetWithText(TTCheckbox, title)).value;
+bool _ticked(WidgetTester tester, String title) => tester
+    .widget<ChecklistStep>(find.widgetWithText(ChecklistStep, title))
+    .done;
 
 List<String> _steps(WidgetTester tester) => [
-  for (final box in tester.widgetList<TTCheckbox>(find.byType(TTCheckbox)))
-    box.label,
+  for (final box in tester.widgetList<ChecklistStep>(
+    find.byType(ChecklistStep),
+  ))
+    box.title,
 ];
 
 void main() {
@@ -241,7 +244,7 @@ void main() {
       await tester.pump();
       shown.value = false;
       await tester.pump();
-      expect(find.byType(TTCheckbox), findsNothing);
+      expect(find.byType(ChecklistStep), findsNothing);
       log.gate!.complete();
       await tester.pumpAndSettle();
       expect(log.calls, ['toggle:b:true', 'toggle:b:false']);
@@ -284,7 +287,7 @@ void main() {
       await tester.enterText(field('Add a step'), 'Book a van');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TTCheckbox, 'Book a van'), findsNothing);
+      expect(find.widgetWithText(ChecklistStep, 'Book a van'), findsNothing);
       expect(find.widgetWithText(TextField, 'Book a van'), findsOneWidget);
     });
 

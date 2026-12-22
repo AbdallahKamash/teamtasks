@@ -50,8 +50,6 @@ const knownColors = <String, int>{
   '$_features/workspace/views/widgets/color_picker/workspace_palette.dart': 10,
   // Sample workspaces, whose colours are data too. Debug builds only.
   '${_gallery}views/widgets/gallery_data.dart': 3,
-  // Transparent, which is the same in every theme.
-  '$_features/tasks/views/widgets/form/checklist_editor.dart': 1,
 };
 
 /// How many literal font sizes and families a file has.
@@ -61,8 +59,6 @@ const knownFonts = <String, int>{};
 const knownClocks = <String, int>{
   // Sample tasks, due around today. Debug builds only.
   '${_gallery}views/widgets/gallery_data.dart': 1,
-  // TODO(lead): not the time, but a new id made from it.
-  '$_features/tasks/views/widgets/form/checklist_editor.dart': 1,
 };
 
 /// How many untranslated strings a file shows.
