@@ -1540,4 +1540,28 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get dsInputSearch => 'بحث';
+
+  @override
+  String get dsInputNoResults => 'لا توجد نتائج';
+
+  @override
+  String get dsInputNone => 'بدون';
+
+  @override
+  String get dsInputToday => 'اليوم';
+
+  @override
+  String get dsInputTomorrow => 'غدًا';
+
+  @override
+  String get dsInputNextWeek => 'بعد أسبوع';
+
+  @override
+  String get dsInputNoDate => 'بدون تاريخ';
+
+  @override
+  String get dsInputPickDate => 'اختر تاريخًا…';
 }

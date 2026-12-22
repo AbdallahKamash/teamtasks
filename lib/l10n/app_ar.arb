@@ -480,5 +480,13 @@
   "dsDataChainStepWaiting": "الخطوة {step} من {total}: {label}، بانتظار {person}",
   "dsDataChainStepDone": "الخطوة {step} من {total}: {label}، {person}",
   "dsDataPeopleCount": "{count, plural, =0{لا أحد} =1{شخص واحد} =2{شخصان} few{{count} أشخاص} many{{count} شخصًا} other{{count} شخص}}",
-  "dsDataUnreadCount": "{count, plural, =1{عنصر واحد غير مقروء} =2{عنصران غير مقروءين} few{{count} عناصر غير مقروءة} many{{count} عنصرًا غير مقروء} other{{count} عنصر غير مقروء}}"
+  "dsDataUnreadCount": "{count, plural, =1{عنصر واحد غير مقروء} =2{عنصران غير مقروءين} few{{count} عناصر غير مقروءة} many{{count} عنصرًا غير مقروء} other{{count} عنصر غير مقروء}}",
+  "dsInputSearch": "بحث",
+  "dsInputNoResults": "لا توجد نتائج",
+  "dsInputNone": "بدون",
+  "dsInputToday": "اليوم",
+  "dsInputTomorrow": "غدًا",
+  "dsInputNextWeek": "بعد أسبوع",
+  "dsInputNoDate": "بدون تاريخ",
+  "dsInputPickDate": "اختر تاريخًا…"
 }

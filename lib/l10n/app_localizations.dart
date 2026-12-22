@@ -2808,6 +2808,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, other{{count} unread}}'**
   String dsDataUnreadCount(int count);
+
+  /// No description provided for @dsInputSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get dsInputSearch;
+
+  /// No description provided for @dsInputNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get dsInputNoResults;
+
+  /// No description provided for @dsInputNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get dsInputNone;
+
+  /// No description provided for @dsInputToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dsInputToday;
+
+  /// No description provided for @dsInputTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dsInputTomorrow;
+
+  /// No description provided for @dsInputNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get dsInputNextWeek;
+
+  /// No description provided for @dsInputNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get dsInputNoDate;
+
+  /// No description provided for @dsInputPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date…'**
+  String get dsInputPickDate;
 }
 
 class _AppLocalizationsDelegate

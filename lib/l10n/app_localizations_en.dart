@@ -1533,4 +1533,28 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get dsInputSearch => 'Search';
+
+  @override
+  String get dsInputNoResults => 'No results';
+
+  @override
+  String get dsInputNone => 'None';
+
+  @override
+  String get dsInputToday => 'Today';
+
+  @override
+  String get dsInputTomorrow => 'Tomorrow';
+
+  @override
+  String get dsInputNextWeek => 'Next week';
+
+  @override
+  String get dsInputNoDate => 'No date';
+
+  @override
+  String get dsInputPickDate => 'Pick a date…';
 }

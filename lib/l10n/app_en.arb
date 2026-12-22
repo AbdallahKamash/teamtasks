@@ -696,5 +696,13 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
+  },
+  "dsInputSearch": "Search",
+  "dsInputNoResults": "No results",
+  "dsInputNone": "None",
+  "dsInputToday": "Today",
+  "dsInputTomorrow": "Tomorrow",
+  "dsInputNextWeek": "Next week",
+  "dsInputNoDate": "No date",
+  "dsInputPickDate": "Pick a date…"
 }
