@@ -99,6 +99,9 @@ class FakeWorkspaces extends Fake implements WorkspaceRepository {
   final deleted = <String>[];
   Object? error;
 
+  /// Called with each new workspace, for the list to follow.
+  void Function(WorkspaceModel workspace)? onCreated;
+
   @override
   Future<String> createWorkspace(
     WorkspaceModel workspace,
@@ -109,6 +112,7 @@ class FakeWorkspaces extends Fake implements WorkspaceRepository {
   }) async {
     if (error case final error?) throw error;
     created.add(workspace);
+    onCreated?.call(workspace.copyWith(id: 'new'));
     return 'new';
   }
 
@@ -150,7 +154,10 @@ class WorkspaceHarness {
     this.membersSource,
     this.done = const DoneTasksState(),
     this.openTasks = 7,
-  }) : list = BehaviorSubject.seeded(workspaces ?? [kStudio, kOffice]);
+  }) : list = BehaviorSubject.seeded(workspaces ?? [kStudio, kOffice]) {
+    workspaceRepository.onCreated = (created) =>
+        list.add([created, ...list.value]);
+  }
 
   /// The user's workspaces, to change while a test runs.
   final BehaviorSubject<List<WorkspaceModel>> list;
@@ -226,6 +233,8 @@ class WorkspaceHarness {
       ],
     );
     addTearDown(container.dispose);
+    // The router keeps this one alive in the app.
+    container.listen(authStateProvider, (_, _) {});
 
     GoRoute page(String path, Widget child) =>
         GoRoute(path: path, builder: (_, _) => child);
@@ -234,8 +243,9 @@ class WorkspaceHarness {
       routes: [
         page('/', screen),
         page('/below', const Scaffold(body: Text('below'))),
+        // Wherever the surface goes.
+        page('/:rest(.*)', const Scaffold()),
       ],
-      errorBuilder: (_, state) => Scaffold(body: Text('at ${state.uri}')),
     );
     addTearDown(router.dispose);
 

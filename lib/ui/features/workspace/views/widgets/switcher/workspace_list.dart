@@ -168,6 +168,7 @@ class _WorkspaceRow extends ConsumerWidget {
     required this.onTap,
   });
 
+  /// The side of a [WorkspacePlate], for the icon of the last row.
   static const double plateSize = 32;
 
   final WorkspaceModel workspace;
@@ -187,7 +188,6 @@ class _WorkspaceRow extends ConsumerWidget {
         name: workspace.name,
         color: ColorUtils.parseHexColor(workspace.color),
         logoUrl: workspace.logoUrl,
-        size: plateSize,
       ),
       title: Text(workspace.name),
       subtitle: Text(roleTitle, maxLines: 1),
