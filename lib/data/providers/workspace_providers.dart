@@ -55,13 +55,13 @@ Stream<List<WorkspaceModel>> workspaces(Ref ref) {
   );
   final key = ids.key;
   if (key == null) {
-    final error = ids.error;
-    if (error != null) return Stream.error(error);
-    // An empty cached list is not proof that the user has no workspace.
+    // No ids yet, or they could not be loaded: show what was cached last time
+    // rather than an error. An empty cached list is not proof that the user
+    // has no workspace, so it is never shown.
     final cached = uid == null ? null : cache.readWorkspaces(uid);
-    return cached != null && cached.isNotEmpty
-        ? Stream.value(cached)
-        : const Stream.empty();
+    if (cached != null && cached.isNotEmpty) return Stream.value(cached);
+    final error = ids.error;
+    return error != null ? Stream.error(error) : const Stream.empty();
   }
   final list = key.isEmpty ? const <String>[] : key.split('|');
   final live = ref
