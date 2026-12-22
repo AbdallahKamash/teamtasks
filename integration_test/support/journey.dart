@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/status_glyph.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_checkbox.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_radio.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
@@ -14,6 +13,7 @@ import 'package:teamtasks/ui/features/settings/views/settings_screen.dart';
 import 'package:teamtasks/ui/features/shell/views/widgets/shell_avatar_action.dart';
 import 'package:teamtasks/ui/features/tasks/views/task_detail_screen.dart';
 import 'package:teamtasks/ui/features/tasks/views/tasks_screen.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/checklist_step.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/form/task_field_pickers.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/task_row.dart';
 import 'package:teamtasks/ui/features/today/views/today_screen.dart';
@@ -177,15 +177,15 @@ class Journey {
     await app.enterText('Add a step', step);
     await app.tap(AppDriver.iconButton('Add a step'));
     await app.hideKeyboard();
-    final row = find.widgetWithText(TTCheckbox, step);
+    final row = find.widgetWithText(ChecklistStep, step);
     await app.scrollTo(row);
     await app.pumpUntil(
-      () => app.tester.widget<TTCheckbox>(row).onChanged != null,
+      () => app.tester.widget<ChecklistStep>(row).onChanged != null,
       reason: 'The step cannot be ticked',
     );
     await app.tap(row);
     await app.pumpUntil(
-      () => app.tester.widget<TTCheckbox>(row).value,
+      () => app.tester.widget<ChecklistStep>(row).done,
       reason: 'The step is not ticked',
     );
     await app.pumpUntilFound(find.text('1 of 1'));
