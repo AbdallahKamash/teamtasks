@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/data/services/late_write_errors.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
 import 'package:teamtasks/domain/models/permissions_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/domain/models/workspace_member_model.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
@@ -25,6 +27,7 @@ import 'package:teamtasks/ui/features/shell/views/widgets/shell_avatar_action.da
 import 'package:teamtasks/ui/features/shell/views/widgets/shell_screen.dart';
 import 'package:teamtasks/ui/features/tasks/views/task_form_screen.dart';
 import 'package:teamtasks/ui/features/tasks/views/tasks_screen.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/task_row.dart';
 import 'package:teamtasks/ui/features/today/views/today_screen.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_switcher.dart';
 
@@ -271,6 +274,68 @@ void main() {
     });
   });
 
+  group('the new task button', () {
+    testWidgets('has the size and the corners of the identity', (tester) async {
+      await _open(tester);
+      final button = find.byType(FloatingActionButton);
+      expect(tester.getSize(button), const Size.square(56));
+      final surface = tester.widget<Material>(
+        find.descendant(of: button, matching: find.byType(Material)).first,
+      );
+      expect(
+        surface.shape,
+        const RoundedRectangleBorder(borderRadius: AppShape.controlRadius),
+      );
+      expect(surface.elevation, 0);
+      expect(surface.color, AppColors.light.textPrimary);
+    });
+
+    for (final (size, inset) in [
+      (TestSizes.smallPhone, 0.0),
+      (TestSizes.phone, 34.0),
+      (_rail, 20.0),
+    ]) {
+      testWidgets('leaves the last task uncovered at ${size.width} dp', (
+        tester,
+      ) async {
+        tester.view.padding = FakeViewPadding(bottom: inset);
+        final h = await _open(
+          tester,
+          size: size,
+          at: '/tasks',
+          overrides: [
+            myOpenTasksProvider('w1').overrideWith(
+              (_) => Stream.value([
+                for (var i = 0; i < 30; i++)
+                  TaskModel(
+                    id: 't$i',
+                    workspaceId: 'w1',
+                    title: 'Task $i',
+                    description: '',
+                    type: 'normal',
+                    creatorId: 'u1',
+                    assigneeId: 'u1',
+                    workerId: 'u1',
+                    status: 'assigned',
+                    createdAt: DateTime(2026),
+                  ),
+              ]),
+            ),
+          ],
+        );
+        for (var i = 0; i < 8; i++) {
+          await tester.drag(find.byType(ShellScreen), const Offset(0, -1000));
+          await h.settle(tester);
+        }
+        final last = find.byType(TaskRow).last;
+        expect(
+          tester.getRect(last).bottom,
+          lessThan(tester.getRect(find.byType(FloatingActionButton)).top),
+        );
+      });
+    }
+  });
+
   group('workspaces', () {
     testWidgets('loading shows a skeleton, with the way to the settings', (
       tester,
@@ -367,6 +432,31 @@ void main() {
           ),
       ],
     );
+
+    testWidgets('leaves no gap without the workspace switcher', (tester) async {
+      Future<double> firstRow({required bool switcher}) async {
+        await tester.pumpApp(
+          ShellScreen(
+            title: 'Title',
+            showWorkspaceSwitcher: switcher,
+            slivers: const [SliverToBoxAdapter(child: Text('First'))],
+          ),
+          size: TestSizes.phone,
+          overrides: [
+            shellAccountProvider.overrideWithValue((name: 'S', imageUrl: null)),
+            selectedWorkspaceProvider.overrideWithValue(kWorkspace),
+          ],
+        );
+        return tester.getTopLeft(find.text('First')).dy;
+      }
+
+      await firstRow(switcher: true);
+      final row = tester.getSize(find.byType(WorkspaceSwitcherButton)).height;
+      final below = await firstRow(switcher: true);
+      expect(row, greaterThan(0));
+      expect(await firstRow(switcher: false), below - row);
+      expect(find.byType(WorkspaceSwitcherButton), findsNothing);
+    });
 
     testWidgets('refreshes on pull', (tester) async {
       var refreshes = 0;
