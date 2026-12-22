@@ -11,13 +11,10 @@
         android:strokeWidth="12" />
     <path
         android:fillColor="@color/brand_ink"
-        android:pathData="M60,48V7.751A42,42 0 0,1 90,48z" />
+        android:pathData="M56.16,48V6.8A42,42 0 0,1 90,48z" />
     <path
         android:pathData="M48,48L48,24"
         android:strokeColor="@color/brand_signal"
         android:strokeLineCap="round"
-        android:strokeWidth="12" />
-    <path
-        android:fillColor="@color/brand_signal"
-        android:pathData="M40.32,48a7.68,7.68 0 1,1 15.36,0a7.68,7.68 0 1,1 -15.36,0z" />
+        android:strokeWidth="8.16" />
 </vector>

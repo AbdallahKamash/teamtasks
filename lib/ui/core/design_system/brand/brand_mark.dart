@@ -18,33 +18,33 @@ abstract final class BrandMarkColors {
 
 /// The proportions of the mark, as fractions of its diameter.
 ///
-/// The main parts sit on an eighth, so their edges land on whole pixels at 16,
-/// 24, 32 and 48 px. Every rendering of the mark (this painter, the PNG icons
-/// and the Android vectors) derives from these numbers. After changing one,
-/// run `flutter test tool/brand/render_icons_test.dart`, and redraw the inline
-/// SVG in `web/index.html` by hand.
+/// Every rendering of the mark (this painter, the PNG icons and the Android
+/// vectors) derives from these numbers. After changing one, run
+/// `flutter test tool/brand/render_icons_test.dart`, and redraw the inline SVG
+/// in `web/index.html` by hand.
 abstract final class BrandMarkGeometry {
   /// Thickness of the dial ring.
   static const double ringWidth = 1 / 8;
 
-  /// Thickness of the hand.
-  static const double handWidth = 1 / 8;
-
-  /// Radius of the dot the hand turns on. It is only a little wider than the
-  /// hand: a larger dot makes the hand look like a thermometer.
-  static const double hubRadius = 0.08;
-
-  /// Empty space between the hand and any ink. It is a real gap, not a
-  /// paper-coloured stroke, so the mark also works in one colour.
-  static const double gap = 1 / 16;
-
   static const double innerRadius = 0.5 - ringWidth;
 
   /// Distance from the centre to the tip of the hand, round cap included.
-  static const double handLength = innerRadius - gap;
+  static const double handLength = innerRadius * 0.78;
+
+  /// Thickness of the hand when the mark is drawn at [diameter].
+  ///
+  /// The hand is a plain bar: a dot at its base makes it look like a
+  /// thermometer. It is never thinner than two pixels, so it stays readable at
+  /// 16 px, where that is as thick as the ring.
+  static double handWidth(double diameter) =>
+      (2 / diameter).clamp(0.085, ringWidth);
 
   /// The x offset of the filled quarter's vertical edge from the centre.
-  static const double quarterInset = handWidth / 2 + gap;
+  ///
+  /// It leaves half a hand's width of empty space beside the hand. That is a
+  /// real gap, not a paper-coloured stroke, so the mark also works in one
+  /// colour.
+  static double quarterInset(double diameter) => handWidth(diameter);
 
   /// How far the filled quarter runs under the ring, so that no seam shows
   /// where the two antialiased edges meet.
@@ -87,24 +87,18 @@ class BrandMarkPainter extends CustomPainter {
     );
     canvas.drawPath(_quarter(center, d), Paint()..color = ink);
 
+    final handWidth = BrandMarkGeometry.handWidth(d);
     final hand = Paint()
       ..color = signal
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = BrandMarkGeometry.handWidth * d;
-    const reach =
-        BrandMarkGeometry.handLength - BrandMarkGeometry.handWidth / 2;
-    canvas
-      ..drawLine(center, center.translate(0, -reach * d), hand)
-      ..drawCircle(
-        center,
-        BrandMarkGeometry.hubRadius * d,
-        Paint()..color = signal,
-      );
+      ..strokeWidth = handWidth * d;
+    final reach = BrandMarkGeometry.handLength - handWidth / 2;
+    canvas.drawLine(center, center.translate(0, -reach * d), hand);
   }
 
   static Path _quarter(Offset center, double d) {
-    const inset = BrandMarkGeometry.quarterInset;
+    final inset = BrandMarkGeometry.quarterInset(d);
     const radius = BrandMarkGeometry.quarterRadius;
     final corner = center.translate(inset * d, 0);
     final top = math.sqrt(radius * radius - inset * inset) * d;

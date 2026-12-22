@@ -61,9 +61,14 @@ void main() {
         expect(_at(pixels, 100, 0.75, 0.30), ink, reason: 'filled quarter');
         expect(_at(pixels, 100, 0.06, 0.50), ink, reason: 'ring');
         expect(_at(pixels, 100, 0.50, 0.35), signal, reason: 'hand');
-        expect(_at(pixels, 100, 0.50, 0.50), signal, reason: 'hub');
+        expect(
+          _at(pixels, 100, 0.50, 0.50),
+          signal,
+          reason: 'base of the hand',
+        );
+        expect(_at(pixels, 100, 0.44, 0.50).a, 0, reason: 'no dot');
         expect(_at(pixels, 100, 0.25, 0.30).a, 0, reason: 'empty dial');
-        expect(_at(pixels, 100, 0.59, 0.35).a, 0, reason: 'gap');
+        expect(_at(pixels, 100, 0.56, 0.35).a, 0, reason: 'gap');
       });
     }
 

@@ -402,13 +402,13 @@ String _vector({
         'a$r,$r 0 1,1 ${n(-radius * 2)},0z';
   }
 
-  final inset = BrandMarkGeometry.quarterInset * mark;
+  final inset = BrandMarkGeometry.quarterInset(mark) * mark;
   final radius = BrandMarkGeometry.quarterRadius * mark;
   final top = math.sqrt(radius * radius - inset * inset);
   final quarter =
       'M${n(c + inset)},${n(c)}V${n(c - top)}'
       'A${n(radius)},${n(radius)} 0 0,1 ${n(c + radius)},${n(c)}z';
-  const width = BrandMarkGeometry.handWidth;
+  final width = BrandMarkGeometry.handWidth(mark);
   final tip = c - (BrandMarkGeometry.handLength - width / 2) * mark;
 
   return '''
@@ -431,9 +431,6 @@ String _vector({
         android:strokeColor="$signal"
         android:strokeLineCap="round"
         android:strokeWidth="${n(width * mark)}" />
-    <path
-        android:fillColor="$signal"
-        android:pathData="${circle(BrandMarkGeometry.hubRadius * mark)}" />
 </vector>
 ''';
 }
