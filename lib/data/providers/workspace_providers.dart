@@ -310,6 +310,8 @@ Duration? _noRetry(int retryCount, Object error) => null;
 FutureOr<WorkspaceContext> workspaceContext(Ref ref, String workspaceId) {
   _keepWorkspaceStreamCached(ref);
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+  // Nobody is signed in (yet): start no queries.
+  if (uid == null) return Completer<WorkspaceContext>().future;
   final workspaces = ref.watch(
     workspacesProvider.select(
       (a) => (
@@ -336,10 +338,7 @@ FutureOr<WorkspaceContext> workspaceContext(Ref ref, String workspaceId) {
   }
   final memberList = members.value;
   final roleMap = roles.value;
-  if (uid == null ||
-      !single.hasValue ||
-      memberList == null ||
-      roleMap == null) {
+  if (!single.hasValue || memberList == null || roleMap == null) {
     // Stay loading. Whatever is missing rebuilds this provider on arrival.
     return Completer<WorkspaceContext>().future;
   }
@@ -367,8 +366,10 @@ Future<WorkspaceContext> readWorkspaceContext(
   Ref ref,
   String workspaceId,
 ) async {
-  // Listening keeps the provider running: one that is only read is paused.
-  final subscription = ref.listen(
+  // Listening keeps the provider running: one that is only read is paused. The
+  // container listens rather than [ref], whose own subscriptions are paused
+  // while nobody watches it, such as a view model used for a single action.
+  final subscription = ref.container.listen(
     workspaceContextProvider(workspaceId).future,
     (_, _) {},
   );

@@ -574,7 +574,7 @@ final class WorkspaceContextProvider
   }
 }
 
-String _$workspaceContextHash() => r'5f00229b53d861007e26eafb3c8cc531847755db';
+String _$workspaceContextHash() => r'0d5902d117949a0b50aef70e6e395942fdd10c61';
 
 /// Everything needed to act in [workspaceId], live, for any workspace the user
 /// belongs to. Task screens use the task's own workspace here, because a task

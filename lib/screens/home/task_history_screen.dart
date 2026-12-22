@@ -53,7 +53,8 @@ class TaskHistoryScreen extends ConsumerWidget {
     // Older tasks load as the end of the list comes near.
     return NotificationListener<ScrollEndNotification>(
       onNotification: (notification) {
-        if (notification.metrics.extentAfter < 600) {
+        final metrics = notification.metrics;
+        if (metrics.axis == Axis.vertical && metrics.extentAfter < 600) {
           unawaited(ref.read(done.notifier).loadMore());
         }
         return false;

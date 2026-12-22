@@ -107,7 +107,12 @@ class AddTaskViewModel extends _$AddTaskViewModel {
 
   void setAssignee(String? uid) {
     if (uid == null || uid == state.assigneeId) return;
-    state = state.copyWith(assigneeId: uid, assigneeChanged: true, dirty: true);
+    state = state.copyWith(
+      assigneeId: uid,
+      // Going back to the original assignee is not a change.
+      assigneeChanged: uid != state.original?.assigneeId,
+      dirty: true,
+    );
   }
 
   /// Null removes the due date.

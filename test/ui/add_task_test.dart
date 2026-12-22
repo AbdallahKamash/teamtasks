@@ -188,6 +188,21 @@ void main() {
         expect((await stored())['assigneeId'], 'u_left');
       });
 
+      test('picking the original assignee again is not a change', () async {
+        await db.doc('tasks/t1').set(task().toJson());
+        final provider = addTaskViewModelProvider('t1');
+        container.listen(provider, (_, _) {});
+        await pumpEventQueue();
+        final vm = container.read(provider.notifier)..setAssignee('u_admin');
+        expect(container.read(provider).assigneeChanged, isTrue);
+        vm.setAssignee('u_dev');
+        expect(container.read(provider).assigneeChanged, isFalse);
+
+        expect(await vm.submit(title: 'Old title', description: ''), isTrue);
+        final activity = await db.collection('tasks/t1/activity').get();
+        expect(activity.docs, isEmpty);
+      });
+
       test('an invalid checklist is refused with a typed error', () async {
         final provider = addTaskViewModelProvider(null);
         container.listen(provider, (_, _) {});

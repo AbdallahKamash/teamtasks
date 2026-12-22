@@ -70,7 +70,7 @@ final class AddTaskViewModelProvider
   }
 }
 
-String _$addTaskViewModelHash() => r'527f8f9c3bf82f8dd6d9d583a783d5d41cab19d9';
+String _$addTaskViewModelHash() => r'3139a1a7261a5ea378bc89bb5e7caad155cc8efc';
 
 /// The form for a new task, or with a [taskId] for editing that task.
 ///

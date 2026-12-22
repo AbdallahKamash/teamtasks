@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
@@ -223,9 +224,12 @@ void main() {
         await addWorkspace('w1', {'u_dev': 'r_dev', 'u_mgr': 'r_mgr'});
         await addWorkspace('w2', w2);
         await db.collection('tasks').doc(task.id).set(task.toJson());
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
         container = ProviderContainer.test(
           overrides: [
             fbFirestoreProvider.overrideWithValue(db),
+            sharedPreferencesProvider.overrideWithValue(prefs),
             authStateProvider.overrideWith((_) => Stream.value(_FakeUser(uid))),
             selectedWorkspaceProvider.overrideWithValue(workspace),
             appLocalizationsProvider.overrideWithValue(
@@ -233,6 +237,8 @@ void main() {
             ),
           ],
         );
+        // Deliberately not listened to: an action has to work without a screen
+        // watching the view model.
         return container.read(taskDetailViewModelProvider('t9').notifier);
       }
 
@@ -293,6 +299,8 @@ void main() {
 
       test('comments, checklist and due date', () async {
         final vm = await start('u_dev', assigned);
+        // Several actions in a row, as on an open screen.
+        container.listen(taskDetailViewModelProvider('t9'), (_, _) {});
         expect(await vm.addComment(assigned, 'Started'), isTrue);
         final comment = (await db.collection('tasks/t9/activity').get()).docs;
         expect(comment.single.data()['authorName'], 'u_dev');
@@ -313,10 +321,14 @@ void main() {
       });
 
       test('an outsider is refused before anything is written', () async {
-        final vm = await start(
-          'u_mgr',
-          submitted.copyWith(assigneeId: 'u_mgr'),
+        await start('u_mgr', submitted.copyWith(assigneeId: 'u_mgr'));
+        // It is the missing membership that refuses it, not a timeout.
+        container.listen(workspaceContextProvider('w2'), (_, _) {});
+        final context = await container.read(
+          workspaceContextProvider('w2').future,
         );
+        expect(context.actor, isNull);
+        final vm = container.read(taskDetailViewModelProvider('t9').notifier);
         expect(await vm.approveTask(submitted), isFalse);
         expect((await stored())['status'], 'submitted_for_review');
       });
