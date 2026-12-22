@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_empty_state.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
-import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/detail/task_detail_view.dart';
 
 /// The page where one task is read, discussed, submitted, reviewed and
 /// approved.
@@ -23,14 +21,11 @@ class TaskDetailScreen extends ConsumerWidget {
   final VoidCallback? onClose;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: embedded ? null : const TTTopBar.small(title: 'Task'),
-      body: TTEmptyState(
-        icon: AppIcons.tasks,
-        title: 'TaskDetailScreen',
-        message: taskId,
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => TaskDetailView(
+    // Another task is another page: nothing typed carries over.
+    key: ValueKey(taskId),
+    taskId: taskId,
+    embedded: embedded,
+    onClose: onClose,
+  );
 }
