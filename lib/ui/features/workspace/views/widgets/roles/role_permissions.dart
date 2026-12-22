@@ -21,13 +21,14 @@ class RolePermissions extends ConsumerWidget {
   final String workspaceId;
   final String roleId;
 
-  static const int _descriptionLines = 8;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final state = ref.watch(rolesEditorViewModelProvider(workspaceId));
-    final own = roleId == state.myRoleId && state.canEdit(roleId);
+    final own = ref.watch(
+      rolesEditorViewModelProvider(
+        workspaceId,
+      ).select((s) => roleId == s.myRoleId && s.canEdit(roleId)),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -35,24 +36,48 @@ class RolePermissions extends ConsumerWidget {
         if (own) _LockNote(lockReason(l10n, PermissionLock.ownRole)),
         for (final group in PermissionGroup.values) ...[
           TTSectionHeader(title: groupTitle(l10n, group)),
-          for (final key in group.keys) _row(context, ref, state, key),
+          for (final key in group.keys)
+            _Permission(
+              workspaceId: workspaceId,
+              roleId: roleId,
+              permission: key,
+            ),
           const SizedBox(height: AppSpace.x6),
         ],
       ],
     );
   }
+}
 
-  Widget _row(
-    BuildContext context,
-    WidgetRef ref,
-    RolesEditorState state,
-    String key,
-  ) {
+/// Rebuilt only when this very permission changes.
+class _Permission extends ConsumerWidget {
+  const _Permission({
+    required this.workspaceId,
+    required this.roleId,
+    required this.permission,
+  });
+
+  final String workspaceId;
+  final String roleId;
+  final String permission;
+
+  static const int _descriptionLines = 8;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colors = context.colors;
-    final (:title, :description) = permissionText(l10n, key);
-    final allowed = state.isAllowed(roleId, key);
-    final lock = state.lockOf(roleId, key);
+    final (:title, :description) = permissionText(l10n, permission);
+    final provider = rolesEditorViewModelProvider(workspaceId);
+    final (allowed, lock, saving) = ref.watch(
+      provider.select(
+        (s) => (
+          s.isAllowed(roleId, permission),
+          s.lockOf(roleId, permission),
+          s.saving,
+        ),
+      ),
+    );
 
     if (lock == PermissionLock.readOnly) {
       return TTListRow(
@@ -76,15 +101,15 @@ class RolePermissions extends ConsumerWidget {
           border: Border(bottom: BorderSide(color: colors.line)),
         ),
         child: TTSwitch(
-          key: ValueKey(key),
+          key: ValueKey(permission),
           label: title,
           subtitle: reason == null ? description : '$description\n$reason',
           value: allowed,
-          onChanged: lock != null || state.saving
+          onChanged: lock != null || saving
               ? null
               : (value) => ref
-                    .read(rolesEditorViewModelProvider(workspaceId).notifier)
-                    .setPermission(roleId, key, value: value),
+                    .read(provider.notifier)
+                    .setPermission(roleId, permission, value: value),
         ),
       ),
     );

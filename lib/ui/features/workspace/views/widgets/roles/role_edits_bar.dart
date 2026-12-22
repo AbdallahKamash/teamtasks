@@ -13,14 +13,49 @@ import 'package:teamtasks/ui/features/workspace/views/widgets/roles/role_text.da
 
 /// Says that something is not saved yet, and saves or discards it. Takes no
 /// room while there is nothing to save. For `Scaffold.bottomNavigationBar`.
-class RoleEditsBar extends ConsumerWidget {
+class RoleEditsBar extends ConsumerStatefulWidget {
   const RoleEditsBar({super.key, required this.workspaceId});
 
   final String workspaceId;
 
-  Future<void> _discard(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<RoleEditsBar> createState() => _RoleEditsBarState();
+}
+
+class _RoleEditsBarState extends ConsumerState<RoleEditsBar>
+    with SingleTickerProviderStateMixin {
+  /// Below this much room above the keyboard, the field being typed in needs
+  /// all of it. The bar is back once the keyboard is gone.
+  static const double _minRoom = 280;
+
+  RolesEditorViewModelProvider get _provider =>
+      rolesEditorViewModelProvider(widget.workspaceId);
+
+  static bool _isNeeded(RolesEditorState state) =>
+      state.isDirty || state.saving;
+
+  /// Up from the start on a page that opens with unsaved changes.
+  late final _slide = AnimationController(
+    vsync: this,
+    duration: AppMotion.base,
+    value: _isNeeded(ref.read(_provider)) ? 1 : 0,
+  );
+  late final _curve = CurvedAnimation(
+    parent: _slide,
+    curve: AppMotion.enter,
+    reverseCurve: AppMotion.exit,
+  );
+
+  @override
+  void dispose() {
+    _curve.dispose();
+    _slide.dispose();
+    super.dispose();
+  }
+
+  Future<void> _discard() async {
     final l10n = context.l10n;
-    final vm = ref.read(rolesEditorViewModelProvider(workspaceId).notifier);
+    final vm = ref.read(_provider.notifier);
     final confirmed = await showTTConfirm(
       context,
       title: l10n.unsavedChangesTitle,
@@ -29,25 +64,58 @@ class RoleEditsBar extends ConsumerWidget {
       cancelLabel: l10n.pplKeepEditing,
       destructive: true,
     );
-    if (confirmed && context.mounted) vm.discard();
+    if (confirmed && mounted) vm.discard();
   }
 
-  Future<void> _save(BuildContext context, WidgetRef ref) async {
+  Future<void> _save() async {
     FocusScope.of(context).unfocus();
-    final result = await ref
-        .read(rolesEditorViewModelProvider(workspaceId).notifier)
-        .save();
-    if (context.mounted) showActionFeedback(context, result.feedback);
+    final result = await ref.read(_provider.notifier).save();
+    if (mounted) showActionFeedback(context, result.feedback);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (:dirty, :saving, :busy) = ref.watch(
-      rolesEditorViewModelProvider(
-        workspaceId,
-      ).select((s) => (dirty: s.isDirty, saving: s.saving, busy: s.isBusy)),
+  Widget build(BuildContext context) {
+    ref.listen(_provider.select(_isNeeded), (_, needed) {
+      _slide.duration = AppMotion.resolve(context, AppMotion.base);
+      unawaited(needed ? _slide.forward() : _slide.reverse());
+    });
+    final (needed, saving, busy) = ref.watch(
+      _provider.select((s) => (_isNeeded(s), s.saving, s.isBusy)),
     );
-    if (!dirty && !saving) return const SizedBox.shrink();
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final room = MediaQuery.sizeOf(context).height - keyboard;
+    final text = MediaQuery.textScalerOf(context).scale(10) / 10;
+    if (keyboard > 0 && room < _minRoom * text) return const SizedBox.shrink();
+
+    final bar = _bar(context, saving: saving, busy: busy);
+    return AnimatedBuilder(
+      animation: _slide,
+      builder: (context, _) => _slide.isDismissed
+          ? const SizedBox.shrink()
+          : IgnorePointer(
+              ignoring: !needed,
+              child: ExcludeFocus(
+                excluding: !needed,
+                child: ExcludeSemantics(
+                  excluding: !needed,
+                  child: AppMotion.reduced(context)
+                      ? FadeTransition(opacity: _slide, child: bar)
+                      : SizeTransition(
+                          sizeFactor: _curve,
+                          alignment: AlignmentDirectional.topStart,
+                          child: bar,
+                        ),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _bar(
+    BuildContext context, {
+    required bool saving,
+    required bool busy,
+  }) {
     final l10n = context.l10n;
     final colors = context.colors;
     return Padding(
@@ -79,16 +147,12 @@ class RoleEditsBar extends ConsumerWidget {
                     TTButton(
                       label: l10n.pplDiscard,
                       variant: TTButtonVariant.ghost,
-                      onPressed: busy
-                          ? null
-                          : () => unawaited(_discard(context, ref)),
+                      onPressed: busy ? null : () => unawaited(_discard()),
                     ),
                     TTButton(
                       label: l10n.pplSave,
                       loading: saving,
-                      onPressed: busy
-                          ? null
-                          : () => unawaited(_save(context, ref)),
+                      onPressed: busy ? null : () => unawaited(_save()),
                     ),
                   ],
                 ),
@@ -111,22 +175,24 @@ class RoleNotices extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final state = ref.watch(rolesEditorViewModelProvider(workspaceId));
-    if (state.conflicts.isEmpty && state.gone.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    final message = ref.watch(
+      rolesEditorViewModelProvider(workspaceId).select(
+        (s) => [
+          if (s.conflicts.isNotEmpty)
+            l10n.pplConflict(
+              joinNames(l10n, [
+                for (final id in s.conflicts) roleName(l10n, s, id),
+              ]),
+            ),
+          if (s.gone.isNotEmpty)
+            l10n.pplConflictDeleted(joinNames(l10n, s.gone)),
+        ].join('\n'),
+      ),
+    );
+    if (message.isEmpty) return const SizedBox.shrink();
     return TTBanner(
       tone: TTBannerTone.caution,
-      message: [
-        if (state.conflicts.isNotEmpty)
-          l10n.pplConflict(
-            joinNames(l10n, [
-              for (final id in state.conflicts) roleName(l10n, state, id),
-            ]),
-          ),
-        if (state.gone.isNotEmpty)
-          l10n.pplConflictDeleted(joinNames(l10n, state.gone)),
-      ].join('\n'),
+      message: message,
       onDismiss: ref
           .read(rolesEditorViewModelProvider(workspaceId).notifier)
           .dismissNotices,

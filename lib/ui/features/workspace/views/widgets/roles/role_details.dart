@@ -58,7 +58,7 @@ class _RoleDetailsState extends ConsumerState<RoleDetails> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final id = widget.roleId;
-    final state = ref.watch(_provider);
+    final state = ref.watch(_provider.select(RolesOutline.new)).state;
     // Discarding, saving and other people change the name too.
     ref.listen(_provider.select(_typedName), (_, name) {
       if (name != null && name != _name.text) _name.text = name;

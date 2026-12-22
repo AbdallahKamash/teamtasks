@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_checkbox.dart';
@@ -8,10 +9,13 @@ import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_switch.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/workspace/views/roles_screen.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/roles/reporting_lines.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/roles/role_edits_bar.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/roles/role_page.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/roles/roles_matrix.dart';
 
 import '../../../../helpers/pump_app.dart';
+import '../../tasks/rebuilds.dart';
 import '../members/people_fixture.dart';
 
 void main() {
@@ -323,6 +327,52 @@ void main() {
     expect(find.byType(RolesScreen), findsNothing);
   });
 
+  group('the bar', () {
+    Finder bar() => find.text('Unsaved changes').hitTestable();
+
+    testWidgets('slides in and out', (tester) async {
+      await open(tester, PeopleFixture());
+      await openRole(tester, 'Developer');
+      expect(find.text('Unsaved changes'), findsNothing);
+      await tester.ensureVisible(permission('tasks_edit'));
+      await tester.pumpAndSettle();
+      await tester.tap(permission('tasks_edit'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      double height() => tester.getSize(find.byType(RoleEditsBar).last).height;
+      final part = height();
+      expect(part, greaterThan(0));
+      await tester.pumpAndSettle();
+      final full = height();
+      expect(part, lessThan(full));
+      expect(bar(), findsOneWidget);
+
+      await tester.tap(permission('tasks_edit'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(height(), inExclusiveRange(0, full));
+      expect(find.text('Save').hitTestable(), findsNothing);
+      await tester.pumpAndSettle();
+      expect(height(), 0);
+    });
+
+    testWidgets('is there at once on a page that opens with changes', (
+      tester,
+    ) async {
+      await open(tester, PeopleFixture());
+      await openRole(tester, 'Developer');
+      await tapAndSettle(tester, permission('tasks_edit'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      final full = tester.getSize(find.byType(RoleEditsBar)).height;
+      await tester.tap(find.text('Designer').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(tester.getSize(find.byType(RoleEditsBar).last).height, full);
+      await tester.pumpAndSettle();
+    });
+  });
+
   group('on a desktop', () {
     testWidgets('shows a table with labelled cells', (tester) async {
       final handle = tester.ensureSemantics();
@@ -351,18 +401,107 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('switching a cell draws that cell only', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, PeopleFixture(), size: TestSizes.desktop);
+      Finder cell(String of) =>
+          find.bySemanticsLabel(RegExp('Developer.*: $of, off'));
+      // The first change also brings the bar in.
+      await tester.tap(cell('Edit tasks'));
+      await tester.pumpAndSettle();
+      final counter = await countRebuilds(tester, () async {
+        await tester.tap(cell('Delete tasks'));
+        await tester.pump();
+      });
+      expect(counter.of(TTCheckbox), 1);
+      expect(counter.of(RolesMatrix), 0);
+      expect(counter.of(RolesScreen), 0);
+      expect(counter.of(ReportingLines), 0);
+      handle.dispose();
+    });
+
+    for (final locale in [kEnglish, kArabic]) {
+      testWidgets('arrow keys and Space work the table in $locale', (
+        tester,
+      ) async {
+        final roles = {
+          'admin': 'Admin',
+          for (var i = 0; i < 9; i++) 'r$i': 'Role $i',
+        };
+        await open(
+          tester,
+          PeopleFixture(roles: roles, scheme: const {}),
+          size: const Size(900, 900),
+          locale: locale,
+        );
+        final boxes = find.byWidgetPredicate(
+          (w) => w is TTCheckbox && w.onChanged != null,
+        );
+        Rect focused() {
+          final context = FocusManager.instance.primaryFocus!.context!;
+          return tester.getRect(
+            find.byElementPredicate((e) => e == context).first,
+          );
+        }
+
+        Focus.of(
+          tester.element(
+            find.descendant(of: boxes.first, matching: find.byType(Row)).first,
+          ),
+        ).requestFocus();
+        await tester.pumpAndSettle();
+        final first = focused();
+        final (forward, back) = locale == kArabic
+            ? (LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight)
+            : (LogicalKeyboardKey.arrowRight, LogicalKeyboardKey.arrowLeft);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(focused().top, greaterThan(first.top));
+        expect(focused().left, first.left);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widgetList<TTCheckbox>(boxes).where((box) => box.value).length,
+          1,
+        );
+
+        final labels = tester.getRect(
+          find.text(locale == kArabic ? 'الأذونات' : 'Permissions'),
+        );
+        for (final key in [
+          for (var i = 0; i < 8; i++) forward,
+          for (var i = 0; i < 8; i++) back,
+        ]) {
+          await tester.sendKeyEvent(key);
+          await tester.pumpAndSettle();
+          final cell = focused();
+          expect(cell.left, greaterThanOrEqualTo(0));
+          expect(cell.right, lessThanOrEqualTo(900));
+          // Not under the permission names, which are 260 wide.
+          if (locale == kArabic) {
+            expect(cell.right, lessThanOrEqualTo(labels.right - 260));
+          } else {
+            expect(cell.left, greaterThanOrEqualTo(labels.left + 260));
+          }
+        }
+      });
+    }
+
     testWidgets('locked cells give their reason', (tester) async {
       final handle = tester.ensureSemantics();
       await open(tester, PeopleFixture(), size: TestSizes.desktop);
       final cell = find.bySemanticsLabel(RegExp('Admin.*: Create tasks, on'));
       expect(
         tester.getSemantics(cell),
-        isSemantics(
-          isEnabled: false,
-          isChecked: true,
-          hint:
-              'This is your own role. Someone else has to change its '
-              'permissions.',
+        isSemantics(isEnabled: false, isChecked: true),
+      );
+      expect(
+        tester.getSemantics(cell).label,
+        endsWith(
+          'on, locked. This is your own role. Someone else has to change its '
+          'permissions.',
         ),
       );
       await tester.tap(cell);

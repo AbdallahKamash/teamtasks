@@ -30,6 +30,41 @@ enum PermissionLock {
 
 enum RoleNameIssue { empty, taken }
 
+/// A [RolesEditorState] that equals another while everything but the edited
+/// permissions is the same. Watch the editor through it wherever permissions
+/// are not shown, so that switching one leaves the rest of the screen alone:
+///
+/// ```dart
+/// ref.watch(provider.select(RolesOutline.new)).state
+/// ```
+@immutable
+class RolesOutline {
+  const RolesOutline(this.state);
+
+  /// Its edited permissions may be out of date.
+  final RolesEditorState state;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RolesOutline &&
+      identical(other.state.workspace, state.workspace) &&
+      identical(other.state.stored, state.stored) &&
+      other.state.error == state.error &&
+      other.state.saving == state.saving &&
+      other.state.checkingUsage == state.checkingUsage &&
+      setEquals(other.state.edits.added, state.edits.added) &&
+      mapEquals(other.state.setup.roles, state.setup.roles) &&
+      mapEquals(other.state.setup.scheme, state.setup.scheme);
+
+  @override
+  int get hashCode => Object.hash(
+    state.workspace,
+    state.stored,
+    state.saving,
+    state.setup.roles.length,
+  );
+}
+
 @immutable
 class RolesEditorState {
   RolesEditorState({

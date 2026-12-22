@@ -70,10 +70,23 @@ class _RolesMatrixState extends ConsumerState<RolesMatrix> {
     }
   });
 
+  /// Brings the focused column out from under the permission names, where
+  /// moving the focus alone would leave it.
+  void _reveal(int index, _MatrixLayout layout) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_body.hasClients) return;
+        final start = index * layout.column;
+        final room = math.max(layout.column, widget.width - layout.label);
+        final offset = _body.offset.clamp(start + layout.column - room, start);
+        if (offset != _body.offset) {
+          _body.jumpTo(offset.clamp(0.0, _body.position.maxScrollExtent));
+        }
+      });
+
   @override
   Widget build(BuildContext context) {
     final provider = rolesEditorViewModelProvider(widget.workspaceId);
-    final state = ref.watch(provider);
+    final state = ref.watch(provider.select(RolesOutline.new)).state;
     ref.listen(provider.select((s) => s.edits.added.length), (before, after) {
       if (after > (before ?? 0)) _showLast();
     });
@@ -150,15 +163,13 @@ class _RolesMatrixState extends ConsumerState<RolesMatrix> {
                         scroll: _body,
                         label: _PermissionLabel(permission: key),
                         cells: [
-                          for (final id in roles)
+                          for (final (i, id) in roles.indexed)
                             _Cell(
-                              state: state,
+                              workspaceId: widget.workspaceId,
                               roleId: id,
                               permission: key,
                               width: layout.column,
-                              onChanged: (value) => ref
-                                  .read(provider.notifier)
-                                  .setPermission(id, key, value: value),
+                              onFocused: () => _reveal(i, layout),
                             ),
                         ],
                       ),
@@ -369,28 +380,38 @@ class _PermissionLabel extends StatelessWidget {
 }
 
 /// A checkbox where the user may edit the role; a mark where they may not.
-class _Cell extends StatelessWidget {
+/// Rebuilt only when it changes itself.
+class _Cell extends ConsumerWidget {
   const _Cell({
-    required this.state,
+    required this.workspaceId,
     required this.roleId,
     required this.permission,
     required this.width,
-    required this.onChanged,
+    required this.onFocused,
   });
 
-  final RolesEditorState state;
+  final String workspaceId;
   final String roleId;
   final String permission;
   final double width;
-  final ValueChanged<bool> onChanged;
+  final VoidCallback onFocused;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colors = context.colors;
-    final allowed = state.isAllowed(roleId, permission);
-    final lock = state.lockOf(roleId, permission);
-    final role = isolate(roleName(l10n, state, roleId));
+    final provider = rolesEditorViewModelProvider(workspaceId);
+    final (allowed, lock, saving, name) = ref.watch(
+      provider.select(
+        (s) => (
+          s.isAllowed(roleId, permission),
+          s.lockOf(roleId, permission),
+          s.saving,
+          roleName(l10n, s, roleId),
+        ),
+      ),
+    );
+    final role = isolate(name);
     final title = permissionText(l10n, permission).title;
     final label = allowed
         ? l10n.pplCellOn(role, title)
@@ -408,18 +429,29 @@ class _Cell extends StatelessWidget {
       );
     }
     final reason = lock == null ? null : lockReason(l10n, lock);
-    final box = MergeSemantics(
-      child: Semantics(
-        label: label,
-        hint: reason,
-        child: TTCheckbox(
-          label: '',
-          value: allowed,
-          // Centres the box: the whole cell is the target.
-          padding: EdgeInsetsDirectional.only(
-            start: (width - AppIconSizes.md) / 2,
+    final box = Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: (focused) {
+        if (focused) onFocused();
+      },
+      child: MergeSemantics(
+        child: Semantics(
+          label: reason == null ? label : l10n.polCCellLocked(label, reason),
+          child: TTCheckbox(
+            label: '',
+            value: allowed,
+            // Centres the box: the whole cell is the target.
+            padding: EdgeInsetsDirectional.only(
+              start: (width - AppIconSizes.md) / 2,
+            ),
+            onChanged: lock != null || saving
+                ? null
+                : (value) => ref
+                      .read(provider.notifier)
+                      .setPermission(roleId, permission, value: value),
           ),
-          onChanged: lock != null || state.saving ? null : onChanged,
         ),
       ),
     );

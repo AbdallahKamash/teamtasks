@@ -18,6 +18,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/roles_draft.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/roles_editor_view_model.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/members/workspace_reload.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/roles/reporting_lines.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/roles/role_actions.dart';
@@ -83,10 +84,12 @@ class RolesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final state = ref.watch(rolesEditorViewModelProvider(workspaceId));
+    final provider = rolesEditorViewModelProvider(workspaceId);
+    final state = ref.watch(provider.select(RolesOutline.new)).state;
+    final isDirty = ref.watch(provider.select((s) => s.isDirty));
     final hasRoles = state.setup.roles.isNotEmpty;
     return PopScope(
-      canPop: !state.isDirty && !state.saving,
+      canPop: !isDirty && !state.saving,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_confirmLeave(context, ref));
       },
@@ -176,20 +179,68 @@ class RolesScreen extends ConsumerWidget {
                 ReportingLines(state: state),
                 const SizedBox(height: AppSpace.x4),
                 if (!wide)
-                  _RoleList(workspaceId: workspaceId, state: state)
+                  TTSectionHeader(
+                    title: l10n.pplRolesSection,
+                    count: state.setup.roles.length,
+                  )
                 else if (state.setup.roles.keys.any(state.canEdit))
                   _Note(l10n.pplMatrixNote),
               ],
             ),
           ),
         ),
-        if (wide) _matrix(context, ref),
+        if (wide) _matrix(context, ref) else _list(context, state),
         SliverToBoxAdapter(
           child: SizedBox(
             height: AppSpace.x10 + MediaQuery.viewPaddingOf(context).bottom,
           ),
         ),
       ],
+    );
+  }
+
+  Widget _list(BuildContext context, RolesEditorState state) {
+    final l10n = context.l10n;
+    final roles = rolesTopDown(state.setup);
+    return SliverList.builder(
+      itemCount: roles.length,
+      findChildIndexCallback: (key) {
+        final index = roles.indexOf((key as ValueKey<String>).value);
+        return index < 0 ? null : index;
+      },
+      itemBuilder: (context, index) {
+        final id = roles[index];
+        return TTPage(
+          key: ValueKey(id),
+          padded: false,
+          reading: true,
+          child: TTListRow(
+            title: Wrap(
+              spacing: AppSpace.x2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                NameText(roleName(l10n, state, id)),
+                if (id == state.myRoleId) TTTag(label: l10n.pplYourRole),
+              ],
+            ),
+            subtitle: Text(
+              l10n.pplRoleSummary(
+                l10n.pplPeople(state.memberCount(id)),
+                reportsToText(l10n, state, id),
+              ),
+              maxLines: 4,
+            ),
+            trailing: Icon(
+              AppIcons.chevronEnd,
+              size: AppIconSizes.md,
+              color: context.colors.textTertiary,
+            ),
+            onTap: () => unawaited(
+              RolePage.open(context, workspaceId: workspaceId, roleId: id),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -214,52 +265,6 @@ class RolesScreen extends ConsumerWidget {
       );
     },
   );
-}
-
-class _RoleList extends StatelessWidget {
-  const _RoleList({required this.workspaceId, required this.state});
-
-  final String workspaceId;
-  final RolesEditorState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final roles = rolesTopDown(state.setup);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TTSectionHeader(title: l10n.pplRolesSection, count: roles.length),
-        for (final id in roles)
-          TTListRow(
-            key: ValueKey(id),
-            title: Wrap(
-              spacing: AppSpace.x2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(roleName(l10n, state, id)),
-                if (id == state.myRoleId) TTTag(label: l10n.pplYourRole),
-              ],
-            ),
-            subtitle: Text(
-              l10n.pplRoleSummary(
-                l10n.pplPeople(state.memberCount(id)),
-                reportsToText(l10n, state, id),
-              ),
-              maxLines: 4,
-            ),
-            trailing: Icon(
-              AppIcons.chevronEnd,
-              size: AppIconSizes.md,
-              color: context.colors.textTertiary,
-            ),
-            onTap: () => unawaited(
-              RolePage.open(context, workspaceId: workspaceId, roleId: id),
-            ),
-          ),
-      ],
-    );
-  }
 }
 
 class _Note extends StatelessWidget {

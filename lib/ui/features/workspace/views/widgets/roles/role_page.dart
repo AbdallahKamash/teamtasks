@@ -45,7 +45,7 @@ class RolePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final provider = rolesEditorViewModelProvider(workspaceId);
-    final state = ref.watch(provider);
+    final state = ref.watch(provider.select(RolesOutline.new)).state;
     ref.listen(provider.select((s) => s.setup.roles.containsKey(roleId)), (
       _,
       exists,
