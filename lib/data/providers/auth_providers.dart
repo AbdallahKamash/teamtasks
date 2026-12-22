@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
@@ -54,14 +55,14 @@ Stream<User?> authState(Ref ref) {
 
 @Riverpod(keepAlive: true)
 Stream<UserModel?> currentUserData(Ref ref) {
-  final user = ref.watch(authStateProvider).value;
-  if (user == null) return Stream.value(null);
+  final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+  if (uid == null) return Stream.value(null);
   final cache = ref.watch(localCacheServiceProvider);
-  final live = ref.watch(authRepositoryProvider).watchUserData(user.uid);
+  final live = ref.watch(authRepositoryProvider).watchUserData(uid);
   return LocalCacheService.staleWhileRevalidate<UserModel?>(
-    readCached: () => cache.readUser(user.uid),
+    readCached: () => cache.readUser(uid),
     writeCache: (data) async {
-      if (data != null) await cache.saveUser(user.uid, data);
+      if (data != null) await cache.saveUser(uid, data);
     },
     live: live,
   );

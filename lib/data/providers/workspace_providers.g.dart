@@ -48,6 +48,58 @@ final class WorkspaceIdsProvider
 
 String _$workspaceIdsHash() => r'3960c35f8ebaf07292c53e8b3e0f6e1d125efddf';
 
+/// The current user's role id in each of their workspaces, by workspace id.
+/// Null is a member without a role; a missing entry means it is not known
+/// here. Reads the listener of [workspaceIdsProvider], so it costs nothing.
+
+@ProviderFor(myRoleIds)
+final myRoleIdsProvider = MyRoleIdsProvider._();
+
+/// The current user's role id in each of their workspaces, by workspace id.
+/// Null is a member without a role; a missing entry means it is not known
+/// here. Reads the listener of [workspaceIdsProvider], so it costs nothing.
+
+final class MyRoleIdsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, String?>>,
+          Map<String, String?>,
+          Stream<Map<String, String?>>
+        >
+    with
+        $FutureModifier<Map<String, String?>>,
+        $StreamProvider<Map<String, String?>> {
+  /// The current user's role id in each of their workspaces, by workspace id.
+  /// Null is a member without a role; a missing entry means it is not known
+  /// here. Reads the listener of [workspaceIdsProvider], so it costs nothing.
+  MyRoleIdsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'myRoleIdsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$myRoleIdsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<Map<String, String?>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<Map<String, String?>> create(Ref ref) {
+    return myRoleIds(ref);
+  }
+}
+
+String _$myRoleIdsHash() => r'4abf7775b640fc92fb8632a55e1562867fc74365';
+
 @ProviderFor(workspaces)
 final workspacesProvider = WorkspacesProvider._();
 
@@ -87,7 +139,7 @@ final class WorkspacesProvider
   }
 }
 
-String _$workspacesHash() => r'261b9320f7b2fa283d53ce4eb5cc5b5a24eabdc1';
+String _$workspacesHash() => r'9b599e0659ccb6c1f1c292cb73c3625a1454c74e';
 
 @ProviderFor(SelectedWorkspaceId)
 final selectedWorkspaceIdProvider = SelectedWorkspaceIdProvider._();
@@ -294,7 +346,7 @@ final class WorkspaceMembersProvider
   }
 }
 
-String _$workspaceMembersHash() => r'04f91f7cc771eb42df30cdbcf394643447adfeda';
+String _$workspaceMembersHash() => r'70658dcdbed8edcf01e28b8fcda62e5a50a71503';
 
 final class WorkspaceMembersFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<WorkspaceMemberModel>>, String> {
@@ -314,8 +366,14 @@ final class WorkspaceMembersFamily extends $Family
   String toString() => r'workspaceMembersProvider';
 }
 
+/// What each role of [workspaceId] allows, by role id. Read from the listener
+/// of [workspacesProvider] when the workspace is in that list.
+
 @ProviderFor(rolePermissions)
 final rolePermissionsProvider = RolePermissionsFamily._();
+
+/// What each role of [workspaceId] allows, by role id. Read from the listener
+/// of [workspacesProvider] when the workspace is in that list.
 
 final class RolePermissionsProvider
     extends
@@ -327,6 +385,8 @@ final class RolePermissionsProvider
     with
         $FutureModifier<Map<String, dynamic>>,
         $StreamProvider<Map<String, dynamic>> {
+  /// What each role of [workspaceId] allows, by role id. Read from the listener
+  /// of [workspacesProvider] when the workspace is in that list.
   RolePermissionsProvider._({
     required RolePermissionsFamily super.from,
     required String super.argument,
@@ -371,7 +431,10 @@ final class RolePermissionsProvider
   }
 }
 
-String _$rolePermissionsHash() => r'889ce483fa15d61a8c6d7a839582dc4a0112f60d';
+String _$rolePermissionsHash() => r'09ff1aa7c0396dd2d492b965ebc7b0ceab150eb8';
+
+/// What each role of [workspaceId] allows, by role id. Read from the listener
+/// of [workspacesProvider] when the workspace is in that list.
 
 final class RolePermissionsFamily extends $Family
     with $FunctionalFamilyOverride<Stream<Map<String, dynamic>>, String> {
@@ -383,6 +446,9 @@ final class RolePermissionsFamily extends $Family
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
+
+  /// What each role of [workspaceId] allows, by role id. Read from the listener
+  /// of [workspacesProvider] when the workspace is in that list.
 
   RolePermissionsProvider call(String workspaceId) =>
       RolePermissionsProvider._(argument: workspaceId, from: this);
@@ -431,7 +497,7 @@ final class PendingAssignmentsProvider
 }
 
 String _$pendingAssignmentsHash() =>
-    r'2475e4fd996585675ee1f223b941eedcdc6a2669';
+    r'7cb60f2ec4f3c834abcb7bf6071f47db10006389';
 
 @ProviderFor(workspaceById)
 final workspaceByIdProvider = WorkspaceByIdFamily._();
@@ -488,7 +554,7 @@ final class WorkspaceByIdProvider
   }
 }
 
-String _$workspaceByIdHash() => r'8a55a24f34451beabacdba0a7678ab53836594a1';
+String _$workspaceByIdHash() => r'8597d5b38034e8ff1008896444802940facbf7b0';
 
 final class WorkspaceByIdFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<WorkspaceModel?>, String> {
@@ -574,7 +640,7 @@ final class WorkspaceContextProvider
   }
 }
 
-String _$workspaceContextHash() => r'0d5902d117949a0b50aef70e6e395942fdd10c61';
+String _$workspaceContextHash() => r'73919c3a27d523fd246fab96d33d949c33c7ea06';
 
 /// Everything needed to act in [workspaceId], live, for any workspace the user
 /// belongs to. Task screens use the task's own workspace here, because a task
@@ -677,8 +743,12 @@ final class _LiveWorkspaceFamily extends $Family
   String toString() => r'_liveWorkspaceProvider';
 }
 
+/// What the current user may do in the selected workspace.
+
 @ProviderFor(currentUserPermissions)
 final currentUserPermissionsProvider = CurrentUserPermissionsProvider._();
+
+/// What the current user may do in the selected workspace.
 
 final class CurrentUserPermissionsProvider
     extends
@@ -688,6 +758,7 @@ final class CurrentUserPermissionsProvider
           AsyncValue<Permissions>
         >
     with $Provider<AsyncValue<Permissions>> {
+  /// What the current user may do in the selected workspace.
   CurrentUserPermissionsProvider._()
     : super(
         from: null,
@@ -723,4 +794,4 @@ final class CurrentUserPermissionsProvider
 }
 
 String _$currentUserPermissionsHash() =>
-    r'ae597cced6c4d833a2630c552b655c01fd64b704';
+    r'b1778a182b4eaa127ac5b43e2257360d2ab1f99c';

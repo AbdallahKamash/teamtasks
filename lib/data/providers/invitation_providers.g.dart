@@ -73,7 +73,7 @@ final class MyRoleIdProvider
   }
 }
 
-String _$myRoleIdHash() => r'7d752dd286168d410e0bbd8de2314075d89b7b48';
+String _$myRoleIdHash() => r'a524283f12614290415ff3b8aa7aee73a0826004';
 
 /// The current user's role in [workspaceId]; null without one, or while it
 /// loads.

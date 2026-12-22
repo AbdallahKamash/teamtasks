@@ -10,10 +10,19 @@ import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
 import 'package:teamtasks/data/services/role_rules.dart';
+import 'package:teamtasks/data/services/shared_queries.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 
 /// What one snapshot says about the user's workspaces.
 typedef WorkspaceIdsSnapshot = ({bool fromCache, List<String> ids});
+
+/// The user's own membership records. [roleIds] has an entry for every
+/// workspace whose record was read, null for a member without a role.
+typedef _Memberships = ({
+  bool fromCache,
+  List<String> ids,
+  Map<String, String?> roleIds,
+});
 
 /// Whether a snapshot may be believed. An empty cache looks the same as
 /// belonging to no workspace, so only the server can say that.
@@ -74,6 +83,7 @@ class MembershipRepository {
   MembershipRepository(this._firestore);
 
   final FirebaseFirestore _firestore;
+  final _shared = SharedQueries<_Memberships>();
 
   /// Extracts sorted, deduplicated workspace IDs from a `users_workspaces` doc.
   static List<String> workspaceIdsFrom(Map<String, dynamic>? data) {
@@ -101,34 +111,54 @@ class MembershipRepository {
   /// empty app instead of refreshing the token.
   ///
   /// Empty only when the server says so, see [believableWorkspaceIds].
-  Stream<List<String>> watchWorkspaceIds(String userId) {
+  Stream<List<String>> watchWorkspaceIds(String userId) =>
+      believableWorkspaceIds(
+        _memberships(userId).map((m) => (fromCache: m.fromCache, ids: m.ids)),
+      );
+
+  /// The role of [userId] in each of their workspaces, by workspace id: null
+  /// without a role, and no entry for a workspace whose membership record
+  /// could not be read. Shares the listener of [watchWorkspaceIds].
+  Stream<Map<String, String?>> watchMyRoleIds(String userId) =>
+      _memberships(userId)
+          .where(
+            (m) => shouldEmitWorkspaceIds(fromCache: m.fromCache, ids: m.ids),
+          )
+          .map((m) => m.roleIds)
+          .distinctByValue();
+
+  Stream<_Memberships> _memberships(String userId) =>
+      _shared.watch(userId, () => _openMemberships(userId));
+
+  Stream<_Memberships> _openMemberships(String userId) {
     final legacy = _firestore
         .collection('users_workspaces')
         .doc(userId)
         // Metadata too: a server that confirms an empty cache changes only
         // that.
         .snapshots(includeMetadataChanges: true)
-        .map<WorkspaceIdsSnapshot>(
+        .map<_Memberships>(
           (doc) => (
             fromCache: doc.metadata.isFromCache,
             ids: workspaceIdsFrom(doc.data()),
+            roleIds: const {},
           ),
         );
-    final memberships = _firestore
+    return _firestore
         .collectionGroup('members')
         .where('uid', isEqualTo: userId)
         .snapshots(includeMetadataChanges: true)
-        .map<WorkspaceIdsSnapshot>(
+        .map<_Memberships>(
           (snapshot) => (
             fromCache: snapshot.metadata.isFromCache,
             ids: workspaceIdsFromMemberships(snapshot),
+            roleIds: _roleIdsFrom(snapshot),
           ),
         )
         .onErrorResume((error, stackTrace) {
           if (_isIndexBuilding(error)) return legacy;
           return Stream.error(error, stackTrace);
         });
-    return believableWorkspaceIds(memberships);
   }
 
   /// Workspace ids from a `members` collection-group snapshot: each member
@@ -142,6 +172,14 @@ class MembershipRepository {
     };
     return ids.toList()..sort();
   }
+
+  static Map<String, String?> _roleIdsFrom(
+    QuerySnapshot<Map<String, dynamic>> snapshot,
+  ) => {
+    for (final doc in snapshot.docs)
+      if (doc.reference.parent.parent case final workspace?)
+        workspace.id: doc.toMember().roleId,
+  };
 
   static bool _isIndexBuilding(Object error) =>
       error is FirebaseException && error.code == 'failed-precondition';

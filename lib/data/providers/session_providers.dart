@@ -24,6 +24,7 @@ FirestoreLocalStore firestoreLocalStore(Ref ref) =>
 final List<ProviderOrFamily> userDataProviders = [
   currentUserDataProvider,
   workspaceIdsProvider,
+  myRoleIdsProvider,
   workspacesProvider,
   workspaceContextProvider,
   workspaceMembersProvider,

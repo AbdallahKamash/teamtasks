@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/providers/stream_cache.dart';
 import 'package:teamtasks/data/repositories/activity_repository.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
@@ -16,20 +18,6 @@ import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 
 part 'workspace_providers.g.dart';
-
-void _keepWorkspaceStreamCached(Ref ref) {
-  final link = ref.keepAlive();
-  Timer? timer;
-  ref.onCancel(() {
-    timer?.cancel();
-    timer = Timer(const Duration(minutes: 5), link.close);
-  });
-  ref.onResume(() {
-    timer?.cancel();
-    timer = null;
-  });
-  ref.onDispose(() => timer?.cancel());
-}
 
 @Riverpod(keepAlive: true)
 Stream<List<String>> workspaceIds(Ref ref) {
@@ -44,13 +32,25 @@ Stream<List<String>> workspaceIds(Ref ref) {
   return ref.watch(membershipRepositoryProvider).watchWorkspaceIds(uid);
 }
 
+/// The current user's role id in each of their workspaces, by workspace id.
+/// Null is a member without a role; a missing entry means it is not known
+/// here. Reads the listener of [workspaceIdsProvider], so it costs nothing.
+@Riverpod(keepAlive: true)
+Stream<Map<String, String?>> myRoleIds(Ref ref) {
+  final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+  if (uid == null) return Stream.value(const {});
+  return ref.watch(membershipRepositoryProvider).watchMyRoleIds(uid);
+}
+
 @Riverpod(keepAlive: true)
 Stream<List<WorkspaceModel>> workspaces(Ref ref) {
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   final cache = ref.watch(localCacheServiceProvider);
   final ids = ref.watch(
     workspaceIdsProvider.select(
-      (a) => (key: a.value?.join('|'), error: a.error),
+      // An error is of interest only without ids: a later one must not start
+      // the query again.
+      (a) => (key: a.value?.join('|'), error: a.hasValue ? null : a.error),
     ),
   );
   final key = ids.key;
@@ -173,7 +173,7 @@ Stream<List<WorkspaceMemberModel>> workspaceMembers(
   Ref ref,
   String workspaceId,
 ) {
-  _keepWorkspaceStreamCached(ref);
+  keepStreamCached(ref);
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   if (uid == null) return Stream.value(const []);
   return ref
@@ -181,34 +181,60 @@ Stream<List<WorkspaceMemberModel>> workspaceMembers(
       .watchWorkspaceMembers(workspaceId);
 }
 
+/// What each role of [workspaceId] allows, by role id. Read from the listener
+/// of [workspacesProvider] when the workspace is in that list.
 @riverpod
 Stream<Map<String, dynamic>> rolePermissions(Ref ref, String workspaceId) {
-  _keepWorkspaceStreamCached(ref);
+  keepStreamCached(ref);
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   if (uid == null) return Stream.value(const {});
-  return ref
-      .watch(workspaceRepositoryProvider)
-      .watchRolePermissions(workspaceId);
+  final repository = ref.watch(workspaceRepositoryProvider);
+  final ids = ref.watch(
+    workspaceIdsProvider.select(
+      (a) => (key: a.value?.join('|'), failed: a.hasError),
+    ),
+  );
+  // Whether this workspace is one of the user's is about to be known.
+  if (ids.key == null && !ids.failed) return Rx.never();
+  final listed = ids.key?.split('|') ?? const [];
+  // A list that finished loading without this workspace will not bring it.
+  final missing = ref.watch(
+    workspacesProvider.select(
+      (a) =>
+          a.hasValue &&
+          !a.isLoading &&
+          !a.requireValue.any((w) => w.id == workspaceId),
+    ),
+  );
+  return listed.contains(workspaceId) && !missing
+      ? repository.watchRolePermissions(workspaceId, among: listed)
+      : repository.watchRolePermissions(workspaceId);
 }
 
 @Riverpod(keepAlive: true)
 Stream<List<PendingAssignmentModel>> pendingAssignments(Ref ref) {
-  final userAsync = ref.watch(authStateProvider);
-  return userAsync.when(
-    data: (user) {
-      if (user == null || user.email == null) return Stream.value(const []);
-      return ref
-          .watch(invitationRepositoryProvider)
-          .watchPendingAssignments(user.email!);
-    },
-    loading: () => const Stream.empty(),
-    error: (e, s) => Stream.error(e, s),
+  final auth = ref.watch(
+    authStateProvider.select(
+      (a) => (
+        email: a.value?.email,
+        waiting: a.isLoading && !a.isRefreshing,
+        error: a.error,
+        stackTrace: a.stackTrace,
+      ),
+    ),
   );
+  if (auth.waiting) return const Stream.empty();
+  if (auth.error case final error?) {
+    return Stream.error(error, auth.stackTrace);
+  }
+  final email = auth.email;
+  if (email == null) return Stream.value(const []);
+  return ref.watch(invitationRepositoryProvider).watchPendingAssignments(email);
 }
 
 @riverpod
 Future<WorkspaceModel?> workspaceById(Ref ref, String workspaceId) {
-  _keepWorkspaceStreamCached(ref);
+  keepStreamCached(ref);
   return ref.watch(workspaceRepositoryProvider).getWorkspaceById(workspaceId);
 }
 
@@ -308,7 +334,7 @@ Duration? _noRetry(int retryCount, Object error) => null;
 /// opened from a notification need not be in the selected one.
 @Riverpod(retry: _noRetry)
 FutureOr<WorkspaceContext> workspaceContext(Ref ref, String workspaceId) {
-  _keepWorkspaceStreamCached(ref);
+  keepStreamCached(ref);
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   // Nobody is signed in (yet): start no queries.
   if (uid == null) return Completer<WorkspaceContext>().future;
@@ -350,7 +376,10 @@ FutureOr<WorkspaceContext> workspaceContext(Ref ref, String workspaceId) {
     uid: uid,
     workspace: workspace,
     members: memberList,
-    permissions: _permissionsOf(uid, memberList, roleMap),
+    permissions: _permissionsOf(
+      memberList.where((m) => m.uid == uid).firstOrNull?.roleId,
+      roleMap,
+    ),
   );
 }
 
@@ -380,47 +409,78 @@ Future<WorkspaceContext> readWorkspaceContext(
   }
 }
 
-Permissions _permissionsOf(
-  String uid,
-  List<WorkspaceMemberModel> members,
-  Map<String, dynamic> roles,
-) {
-  final roleId = members.where((m) => m.uid == uid).firstOrNull?.roleId;
+Permissions _permissionsOf(String? roleId, Map<String, dynamic> roles) {
   final role = roleId == null ? null : roles[roleId];
   return role is Map
       ? Permissions.fromMap(Map<String, dynamic>.from(role))
       : emptyPermissions();
 }
 
+/// The role of [uid], the current user, in [workspaceId]; null data without
+/// one. Watches the members of the workspace only when the user's own
+/// membership records do not tell.
+AsyncValue<String?> watchOwnRole(Ref ref, String uid, String workspaceId) {
+  final own = ref.watch(
+    myRoleIdsProvider.select(
+      (a) => (
+        known: a.value?.containsKey(workspaceId) ?? false,
+        roleId: a.value?[workspaceId],
+        pending: !a.hasValue && !a.hasError,
+      ),
+    ),
+  );
+  if (own.known) return AsyncData(own.roleId);
+  // Offline with nothing cached, only the ids report that they are not coming.
+  if (own.pending &&
+      !ref.watch(workspaceIdsProvider.select((a) => a.hasError))) {
+    return const AsyncLoading();
+  }
+  final fromMembers = ref.watch(
+    workspaceMembersProvider(workspaceId).select(
+      (a) => (
+        loaded: a.hasValue,
+        roleId: a.value?.where((m) => m.uid == uid).firstOrNull?.roleId,
+        error: a.error,
+        stackTrace: a.stackTrace,
+      ),
+    ),
+  );
+  if (fromMembers.loaded) return AsyncData(fromMembers.roleId);
+  return switch (fromMembers.error) {
+    null => const AsyncLoading(),
+    final error => AsyncError(
+      error,
+      fromMembers.stackTrace ?? StackTrace.current,
+    ),
+  };
+}
+
+/// What the current user may do in the selected workspace.
 @Riverpod(keepAlive: true)
 AsyncValue<Permissions> currentUserPermissions(Ref ref) {
-  final workspace = ref.watch(selectedWorkspaceProvider);
-  final user = ref.watch(authStateProvider).value;
-
-  if (workspace == null || user == null) {
+  final workspaceId = ref.watch(selectedWorkspaceProvider.select((w) => w?.id));
+  final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+  if (workspaceId == null || uid == null) {
     return AsyncData(emptyPermissions());
   }
 
-  // TODO(guide step 149): derive from the user's own member doc instead.
+  final role = watchOwnRole(ref, uid, workspaceId);
   // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
-  final membersAsync = ref.watch(workspaceMembersProvider(workspace.id));
-  // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
-  final rolesAsync = ref.watch(rolePermissionsProvider(workspace.id));
+  final rolesAsync = ref.watch(rolePermissionsProvider(workspaceId));
 
-  final members = membersAsync.value;
   final roles = rolesAsync.value;
-  if (members == null || roles == null) {
-    final error = membersAsync.error ?? rolesAsync.error;
+  if (!role.hasValue || roles == null) {
+    final error = role.error ?? rolesAsync.error;
     if (error != null) {
       return AsyncError(
         error,
-        membersAsync.stackTrace ?? rolesAsync.stackTrace ?? StackTrace.current,
+        role.stackTrace ?? rolesAsync.stackTrace ?? StackTrace.current,
       );
     }
     return const AsyncLoading();
   }
 
-  return AsyncData(_permissionsOf(user.uid, members, roles));
+  return AsyncData(_permissionsOf(role.value, roles));
 }
 
 Permissions emptyPermissions() {

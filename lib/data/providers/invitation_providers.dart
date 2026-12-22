@@ -14,12 +14,7 @@ part 'invitation_providers.g.dart';
 String? myRoleId(Ref ref, String workspaceId) {
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   if (uid == null) return null;
-  return ref.watch(
-    workspaceMembersProvider(workspaceId).select(
-      (members) =>
-          members.value?.where((m) => m.uid == uid).firstOrNull?.roleId,
-    ),
-  );
+  return watchOwnRole(ref, uid, workspaceId).value;
 }
 
 /// Role id -> name of the roles the current user may assign to a member or

@@ -47,7 +47,7 @@ void main() {
     });
   });
 
-  group('a document written again unchanged is not reported', () {
+  group('a change that no model holds is not reported', () {
     late FakeFirebaseFirestore db;
     late TaskRepository tasks;
 
@@ -56,8 +56,8 @@ void main() {
       tasks = TaskRepository(db, NotificationRepository(db));
     });
 
-    /// Writes [data] twice and then with [change], while [watch] is listened
-    /// to. Only the first write and the change may show.
+    /// Writes [data], then a field no model reads, then [change], while [watch]
+    /// is listened to. The one in the middle may not show.
     void check(
       String name,
       String path,
@@ -73,7 +73,7 @@ void main() {
         await pumpEventQueue();
         expect(events, hasLength(1));
 
-        await db.doc(path).set(data);
+        await db.doc(path).update({'unread': 1});
         await pumpEventQueue();
         expect(events, hasLength(1));
 

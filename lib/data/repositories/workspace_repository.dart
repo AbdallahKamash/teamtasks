@@ -5,9 +5,16 @@ import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/data/services/firestore_reads.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
+import 'package:teamtasks/data/services/shared_queries.dart';
 import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
+
+/// What is read from a workspace document.
+typedef _WorkspaceDoc = ({
+  WorkspaceModel workspace,
+  Map<String, dynamic> rolePermissions,
+});
 
 /// The workspace document itself: loading, creating, editing (details, roles and permissions) and deleting a workspace with everything in it.
 class WorkspaceRepository {
@@ -17,29 +24,46 @@ class WorkspaceRepository {
 
   static const int _whereInLimit = 30;
 
+  final _shared = SharedQueries<List<_WorkspaceDoc>>();
+
+  /// The workspaces [workspaceIds], newest first. One that does not exist is
+  /// left out.
   Stream<List<WorkspaceModel>> watchWorkspacesByIds(List<String> workspaceIds) {
     if (workspaceIds.isEmpty) return Stream.value(const []);
-
-    Stream<List<WorkspaceModel>> query(List<String> ids) => _firestore
-        .collection('workspaces')
-        .where(FieldPath.documentId, whereIn: ids)
-        .snapshots()
+    return _watchDocs(workspaceIds)
         .map(
-          (snapshot) => snapshot.docs.map((doc) => doc.toWorkspace()).toList(),
-        );
-
-    List<WorkspaceModel> newestFirst(Iterable<WorkspaceModel> all) =>
-        all.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-
-    if (workspaceIds.length <= _whereInLimit) {
-      return query(workspaceIds).map(newestFirst).distinctByValue();
-    }
-
-    final chunks = FirestoreBatchHelper.chunk(workspaceIds, _whereInLimit);
-    return Rx.combineLatestList(
-      chunks.map(query),
-    ).map((lists) => newestFirst(lists.expand((l) => l))).distinctByValue();
+          (docs) =>
+              [for (final doc in docs) doc.workspace]
+                ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+        )
+        .distinctByValue();
   }
+
+  /// The documents of [ids]. Everything read from the same set of documents
+  /// shares one listener.
+  Stream<List<_WorkspaceDoc>> _watchDocs(List<String> ids) =>
+      _shared.watch(ids.join('|'), () {
+        final parts = [
+          for (final part in FirestoreBatchHelper.chunk(ids, _whereInLimit))
+            _firestore
+                .collection('workspaces')
+                .where(FieldPath.documentId, whereIn: part)
+                .snapshots()
+                .map(
+                  (snapshot) => [
+                    for (final doc in snapshot.docs)
+                      (
+                        workspace: doc.toWorkspace(),
+                        rolePermissions: rolePermissionsFromDoc(doc.data()),
+                      ),
+                  ],
+                ),
+        ];
+        if (parts.length == 1) return parts.single;
+        return Rx.combineLatestList(
+          parts,
+        ).map((lists) => [for (final list in lists) ...list]);
+      });
 
   /// Extracts rolePermissions cleanly regardless of map type or legacy keys.
   static Map<String, dynamic> rolePermissionsFromDoc(
@@ -145,18 +169,26 @@ class WorkspaceRepository {
     );
   }
 
-  Stream<Map<String, dynamic>> watchRolePermissions(String workspaceId) {
-    return _firestore
-        .collection('workspaces')
-        .doc(workspaceId)
-        .snapshots()
-        .map(
-          (doc) => doc.exists
-              ? rolePermissionsFromDoc(doc.data())
-              : const <String, dynamic>{},
-        )
-        .distinctByValue();
-  }
+  /// What each role of [workspaceId] allows, by role id. Empty when there is
+  /// no such workspace.
+  ///
+  /// Pass the ids given to [watchWorkspacesByIds] as [among] to read it from
+  /// the listener of that list. A workspace the list does not have (yet) then
+  /// gives no value.
+  Stream<Map<String, dynamic>> watchRolePermissions(
+    String workspaceId, {
+    List<String>? among,
+  }) => _watchDocs(among ?? [workspaceId])
+      .map(
+        (docs) =>
+            docs
+                .where((doc) => doc.workspace.id == workspaceId)
+                .firstOrNull
+                ?.rolePermissions ??
+            (among == null ? const <String, dynamic>{} : null),
+      )
+      .whereNotNull()
+      .distinctByValue();
 
   /// Deletes [workspaceId] with everything in it that [callerUid], the
   /// signed-in user, may delete. Other people's notifications stay behind:
