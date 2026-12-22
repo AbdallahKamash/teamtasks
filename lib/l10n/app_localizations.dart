@@ -2856,6 +2856,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a date…'**
   String get dsInputPickDate;
+
+  /// No description provided for @acctNeedsConnectionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs an internet connection. Connect and try again.'**
+  String get acctNeedsConnectionMessage;
+
+  /// No description provided for @acctWrongPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password'**
+  String get acctWrongPasswordTitle;
+
+  /// No description provided for @acctWrongPasswordMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password is not correct.'**
+  String get acctWrongPasswordMessage;
+
+  /// No description provided for @acctPasswordRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password.'**
+  String get acctPasswordRequiredMessage;
+
+  /// No description provided for @acctSamePasswordMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password that differs from your current one.'**
+  String get acctSamePasswordMessage;
+
+  /// No description provided for @acctSignInAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get acctSignInAgainTitle;
+
+  /// No description provided for @acctSignInAgainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, sign out, sign in again, then retry.'**
+  String get acctSignInAgainMessage;
+
+  /// No description provided for @acctPasswordChangedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get acctPasswordChangedToast;
+
+  /// No description provided for @acctDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get acctDeletedToast;
+
+  /// No description provided for @acctDeleteErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete account'**
+  String get acctDeleteErrorTitle;
+
+  /// No description provided for @acctPasswordErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change password'**
+  String get acctPasswordErrorTitle;
+
+  /// No description provided for @acctDeleteBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are an admin in: {workspaces}. Ask another admin to remove you, or delete these workspaces first.'**
+  String acctDeleteBlockedMessage(String workspaces);
+
+  /// No description provided for @acctLeftWorkspaceToast.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the workspace'**
+  String get acctLeftWorkspaceToast;
+
+  /// No description provided for @acctLeaveErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not leave the workspace'**
+  String get acctLeaveErrorTitle;
+
+  /// No description provided for @acctLeaveLastAdminMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only admin. Make someone else an admin and ask them to remove you, or delete the workspace.'**
+  String get acctLeaveLastAdminMessage;
+
+  /// No description provided for @acctLeaveAdminMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins cannot leave on their own. Ask another admin to remove you, or delete the workspace.'**
+  String get acctLeaveAdminMessage;
+
+  /// No description provided for @acctInviteRevokedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation withdrawn'**
+  String get acctInviteRevokedToast;
+
+  /// No description provided for @acctInviteRevokeErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not withdraw the invitation'**
+  String get acctInviteRevokeErrorTitle;
+
+  /// No description provided for @acctOwnRoleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change your own role.'**
+  String get acctOwnRoleMessage;
+
+  /// No description provided for @acctRoleExceedsYoursMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This role has permissions you do not have.'**
+  String get acctRoleExceedsYoursMessage;
+
+  /// No description provided for @acctMemberProtectedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This member is an admin with permissions you do not have.'**
+  String get acctMemberProtectedMessage;
+
+  /// No description provided for @acctRolesNeedAddMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to add roles.'**
+  String get acctRolesNeedAddMessage;
+
+  /// No description provided for @acctRolesNeedEditMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to edit roles.'**
+  String get acctRolesNeedEditMessage;
+
+  /// No description provided for @acctRolesNeedDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to delete roles.'**
+  String get acctRolesNeedDeleteMessage;
+
+  /// No description provided for @acctRolesGrantMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only grant permissions you have yourself.'**
+  String get acctRolesGrantMessage;
+
+  /// No description provided for @acctRolesOwnRoleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change or delete your own role.'**
+  String get acctRolesOwnRoleMessage;
+
+  /// No description provided for @acctRolesWeakensAdminMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot limit an admin role that has permissions you do not have.'**
+  String get acctRolesWeakensAdminMessage;
+
+  /// No description provided for @acctRolesTooManyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a full admin can change permissions when there are more than 12 roles.'**
+  String get acctRolesTooManyMessage;
+
+  /// No description provided for @acctRolesTooManyChangesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the permissions of at most 4 roles at a time, then save.'**
+  String get acctRolesTooManyChangesMessage;
+
+  /// No description provided for @acctUnsyncedDiscardedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes made offline were not saved before you signed out.'**
+  String get acctUnsyncedDiscardedMessage;
+
+  /// No description provided for @acctStartupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t start TeamTasks'**
+  String get acctStartupFailedTitle;
+
+  /// No description provided for @acctStartupFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while starting. Check your connection and try again.'**
+  String get acctStartupFailedMessage;
+
+  /// No description provided for @acctStartupRetryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get acctStartupRetryButton;
 }
 
 class _AppLocalizationsDelegate

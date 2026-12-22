@@ -1557,4 +1557,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dsInputPickDate => 'Pick a date…';
+
+  @override
+  String get acctNeedsConnectionMessage =>
+      'This needs an internet connection. Connect and try again.';
+
+  @override
+  String get acctWrongPasswordTitle => 'Wrong password';
+
+  @override
+  String get acctWrongPasswordMessage =>
+      'Your current password is not correct.';
+
+  @override
+  String get acctPasswordRequiredMessage => 'Enter your current password.';
+
+  @override
+  String get acctSamePasswordMessage =>
+      'Choose a password that differs from your current one.';
+
+  @override
+  String get acctSignInAgainTitle => 'Sign in again';
+
+  @override
+  String get acctSignInAgainMessage =>
+      'For your security, sign out, sign in again, then retry.';
+
+  @override
+  String get acctPasswordChangedToast => 'Password changed';
+
+  @override
+  String get acctDeletedToast => 'Account deleted';
+
+  @override
+  String get acctDeleteErrorTitle => 'Could not delete account';
+
+  @override
+  String get acctPasswordErrorTitle => 'Could not change password';
+
+  @override
+  String acctDeleteBlockedMessage(String workspaces) {
+    return 'You are an admin in: $workspaces. Ask another admin to remove you, or delete these workspaces first.';
+  }
+
+  @override
+  String get acctLeftWorkspaceToast => 'You left the workspace';
+
+  @override
+  String get acctLeaveErrorTitle => 'Could not leave the workspace';
+
+  @override
+  String get acctLeaveLastAdminMessage =>
+      'You are the only admin. Make someone else an admin and ask them to remove you, or delete the workspace.';
+
+  @override
+  String get acctLeaveAdminMessage =>
+      'Admins cannot leave on their own. Ask another admin to remove you, or delete the workspace.';
+
+  @override
+  String get acctInviteRevokedToast => 'Invitation withdrawn';
+
+  @override
+  String get acctInviteRevokeErrorTitle => 'Could not withdraw the invitation';
+
+  @override
+  String get acctOwnRoleMessage => 'You cannot change your own role.';
+
+  @override
+  String get acctRoleExceedsYoursMessage =>
+      'This role has permissions you do not have.';
+
+  @override
+  String get acctMemberProtectedMessage =>
+      'This member is an admin with permissions you do not have.';
+
+  @override
+  String get acctRolesNeedAddMessage =>
+      'You do not have permission to add roles.';
+
+  @override
+  String get acctRolesNeedEditMessage =>
+      'You do not have permission to edit roles.';
+
+  @override
+  String get acctRolesNeedDeleteMessage =>
+      'You do not have permission to delete roles.';
+
+  @override
+  String get acctRolesGrantMessage =>
+      'You can only grant permissions you have yourself.';
+
+  @override
+  String get acctRolesOwnRoleMessage =>
+      'You cannot change or delete your own role.';
+
+  @override
+  String get acctRolesWeakensAdminMessage =>
+      'You cannot limit an admin role that has permissions you do not have.';
+
+  @override
+  String get acctRolesTooManyMessage =>
+      'Only a full admin can change permissions when there are more than 12 roles.';
+
+  @override
+  String get acctRolesTooManyChangesMessage =>
+      'Change the permissions of at most 4 roles at a time, then save.';
+
+  @override
+  String get acctUnsyncedDiscardedMessage =>
+      'Some changes made offline were not saved before you signed out.';
+
+  @override
+  String get acctStartupFailedTitle => 'Can\'t start TeamTasks';
+
+  @override
+  String get acctStartupFailedMessage =>
+      'Something went wrong while starting. Check your connection and try again.';
+
+  @override
+  String get acctStartupRetryButton => 'Try again';
 }

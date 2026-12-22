@@ -1564,4 +1564,115 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dsInputPickDate => 'اختر تاريخًا…';
+
+  @override
+  String get acctNeedsConnectionMessage =>
+      'هذا الإجراء يحتاج إلى اتصال بالإنترنت. اتصل بالشبكة ثم أعد المحاولة.';
+
+  @override
+  String get acctWrongPasswordTitle => 'كلمة المرور غير صحيحة';
+
+  @override
+  String get acctWrongPasswordMessage => 'كلمة المرور الحالية غير صحيحة.';
+
+  @override
+  String get acctPasswordRequiredMessage => 'أدخل كلمة المرور الحالية.';
+
+  @override
+  String get acctSamePasswordMessage => 'اختر كلمة مرور مختلفة عن الحالية.';
+
+  @override
+  String get acctSignInAgainTitle => 'سجّل الدخول مجددًا';
+
+  @override
+  String get acctSignInAgainMessage =>
+      'حفاظًا على أمانك، سجّل الخروج ثم الدخول مجددًا وأعد المحاولة.';
+
+  @override
+  String get acctPasswordChangedToast => 'تم تغيير كلمة المرور';
+
+  @override
+  String get acctDeletedToast => 'تم حذف الحساب';
+
+  @override
+  String get acctDeleteErrorTitle => 'تعذّر حذف الحساب';
+
+  @override
+  String get acctPasswordErrorTitle => 'تعذّر تغيير كلمة المرور';
+
+  @override
+  String acctDeleteBlockedMessage(String workspaces) {
+    return 'أنت مدير في: $workspaces. اطلب من مدير آخر إزالتك، أو احذف مساحات العمل هذه أولًا.';
+  }
+
+  @override
+  String get acctLeftWorkspaceToast => 'غادرت مساحة العمل';
+
+  @override
+  String get acctLeaveErrorTitle => 'تعذّرت مغادرة مساحة العمل';
+
+  @override
+  String get acctLeaveLastAdminMessage =>
+      'أنت المدير الوحيد. عيّن شخصًا آخر مديرًا واطلب منه إزالتك، أو احذف مساحة العمل.';
+
+  @override
+  String get acctLeaveAdminMessage =>
+      'لا يمكن للمدير المغادرة بنفسه. اطلب من مدير آخر إزالتك، أو احذف مساحة العمل.';
+
+  @override
+  String get acctInviteRevokedToast => 'تم سحب الدعوة';
+
+  @override
+  String get acctInviteRevokeErrorTitle => 'تعذّر سحب الدعوة';
+
+  @override
+  String get acctOwnRoleMessage => 'لا يمكنك تغيير دورك بنفسك.';
+
+  @override
+  String get acctRoleExceedsYoursMessage => 'لهذا الدور صلاحيات لا تملكها.';
+
+  @override
+  String get acctMemberProtectedMessage =>
+      'هذا العضو مدير يملك صلاحيات لا تملكها.';
+
+  @override
+  String get acctRolesNeedAddMessage => 'ليست لديك صلاحية إضافة أدوار.';
+
+  @override
+  String get acctRolesNeedEditMessage => 'ليست لديك صلاحية تعديل الأدوار.';
+
+  @override
+  String get acctRolesNeedDeleteMessage => 'ليست لديك صلاحية حذف الأدوار.';
+
+  @override
+  String get acctRolesGrantMessage => 'يمكنك منح الصلاحيات التي تملكها فقط.';
+
+  @override
+  String get acctRolesOwnRoleMessage => 'لا يمكنك تعديل صلاحيات دورك أو حذفه.';
+
+  @override
+  String get acctRolesWeakensAdminMessage =>
+      'لا يمكنك تقييد دور إداري يملك صلاحيات لا تملكها.';
+
+  @override
+  String get acctRolesTooManyMessage =>
+      'عند وجود أكثر من 12 دورًا، لا يغيّر الصلاحيات إلا مدير كامل الصلاحيات.';
+
+  @override
+  String get acctRolesTooManyChangesMessage =>
+      'غيّر صلاحيات 4 أدوار كحد أقصى في كل مرة، ثم احفظ.';
+
+  @override
+  String get acctUnsyncedDiscardedMessage =>
+      'لم تُحفظ بعض التغييرات التي أجريتها دون اتصال قبل تسجيل الخروج.';
+
+  @override
+  String get acctStartupFailedTitle => 'تعذّر تشغيل TeamTasks';
+
+  @override
+  String get acctStartupFailedMessage =>
+      'حدث خطأ أثناء التشغيل. تحقق من اتصالك ثم أعد المحاولة.';
+
+  @override
+  String get acctStartupRetryButton => 'إعادة المحاولة';
 }
