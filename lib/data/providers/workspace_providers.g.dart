@@ -87,7 +87,7 @@ final class WorkspacesProvider
   }
 }
 
-String _$workspacesHash() => r'13a9a3f8bbfdc661a2d4034a1e5311fe40b5362c';
+String _$workspacesHash() => r'52587ff6be681dfbf39aace0c39585e66de3ce1f';
 
 @ProviderFor(SelectedWorkspaceId)
 final selectedWorkspaceIdProvider = SelectedWorkspaceIdProvider._();
@@ -183,6 +183,59 @@ final class SelectedWorkspaceProvider
 }
 
 String _$selectedWorkspaceHash() => r'47b7fdc84d7fa201315f32d0375c440a190567ee';
+
+/// Tells apart the three cases in which [selectedWorkspaceProvider] is null.
+
+@ProviderFor(workspaceSelection)
+final workspaceSelectionProvider = WorkspaceSelectionProvider._();
+
+/// Tells apart the three cases in which [selectedWorkspaceProvider] is null.
+
+final class WorkspaceSelectionProvider
+    extends
+        $FunctionalProvider<
+          WorkspaceSelection,
+          WorkspaceSelection,
+          WorkspaceSelection
+        >
+    with $Provider<WorkspaceSelection> {
+  /// Tells apart the three cases in which [selectedWorkspaceProvider] is null.
+  WorkspaceSelectionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'workspaceSelectionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$workspaceSelectionHash();
+
+  @$internal
+  @override
+  $ProviderElement<WorkspaceSelection> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  WorkspaceSelection create(Ref ref) {
+    return workspaceSelection(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(WorkspaceSelection value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<WorkspaceSelection>(value),
+    );
+  }
+}
+
+String _$workspaceSelectionHash() =>
+    r'841ecd6d9151b6bb4688512d0badbeecb65ba79f';
 
 @ProviderFor(workspaceMembers)
 final workspaceMembersProvider = WorkspaceMembersFamily._();
@@ -455,6 +508,175 @@ final class WorkspaceByIdFamily extends $Family
   String toString() => r'workspaceByIdProvider';
 }
 
+/// Everything needed to act in [workspaceId], live, for any workspace the user
+/// belongs to. Task screens use the task's own workspace here, because a task
+/// opened from a notification need not be in the selected one.
+
+@ProviderFor(workspaceContext)
+final workspaceContextProvider = WorkspaceContextFamily._();
+
+/// Everything needed to act in [workspaceId], live, for any workspace the user
+/// belongs to. Task screens use the task's own workspace here, because a task
+/// opened from a notification need not be in the selected one.
+
+final class WorkspaceContextProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<WorkspaceContext>,
+          WorkspaceContext,
+          FutureOr<WorkspaceContext>
+        >
+    with $FutureModifier<WorkspaceContext>, $FutureProvider<WorkspaceContext> {
+  /// Everything needed to act in [workspaceId], live, for any workspace the user
+  /// belongs to. Task screens use the task's own workspace here, because a task
+  /// opened from a notification need not be in the selected one.
+  WorkspaceContextProvider._({
+    required WorkspaceContextFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: _noRetry,
+         name: r'workspaceContextProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$workspaceContextHash();
+
+  @override
+  String toString() {
+    return r'workspaceContextProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<WorkspaceContext> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<WorkspaceContext> create(Ref ref) {
+    final argument = this.argument as String;
+    return workspaceContext(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WorkspaceContextProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$workspaceContextHash() => r'5f00229b53d861007e26eafb3c8cc531847755db';
+
+/// Everything needed to act in [workspaceId], live, for any workspace the user
+/// belongs to. Task screens use the task's own workspace here, because a task
+/// opened from a notification need not be in the selected one.
+
+final class WorkspaceContextFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<WorkspaceContext>, String> {
+  WorkspaceContextFamily._()
+    : super(
+        retry: _noRetry,
+        name: r'workspaceContextProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Everything needed to act in [workspaceId], live, for any workspace the user
+  /// belongs to. Task screens use the task's own workspace here, because a task
+  /// opened from a notification need not be in the selected one.
+
+  WorkspaceContextProvider call(String workspaceId) =>
+      WorkspaceContextProvider._(argument: workspaceId, from: this);
+
+  @override
+  String toString() => r'workspaceContextProvider';
+}
+
+@ProviderFor(_liveWorkspace)
+final _liveWorkspaceProvider = _LiveWorkspaceFamily._();
+
+final class _LiveWorkspaceProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<WorkspaceModel?>,
+          WorkspaceModel?,
+          Stream<WorkspaceModel?>
+        >
+    with $FutureModifier<WorkspaceModel?>, $StreamProvider<WorkspaceModel?> {
+  _LiveWorkspaceProvider._({
+    required _LiveWorkspaceFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'_liveWorkspaceProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$_liveWorkspaceHash();
+
+  @override
+  String toString() {
+    return r'_liveWorkspaceProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<WorkspaceModel?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<WorkspaceModel?> create(Ref ref) {
+    final argument = this.argument as String;
+    return _liveWorkspace(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is _LiveWorkspaceProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$_liveWorkspaceHash() => r'f7f88c57b6b49cd0afac8f58faeec24a38c6ab31';
+
+final class _LiveWorkspaceFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<WorkspaceModel?>, String> {
+  _LiveWorkspaceFamily._()
+    : super(
+        retry: null,
+        name: r'_liveWorkspaceProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  _LiveWorkspaceProvider call(String workspaceId) =>
+      _LiveWorkspaceProvider._(argument: workspaceId, from: this);
+
+  @override
+  String toString() => r'_liveWorkspaceProvider';
+}
+
 @ProviderFor(currentUserPermissions)
 final currentUserPermissionsProvider = CurrentUserPermissionsProvider._();
 
@@ -501,4 +723,4 @@ final class CurrentUserPermissionsProvider
 }
 
 String _$currentUserPermissionsHash() =>
-    r'f1866dcbc66481d5413dd43a83e48bc15c97f68b';
+    r'ae597cced6c4d833a2630c552b655c01fd64b704';

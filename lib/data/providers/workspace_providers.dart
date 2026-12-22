@@ -1,12 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/repositories/activity_repository.dart';
+import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
+import 'package:teamtasks/domain/services/task_permissions.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/permissions_model.dart';
+import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 
@@ -52,8 +57,11 @@ Stream<List<WorkspaceModel>> workspaces(Ref ref) {
   if (key == null) {
     final error = ids.error;
     if (error != null) return Stream.error(error);
+    // An empty cached list is not proof that the user has no workspace.
     final cached = uid == null ? null : cache.readWorkspaces(uid);
-    return cached != null ? Stream.value(cached) : const Stream.empty();
+    return cached != null && cached.isNotEmpty
+        ? Stream.value(cached)
+        : const Stream.empty();
   }
   final list = key.isEmpty ? const <String>[] : key.split('|');
   final live = ref
@@ -61,7 +69,10 @@ Stream<List<WorkspaceModel>> workspaces(Ref ref) {
       .watchWorkspacesByIds(list);
   if (uid == null) return live;
   return LocalCacheService.staleWhileRevalidate<List<WorkspaceModel>>(
-    readCached: () => cache.readWorkspaces(uid),
+    readCached: () => switch (cache.readWorkspaces(uid)) {
+      [] => null,
+      final cached => cached,
+    },
     writeCache: (data) => cache.saveWorkspaces(uid, data),
     live: live,
   );
@@ -115,6 +126,48 @@ WorkspaceModel? selectedWorkspace(Ref ref) {
   return workspaces.first;
 }
 
+/// Which workspace the app is showing, or why it is showing none.
+sealed class WorkspaceSelection {
+  const WorkspaceSelection();
+}
+
+/// The user's workspaces are still loading.
+class WorkspaceSelectionLoading extends WorkspaceSelection {
+  const WorkspaceSelectionLoading();
+}
+
+/// The user's workspaces could not be loaded. Retry by invalidating
+/// [workspaceIdsProvider] and [workspacesProvider].
+class WorkspaceSelectionFailed extends WorkspaceSelection {
+  const WorkspaceSelectionFailed(this.error);
+
+  final Object error;
+}
+
+/// The user belongs to no workspace.
+class NoWorkspace extends WorkspaceSelection {
+  const NoWorkspace();
+}
+
+class WorkspaceSelected extends WorkspaceSelection {
+  const WorkspaceSelected(this.workspace);
+
+  final WorkspaceModel workspace;
+}
+
+/// Tells apart the three cases in which [selectedWorkspaceProvider] is null.
+@Riverpod(keepAlive: true)
+WorkspaceSelection workspaceSelection(Ref ref) {
+  final selected = ref.watch(selectedWorkspaceProvider);
+  if (selected != null) return WorkspaceSelected(selected);
+  final workspaces = ref.watch(workspacesProvider);
+  if (workspaces.hasValue) return const NoWorkspace();
+  final error = workspaces.error;
+  return error == null
+      ? const WorkspaceSelectionLoading()
+      : WorkspaceSelectionFailed(error);
+}
+
 @riverpod
 Stream<List<WorkspaceMemberModel>> workspaceMembers(
   Ref ref,
@@ -159,6 +212,185 @@ Future<WorkspaceModel?> workspaceById(Ref ref, String workspaceId) {
   return ref.watch(workspaceRepositoryProvider).getWorkspaceById(workspaceId);
 }
 
+/// Someone tried to act on a task in a workspace they do not belong to.
+class NotAWorkspaceMember implements Exception {
+  const NotAWorkspaceMember();
+
+  @override
+  String toString() => 'NotAWorkspaceMember';
+}
+
+/// A workspace as the current user sees it: who is in it and what they may do.
+@immutable
+class WorkspaceContext {
+  const WorkspaceContext({
+    required this.uid,
+    required this.workspace,
+    required this.members,
+    required this.permissions,
+  });
+
+  /// The current user.
+  final String uid;
+  final WorkspaceModel workspace;
+  final List<WorkspaceMemberModel> members;
+
+  /// What the current user's role allows; nothing when they have no role or
+  /// are not a member.
+  final Permissions permissions;
+
+  /// The current user's member record. Null when they are not a member.
+  WorkspaceMemberModel? get me => memberById(uid);
+
+  String? get roleId => me?.roleId;
+
+  /// The current user as the author of a task action. Null when they are not
+  /// a member.
+  TaskActor? get actor => switch (me) {
+    final me? => TaskActor(
+      uid: uid,
+      name: me.displayName,
+      workspaceId: workspace.id,
+      memberIds: {for (final member in members) member.uid},
+    ),
+    null => null,
+  };
+
+  WorkspaceMemberModel? memberById(String? uid) =>
+      members.where((member) => member.uid == uid).firstOrNull;
+
+  /// What the current user may do with [task], which has to belong to this
+  /// workspace.
+  TaskPermissions permissionsFor(TaskModel task) =>
+      task.workspaceId != workspace.id
+      ? TaskPermissions.none
+      : TaskPermissions.forTask(
+          task: task,
+          uid: uid,
+          members: members,
+          permissions: permissions,
+        );
+
+  /// Whom the current user may give tasks to.
+  List<WorkspaceMemberModel> get assignees =>
+      eligibleAssignees(workspace: workspace, members: members, uid: uid);
+
+  /// Who can review the current user's work; the first is the default. Empty
+  /// when [completesDirectly], and when nobody holds the manager role.
+  List<WorkspaceMemberModel> get reviewers =>
+      eligibleReviewers(workspace: workspace, members: members, workerId: uid);
+
+  /// Whether the current user's work is done on submission, without a review.
+  bool get completesDirectly => submitCompletesDirectly(
+    workspace: workspace,
+    members: members,
+    workerId: uid,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WorkspaceContext &&
+          other.uid == uid &&
+          other.workspace == workspace &&
+          listEquals(other.members, members) &&
+          mapEquals(other.permissions.toMap(), permissions.toMap());
+
+  @override
+  int get hashCode => Object.hash(uid, workspace, Object.hashAll(members));
+}
+
+/// Never retries: the providers it is built from do that themselves.
+Duration? _noRetry(int retryCount, Object error) => null;
+
+/// Everything needed to act in [workspaceId], live, for any workspace the user
+/// belongs to. Task screens use the task's own workspace here, because a task
+/// opened from a notification need not be in the selected one.
+@Riverpod(retry: _noRetry)
+FutureOr<WorkspaceContext> workspaceContext(Ref ref, String workspaceId) {
+  _keepWorkspaceStreamCached(ref);
+  final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+  final workspaces = ref.watch(
+    workspacesProvider.select(
+      (a) => (
+        found: a.value?.where((w) => w.id == workspaceId).firstOrNull,
+        settled: a.hasValue || a.hasError,
+      ),
+    ),
+  );
+  // Not in the list: just joined, or not a member. Ask for it by itself.
+  final single = switch (workspaces) {
+    (:final found?, settled: _) => AsyncData<WorkspaceModel?>(found),
+    (found: null, settled: true) => ref.watch(
+      _liveWorkspaceProvider(workspaceId),
+    ),
+    _ => const AsyncLoading<WorkspaceModel?>(),
+  };
+  final members = ref.watch(workspaceMembersProvider(workspaceId));
+  final roles = ref.watch(rolePermissionsProvider(workspaceId));
+
+  final parts = <AsyncValue<Object?>>[single, members, roles];
+  for (final part in parts) {
+    if (part.hasValue || part.error == null) continue;
+    return Future.error(part.error!, part.stackTrace);
+  }
+  final memberList = members.value;
+  final roleMap = roles.value;
+  if (uid == null ||
+      !single.hasValue ||
+      memberList == null ||
+      roleMap == null) {
+    // Stay loading. Whatever is missing rebuilds this provider on arrival.
+    return Completer<WorkspaceContext>().future;
+  }
+  final workspace = single.value;
+  if (workspace == null) {
+    return Future.error(const NotAWorkspaceMember(), StackTrace.current);
+  }
+  return WorkspaceContext(
+    uid: uid,
+    workspace: workspace,
+    members: memberList,
+    permissions: _permissionsOf(uid, memberList, roleMap),
+  );
+}
+
+@riverpod
+Stream<WorkspaceModel?> _liveWorkspace(Ref ref, String workspaceId) => ref
+    .watch(workspaceRepositoryProvider)
+    .watchWorkspacesByIds([workspaceId])
+    .map((workspaces) => workspaces.firstOrNull);
+
+/// The context of [workspaceId], waiting for it to load if necessary. For
+/// one-off actions; throws after the usual read timeout.
+Future<WorkspaceContext> readWorkspaceContext(
+  Ref ref,
+  String workspaceId,
+) async {
+  // Listening keeps the provider running: one that is only read is paused.
+  final subscription = ref.listen(
+    workspaceContextProvider(workspaceId).future,
+    (_, _) {},
+  );
+  try {
+    return await subscription.read().withReadTimeout();
+  } finally {
+    subscription.close();
+  }
+}
+
+Permissions _permissionsOf(
+  String uid,
+  List<WorkspaceMemberModel> members,
+  Map<String, dynamic> roles,
+) {
+  final roleId = members.where((m) => m.uid == uid).firstOrNull?.roleId;
+  final role = roleId == null ? null : roles[roleId];
+  return role is Map
+      ? Permissions.fromMap(Map<String, dynamic>.from(role))
+      : emptyPermissions();
+}
+
 @Riverpod(keepAlive: true)
 AsyncValue<Permissions> currentUserPermissions(Ref ref) {
   final workspace = ref.watch(selectedWorkspaceProvider);
@@ -187,13 +419,7 @@ AsyncValue<Permissions> currentUserPermissions(Ref ref) {
     return const AsyncLoading();
   }
 
-  final roleId = members.where((m) => m.uid == user.uid).firstOrNull?.roleId;
-  final rolePerms = roleId == null ? null : roles[roleId];
-  return AsyncData(
-    rolePerms is Map<String, dynamic>
-        ? Permissions.fromMap(rolePerms)
-        : emptyPermissions(),
-  );
+  return AsyncData(_permissionsOf(user.uid, members, roles));
 }
 
 Permissions emptyPermissions() {
