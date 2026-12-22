@@ -1386,23 +1386,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notifTaskAssignedBody(String title) {
-    return 'تم إسناد مهمة جديدة لك: $title';
+    return '$title';
   }
 
   @override
-  String get notifTaskSubmittedTitle => 'مراجعة مهمة';
+  String get notifTaskSubmittedTitle => 'جاهزة للمراجعة';
 
   @override
   String notifTaskSubmittedBody(String title) {
-    return 'قام أحدهم بتسليم مهمة للمراجعة: $title';
+    return '$title';
   }
 
   @override
-  String get notifTaskApprovedTitle => 'اكتمال مهمة';
+  String get notifTaskApprovedTitle => 'تمت الموافقة على المهمة';
 
   @override
   String notifTaskApprovedBody(String title) {
-    return 'تم الانتهاء من المهمة: $title';
+    return '$title';
   }
 
   @override
@@ -1410,12 +1410,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notifTaskRejectedBody(String title) {
-    return 'تم رفض تسليم المهمة: $title';
+    return '$title';
   }
 
   @override
   String notifTaskRejectedBodyWithReason(String title, String reason) {
-    return 'تم رفض تسليم المهمة: $title. السبب: $reason';
+    return '$title. السبب: $reason';
   }
 
   @override

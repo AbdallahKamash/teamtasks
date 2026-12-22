@@ -317,7 +317,7 @@ abstract final class DemoData {
         'n2',
         'dev',
         'task_rejected',
-        'Task returned',
+        'Task rejected',
         'Update the icon set',
         'task-rejected',
         at(-1, 11),
@@ -366,6 +366,8 @@ abstract final class DemoData {
         'relatedId': task,
         'createdAt': Timestamp.fromDate(time),
         'isRead': read,
+        // What the app writes too, so that each reader sees their own language.
+        'params': {'taskTitle': body},
       });
     }
   }

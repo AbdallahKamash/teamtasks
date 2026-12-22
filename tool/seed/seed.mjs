@@ -188,7 +188,7 @@ for (const [t, activity = []] of tasks) {
 
 const notifications = [
   ['n1', 'dev', 'task_assigned', 'New task', 'Hotfix: sign-in button stays disabled', 'task-today', at(-1, 9), false],
-  ['n2', 'dev', 'task_rejected', 'Task returned', 'Update the icon set', 'task-rejected', at(-1, 11), false],
+  ['n2', 'dev', 'task_rejected', 'Task rejected', 'Update the icon set', 'task-rejected', at(-1, 11), false],
   ['n3', 'dev', 'task_approved', 'Task approved', 'Ship the release notes', 'task-done-1', at(-4, 14), true],
   ['n4', 'lead', 'task_submitted', 'Ready for review', 'Fix login screen spacing', 'task-review-1', at(-1, 16), false],
   ['n5', 'lead', 'task_submitted', 'Ready for review', 'New empty-state illustrations', 'task-review-2', at(0, 9), false],
@@ -197,6 +197,8 @@ const notifications = [
 for (const [id, userId, type, title, body, relatedId, when, isRead] of notifications) {
   await db.doc(`notifications/${id}`).set({
     id, userId, workspaceId: ws, title, body, type, relatedId, createdAt: ts(when), isRead,
+    // What the app writes too, so that each reader sees their own language.
+    params: { taskTitle: body },
   });
 }
 

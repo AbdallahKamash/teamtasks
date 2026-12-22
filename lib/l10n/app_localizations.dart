@@ -2657,31 +2657,31 @@ abstract class AppLocalizations {
   /// No description provided for @notifTaskAssignedBody.
   ///
   /// In en, this message translates to:
-  /// **'You were assigned a new task: {title}'**
+  /// **'{title}'**
   String notifTaskAssignedBody(String title);
 
   /// No description provided for @notifTaskSubmittedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Task review'**
+  /// **'Ready for review'**
   String get notifTaskSubmittedTitle;
 
   /// No description provided for @notifTaskSubmittedBody.
   ///
   /// In en, this message translates to:
-  /// **'Someone submitted a task for review: {title}'**
+  /// **'{title}'**
   String notifTaskSubmittedBody(String title);
 
   /// No description provided for @notifTaskApprovedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Task completed'**
+  /// **'Task approved'**
   String get notifTaskApprovedTitle;
 
   /// No description provided for @notifTaskApprovedBody.
   ///
   /// In en, this message translates to:
-  /// **'Task completed: {title}'**
+  /// **'{title}'**
   String notifTaskApprovedBody(String title);
 
   /// No description provided for @notifTaskRejectedTitle.
@@ -2693,13 +2693,13 @@ abstract class AppLocalizations {
   /// No description provided for @notifTaskRejectedBody.
   ///
   /// In en, this message translates to:
-  /// **'Task submission rejected: {title}'**
+  /// **'{title}'**
   String notifTaskRejectedBody(String title);
 
   /// No description provided for @notifTaskRejectedBodyWithReason.
   ///
   /// In en, this message translates to:
-  /// **'Task submission rejected: {title}. Reason: {reason}'**
+  /// **'{title}. Reason: {reason}'**
   String notifTaskRejectedBodyWithReason(String title, String reason);
 
   /// No description provided for @dsLayoutTryAgain.

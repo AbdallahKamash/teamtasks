@@ -587,34 +587,34 @@
   "avatarFallbackInitial": "?",
 
   "notifTaskAssignedTitle": "New task",
-  "notifTaskAssignedBody": "You were assigned a new task: {title}",
+  "notifTaskAssignedBody": "{title}",
   "@notifTaskAssignedBody": {
     "placeholders": {
       "title": { "type": "String" }
     }
   },
-  "notifTaskSubmittedTitle": "Task review",
-  "notifTaskSubmittedBody": "Someone submitted a task for review: {title}",
+  "notifTaskSubmittedTitle": "Ready for review",
+  "notifTaskSubmittedBody": "{title}",
   "@notifTaskSubmittedBody": {
     "placeholders": {
       "title": { "type": "String" }
     }
   },
-  "notifTaskApprovedTitle": "Task completed",
-  "notifTaskApprovedBody": "Task completed: {title}",
+  "notifTaskApprovedTitle": "Task approved",
+  "notifTaskApprovedBody": "{title}",
   "@notifTaskApprovedBody": {
     "placeholders": {
       "title": { "type": "String" }
     }
   },
   "notifTaskRejectedTitle": "Task rejected",
-  "notifTaskRejectedBody": "Task submission rejected: {title}",
+  "notifTaskRejectedBody": "{title}",
   "@notifTaskRejectedBody": {
     "placeholders": {
       "title": { "type": "String" }
     }
   },
-  "notifTaskRejectedBodyWithReason": "Task submission rejected: {title}. Reason: {reason}",
+  "notifTaskRejectedBodyWithReason": "{title}. Reason: {reason}",
   "@notifTaskRejectedBodyWithReason": {
     "placeholders": {
       "title": { "type": "String" },
