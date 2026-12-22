@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, doc, getDocs, query, setDoc, updateDoc, where, writeBatch,
+  collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { as, createEnv, seed } from './helpers.js';
 import { memberDoc, seedInvite, seedWorkspace, W } from './fixtures.js';
@@ -86,6 +86,24 @@ describe('notifications', () => {
     await assertFails(setDoc(doc(db, 'notifications/p4'), note('p4', 'dev', { params: { link: 'https://evil.test' } })));
     await assertFails(setDoc(doc(db, 'notifications/p5'), note('p5', 'dev', { params: { taskTitle: 42 } })));
     await assertFails(setDoc(doc(db, 'notifications/p6'), note('p6', 'dev', { params: 'x' })));
+  });
+
+  it('accepts only the types the app knows', async () => {
+    const db = as(env, 'admin');
+    for (const type of ['task_assigned', 'task_submitted', 'task_approved', 'task_rejected', 'info']) {
+      await assertSucceeds(setDoc(doc(db, `notifications/${type}`), note(type, 'dev', { type })));
+    }
+    await assertFails(setDoc(doc(db, 'notifications/x1'), note('x1', 'dev', { type: 'system_alert' })));
+    await assertFails(setDoc(doc(db, 'notifications/x2'), note('x2', 'dev', { type: null })));
+  });
+
+  it("hides other people's notifications from workspace_delete holders too", async () => {
+    await seed(env, (db) => setDoc(doc(db, 'notifications/n1'), note('n1', 'dev')));
+    const db = as(env, 'admin');
+    await assertFails(getDocs(query(collection(db, 'notifications'), where('workspaceId', '==', W))));
+    await assertFails(getDoc(doc(db, 'notifications/n1')));
+    await assertFails(deleteDoc(doc(db, 'notifications/n1')));
+    await assertSucceeds(deleteDoc(doc(as(env, 'dev'), 'notifications/n1')));
   });
 
   it('keeps notifications private and only lets the recipient mark them read', async () => {

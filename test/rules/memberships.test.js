@@ -43,6 +43,10 @@ describe('deleting a workspace (client cascade)', () => {
         id: 'n1', userId: 'dev', workspaceId: W, title: 't', body: 'b',
         type: 'task_assigned', relatedId: 't1', createdAt: new Date(), isRead: false,
       });
+      await setDoc(doc(db, 'notifications/n2'), {
+        id: 'n2', userId: 'admin', workspaceId: W, title: 't', body: 'b',
+        type: 'task_approved', relatedId: 't1', createdAt: new Date(), isRead: false,
+      });
     });
 
     const db = as(env, 'admin');
@@ -50,12 +54,31 @@ describe('deleting a workspace (client cascade)', () => {
     const members = await getDocs(collection(db, `workspaces/${W}/members`));
     const invites = await getDocs(query(collection(db, 'pending_assignments'), where('workspaceId', '==', W)));
     const tasks = await getDocs(query(collection(db, 'tasks'), where('workspaceId', '==', W)));
-    const notes = await getDocs(query(collection(db, 'notifications'), where('workspaceId', '==', W)));
+    // Other people's notifications are private, so only the caller's own go.
+    const notes = await getDocs(query(collection(db, 'notifications'), where('workspaceId', '==', W), where('userId', '==', 'admin')));
 
     const batch = writeBatch(db);
     for (const d of [...invites.docs, ...tasks.docs, ...notes.docs, ...members.docs]) {
       batch.delete(d.ref);
     }
+    batch.delete(doc(db, `workspaces/${W}`));
+    if (notes.size !== 1) throw new Error('expected only the own notification');
+    await assertSucceeds(batch.commit());
+  });
+
+  it('stays within the document-access limit for a large batch', async () => {
+    await seed(env, async (db) => {
+      for (let i = 0; i < 60; i++) {
+        await setDoc(doc(db, `workspaces/${W}/members/m${i}`), {
+          uid: `m${i}`, email: `m${i}@example.test`, displayName: 'm',
+          roleId: i % 2 ? 'r_dev' : 'r_admin', pfp: null, joinedAt: 'x',
+        });
+      }
+    });
+    const db = as(env, 'admin');
+    const batch = writeBatch(db);
+    const members = await getDocs(collection(db, `workspaces/${W}/members`));
+    members.docs.forEach((d) => batch.delete(d.ref));
     batch.delete(doc(db, `workspaces/${W}`));
     await assertSucceeds(batch.commit());
   });

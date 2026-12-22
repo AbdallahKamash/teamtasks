@@ -580,6 +580,41 @@ service cloud.firestore {
 
       allow delete: if can(resource.data.workspaceId, 'tasks_delete')
         || can(resource.data.workspaceId, 'workspace_delete');
+
+      // ----------------------------------------------------------- activity
+
+      // Comments and status history. Access always follows the parent task,
+      // which also lets the app list a task's activity without a filter.
+      // getAfter, because an entry may be written in the same batch as the
+      // task it describes.
+      function parentTask() {
+        return getAfter(/databases/$(database)/documents/tasks/$(taskId)).data;
+      }
+
+      match /activity/{activityId} {
+        allow read: if isMember(parentTask().workspaceId);
+
+        allow create: if request.resource.data.keys().hasOnly(['id', 'taskId',
+               'workspaceId', 'authorId', 'authorName', 'type', 'body', 'createdAt'])
+          && request.resource.data.id == activityId
+          && request.resource.data.taskId == taskId
+          && request.resource.data.workspaceId == parentTask().workspaceId
+          && request.resource.data.authorId == me()
+          && optString(request.resource.data, 'authorName', 80)
+          && request.resource.data.type in ['comment', 'created', 'submitted',
+               'approved', 'rejected', 'reassigned', 'edited']
+          && request.resource.data.body is string
+          && request.resource.data.body.size() <= 2000
+          && request.resource.data.createdAt is timestamp
+          && isMember(request.resource.data.workspaceId);
+
+        allow update: if false;
+
+        // Only comments can be taken back; the history stays.
+        allow delete: if resource.data.type == 'comment'
+          && resource.data.authorId == me()
+          && isMember(resource.data.workspaceId);
+      }
     }
 
     // ------------------------------------------------------------ invitations
@@ -628,11 +663,9 @@ service cloud.firestore {
     }
 
     match /notifications/{notificationId} {
+      // Private to the recipient. Deleting a workspace therefore leaves other
+      // people's notifications behind (see docs/firebase).
       allow read: if signedIn() && resource.data.userId == me();
-      // Workspace deletion removes every notification of that workspace.
-      allow list: if signedIn()
-        && (resource.data.userId == me()
-            || can(resource.data.workspaceId, 'workspace_delete'));
 
       // Members notify other members of the same workspace.
       allow create: if isMember(request.resource.data.workspaceId)
@@ -643,6 +676,8 @@ service cloud.firestore {
                              request.resource.data.userId))
         && request.resource.data.isRead == false
         && request.resource.data.id == notificationId
+        && request.resource.data.type in ['task_assigned', 'task_submitted',
+             'task_approved', 'task_rejected', 'info']
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 200
         && request.resource.data.body is string
@@ -651,9 +686,7 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.userId == me()
         && changedKeys().hasOnly(['isRead']);
 
-      allow delete: if signedIn()
-        && (resource.data.userId == me()
-            || can(resource.data.workspaceId, 'workspace_delete'));
+      allow delete: if signedIn() && resource.data.userId == me();
     }
 
     // ------------------------------------------------------------ memberships
