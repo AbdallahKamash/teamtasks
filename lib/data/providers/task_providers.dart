@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/providers/stream_cache.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
@@ -14,26 +15,12 @@ import 'package:teamtasks/domain/services/task_sort.dart';
 
 part 'task_providers.g.dart';
 
-void _keepStreamCached(Ref ref) {
-  final link = ref.keepAlive();
-  Timer? timer;
-  ref.onCancel(() {
-    timer?.cancel();
-    timer = Timer(const Duration(minutes: 5), link.close);
-  });
-  ref.onResume(() {
-    timer?.cancel();
-    timer = null;
-  });
-  ref.onDispose(() => timer?.cancel());
-}
-
 Stream<List<TaskModel>> _openTasks(
   Ref ref,
   String cacheScope,
   Stream<List<TaskModel>> Function(TaskRepository repository, String uid) watch,
 ) {
-  _keepStreamCached(ref);
+  keepStreamCached(ref);
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   if (uid == null) return Stream.value(const []);
   final cache = ref.watch(localCacheServiceProvider);
@@ -106,7 +93,7 @@ class DoneTasks extends _$DoneTasks {
 
   @override
   Stream<DoneTasksState> build(String workspaceId) {
-    _keepStreamCached(ref);
+    keepStreamCached(ref);
     _first = null;
     _older = const [];
     _last = null;
@@ -249,7 +236,7 @@ AsyncValue<TodayGroups> todayGroups(Ref ref, String workspaceId) {
 /// One task, live. Null once it is deleted, or when the user may not see it.
 @riverpod
 Stream<TaskModel?> task(Ref ref, String taskId) {
-  _keepStreamCached(ref);
+  keepStreamCached(ref);
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   if (uid == null || taskId.isEmpty) return Stream.value(null);
   return ref.watch(taskRepositoryProvider).watchTask(taskId);
