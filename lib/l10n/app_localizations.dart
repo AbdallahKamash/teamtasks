@@ -2737,6 +2737,77 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 new} other{{count} new}}'**
   String dsLayoutNewItems(int count);
+
+  /// No description provided for @dsDataDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dsDataDueToday;
+
+  /// No description provided for @dsDataDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dsDataDueTomorrow;
+
+  /// No description provided for @dsDataOverdueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get dsDataOverdueToday;
+
+  /// No description provided for @dsDataOverdueDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, other{{days} d overdue}}'**
+  String dsDataOverdueDays(int days);
+
+  /// No description provided for @dsDataOverdueDaysSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day overdue} other{{days} days overdue}}'**
+  String dsDataOverdueDaysSpoken(int days);
+
+  /// No description provided for @dsDataDueSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {when}'**
+  String dsDataDueSpoken(String when);
+
+  /// No description provided for @dsDataChainStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}: {label}'**
+  String dsDataChainStep(int step, int total, String label);
+
+  /// No description provided for @dsDataChainStepWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}: {label}, waiting for {person}'**
+  String dsDataChainStepWaiting(
+    int step,
+    int total,
+    String label,
+    String person,
+  );
+
+  /// No description provided for @dsDataChainStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}: {label}, {person}'**
+  String dsDataChainStepDone(int step, int total, String label, String person);
+
+  /// No description provided for @dsDataPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No people} =1{1 person} other{{count} people}}'**
+  String dsDataPeopleCount(int count);
+
+  /// No description provided for @dsDataUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} unread}}'**
+  String dsDataUnreadCount(int count);
 }
 
 class _AppLocalizationsDelegate

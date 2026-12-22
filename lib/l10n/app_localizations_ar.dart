@@ -1449,4 +1449,95 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get dsDataDueToday => 'اليوم';
+
+  @override
+  String get dsDataDueTomorrow => 'غدًا';
+
+  @override
+  String get dsDataOverdueToday => 'متأخرة';
+
+  @override
+  String dsDataOverdueDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متأخرة $days يوم',
+      many: 'متأخرة $days يومًا',
+      few: 'متأخرة $days أيام',
+      two: 'متأخرة يومين',
+      one: 'متأخرة يومًا واحدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dsDataOverdueDaysSpoken(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متأخرة $days يوم',
+      many: 'متأخرة $days يومًا',
+      few: 'متأخرة $days أيام',
+      two: 'متأخرة يومين',
+      one: 'متأخرة يومًا واحدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dsDataDueSpoken(String when) {
+    return 'تستحق $when';
+  }
+
+  @override
+  String dsDataChainStep(int step, int total, String label) {
+    return 'الخطوة $step من $total: $label';
+  }
+
+  @override
+  String dsDataChainStepWaiting(
+    int step,
+    int total,
+    String label,
+    String person,
+  ) {
+    return 'الخطوة $step من $total: $label، بانتظار $person';
+  }
+
+  @override
+  String dsDataChainStepDone(int step, int total, String label, String person) {
+    return 'الخطوة $step من $total: $label، $person';
+  }
+
+  @override
+  String dsDataPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      many: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
+      zero: 'لا أحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dsDataUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر غير مقروء',
+      many: '$count عنصرًا غير مقروء',
+      few: '$count عناصر غير مقروءة',
+      two: 'عنصران غير مقروءين',
+      one: 'عنصر واحد غير مقروء',
+    );
+    return '$_temp0';
+  }
 }

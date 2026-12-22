@@ -637,5 +637,64 @@
     "placeholders": {
       "count": { "type": "int" }
     }
+  },
+  "dsDataDueToday": "Today",
+  "dsDataDueTomorrow": "Tomorrow",
+  "dsDataOverdueToday": "Overdue",
+  "dsDataOverdueDays": "{days, plural, other{{days} d overdue}}",
+  "@dsDataOverdueDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "dsDataOverdueDaysSpoken": "{days, plural, =1{1 day overdue} other{{days} days overdue}}",
+  "@dsDataOverdueDaysSpoken": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "dsDataDueSpoken": "Due {when}",
+  "@dsDataDueSpoken": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "dsDataChainStep": "Step {step} of {total}: {label}",
+  "@dsDataChainStep": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" },
+      "label": { "type": "String" }
+    }
+  },
+  "dsDataChainStepWaiting": "Step {step} of {total}: {label}, waiting for {person}",
+  "@dsDataChainStepWaiting": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" },
+      "label": { "type": "String" },
+      "person": { "type": "String" }
+    }
+  },
+  "dsDataChainStepDone": "Step {step} of {total}: {label}, {person}",
+  "@dsDataChainStepDone": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" },
+      "label": { "type": "String" },
+      "person": { "type": "String" }
+    }
+  },
+  "dsDataPeopleCount": "{count, plural, =0{No people} =1{1 person} other{{count} people}}",
+  "@dsDataPeopleCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dsDataUnreadCount": "{count, plural, other{{count} unread}}",
+  "@dsDataUnreadCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
   }
 }

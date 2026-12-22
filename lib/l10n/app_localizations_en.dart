@@ -1456,4 +1456,81 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get dsDataDueToday => 'Today';
+
+  @override
+  String get dsDataDueTomorrow => 'Tomorrow';
+
+  @override
+  String get dsDataOverdueToday => 'Overdue';
+
+  @override
+  String dsDataOverdueDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days d overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dsDataOverdueDaysSpoken(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days overdue',
+      one: '1 day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dsDataDueSpoken(String when) {
+    return 'Due $when';
+  }
+
+  @override
+  String dsDataChainStep(int step, int total, String label) {
+    return 'Step $step of $total: $label';
+  }
+
+  @override
+  String dsDataChainStepWaiting(
+    int step,
+    int total,
+    String label,
+    String person,
+  ) {
+    return 'Step $step of $total: $label, waiting for $person';
+  }
+
+  @override
+  String dsDataChainStepDone(int step, int total, String label, String person) {
+    return 'Step $step of $total: $label, $person';
+  }
+
+  @override
+  String dsDataPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'No people',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dsDataUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread',
+    );
+    return '$_temp0';
+  }
 }

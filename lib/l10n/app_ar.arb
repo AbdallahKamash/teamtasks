@@ -469,5 +469,16 @@
   "dsLayoutMore": "المزيد",
   "dsLayoutDismiss": "إخفاء",
   "dsLayoutTypeToConfirm": "اكتب {text} للتأكيد",
-  "dsLayoutNewItems": "{count, plural, zero{لا جديد} one{عنصر جديد واحد} two{عنصران جديدان} few{{count} عناصر جديدة} many{{count} عنصرًا جديدًا} other{{count} عنصر جديد}}"
+  "dsLayoutNewItems": "{count, plural, zero{لا جديد} one{عنصر جديد واحد} two{عنصران جديدان} few{{count} عناصر جديدة} many{{count} عنصرًا جديدًا} other{{count} عنصر جديد}}",
+  "dsDataDueToday": "اليوم",
+  "dsDataDueTomorrow": "غدًا",
+  "dsDataOverdueToday": "متأخرة",
+  "dsDataOverdueDays": "{days, plural, =1{متأخرة يومًا واحدًا} =2{متأخرة يومين} few{متأخرة {days} أيام} many{متأخرة {days} يومًا} other{متأخرة {days} يوم}}",
+  "dsDataOverdueDaysSpoken": "{days, plural, =1{متأخرة يومًا واحدًا} =2{متأخرة يومين} few{متأخرة {days} أيام} many{متأخرة {days} يومًا} other{متأخرة {days} يوم}}",
+  "dsDataDueSpoken": "تستحق {when}",
+  "dsDataChainStep": "الخطوة {step} من {total}: {label}",
+  "dsDataChainStepWaiting": "الخطوة {step} من {total}: {label}، بانتظار {person}",
+  "dsDataChainStepDone": "الخطوة {step} من {total}: {label}، {person}",
+  "dsDataPeopleCount": "{count, plural, =0{لا أحد} =1{شخص واحد} =2{شخصان} few{{count} أشخاص} many{{count} شخصًا} other{{count} شخص}}",
+  "dsDataUnreadCount": "{count, plural, =1{عنصر واحد غير مقروء} =2{عنصران غير مقروءين} few{{count} عناصر غير مقروءة} many{{count} عنصرًا غير مقروء} other{{count} عنصر غير مقروء}}"
 }
