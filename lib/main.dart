@@ -179,7 +179,7 @@ class MyApp extends ConsumerWidget {
           data: media.copyWith(
             textScaler: media.textScaler.clamp(
               minScaleFactor: 0.85,
-              maxScaleFactor: 1.35,
+              maxScaleFactor: 2.0,
             ),
           ),
           child: ListenableBuilder(
