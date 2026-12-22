@@ -11,6 +11,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
 import 'package:teamtasks/ui/core/design_system/components/workspace_plate.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_list.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_popover.dart';
 
@@ -41,11 +42,7 @@ class WorkspaceSwitcherButton extends ConsumerWidget {
       leading: _Fade(id: workspace.id, child: _plate(workspace)),
       title: _Fade(
         id: workspace.id,
-        child: Text(
-          workspace.name,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
+        child: NameText(workspace.name, maxLines: 2),
       ),
       trailing: Icon(
         AppIcons.chevronDown,
@@ -88,10 +85,9 @@ class WorkspaceSwitcherButton extends ConsumerWidget {
                       Flexible(
                         child: _Fade(
                           id: workspace.id,
-                          child: Text(
+                          child: NameText(
                             workspace.name,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: context.type.label,
                           ),
                         ),
@@ -153,7 +149,7 @@ class WorkspaceSwitcherHeading extends StatelessWidget {
           Flexible(
             child: _Fade(
               id: workspace.id,
-              child: Text(workspace.name, style: context.type.title),
+              child: NameText(workspace.name, style: context.type.title),
             ),
           ),
           if (enabled) ...[

@@ -40,6 +40,7 @@ class WorkspaceFormScreen extends StatelessWidget {
     return Scaffold(
       appBar: TTTopBar.small(
         title: id == null ? l10n.wspNewTitle : l10n.editWorkspaceTitle,
+        reading: true,
       ),
       body: id == null
           ? const _Form()
@@ -119,9 +120,9 @@ class _Form extends ConsumerStatefulWidget {
 class _FormState extends ConsumerState<_Form> {
   static const double _plateSize = 48;
 
-  /// Below this height, at 100% text, a pinned button would leave no room for
+  /// Below this height of the page, at 100% text, a pinned button would leave no room for
   /// the field being typed in.
-  static const double _minPinnedHeight = 240;
+  static const double _minPinnedHeight = 180;
   static final WorkspaceDetails _blank = WorkspaceDetails(
     name: '',
     description: '',
@@ -296,16 +297,8 @@ class _FormState extends ConsumerState<_Form> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.colors;
     final isBusy = ref.watch(_provider);
     final isCompact = context.windowClass == WindowClass.compact;
-    final visibleHeight =
-        MediaQuery.sizeOf(context).height -
-        MediaQuery.viewInsetsOf(context).bottom;
-    final isPinned =
-        isCompact &&
-        visibleHeight >=
-            MediaQuery.textScalerOf(context).scale(_minPinnedHeight);
     final isDirty = _wasDirty = _isDirty;
     final submit = TTButton(
       label: widget.workspace == null ? l10n.wspCreate : l10n.wspSave,
@@ -314,64 +307,84 @@ class _FormState extends ConsumerState<_Form> {
       loading: isBusy,
       onPressed: () => unawaited(_submit()),
     );
-    final error = _error == null
-        ? null
-        : TTBanner(message: _error!, tone: TTBannerTone.signal);
-
     return PopScope(
       canPop: _saved || (!isDirty && !isBusy),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_confirmLeave());
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!isPinned) ?error,
-          Expanded(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              child: TTPage(
-                reading: true,
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    top: AppSpace.x4,
-                    bottom: AppSpace.x10,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ..._fields(context, isEnabled: !isBusy),
-                      if (!isPinned) ...[
-                        const SizedBox(height: AppSpace.x8),
-                        submit,
-                      ],
+      // The keyboard has been taken off the height already.
+      child: LayoutBuilder(
+        builder: (context, constraints) => _page(
+          context,
+          submit: submit,
+          isEnabled: !isBusy,
+          isPinned:
+              isCompact &&
+              constraints.maxHeight >=
+                  MediaQuery.textScalerOf(context).scale(_minPinnedHeight),
+        ),
+      ),
+    );
+  }
+
+  Widget _page(
+    BuildContext context, {
+    required Widget submit,
+    required bool isEnabled,
+    required bool isPinned,
+  }) {
+    final colors = context.colors;
+    final error = _error == null
+        ? null
+        : TTBanner(message: _error!, tone: TTBannerTone.signal);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!isPinned) ?error,
+        Expanded(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: TTPage(
+              reading: true,
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  top: AppSpace.x4,
+                  bottom: AppSpace.x10,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ..._fields(context, isEnabled: isEnabled),
+                    if (!isPinned) ...[
+                      const SizedBox(height: AppSpace.x8),
+                      submit,
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
-          if (isPinned) ...[
-            ?error,
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.canvas,
-                border: Border(top: BorderSide(color: colors.line)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppBreakpoints.margin(context),
-                    vertical: AppSpace.x3,
-                  ),
-                  child: submit,
+        ),
+        if (isPinned) ...[
+          ?error,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.canvas,
+              border: Border(top: BorderSide(color: colors.line)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppBreakpoints.margin(context),
+                  vertical: AppSpace.x3,
                 ),
+                child: submit,
               ),
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 

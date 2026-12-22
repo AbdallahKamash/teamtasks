@@ -18,6 +18,7 @@ import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
 import 'package:teamtasks/ui/features/shell/view_models/shell_view_model.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_role_provider.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart';
 
 /// The user's workspaces with the selected one marked, then "Create a
 /// workspace". The content of the switcher's sheet and popover; it closes them
@@ -189,8 +190,8 @@ class _WorkspaceRow extends ConsumerWidget {
         color: ColorUtils.parseHexColor(workspace.color),
         logoUrl: workspace.logoUrl,
       ),
-      title: Text(workspace.name),
-      subtitle: Text(roleTitle, maxLines: 1),
+      title: NameText(workspace.name),
+      subtitle: NameText(roleTitle, maxLines: 1),
       semanticLabel: [
         workspace.name,
         roleTitle,

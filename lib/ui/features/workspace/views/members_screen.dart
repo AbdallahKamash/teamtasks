@@ -135,6 +135,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
     return Scaffold(
       appBar: TTTopBar.small(
         title: l10n.pplMembersTitle,
+        reading: true,
         actions: [
           if (value?.permissions.people.add ?? false)
             compact

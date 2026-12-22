@@ -56,7 +56,10 @@ class RolePage extends ConsumerWidget {
 
     final margin = AppBreakpoints.margin(context);
     return Scaffold(
-      appBar: TTTopBar.small(title: roleName(l10n, state, roleId)),
+      appBar: TTTopBar.small(
+        title: roleName(l10n, state, roleId),
+        reading: true,
+      ),
       bottomNavigationBar: RoleEditsBar(workspaceId: workspaceId),
       body: SafeArea(
         top: false,

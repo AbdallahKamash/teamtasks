@@ -13,6 +13,7 @@ import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/features/notifications/notification_text.dart';
 import 'package:teamtasks/ui/features/notifications/views/widgets/inbox_time.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart';
 
 enum _RowAction { open, markRead }
 
@@ -116,7 +117,7 @@ class InboxNotificationRow extends StatelessWidget {
                 children: [
                   if (body.isNotEmpty) Text(body),
                   if (workspace != null)
-                    Text(workspace, maxLines: 1, style: type.caption),
+                    NameText(workspace, maxLines: 1, style: type.caption),
                 ],
               ),
         meta: age == null ? null : Text(age),

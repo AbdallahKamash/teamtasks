@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_empty_state.dart';
@@ -17,6 +18,7 @@ import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace
 
 import '../../../helpers/haptics.dart';
 import '../../../helpers/pump_app.dart';
+import '../workspace/tough_looks.dart';
 import 'inbox_harness.dart';
 
 InboxHarness _twoInvitations() => InboxHarness(
@@ -596,6 +598,30 @@ void main() {
   });
 
   group('layout', () {
+    for (final look in kToughLooks) {
+      testWidgets('${look.name}, with one half failed', (tester) async {
+        final h = sampleInbox(arabic: look.locale == kArabic);
+        await h.pump(
+          tester,
+          locale: look.locale,
+          size: look.size,
+          textScale: look.scale,
+        );
+        h.invitationList.error = Exception('no');
+        h.container.invalidate(pendingAssignmentsProvider);
+        await h.settle(tester);
+        for (var i = 0; i < 8; i++) {
+          expectNoLayoutErrors(tester);
+          await tester.drag(
+            find.byType(CustomScrollView),
+            const Offset(0, -300),
+          );
+          await h.settle(tester);
+        }
+        expectNoLayoutErrors(tester);
+      });
+    }
+
     for (final c in kThemeMatrix) {
       testWidgets('${c.name} meets the guidelines', (tester) async {
         final h = sampleInbox(arabic: c.locale == kArabic);

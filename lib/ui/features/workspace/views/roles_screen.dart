@@ -96,6 +96,7 @@ class RolesScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: TTTopBar.small(
           title: l10n.pplRolesTitle,
+          reading: !_isWide(context),
           actions: [
             if (state.canAdd && hasRoles)
               context.windowClass == WindowClass.compact

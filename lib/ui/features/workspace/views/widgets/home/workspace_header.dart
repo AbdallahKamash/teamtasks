@@ -5,6 +5,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_tag.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_switcher.dart';
 
 /// Which workspace this is: plate, name, the user's role and the description.
@@ -102,11 +103,10 @@ class _DescriptionState extends State<_Description> {
       builder: (context, constraints) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          NameText(
             widget.text,
             style: style,
             maxLines: _expanded ? null : _Description._maxLines,
-            overflow: _expanded ? null : TextOverflow.ellipsis,
           ),
           if (_isCut(context, style, constraints.maxWidth))
             Semantics(
