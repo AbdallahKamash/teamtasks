@@ -1,9 +1,5 @@
-import 'dart:async';
-
-import 'package:flutter/semantics.dart' show Assertiveness, SemanticsService;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
-import 'package:teamtasks/ui/core/design_system/components/adaptive_scaffold.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
@@ -12,10 +8,11 @@ enum TTSnackTone { neutral, success, error }
 /// The app's one transient message: a strip above the bottom bar.
 ///
 /// Messages queue and show one at a time. They outlive navigation, because the
-/// root messenger holds them.
+/// root messenger holds them. Flutter's snackbar is a live region, which screen
+/// readers announce by themselves.
 abstract final class TTSnackbar {
-  /// Install as `MaterialApp.scaffoldMessengerKey`. Once it is there, every
-  /// message goes through it, and [showGlobal] works.
+  /// Install as `MaterialApp.scaffoldMessengerKey`, so that [showGlobal]
+  /// works.
   static final GlobalKey<ScaffoldMessengerState> messengerKey =
       GlobalKey<ScaffoldMessengerState>(debugLabel: 'TTSnackbar');
 
@@ -33,7 +30,7 @@ abstract final class TTSnackbar {
     VoidCallback? onAction,
     Duration? duration,
   }) => _enqueue(
-    messengerKey.currentState ?? ScaffoldMessenger.of(context),
+    ScaffoldMessenger.maybeOf(context) ?? messengerKey.currentState!,
     message,
     tone: tone,
     actionLabel: actionLabel,
@@ -131,7 +128,6 @@ abstract final class TTSnackbar {
           tone: tone,
           actionLabel: actionLabel,
           onAction: onAction,
-          announcement: _Announcement(),
         ),
       ),
       snackBarAnimationStyle: AppMotion.reduced(messenger.context)
@@ -144,19 +140,12 @@ abstract final class TTSnackbar {
   }
 }
 
-/// Every mounted [Scaffold] builds the current snackbar; only the first one
-/// may announce it.
-class _Announcement {
-  bool done = false;
-}
-
 class _SnackStrip extends StatefulWidget {
   const _SnackStrip({
     required this.message,
     required this.tone,
     required this.actionLabel,
     required this.onAction,
-    required this.announcement,
   });
 
   static const double _maxWidth = 560;
@@ -166,7 +155,6 @@ class _SnackStrip extends StatefulWidget {
   final TTSnackTone tone;
   final String? actionLabel;
   final VoidCallback? onAction;
-  final _Announcement announcement;
 
   @override
   State<_SnackStrip> createState() => _SnackStripState();
@@ -174,31 +162,6 @@ class _SnackStrip extends StatefulWidget {
 
 class _SnackStripState extends State<_SnackStrip> {
   bool _acted = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _announce();
-  }
-
-  /// The snackbar is a live region, which Android reads by itself. Platforms
-  /// without live regions support announcements instead.
-  void _announce() {
-    if (widget.announcement.done || !MediaQuery.supportsAnnounceOf(context)) {
-      return;
-    }
-    widget.announcement.done = true;
-    unawaited(
-      SemanticsService.sendAnnouncement(
-        View.of(context),
-        widget.message,
-        Directionality.of(context),
-        assertiveness: widget.tone == TTSnackTone.error
-            ? Assertiveness.assertive
-            : Assertiveness.polite,
-      ),
-    );
-  }
 
   void _act() {
     if (_acted) return;
@@ -285,9 +248,8 @@ class _SnackStripState extends State<_SnackStrip> {
     );
 
     return Padding(
-      // Lines the strip up with the page, not with the side navigation.
       padding: EdgeInsetsDirectional.only(
-        start: AdaptiveScaffold.sideWidthOf(context) + margin,
+        start: margin,
         end: margin,
         bottom: AppSpace.x3,
       ),

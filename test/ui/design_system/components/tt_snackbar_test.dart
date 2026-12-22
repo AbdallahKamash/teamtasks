@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -134,50 +133,6 @@ void main() {
       findsOne,
     );
     handle.dispose();
-  });
-
-  testWidgets('announces each message once where announcements work', (
-    tester,
-  ) async {
-    final announced = <Object?>[];
-    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<Object?>(
-      SystemChannels.accessibility,
-      (message) async {
-        final map = message! as Map<Object?, Object?>;
-        if (map['type'] == 'announce') {
-          announced.add((map['data']! as Map<Object?, Object?>)['message']);
-        }
-        return null;
-      },
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger
-          .setMockDecodedMessageHandler<Object?>(
-            SystemChannels.accessibility,
-            null,
-          ),
-    );
-    await tester.pumpApp(
-      Builder(
-        builder: (outer) => MediaQuery(
-          data: MediaQuery.of(outer).copyWith(supportsAnnounce: true),
-          // Two scaffolds side by side both build the snackbar.
-          child: Row(
-            children: [
-              Expanded(child: Scaffold(body: host)),
-              const Expanded(child: Scaffold()),
-            ],
-          ),
-        ),
-      ),
-      scaffold: false,
-      size: TestSizes.desktop,
-    );
-    TTSnackbar.success(context, 'Saved');
-    TTSnackbar.success(context, 'Queued');
-    await tester.pumpAndSettle();
-    expect(find.text('Saved'), findsNWidgets(2));
-    expect(announced, ['Saved']);
   });
 
   testWidgets('without the key installed, showGlobal reports failure', (

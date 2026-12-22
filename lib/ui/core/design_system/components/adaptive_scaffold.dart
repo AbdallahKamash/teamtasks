@@ -63,68 +63,62 @@ class AdaptiveScaffold extends StatelessWidget {
   /// A strip above the body and below the status bar.
   final Widget? banner;
 
-  /// The width taken by the side navigation of the enclosing scaffold, 0 when
-  /// it has none. Lets overlays line up with the body.
-  static double sideWidthOf(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<_SideNavigationScope>()
-          ?.width ??
-      0;
-
   @override
   Widget build(BuildContext context) {
     final windowClass = context.windowClass;
     final compact = windowClass == WindowClass.compact;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final sideWidth = switch (windowClass) {
       WindowClass.compact => 0.0,
       WindowClass.medium => railWidth,
       WindowClass.expanded || WindowClass.large => sidebarWidth,
     };
 
-    return _SideNavigationScope(
-      width: sideWidth,
-      child: Scaffold(
-        backgroundColor: context.colors.canvas,
-        floatingActionButton: floatingAction,
-        bottomNavigationBar: compact
-            ? _BottomBar(
-                destinations: destinations,
-                index: index,
-                onSelected: onDestinationSelected,
-              )
-            : null,
-        body: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!compact)
-              _SideNavigation(
-                key: const ValueKey(_Part.navigation),
-                width: sideWidth,
-                child: windowClass == WindowClass.medium
-                    ? _Rail(
-                        destinations: destinations,
-                        index: index,
-                        onSelected: onDestinationSelected,
-                      )
-                    : _Sidebar(
-                        destinations: destinations,
-                        index: index,
-                        onSelected: onDestinationSelected,
-                        header: sidebarHeader,
-                        footer: sidebarFooter,
-                      ),
-              ),
-            Expanded(
-              key: const ValueKey(_Part.body),
-              child: _Body(
-                banner: banner,
-                besideNavigation: !compact,
-                child: body,
-              ),
+    // The side navigation is beside the Scaffold, not in it, so that snackbars
+    // line up with the body and never cover the navigation.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!compact)
+          _SideNavigation(
+            key: const ValueKey(_Part.navigation),
+            width: sideWidth,
+            child: windowClass == WindowClass.medium
+                ? _Rail(
+                    destinations: destinations,
+                    index: index,
+                    onSelected: onDestinationSelected,
+                  )
+                : _Sidebar(
+                    destinations: destinations,
+                    index: index,
+                    onSelected: onDestinationSelected,
+                    header: sidebarHeader,
+                    footer: sidebarFooter,
+                  ),
+          ),
+        Expanded(
+          key: const ValueKey(_Part.body),
+          child: MediaQuery.removePadding(
+            context: context,
+            // The side navigation has taken the inset on its side.
+            removeLeft: !compact && !rtl,
+            removeRight: !compact && rtl,
+            child: Scaffold(
+              backgroundColor: context.colors.canvas,
+              floatingActionButton: floatingAction,
+              bottomNavigationBar: compact
+                  ? _BottomBar(
+                      destinations: destinations,
+                      index: index,
+                      onSelected: onDestinationSelected,
+                    )
+                  : null,
+              body: _Body(banner: banner, child: body),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -132,68 +126,46 @@ class AdaptiveScaffold extends StatelessWidget {
 /// Keys that keep each part's state when a neighbour comes or goes.
 enum _Part { navigation, body, banner, content }
 
-class _SideNavigationScope extends InheritedWidget {
-  const _SideNavigationScope({required this.width, required super.child});
-
-  final double width;
-
-  @override
-  bool updateShouldNotify(_SideNavigationScope old) => old.width != width;
-}
-
 /// Below the [Scaffold], whose MediaQuery no longer has the insets that the
 /// bottom bar and the keyboard take.
 class _Body extends StatelessWidget {
-  const _Body({
-    required this.banner,
-    required this.besideNavigation,
-    required this.child,
-  });
+  const _Body({required this.banner, required this.child});
 
   final Widget? banner;
-
-  /// Whether the side navigation has taken the inset on the start side.
-  final bool besideNavigation;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return MediaQuery.removePadding(
-      context: context,
-      removeLeft: besideNavigation && !rtl,
-      removeRight: besideNavigation && rtl,
-      child: SafeArea(
-        top: false,
-        bottom: false,
-        child: Column(
-          children: [
-            if (banner != null)
-              SafeArea(
-                key: const ValueKey(_Part.banner),
-                bottom: false,
-                child: banner!,
-              ),
-            Expanded(
-              key: const ValueKey(_Part.content),
-              child: Builder(
-                builder: (context) => MediaQuery.removePadding(
-                  context: context,
-                  removeTop: banner != null,
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: AppBreakpoints.contentMaxWidth,
-                      ),
-                      child: SizedBox.expand(child: child),
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: Column(
+        children: [
+          if (banner != null)
+            SafeArea(
+              key: const ValueKey(_Part.banner),
+              bottom: false,
+              child: banner!,
+            ),
+          Expanded(
+            key: const ValueKey(_Part.content),
+            child: Builder(
+              builder: (context) => MediaQuery.removePadding(
+                context: context,
+                removeTop: banner != null,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppBreakpoints.contentMaxWidth,
                     ),
+                    child: SizedBox.expand(child: child),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -209,14 +181,19 @@ class _SideNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: BorderDirectional(end: BorderSide(color: context.colors.line)),
-      ),
-      child: SafeArea(
-        left: !rtl,
-        right: rtl,
-        child: SizedBox(width: width, child: child),
+    return Material(
+      color: context.colors.canvas,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            end: BorderSide(color: context.colors.line),
+          ),
+        ),
+        child: SafeArea(
+          left: !rtl,
+          right: rtl,
+          child: SizedBox(width: width, child: child),
+        ),
       ),
     );
   }
@@ -244,6 +221,8 @@ class _BottomBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Row(
+          // Icons stay level when one label takes two lines.
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final (i, destination) in destinations.indexed)
               Expanded(
@@ -427,22 +406,65 @@ class _StackedDestination extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpace.x1),
-            // Follows the text scale until the label fills its share of the
-            // bar, then stays whole instead of being cut.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                destination.label,
-                maxLines: 1,
-                style: context.type.caption.copyWith(
-                  color: color,
-                  fontWeight: selected ? FontWeight.w600 : null,
-                ),
+            _StackedLabel(
+              destination.label,
+              style: context.type.caption.copyWith(
+                color: color,
+                fontWeight: selected ? FontWeight.w600 : null,
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A centred label in the narrow share of a bar or rail.
+///
+/// It takes a second line when it is much too wide. Only a label that is
+/// slightly too wide, or a single word wider than its share, is drawn smaller:
+/// the alternative is to cut it.
+class _StackedLabel extends StatelessWidget {
+  const _StackedLabel(this.label, {required this.style});
+
+  static const double _acceptableShrink = 0.85;
+
+  final String label;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: label, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final oneLine = painter.width;
+        final longestWord = painter.minIntrinsicWidth.ceilToDouble();
+        painter.dispose();
+
+        final available = constraints.maxWidth;
+        final wrap = oneLine * _acceptableShrink > available;
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: wrap
+                  ? math.max(available, longestWord)
+                  : double.infinity,
+            ),
+            child: Text(
+              label,
+              maxLines: wrap ? 2 : 1,
+              textAlign: TextAlign.center,
+              style: style,
+            ),
+          ),
+        );
+      },
     );
   }
 }

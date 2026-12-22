@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/adaptive_scaffold.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -42,6 +43,7 @@ void main() {
     ValueChanged<int>? onSelected,
     Widget? body,
     Widget? banner,
+    VoidCallback? onFooter,
   }) => AdaptiveScaffold(
     destinations: destinations(locale),
     index: index,
@@ -50,8 +52,9 @@ void main() {
       title: Text('Al Noor'),
       margin: AdaptiveScaffold.sidebarMargin,
     ),
-    sidebarFooter: const TTListRow(
-      title: Text('Sara'),
+    sidebarFooter: TTListRow(
+      title: const Text('Sara'),
+      onTap: onFooter,
       margin: AdaptiveScaffold.sidebarMargin,
     ),
     banner: banner,
@@ -203,5 +206,53 @@ void main() {
       scaffold: false,
     );
     expect(body(tester).width, AppBreakpoints.contentMaxWidth);
+  });
+
+  testWidgets('a snackbar lines up with the body and leaves the side '
+      'navigation usable', (tester) async {
+    late BuildContext inside;
+    var opened = 0;
+    await tester.pumpApp(
+      scaffold(
+        onFooter: () => opened++,
+        body: Builder(
+          builder: (context) {
+            inside = context;
+            return const SizedBox.expand();
+          },
+        ),
+      ),
+      size: TestSizes.desktop,
+      scaffold: false,
+    );
+    TTSnackbar.success(inside, 'Saved');
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byIcon(AppIcons.check)).dx,
+      greaterThan(AdaptiveScaffold.sidebarWidth + AppSpace.x8),
+    );
+    // The profile row is level with the snackbar.
+    await tester.tap(find.text('Sara'));
+    expect(opened, 1);
+  });
+
+  testWidgets('icons stay level at 200% when one label wraps', (tester) async {
+    await tester.pumpApp(
+      scaffold(locale: kArabic),
+      locale: kArabic,
+      textScale: 2,
+      size: TestSizes.smallPhone,
+      scaffold: false,
+    );
+    final tops = {
+      for (final icon in [
+        AppIcons.todaySelected,
+        AppIcons.tasks,
+        AppIcons.inbox,
+        AppIcons.workspace,
+      ])
+        tester.getTopLeft(find.byIcon(icon)).dy,
+    };
+    expect(tops, hasLength(1));
   });
 }
