@@ -53,7 +53,7 @@ firebase deploy --only firestore:indexes --project team-tasks-203
 - **Admins** (roles with `workspace_delete`) can't leave a workspace or demote themselves. Another admin has to remove or demote them. Only someone holding all of an admin's permissions can demote or remove that admin, or weaken or delete the admin role.
 - **Role editors who don't hold every permission** can change role permissions only in workspaces with up to 12 roles, and about 4 roles per save. Rules can evaluate only 1,000 expressions per request. Full admins have no such limit.
 - **Reviews:** a worker can't submit to themself, or approve or reject their own task, whatever their permissions. `tasks_edit` no longer completes, approves or rejects tasks; only the assignee does.
-- **Undoing an approval** (`completed` back to review) is refused for everyone. `tasks_edit` can still set the task to `assigned`.
+- **Undoing an approval** (`completed` back to `submitted_for_review`) is allowed for 10 minutes, only for the person who approved the task (`meta.approvedBy`) and only while it is still assigned to them. The worker can't do it. Approvals made by older builds can't be undone, because those builds don't store `meta.approvedBy` or `updatedAt`. Reopening a completed task to `assigned` works as before.
 - **Tasks:** `dueAt`, `checklist` and `updatedAt` are accepted. The worker and the assignee can update the checklist until the task is completed. Changing `dueAt` needs `tasks_edit`.
 - **Notifications:** only the five types the app uses are accepted. Only the recipient can read or delete a notification, so deleting a workspace leaves other people's notifications behind.
 - **Activity:** `tasks/{taskId}/activity` opens to workspace members.
@@ -72,6 +72,7 @@ Rules can't count members. Instead, admins can't demote or remove themselves, th
 - **Hierarchy:** someone with `roles_edit` can remove their own role's manager, and then complete their own tasks without review.
 - **Taking work out of review:** someone with `tasks_edit` can set their own task back to `assigned` and give it to somebody else.
 - **Invitations sent before the deploy** keep their role, even one the inviter could not hand out now.
+- **The undo window** is counted from `updatedAt`, which the app sets. An approver who writes a later time, or a `tasks_edit` holder who edits the completed task, makes the window longer.
 - **Checklist items** are not checked one by one, only that there are at most 50.
 - **Activity entries** prove who wrote them, not that the event happened: a member can add an `approved` entry by hand, and `authorName` is free text.
 - **Activity left after a task is deleted** can't be removed by the app, since only a comment's author can delete it. Someone who knows the old task id could create a task with that id in their own workspace and read the entries.

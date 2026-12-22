@@ -142,6 +142,91 @@ describe('submitting and reviewing your own work', () => {
   });
 });
 
+describe('undoing an approval', () => {
+  const minutesAgo = (n) => Timestamp.fromMillis(Date.now() - n * 60000);
+  const approve = (uid) => ({ ...complete, 'meta.approvedBy': uid, updatedAt: serverTimestamp() });
+  const undo = {
+    status: 'submitted_for_review', assigneeId: 'admin', updatedAt: serverTimestamp(),
+    'meta.approvedBy': deleteField(), 'meta.completedAt': deleteField(),
+  };
+  const seedApproved = (overrides) => seedTask({
+    status: 'completed', assigneeId: 'admin', updatedAt: minutesAgo(1),
+    meta: { approvedBy: 'admin', completedAt: ISO }, ...overrides,
+  });
+
+  it('works for the approver, who can then approve again', async () => {
+    await seedTask({ status: 'submitted_for_review', assigneeId: 'admin' });
+    await assertSucceeds(update('admin', approve('admin')));
+    await assertSucceeds(update('admin', undo));
+    await assertSucceeds(update('admin', approve('admin')));
+  });
+
+  it('may leave the meta keys in place', async () => {
+    await seedApproved();
+    await assertSucceeds(update('admin', { status: 'submitted_for_review' }));
+  });
+
+  it('is refused for other members, the worker and people who left', async () => {
+    await seedApproved();
+    await assertDenied(update('editor', undo));
+    await assertDenied(update('editor', { ...undo, assigneeId: 'editor' }));
+    await assertDenied(update('dev', undo));
+    await assertDenied(update('dev', { ...undo, assigneeId: 'dev' }));
+    await seedApproved({ workerId: 'admin' });
+    await assertDenied(update('admin', undo));
+    await seedApproved({ assigneeId: 'gone', meta: { approvedBy: 'gone' } });
+    await assertDenied(update('gone', { status: 'submitted_for_review' }));
+  });
+
+  it('is refused after 10 minutes, or without updatedAt or approvedBy', async () => {
+    await seedApproved({ updatedAt: minutesAgo(9) });
+    await assertSucceeds(update('admin', undo));
+    await seedApproved({ updatedAt: minutesAgo(11) });
+    await assertDenied(update('admin', undo));
+    await seedApproved({ updatedAt: ISO });
+    await assertDenied(update('admin', undo));
+    await seedApproved({ meta: { completedAt: ISO } });
+    await assertDenied(update('admin', undo));
+  });
+
+  it('cannot change anything else', async () => {
+    await seedApproved();
+    for (const extra of [
+      { workerId: 'editor' }, { workerId: null }, { title: 'Renamed' }, { creatorId: 'dev' },
+      { workspaceId: 'w2' }, { assigneeId: 'dev' }, { dueAt: Timestamp.now() },
+      { 'meta.rejectionReason': 'x' }, { status: 'under_review' },
+    ]) {
+      await assertDenied(update('admin', { ...undo, ...extra }));
+    }
+  });
+
+  it('approvedBy can only name the person completing the task', async () => {
+    await seedTask({ status: 'submitted_for_review', assigneeId: 'admin' });
+    await assertDenied(update('admin', approve('editor')));
+    await assertDenied(update('editor', { 'meta.approvedBy': 'editor' }));
+    await seedApproved();
+    await assertDenied(update('editor', { 'meta.approvedBy': 'editor' }));
+    await assertDenied(create('dev', { meta: { approvedBy: 'dev' } }));
+  });
+
+  it("an earlier approver cannot undo someone else's later approval", async () => {
+    await seedTask({
+      status: 'submitted_for_review', assigneeId: 'editor', meta: { approvedBy: 'admin' },
+    });
+    // An older build approves without touching approvedBy.
+    await assertSucceeds(update('editor', { ...complete, updatedAt: serverTimestamp() }));
+    await assertDenied(update('admin', undo));
+  });
+
+  it('reopening to assigned still works after an approval', async () => {
+    await seedApproved({ updatedAt: minutesAgo(60) });
+    await assertSucceeds(update('dev', {
+      status: 'assigned', assigneeId: 'dev', workerId: 'dev',
+      'meta.rejectionReason': null, 'meta.reassignedAt': ISO,
+    }));
+  });
+});
+
 describe('departed members', () => {
   it('a worker who has left does not block approval', async () => {
     await seedTask({ status: 'submitted_for_review', assigneeId: 'admin', workerId: 'gone' });

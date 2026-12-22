@@ -420,13 +420,25 @@ service cloud.firestore {
     function validMetaChange(before, after) {
       return after.diff(before).affectedKeys()
                .hasOnly(['lastSubmittedAt', 'reviewerRoleId', 'completedAt',
-                         'rejectedAt', 'rejectionReason', 'reassignedAt'])
+                         'rejectedAt', 'rejectionReason', 'reassignedAt',
+                         'approvedBy'])
         && optDate(after, 'lastSubmittedAt')
         && optDate(after, 'completedAt')
         && optDate(after, 'rejectedAt')
         && optDate(after, 'reassignedAt')
         && optString(after, 'reviewerRoleId', 200)
         && optString(after, 'rejectionReason', 5000);
+    }
+
+    // `meta.approvedBy` gives the right to undo an approval, so it can only be
+    // set to yourself, in the write that completes the task. Anyone who may
+    // change `meta` can clear it. A value left from an earlier approval is
+    // tolerated, because older app versions do not know the key.
+    function validApprovedBy(before, after) {
+      let by = mapOf(after, 'meta').get('approvedBy', null);
+      return by == null
+        || by == mapOf(before, 'meta').get('approvedBy', null)
+        || (by == me() && after.status == 'completed' && before.status != 'completed');
     }
 
     // Checks the fields in [changed] only: that keeps a request well inside
@@ -448,7 +460,8 @@ service cloud.firestore {
                             'completed', 'rejected'])
         && (!('meta' in changed)
             || ((d.get('meta', null) == null || d.meta is map)
-                && validMetaChange(mapOf(before, 'meta'), mapOf(d, 'meta'))))
+                && validMetaChange(mapOf(before, 'meta'), mapOf(d, 'meta'))
+                && validApprovedBy(before, d)))
         && (!('dueAt' in changed)
             || d.get('dueAt', null) == null || d.dueAt is timestamp)
         && (!('checklist' in changed)
@@ -510,6 +523,23 @@ service cloud.firestore {
         && changed.hasOnly(['status', 'assigneeId', 'meta', 'updatedAt']);
     }
 
+    // The approver takes an approval back within 10 minutes. The task returns
+    // to their own review queue: it is still assigned to them (approving leaves
+    // `assigneeId` alone), so an old `approvedBy` gives no right to undo
+    // somebody else's later approval.
+    function undoesApproval(before, after, changed) {
+      return before.status == 'completed'
+        && after.status == 'submitted_for_review'
+        && mapOf(before, 'meta').get('approvedBy', null) == me()
+        && before.get('workerId', null) != me()
+        && after.assigneeId == me()
+        && before.updatedAt is timestamp
+        && request.time < before.updatedAt + duration.value(10, 'm')
+        && changed.hasOnly(['status', 'meta', 'updatedAt'])
+        && mapOf(after, 'meta').diff(mapOf(before, 'meta')).affectedKeys()
+             .hasOnly(['approvedBy', 'completedAt']);
+    }
+
     // The worker or assignee ticks off checklist items.
     function updatesChecklist(before, changed) {
       return me() in [before.get('workerId', null), before.get('assigneeId', null)]
@@ -546,7 +576,8 @@ service cloud.firestore {
       return (before.assigneeId == me() && 'status' in changed
               ? (submits(before, after, changed)
                 || completesDirectly(before, after, changed)
-                || reviews(before, after, changed))
+                || reviews(before, after, changed)
+                || undoesApproval(before, after, changed))
               : updatesChecklist(before, changed))
         || (editsTask(before, after, changed) ? can(w, 'tasks_edit') : false)
         || (reopens(before, after, changed) ? can(w, 'tasks_add') : false);
