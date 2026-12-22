@@ -172,8 +172,7 @@ change to how something looks, remake them and review the difference:
 flutter test --update-goldens --tags golden
 ```
 
-CI (`.github/workflows/ci.yml`) runs generated-code, format, analyzer, tests
-with a coverage gate, and the rules tests.
+There is no CI: these checks are run locally before a change is merged.
 
 ## Code generation
 
