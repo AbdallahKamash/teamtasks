@@ -17,7 +17,8 @@ abstract class ChecklistItem with _$ChecklistItem {
   /// The most items a task may hold. The security rules enforce it too.
   static const int maxItems = 50;
 
-  /// The longest item title, in characters. The security rules enforce it too.
+  /// The longest item title, in characters. Only [validateChecklist] checks it:
+  /// the security rules cannot look inside list items.
   static const int maxTitleLength = 200;
 
   /// Reads a stored checklist, skipping entries that are not a map or have no

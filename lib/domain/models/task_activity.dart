@@ -44,6 +44,6 @@ abstract class TaskActivity with _$TaskActivity {
     required DateTime createdAt,
   }) = _TaskActivity;
 
-  /// The longest [body], in characters. The security rules enforce it too.
+  /// The longest [body], in characters.
   static const int maxBodyLength = 2000;
 }

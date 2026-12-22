@@ -80,6 +80,11 @@ void main() {
         ChecklistItem(id: 'a', title: 'One', done: true),
       ]);
       expect(taskToFirestore(task), data);
+      // The rules refuse a null updatedAt.
+      expect(
+        taskToFirestore(task.copyWith(updatedAt: null)),
+        isNot(contains('updatedAt')),
+      );
     });
 
     test('malformed: each required field, missing or unusable', () {
