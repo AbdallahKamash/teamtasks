@@ -1,0 +1,268 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
+import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+
+import '../../../helpers/pump_app.dart';
+
+Finder _editable() => find.byType(EditableText);
+
+EditableText _editableWidget(WidgetTester tester) =>
+    tester.widget<EditableText>(_editable());
+
+Border _border(WidgetTester tester) {
+  final box = tester
+      .widgetList<DecoratedBox>(
+        find.descendant(
+          of: find.byType(TTFieldFrame),
+          matching: find.byType(DecoratedBox),
+        ),
+      )
+      .firstWhere((b) => b.position == DecorationPosition.foreground);
+  return (box.decoration as BoxDecoration).border! as Border;
+}
+
+Widget _gallery({required bool arabic}) => SingleChildScrollView(
+  padding: const EdgeInsets.all(AppSpace.x5),
+  child: Column(
+    spacing: AppSpace.x4,
+    children: [
+      TTTextField(
+        label: arabic ? 'عنوان المهمة' : 'Task title',
+        hint: arabic ? 'مثال: مراجعة العقد' : 'Such as: review the contract',
+        helper: arabic ? 'اجعله قصيرًا وواضحًا' : 'Keep it short',
+        maxLength: 80,
+      ),
+      TTTextField(
+        label: arabic ? 'البريد الإلكتروني' : 'Email',
+        initialValue: 'sara@example.com',
+        keyboardType: TextInputType.emailAddress,
+        prefix: const Icon(AppIcons.mail),
+        errorText: arabic
+            ? 'هذا البريد مسجّل بالفعل. سجّل الدخول بدلًا من ذلك.'
+            : 'This email is already registered. Sign in instead.',
+        maxLength: 60,
+      ),
+      TTTextField(
+        label: arabic ? 'كلمة المرور' : 'Password',
+        initialValue: 'secret',
+        obscure: true,
+      ),
+      TTTextField(
+        label: arabic ? 'الوصف' : 'Description',
+        initialValue: arabic ? 'سطر أول\nسطر ثانٍ' : 'One\nTwo',
+        minLines: 3,
+        maxLines: 6,
+      ),
+      TTTextField(
+        label: arabic ? 'معطّل' : 'Disabled',
+        initialValue: 'x',
+        enabled: false,
+      ),
+    ],
+  ),
+);
+
+void main() {
+  for (final m in kThemeMatrix) {
+    testWidgets('renders its states, ${m.name}', (tester) async {
+      await tester.pumpApp(
+        _gallery(arabic: m.locale == kArabic),
+        locale: m.locale,
+        brightness: m.brightness,
+        size: TestSizes.phone,
+      );
+      expectNoLayoutErrors(tester);
+      await expectMeetsA11yGuidelines(tester);
+    });
+  }
+
+  testWidgets('survives Arabic at 200% on a small phone', (tester) async {
+    await tester.pumpApp(
+      _gallery(arabic: true),
+      locale: kArabic,
+      textScale: 2,
+      size: TestSizes.smallPhone,
+    );
+    expectNoLayoutErrors(tester);
+    await expectMeetsA11yGuidelines(tester);
+  });
+
+  testWidgets('the text field carries its label once', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpApp(
+      const TTTextField(label: 'Title', initialValue: 'Report'),
+    );
+    expect(find.bySemanticsLabel('Title'), findsOneWidget);
+    expect(
+      tester.getSemantics(_editable()),
+      isSemantics(
+        label: 'Title',
+        value: 'Report',
+        isTextField: true,
+        isEnabled: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('focus thickens the border and moves nothing', (tester) async {
+    await tester.pumpApp(
+      const Column(
+        children: [
+          TTTextField(label: 'Title', helper: 'Help'),
+          Text('Below'),
+        ],
+      ),
+    );
+    final text = tester.getRect(_editable());
+    final below = tester.getRect(find.text('Below'));
+    expect(_border(tester).top.width, 1);
+    expect(_border(tester).top.color, AppColors.light.line);
+
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(_border(tester).top.width, 2);
+    expect(_border(tester).top.color, AppColors.light.textPrimary);
+    expect(tester.getRect(_editable()), text);
+    expect(tester.getRect(find.text('Below')), below);
+  });
+
+  testWidgets('an error is an icon and text in a live region', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpApp(
+      const TTTextField(
+        label: 'Title',
+        helper: 'Help',
+        errorText: 'Add a title',
+      ),
+    );
+    expect(find.text('Help'), findsNothing);
+    expect(find.byIcon(AppIcons.error), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('Add a title')).style!.color,
+      AppColors.light.signalText,
+    );
+    expect(
+      tester.getSemantics(find.text('Add a title')),
+      isSemantics(label: 'Add a title', isLiveRegion: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('works inside a Form', (tester) async {
+    final form = GlobalKey<FormState>();
+    final controller = TextEditingController(text: 'start');
+    addTearDown(controller.dispose);
+    String? saved;
+    await tester.pumpApp(
+      Form(
+        key: form,
+        child: TTTextField(
+          label: 'Title',
+          controller: controller,
+          validator: (v) => v!.isEmpty ? 'Add a title' : null,
+          onSaved: (v) => saved = v,
+        ),
+      ),
+    );
+    controller.text = '';
+    expect(form.currentState!.validate(), isFalse);
+    await tester.pump();
+    expect(find.text('Add a title'), findsOneWidget);
+
+    await tester.enterText(_editable(), 'Report');
+    expect(form.currentState!.validate(), isTrue);
+    form.currentState!.save();
+    await tester.pump();
+    expect(find.text('Add a title'), findsNothing);
+    expect(saved, 'Report');
+
+    form.currentState!.reset();
+    await tester.pump();
+    expect(controller.text, 'start');
+  });
+
+  testWidgets('swapping the controller keeps the form value in step', (
+    tester,
+  ) async {
+    final form = GlobalKey<FormState>();
+    final second = TextEditingController(text: '');
+    addTearDown(second.dispose);
+    Widget build(TextEditingController? controller) => Form(
+      key: form,
+      child: TTTextField(
+        label: 'Title',
+        controller: controller,
+        validator: (v) => v!.isEmpty ? 'Empty' : null,
+      ),
+    );
+    await tester.pumpApp(build(null));
+    await tester.enterText(_editable(), 'typed');
+    await tester.pumpApp(build(second));
+    expect(form.currentState!.validate(), isFalse);
+    await tester.pumpApp(build(null));
+    await tester.enterText(_editable(), 'again');
+    expect(form.currentState!.validate(), isTrue);
+  });
+
+  testWidgets('reveals and hides a password', (tester) async {
+    await tester.pumpApp(
+      const TTTextField(label: 'Password', initialValue: 'x', obscure: true),
+    );
+    expect(_editableWidget(tester).obscureText, isTrue);
+    await tester.tap(find.byIcon(AppIcons.eye));
+    await tester.pumpAndSettle();
+    expect(_editableWidget(tester).obscureText, isFalse);
+    expect(tester.getSize(find.byType(TTIconButton)), const Size(48, 48));
+    expect(
+      tester.widget<TTIconButton>(find.byType(TTIconButton)).label,
+      'Hide password',
+    );
+    await tester.tap(find.byIcon(AppIcons.eyeOff));
+    await tester.pumpAndSettle();
+    expect(_editableWidget(tester).obscureText, isTrue);
+  });
+
+  testWidgets('counts characters', (tester) async {
+    await tester.pumpApp(const TTTextField(label: 'Title', maxLength: 5));
+    expect(find.text('0/5'), findsOneWidget);
+    await tester.enterText(_editable(), 'مرحبا بك');
+    await tester.pump();
+    expect(find.text('5/5'), findsOneWidget);
+  });
+
+  testWidgets('emails and numbers stay left-to-right in Arabic', (
+    tester,
+  ) async {
+    for (final (type, direction) in [
+      (TextInputType.emailAddress, TextDirection.ltr),
+      (const TextInputType.numberWithOptions(decimal: true), TextDirection.ltr),
+      (TextInputType.text, TextDirection.rtl),
+    ]) {
+      await tester.pumpApp(
+        TTTextField(label: 'حقل', keyboardType: type, initialValue: 'a@b.c'),
+        locale: kArabic,
+      );
+      expect(_editableWidget(tester).textDirection, direction);
+      expect(
+        _editableWidget(tester).textAlign,
+        direction == TextDirection.ltr ? TextAlign.right : TextAlign.start,
+      );
+    }
+  });
+
+  testWidgets('a disabled field takes no input', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpApp(const TTTextField(label: 'Title', enabled: false));
+    await tester.tap(find.byType(TextField), warnIfMissed: false);
+    await tester.pump();
+    expect(_editableWidget(tester).focusNode.hasFocus, isFalse);
+    expect(
+      tester.getSemantics(_editable()),
+      isSemantics(label: 'Title', isTextField: true, isEnabled: false),
+    );
+    handle.dispose();
+  });
+}
