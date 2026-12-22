@@ -35,6 +35,7 @@ abstract final class TTSnackbar {
   }) => _enqueue(
     ScaffoldMessenger.maybeOf(context) ?? messengerKey.currentState!,
     message,
+    reduced: AppMotion.reduced(context),
     tone: tone,
     actionLabel: actionLabel,
     onAction: onAction,
@@ -91,6 +92,7 @@ abstract final class TTSnackbar {
     _enqueue(
       messenger,
       message,
+      reduced: AppMotion.reduced(messenger.context),
       tone: tone,
       actionLabel: actionLabel,
       onAction: onAction,
@@ -102,6 +104,7 @@ abstract final class TTSnackbar {
   static void _enqueue(
     ScaffoldMessengerState messenger,
     String message, {
+    required bool reduced,
     required TTSnackTone tone,
     required String? actionLabel,
     required VoidCallback? onAction,
@@ -141,7 +144,7 @@ abstract final class TTSnackbar {
           onAction: onAction,
         ),
       ),
-      snackBarAnimationStyle: AppMotion.reduced(messenger.context)
+      snackBarAnimationStyle: reduced
           ? AnimationStyle.noAnimation
           : const AnimationStyle(
               duration: AppMotion.base,

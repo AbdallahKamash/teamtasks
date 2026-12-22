@@ -200,6 +200,7 @@ ButtonStyle ttButtonStyle(
     // Set explicitly: desktop defaults shrink both.
     tapTargetSize: MaterialTapTargetSize.padded,
     visualDensity: VisualDensity.standard,
+    animationDuration: AppMotion.resolve(context, AppMotion.fast),
     backgroundBuilder: (context, states, child) => TTFocusRing(
       focused: states.contains(WidgetState.focused),
       child: child ?? const SizedBox.shrink(),

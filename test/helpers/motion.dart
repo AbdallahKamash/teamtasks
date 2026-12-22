@@ -29,7 +29,7 @@ Future<void Function(T value)> pumpChanging<T>(
     reducedMotion: reducedMotion,
     iosReducedMotion: iosReducedMotion,
   );
-  return (next) => value.value = next;
+  return (T next) => value.value = next;
 }
 
 /// Asserts that whatever was just started has come to rest after [duration].
