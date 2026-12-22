@@ -34,7 +34,7 @@ jobs:
       # smoke test of the device journey (test/integration_smoke_test.dart).
       - run: flutter test --coverage
       - name: Coverage gate
-        run: tool/coverage_gate.sh 50
+        run: tool/coverage_gate.sh 85
 
   rules:
     name: Firestore rules

@@ -2,7 +2,7 @@
 # Fails when line coverage of hand-written code is below a minimum (step 30).
 # Usage: tool/coverage_gate.sh [min_percent] [lcov_file]
 set -euo pipefail
-MIN="${1:-50}"
+MIN="${1:-85}"
 LCOV="${2:-coverage/lcov.info}"
 
 awk -v min="$MIN" -F: '
