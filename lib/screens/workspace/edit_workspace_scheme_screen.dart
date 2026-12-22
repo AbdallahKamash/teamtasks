@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
@@ -36,7 +37,8 @@ class _EditWorkspaceSchemeScreenState
     final added = ref
         .read(workspaceSchemeViewModelProvider(widget.workspace).notifier)
         .addRole(_titleController.text);
-    if (added) {
+    showFeedbackToast(added.feedback);
+    if (added.ok) {
       _titleController.clear();
     }
   }
@@ -130,8 +132,9 @@ class _EditWorkspaceSchemeScreenState
                               uiState.isBusy
                           ? null
                           : () async {
-                              final ok = await vm.save();
-                              if (ok && context.mounted) {
+                              final result = await vm.save();
+                              showFeedbackToast(result.feedback);
+                              if (result.ok && context.mounted) {
                                 ref.read(routerProvider).pop();
                               }
                             },
@@ -293,7 +296,9 @@ class _EditWorkspaceSchemeScreenState
                           tooltip: l10n.schemeDeleteRoleTooltip,
                           onPressed: uiState.isBusy
                               ? null
-                              : () => vm.removeRole(roleId),
+                              : () async => showFeedbackToast(
+                                  (await vm.removeRole(roleId)).feedback,
+                                ),
                           icon: Icon(
                             Icons.delete_outline_rounded,
                             color: semantic.danger,
@@ -344,7 +349,9 @@ class _EditWorkspaceSchemeScreenState
                           ],
                           onChanged: uiState.isBusy
                               ? null
-                              : (val) => vm.setManager(roleId, val),
+                              : (val) => showFeedbackToast(
+                                  vm.setManager(roleId, val).feedback,
+                                ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         SwitchListTile(
@@ -354,8 +361,11 @@ class _EditWorkspaceSchemeScreenState
                           value: isFullAdmin,
                           onChanged: uiState.isBusy
                               ? null
-                              : (val) =>
-                                    vm.toggleAllAdminPermissions(roleId, val),
+                              : (val) => showFeedbackToast(
+                                  vm
+                                      .toggleAllAdminPermissions(roleId, val)
+                                      .feedback,
+                                ),
                         ),
                         Divider(color: semantic.borderSubtle),
                         const SizedBox(height: AppSpacing.xs),
@@ -367,8 +377,9 @@ class _EditWorkspaceSchemeScreenState
                             ('tasks_edit', l10n.permActionEdit),
                             ('tasks_delete', l10n.permActionDelete),
                           ],
-                          onChanged: (key, val) =>
-                              vm.setPermission(roleId, key, val),
+                          onChanged: (key, val) => showFeedbackToast(
+                            vm.setPermission(roleId, key, val).feedback,
+                          ),
                         ),
                         _PermissionSection(
                           title: l10n.permCategoryMessages,
@@ -378,8 +389,9 @@ class _EditWorkspaceSchemeScreenState
                             ('messages_edit', l10n.permActionEdit),
                             ('messages_delete', l10n.permActionDelete),
                           ],
-                          onChanged: (key, val) =>
-                              vm.setPermission(roleId, key, val),
+                          onChanged: (key, val) => showFeedbackToast(
+                            vm.setPermission(roleId, key, val).feedback,
+                          ),
                         ),
                         _PermissionSection(
                           title: l10n.permCategoryWorkspace,
@@ -388,8 +400,9 @@ class _EditWorkspaceSchemeScreenState
                             ('workspace_edit', l10n.permActionEdit),
                             ('workspace_delete', l10n.permActionDelete),
                           ],
-                          onChanged: (key, val) =>
-                              vm.setPermission(roleId, key, val),
+                          onChanged: (key, val) => showFeedbackToast(
+                            vm.setPermission(roleId, key, val).feedback,
+                          ),
                         ),
                         _PermissionSection(
                           title: l10n.permCategoryRoles,
@@ -399,8 +412,9 @@ class _EditWorkspaceSchemeScreenState
                             ('roles_edit', l10n.permActionEdit),
                             ('roles_delete', l10n.permActionDelete),
                           ],
-                          onChanged: (key, val) =>
-                              vm.setPermission(roleId, key, val),
+                          onChanged: (key, val) => showFeedbackToast(
+                            vm.setPermission(roleId, key, val).feedback,
+                          ),
                         ),
                         _PermissionSection(
                           title: l10n.permCategoryPeople,
@@ -410,8 +424,9 @@ class _EditWorkspaceSchemeScreenState
                             ('people_edit', l10n.permActionEdit),
                             ('people_delete', l10n.permActionDelete),
                           ],
-                          onChanged: (key, val) =>
-                              vm.setPermission(roleId, key, val),
+                          onChanged: (key, val) => showFeedbackToast(
+                            vm.setPermission(roleId, key, val).feedback,
+                          ),
                         ),
                       ],
                     ),

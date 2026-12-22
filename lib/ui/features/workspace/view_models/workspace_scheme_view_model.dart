@@ -2,12 +2,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
+import 'package:teamtasks/data/providers/invitation_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/services/data_errors.dart';
+import 'package:teamtasks/data/services/role_rules.dart';
 import 'package:teamtasks/domain/services/hierarchy_service.dart';
 import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 // Moved to the models layer; re-exported for existing imports.
@@ -70,11 +73,22 @@ class WorkspaceSchemeUiState {
 
 @riverpod
 class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
+  /// What is stored, as far as this screen knows: loaded at the start,
+  /// replaced by each save. The rules judge a save by its difference to this.
+  late RoleSetup _stored;
+
   @override
   WorkspaceSchemeUiState build(WorkspaceModel workspace) {
+    // Kept alive for [save], which needs the user's own role.
+    ref.listen(myRoleIdProvider(workspace.id), (_, _) {});
     final initialRoles = Map<String, String>.from(workspace.roles ?? const {});
     final initialScheme = Map<String, String>.from(
       workspace.scheme ?? const {},
+    );
+    _stored = RoleSetup(
+      roles: initialRoles,
+      scheme: initialScheme,
+      permissions: const {},
     );
     unawaited(Future.microtask(loadPermissions));
     return WorkspaceSchemeUiState(
@@ -100,11 +114,17 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
   }
 
   Future<void> loadPermissions() async {
+    if (!ref.mounted) return;
     state = state.copyWith(isLoadingPermissions: true, clearLoadError: true);
     final sub = ref.listen(rolePermissionsProvider(workspace.id), (_, _) {});
     try {
       final raw = await ref.read(rolePermissionsProvider(workspace.id).future);
       if (!ref.mounted) return;
+      _stored = RoleSetup(
+        roles: _stored.roles,
+        scheme: _stored.scheme,
+        permissions: raw,
+      );
       final normalized = <String, Map<String, bool>>{};
       raw.forEach((roleId, val) {
         if (val is Map) {
@@ -142,16 +162,12 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
     state = state.copyWith(expandedRoles: next);
   }
 
-  bool addRole(String rawTitle) {
+  ActionResult addRole(String rawTitle) {
     final l10n = ref.read(appLocalizationsProvider);
     final title = rawTitle.trim();
-    if (title.isEmpty) return false;
+    if (title.isEmpty) return const ActionResult.ignored();
     if (state.roles.values.any((existing) => existing.trim() == title)) {
-      Toast.warning(
-        l10n.schemeRoleExistsTitle,
-        message: l10n.schemeRoleExistsMessage,
-      );
-      return false;
+      return _refused(l10n.schemeRoleExistsTitle, l10n.schemeRoleExistsMessage);
     }
 
     final id = DateTime.now().microsecondsSinceEpoch.toString();
@@ -166,46 +182,55 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
       expandedRoles: nextExpanded,
       dirty: true,
     );
-    return true;
+    return const ActionResult.success();
   }
 
-  Future<void> removeRole(String roleId) async {
-    if (state.isBusy) return;
+  static ActionResult _refused(
+    String title, [
+    String? message,
+    FeedbackTone tone = FeedbackTone.warning,
+  ]) => ActionResult.failure(ActionFeedback(tone, title, message));
+
+  Future<ActionResult> removeRole(String roleId) async {
+    if (state.isBusy) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
     if (hasAllPermissions(permissionsFor(roleId)) &&
         _otherFullAdminCount(roleId) == 0) {
-      Toast.warning(
+      return _refused(
         l10n.schemeCannotDeleteTitle,
-        message: l10n.schemeKeepOneAdminMessage,
+        l10n.schemeKeepOneAdminMessage,
       );
-      return;
     }
 
+    final invitations = ref.read(invitationRepositoryProvider);
+    final memberships = ref.read(membershipRepositoryProvider);
     state = state.copyWith(isCheckingRemoval: true);
     try {
-      final pendingCount = await ref
-          .read(invitationRepositoryProvider)
-          .getPendingAssignmentsCountForRole(workspace.id, roleId);
+      final pendingCount = await invitations.getPendingAssignmentsCountForRole(
+        workspace.id,
+        roleId,
+      );
       if (pendingCount > 0) {
-        Toast.error(
+        return _refused(
           l10n.schemeCannotDeleteTitle,
-          message: l10n.schemePendingInvitesMessage(pendingCount),
+          l10n.schemePendingInvitesMessage(pendingCount),
+          FeedbackTone.error,
         );
-        return;
       }
 
-      final activeCount = await ref
-          .read(membershipRepositoryProvider)
-          .getActiveMembersCountForRole(workspace.id, roleId);
+      final activeCount = await memberships.getActiveMembersCountForRole(
+        workspace.id,
+        roleId,
+      );
       if (activeCount > 0) {
-        Toast.error(
+        return _refused(
           l10n.schemeCannotDeleteTitle,
-          message: l10n.schemeActiveMembersMessage(activeCount),
+          l10n.schemeActiveMembersMessage(activeCount),
+          FeedbackTone.error,
         );
-        return;
       }
 
-      if (!ref.mounted) return;
+      if (!ref.mounted) return const ActionResult.ignored();
       final nextRoles = Map<String, String>.from(state.roles)..remove(roleId);
       final nextScheme = Map<String, String>.from(state.scheme)
         ..remove(roleId)
@@ -222,11 +247,13 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
         expandedRoles: nextExpanded,
         dirty: true,
       );
+      return const ActionResult.success();
     } catch (e) {
       debugPrint('removeRole error: $e');
-      Toast.error(
+      return _refused(
         l10n.schemeVerifyRoleError,
-        message: describeAuthError(e, l10n).message,
+        describeAuthError(e, l10n).message,
+        FeedbackTone.error,
       );
     } finally {
       if (ref.mounted) {
@@ -235,96 +262,109 @@ class WorkspaceSchemeViewModel extends _$WorkspaceSchemeViewModel {
     }
   }
 
-  void setManager(String roleId, String? managerId) {
+  ActionResult setManager(String roleId, String? managerId) {
     if (managerId == null) {
       final next = Map<String, String>.from(state.scheme)..remove(roleId);
       state = state.copyWith(scheme: next, dirty: true);
-      return;
+      return const ActionResult.success();
     }
 
     if (HierarchyService.wouldCreateCycle(roleId, managerId, state.scheme)) {
-      Toast.warning(ref.read(appLocalizationsProvider).schemeCycleWarning);
-      return;
+      return _refused(ref.read(appLocalizationsProvider).schemeCycleWarning);
     }
 
     final next = Map<String, String>.from(state.scheme)..[roleId] = managerId;
     state = state.copyWith(scheme: next, dirty: true);
+    return const ActionResult.success();
   }
 
-  void setPermission(String roleId, String key, bool value) {
+  ActionResult setPermission(String roleId, String key, bool value) {
     final l10n = ref.read(appLocalizationsProvider);
     final current = permissionsFor(roleId);
     if (!value &&
         hasAllPermissions(current) &&
         _otherFullAdminCount(roleId) == 0) {
-      Toast.warning(
+      return _refused(
         l10n.schemeCannotRemovePermission,
-        message: l10n.schemeKeepOneAdminMessage,
+        l10n.schemeKeepOneAdminMessage,
       );
-      return;
     }
 
     final nextRolePerms = Map<String, bool>.from(current)..[key] = value;
     final nextPerms = Map<String, Map<String, bool>>.from(state.permissions)
       ..[roleId] = nextRolePerms;
     state = state.copyWith(permissions: nextPerms, dirty: true);
+    return const ActionResult.success();
   }
 
-  void toggleAllAdminPermissions(String roleId, bool enableAll) {
+  ActionResult toggleAllAdminPermissions(String roleId, bool enableAll) {
     final l10n = ref.read(appLocalizationsProvider);
     final current = permissionsFor(roleId);
     if (!enableAll &&
         hasAllPermissions(current) &&
         _otherFullAdminCount(roleId) == 0) {
-      Toast.warning(
+      return _refused(
         l10n.schemeCannotRemoveAllPermissions,
-        message: l10n.schemeKeepOneAdminMessage,
+        l10n.schemeKeepOneAdminMessage,
       );
-      return;
     }
 
     final nextPerms = Map<String, Map<String, bool>>.from(state.permissions)
       ..[roleId] = defaultPermissionMap(allEnabled: enableAll);
     state = state.copyWith(permissions: nextPerms, dirty: true);
+    return const ActionResult.success();
   }
 
-  Future<bool> save() async {
+  /// Saves roles, hierarchy and permissions together. What the rules would
+  /// refuse is explained without asking the server.
+  Future<ActionResult> save() async {
     if (state.isBusy || state.isLoadingPermissions || state.loadError != null) {
-      return false;
+      return const ActionResult.ignored();
     }
 
     final l10n = ref.read(appLocalizationsProvider);
+    final setup = RoleSetup(
+      roles: state.roles,
+      scheme: state.scheme,
+      permissions: state.permissions,
+    );
     state = state.copyWith(isSaving: true);
     try {
-      final updatedWorkspace = workspace.copyWith(
-        roles: state.roles,
-        scheme: state.scheme,
-      );
+      final myRoleId = ref.read(myRoleIdProvider(workspace.id));
+      // Unknown until the members have loaded: then the rules decide.
+      if (myRoleId != null) {
+        final refusal = roleSaveRefusal(
+          before: _stored,
+          after: setup,
+          myRoleId: myRoleId,
+        );
+        if (refusal != null) throw RoleSaveException(refusal);
+      }
       await ref
           .read(workspaceRepositoryProvider)
           .updateWorkspaceSchemeAndPermissions(
-            updatedWorkspace,
-            state.permissions,
+            workspace.copyWith(roles: setup.roles, scheme: setup.scheme),
+            setup.permissions,
           );
+      _stored = setup;
 
-      ref.invalidate(rolePermissionsProvider(workspace.id));
-      ref.invalidate(currentUserPermissionsProvider);
-      ref.invalidate(workspacesProvider);
-      ref.invalidate(workspaceByIdProvider(workspace.id));
-
+      // Everything else watches live data. Without the check, leaving the
+      // screen early would turn a successful save into a failure.
       if (ref.mounted) {
+        ref.invalidate(workspaceByIdProvider(workspace.id));
         state = state.copyWith(isSaving: false, dirty: false);
       }
-      Toast.success(l10n.schemeSavedToast);
-      return true;
+      return ActionResult.success(
+        feedback: ActionFeedback(FeedbackTone.success, l10n.schemeSavedToast),
+      );
     } catch (e) {
       debugPrint('save scheme error: $e');
       if (ref.mounted) state = state.copyWith(isSaving: false);
-      Toast.error(
+      return _refused(
         l10n.schemeSaveErrorToast,
-        message: describeAuthError(e, l10n).message,
+        describeAuthError(e, l10n).message,
+        FeedbackTone.error,
       );
-      return false;
     }
   }
 }

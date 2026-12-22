@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
@@ -113,11 +114,12 @@ class _AddWorkspaceScreenState extends ConsumerState<AddWorkspaceScreen> {
                       isLoading: uiState.isSubmitting,
                       onPressed: () async {
                         FocusManager.instance.primaryFocus?.unfocus();
-                        final ok = await vm.submit(
+                        final result = await vm.submit(
                           name: _nameController.text,
                           description: _descriptionController.text,
                         );
-                        if (ok) {
+                        showFeedbackToast(result.feedback);
+                        if (result.ok) {
                           unawaited(AppHaptics.medium());
                           if (context.mounted) {
                             _nameController.clear();

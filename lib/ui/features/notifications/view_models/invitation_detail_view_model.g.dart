@@ -8,12 +8,18 @@ part of 'invitation_detail_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Answers the invitation [assignmentId], wherever it is shown. The state is
+/// whether an answer is being sent.
 
 @ProviderFor(InvitationDetailViewModel)
 final invitationDetailViewModelProvider = InvitationDetailViewModelFamily._();
 
+/// Answers the invitation [assignmentId], wherever it is shown. The state is
+/// whether an answer is being sent.
 final class InvitationDetailViewModelProvider
     extends $NotifierProvider<InvitationDetailViewModel, bool> {
+  /// Answers the invitation [assignmentId], wherever it is shown. The state is
+  /// whether an answer is being sent.
   InvitationDetailViewModelProvider._({
     required InvitationDetailViewModelFamily super.from,
     required String super.argument,
@@ -60,7 +66,10 @@ final class InvitationDetailViewModelProvider
 }
 
 String _$invitationDetailViewModelHash() =>
-    r'9be8702d6a42e9d5695a6691aeb275486c097d3a';
+    r'73e0a3d233d9d0988a30346c02a698c3ded7773e';
+
+/// Answers the invitation [assignmentId], wherever it is shown. The state is
+/// whether an answer is being sent.
 
 final class InvitationDetailViewModelFamily extends $Family
     with
@@ -80,12 +89,18 @@ final class InvitationDetailViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
+  /// Answers the invitation [assignmentId], wherever it is shown. The state is
+  /// whether an answer is being sent.
+
   InvitationDetailViewModelProvider call(String assignmentId) =>
       InvitationDetailViewModelProvider._(argument: assignmentId, from: this);
 
   @override
   String toString() => r'invitationDetailViewModelProvider';
 }
+
+/// Answers the invitation [assignmentId], wherever it is shown. The state is
+/// whether an answer is being sent.
 
 abstract class _$InvitationDetailViewModel extends $Notifier<bool> {
   late final _$args = ref.$arg as String;

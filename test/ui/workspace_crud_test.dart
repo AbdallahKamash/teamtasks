@@ -240,7 +240,7 @@ void main() {
           description: '',
           logoUrl: 'ftp://bad-scheme.com/a.png',
         );
-        expect(saved, isFalse);
+        expect(saved.ok, isFalse);
       },
     );
   });

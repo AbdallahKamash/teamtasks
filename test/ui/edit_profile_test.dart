@@ -58,14 +58,15 @@ void main() {
 
         // Invalid name fails validation synchronously before network calls.
         final invalidNameOk = await vm.save(displayName: '  ', pfpUrl: '');
-        expect(invalidNameOk, isFalse);
+        expect(invalidNameOk.ok, isFalse);
+        expect(invalidNameOk.feedback, isNotNull);
 
         // Invalid URL fails validation synchronously before network calls.
         final invalidUrlOk = await vm.save(
           displayName: 'أحمد',
           pfpUrl: 'not-a-valid-url',
         );
-        expect(invalidUrlOk, isFalse);
+        expect(invalidUrlOk.ok, isFalse);
         Toast.dismissAll();
       },
     );

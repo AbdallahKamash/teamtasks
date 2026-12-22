@@ -6,11 +6,13 @@ import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/my_textfield.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/language_toggle_button.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/auth/view_models/auth_view_model.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
@@ -54,24 +56,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Future<void> _submit() async {
     final vm = ref.read(authViewModelProvider.notifier);
     final isSignup = ref.read(authViewModelProvider).isSignup;
-    final AuthField? focusField;
+    final ActionResult<AuthField> result;
     if (isSignup) {
-      focusField = await vm.submitSignUp(
+      result = await vm.submitSignUp(
         displayName: _displayNameCtrl.text,
         email: _emailCtrl.text,
         password: _passwordCtrl.text,
         confirmPassword: _confirmPasswordCtrl.text,
       );
     } else {
-      focusField = await vm.submitLogin(
+      result = await vm.submitLogin(
         email: _emailCtrl.text,
         password: _passwordCtrl.text,
       );
     }
-    if (focusField != null && mounted) {
+    showFeedbackToast(result.feedback);
+    if (!mounted) return;
+    final focusField = result.value;
+    if (focusField != null) {
       unawaited(AppHaptics.light());
       _focusFor(focusField).requestFocus();
-    } else if (mounted) {
+    } else {
       unawaited(AppHaptics.medium());
       FocusScope.of(context).unfocus();
     }

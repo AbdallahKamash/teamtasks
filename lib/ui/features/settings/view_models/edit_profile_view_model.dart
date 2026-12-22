@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/models/user_model.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'edit_profile_view_model.g.dart';
@@ -84,23 +84,29 @@ class EditProfileViewModel extends _$EditProfileViewModel {
     state = state.copyWith(nullifyDob: true, clearDob: true, dirty: true);
   }
 
-  Future<bool> save({
+  Future<ActionResult> save({
     required String displayName,
     required String pfpUrl,
   }) async {
-    if (state.isSaving) return false;
+    if (state.isSaving) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
 
     final nameError = ValidationService.validateDisplayName(displayName, l10n);
     if (nameError != null) {
-      Toast.warning(l10n.invalidDataTitle, message: nameError);
-      return false;
+      return ActionResult.failure(
+        ActionFeedback(FeedbackTone.warning, l10n.invalidDataTitle, nameError),
+      );
     }
 
     final urlError = ValidationService.validateOptionalHttpUrl(pfpUrl, l10n);
     if (urlError != null) {
-      Toast.warning(l10n.invalidUrlToastTitle, message: urlError);
-      return false;
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.warning,
+          l10n.invalidUrlToastTitle,
+          urlError,
+        ),
+      );
     }
 
     state = state.copyWith(isSaving: true);
@@ -116,16 +122,22 @@ class EditProfileViewModel extends _$EditProfileViewModel {
       if (ref.mounted) {
         state = state.copyWith(isSaving: false, dirty: false);
       }
-      Toast.success(l10n.profileUpdatedToast);
-      return true;
+      return ActionResult.success(
+        feedback: ActionFeedback(
+          FeedbackTone.success,
+          l10n.profileUpdatedToast,
+        ),
+      );
     } catch (e) {
       debugPrint('updateProfile error: $e');
       if (ref.mounted) state = state.copyWith(isSaving: false);
-      Toast.error(
-        l10n.profileUpdateErrorToast,
-        message: describeAuthError(e, l10n).message,
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.error,
+          l10n.profileUpdateErrorToast,
+          describeAuthError(e, l10n).message,
+        ),
       );
-      return false;
     }
   }
 }

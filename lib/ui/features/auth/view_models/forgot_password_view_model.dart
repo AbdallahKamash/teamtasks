@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'forgot_password_view_model.g.dart';
@@ -43,50 +43,51 @@ class ForgotPasswordViewModel extends _$ForgotPasswordViewModel {
     state = state.copyWith(emailError: false);
   }
 
-  /// Returns `true` if reset email was sent successfully.
-  Future<bool> submit(String email) async {
-    if (state.isLoading) return false;
+  /// Sends the reset email.
+  Future<ActionResult> submit(String email) async {
+    if (state.isLoading) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
     final validation = ValidationService.validateForgotPassword(
       email: email,
       l10n: l10n,
     );
     if (validation != null) {
-      state = state.copyWith(
-        emailError: validation.fields.contains(AuthField.email),
-        errorTick: state.errorTick + 1,
+      return _fail(
+        validation,
+        tone: validation.title == l10n.authInvalidEmailTitle
+            ? FeedbackTone.error
+            : FeedbackTone.warning,
       );
-      Toast.show(
-        validation.title,
-        message: validation.message,
-        type: validation.title == l10n.authInvalidEmailTitle
-            ? ToastType.error
-            : ToastType.warning,
-      );
-      return false;
     }
 
     state = state.copyWith(isLoading: true, emailError: false);
     try {
       final trimmed = email.trim();
       await ref.read(authRepositoryProvider).sendPasswordResetEmail(trimmed);
-      Toast.success(
-        l10n.forgotPasswordSentTitle,
-        message: l10n.forgotPasswordSentMessage(trimmed),
+      return ActionResult.success(
+        feedback: ActionFeedback(
+          FeedbackTone.success,
+          l10n.forgotPasswordSentTitle,
+          l10n.forgotPasswordSentMessage(trimmed),
+        ),
       );
-      return true;
     } catch (e) {
-      final failure = describeAuthError(e, l10n);
+      return _fail(describeAuthError(e, l10n));
+    } finally {
+      if (ref.mounted) state = state.copyWith(isLoading: false);
+    }
+  }
+
+  ActionResult _fail(
+    AuthFailure failure, {
+    FeedbackTone tone = FeedbackTone.error,
+  }) {
+    if (ref.mounted) {
       state = state.copyWith(
         emailError: failure.fields.contains(AuthField.email),
         errorTick: state.errorTick + 1,
       );
-      Toast.error(failure.title, message: failure.message);
-      return false;
-    } finally {
-      if (ref.mounted) {
-        state = state.copyWith(isLoading: false);
-      }
     }
+    return ActionResult.failure(ActionFeedback.failure(failure, tone: tone));
   }
 }

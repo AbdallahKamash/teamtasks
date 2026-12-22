@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/language_toggle_button.dart';
@@ -16,6 +17,10 @@ class VerifyEmailScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final ui = ref.watch(verifyEmailViewModelProvider);
     final vm = ref.read(verifyEmailViewModelProvider.notifier);
+    ref.listen(
+      verifyEmailViewModelProvider.select((ui) => ui.feedback),
+      (_, feedback) => showFeedbackToast(feedback),
+    );
     final email = ref.watch(authStateProvider).value?.email ?? ui.email;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;

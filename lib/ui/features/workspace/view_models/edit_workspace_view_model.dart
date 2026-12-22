@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'edit_workspace_view_model.g.dart';
@@ -72,27 +72,34 @@ class EditWorkspaceViewModel extends _$EditWorkspaceViewModel {
     if (!state.dirty) state = state.copyWith(dirty: true);
   }
 
-  Future<bool> save({
+  Future<ActionResult> save({
     required String name,
     required String description,
     required String logoUrl,
   }) async {
-    if (state.isBusy) return false;
+    if (state.isBusy) return const ActionResult.ignored();
 
     final l10n = ref.read(appLocalizationsProvider);
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      Toast.warning(
-        l10n.authRequiredFieldTitle,
-        message: l10n.workspaceNameRequiredMessage,
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.warning,
+          l10n.authRequiredFieldTitle,
+          l10n.workspaceNameRequiredMessage,
+        ),
       );
-      return false;
     }
 
     final urlError = ValidationService.validateOptionalHttpUrl(logoUrl, l10n);
     if (urlError != null) {
-      Toast.warning(l10n.invalidUrlToastTitle, message: urlError);
-      return false;
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.warning,
+          l10n.invalidUrlToastTitle,
+          urlError,
+        ),
+      );
     }
 
     state = state.copyWith(isBusy: true);
@@ -107,55 +114,65 @@ class EditWorkspaceViewModel extends _$EditWorkspaceViewModel {
       );
 
       await ref.read(workspaceRepositoryProvider).updateWorkspace(updated);
-      ref.invalidate(workspacesProvider);
-      ref.invalidate(workspaceByIdProvider(workspace.id));
-
+      // The list is live; only this one-off read needs a refresh. Without the
+      // check, leaving the screen early would turn the save into a failure.
       if (ref.mounted) {
+        ref.invalidate(workspaceByIdProvider(workspace.id));
         state = state.copyWith(isBusy: false, dirty: false);
       }
-      Toast.success(l10n.workspaceUpdatedToast);
-      return true;
+      return ActionResult.success(
+        feedback: ActionFeedback(
+          FeedbackTone.success,
+          l10n.workspaceUpdatedToast,
+        ),
+      );
     } catch (e) {
       debugPrint('updateWorkspace error: $e');
       if (ref.mounted) state = state.copyWith(isBusy: false);
-      Toast.error(
-        l10n.workspaceUpdateErrorToast,
-        message: describeAuthError(e, l10n).message,
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.error,
+          l10n.workspaceUpdateErrorToast,
+          describeAuthError(e, l10n).message,
+        ),
       );
-      return false;
     }
   }
 
-  Future<bool> deleteWorkspace() async {
-    if (state.isBusy) return false;
+  Future<ActionResult> deleteWorkspace() async {
+    if (state.isBusy) return const ActionResult.ignored();
+    final uid = ref.read(authStateProvider).value?.uid;
+    if (uid == null) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
+    final selection = ref.read(selectedWorkspaceIdProvider.notifier);
+    final wasSelected = ref.read(selectedWorkspaceIdProvider) == workspace.id;
     state = state.copyWith(isBusy: true);
     try {
       await ref
           .read(workspaceRepositoryProvider)
-          .deleteWorkspace(
-            workspace.id,
-            callerUid: ref.read(authStateProvider).value?.uid,
-          );
+          .deleteWorkspace(workspace.id, callerUid: uid);
 
-      if (ref.read(selectedWorkspaceIdProvider) == workspace.id) {
-        await ref.read(selectedWorkspaceIdProvider.notifier).clear();
-      }
-      ref.invalidate(workspacesProvider);
-
+      // Also when the screen is gone: the selection outlives it.
+      if (wasSelected) await selection.clear();
       if (ref.mounted) {
         state = state.copyWith(isBusy: false, dirty: false);
       }
-      Toast.success(l10n.workspaceDeletedToast);
-      return true;
+      return ActionResult.success(
+        feedback: ActionFeedback(
+          FeedbackTone.success,
+          l10n.workspaceDeletedToast,
+        ),
+      );
     } catch (e) {
       debugPrint('deleteWorkspace error: $e');
       if (ref.mounted) state = state.copyWith(isBusy: false);
-      Toast.error(
-        l10n.workspaceDeleteErrorToast,
-        message: describeAuthError(e, l10n).message,
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.error,
+          l10n.workspaceDeleteErrorToast,
+          describeAuthError(e, l10n).message,
+        ),
       );
-      return false;
     }
   }
 }

@@ -10,6 +10,7 @@ import 'package:teamtasks/models/notification_model.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
@@ -18,9 +19,14 @@ import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/notifications/notification_text.dart';
+import 'package:teamtasks/ui/features/notifications/view_models/invitation_detail_view_model.dart';
 import 'package:teamtasks/ui/features/notifications/view_models/notifications_view_model.dart';
 import 'package:teamtasks/ui/features/notifications/views/widgets/decline_invitation_dialog.dart';
+
+Future<void> _report(Future<ActionResult> action) async =>
+    showFeedbackToast((await action).feedback);
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -53,9 +59,11 @@ class NotificationsScreen extends ConsumerWidget {
                   : () {
                       unawaited(AppHaptics.selection());
                       unawaited(
-                        ref
-                            .read(notificationsViewModelProvider.notifier)
-                            .markAllAsRead(),
+                        _report(
+                          ref
+                              .read(notificationsViewModelProvider.notifier)
+                              .markAllAsRead(),
+                        ),
                       );
                     },
               child: uiState.isMarkingAllRead
@@ -337,9 +345,9 @@ class _InvitationNotificationCard extends ConsumerWidget {
     final workspaceAsync = ref.watch(
       workspaceByIdProvider(assignment.workspaceId),
     );
-    final uiState = ref.watch(notificationsViewModelProvider);
-    final isBusy = uiState.isAssignmentBusy(assignment.id);
-    final vm = ref.read(notificationsViewModelProvider.notifier);
+    final provider = invitationDetailViewModelProvider(assignment.id);
+    final isBusy = ref.watch(provider);
+    final vm = ref.read(provider.notifier);
 
     return workspaceAsync.when(
       data: (workspace) {
@@ -431,7 +439,7 @@ class _InvitationNotificationCard extends ConsumerWidget {
                         isLoading: isBusy,
                         onPressed: () {
                           unawaited(AppHaptics.medium());
-                          unawaited(vm.acceptAssignment(assignment));
+                          unawaited(_report(vm.accept(assignment)));
                         },
                       );
                       final rejectBtn = AppDangerButton(
@@ -444,7 +452,7 @@ class _InvitationNotificationCard extends ConsumerWidget {
                           );
                           if (!confirmed) return;
                           unawaited(AppHaptics.medium());
-                          unawaited(vm.rejectAssignment(assignment.id));
+                          unawaited(_report(vm.reject(assignment.id)));
                         },
                       );
                       if (constraints.maxWidth < 300) {

@@ -6,6 +6,7 @@ import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
 import 'package:teamtasks/ui/core/widgets/app_avatar.dart';
@@ -126,8 +127,9 @@ class NotificationDetailScreen extends ConsumerWidget {
                         label: l10n.invitationAcceptJoin,
                         isLoading: isProcessing,
                         onPressed: () async {
-                          final ok = await vm.accept(assignment);
-                          if (ok && context.mounted) {
+                          final result = await vm.accept(assignment);
+                          showFeedbackToast(result.feedback);
+                          if (result.ok && context.mounted) {
                             ref.read(routerProvider).go(AppRoutes.home);
                           }
                         },
@@ -142,8 +144,9 @@ class NotificationDetailScreen extends ConsumerWidget {
                             workspaceName: workspace.name,
                           );
                           if (!confirmed) return;
-                          final ok = await vm.reject(assignment.id);
-                          if (ok && context.mounted) {
+                          final result = await vm.reject(assignment.id);
+                          showFeedbackToast(result.feedback);
+                          if (result.ok && context.mounted) {
                             ref.read(routerProvider).pop();
                           }
                         },

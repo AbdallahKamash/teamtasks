@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/my_textfield.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/widgets/app_back_button.dart';
@@ -32,11 +33,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    final sent = await ref
+    final result = await ref
         .read(forgotPasswordViewModelProvider.notifier)
         .submit(_emailCtrl.text);
+    showFeedbackToast(result.feedback);
     if (!mounted) return;
-    if (sent) {
+    if (result.ok) {
       unawaited(AppHaptics.medium());
       context.pop();
     } else {

@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'add_workspace_view_model.g.dart';
@@ -51,25 +51,30 @@ class AddWorkspaceViewModel extends _$AddWorkspaceViewModel {
     if (!state.dirty) state = state.copyWith(dirty: true);
   }
 
-  Future<bool> submit({
+  /// The result's value is the new workspace's id.
+  Future<ActionResult<String>> submit({
     required String name,
     required String description,
   }) async {
-    if (state.isSubmitting) return false;
+    if (state.isSubmitting) return const ActionResult.ignored();
 
     final l10n = ref.read(appLocalizationsProvider);
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      Toast.warning(
-        l10n.authRequiredFieldTitle,
-        message: l10n.workspaceNameRequiredMessage,
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.warning,
+          l10n.authRequiredFieldTitle,
+          l10n.workspaceNameRequiredMessage,
+        ),
       );
-      return false;
     }
 
     final user = ref.read(authStateProvider).value;
-    if (user == null) return false;
+    if (user == null) return const ActionResult.ignored();
     final userData = ref.read(currentUserDataProvider).value;
+
+    final selection = ref.read(selectedWorkspaceIdProvider.notifier);
 
     state = state.copyWith(isSubmitting: true);
     try {
@@ -92,22 +97,29 @@ class AddWorkspaceViewModel extends _$AddWorkspaceViewModel {
             creatorPfp: userData?.pfp ?? user.photoURL,
           );
 
-      await ref.read(selectedWorkspaceIdProvider.notifier).select(workspaceId);
-      await _waitUntilListed(workspaceId);
+      await selection.select(workspaceId);
+      if (ref.mounted) await _waitUntilListed(workspaceId);
 
       if (ref.mounted) {
         state = state.copyWith(isSubmitting: false, dirty: false);
       }
-      Toast.success(l10n.workspaceCreatedToast);
-      return true;
+      return ActionResult.success(
+        value: workspaceId,
+        feedback: ActionFeedback(
+          FeedbackTone.success,
+          l10n.workspaceCreatedToast,
+        ),
+      );
     } catch (e) {
       debugPrint('createWorkspace error: $e');
       if (ref.mounted) state = state.copyWith(isSubmitting: false);
-      Toast.error(
-        l10n.workspaceCreateErrorToast,
-        message: describeAuthError(e, l10n).message,
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.error,
+          l10n.workspaceCreateErrorToast,
+          describeAuthError(e, l10n).message,
+        ),
       );
-      return false;
     }
   }
 

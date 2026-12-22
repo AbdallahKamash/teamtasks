@@ -44,7 +44,7 @@ final class WorkspaceSwitcherViewModelProvider
 }
 
 String _$workspaceSwitcherViewModelHash() =>
-    r'c3483d63d2ac5ee8251703fbe81c408abe347d32';
+    r'70cf333d3af2e988c53fc3b4e6952b83d393c210';
 
 abstract class _$WorkspaceSwitcherViewModel
     extends $Notifier<WorkspaceSwitcherState> {

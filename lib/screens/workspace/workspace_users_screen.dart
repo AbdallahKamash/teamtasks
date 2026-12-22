@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
 import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/invitation_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -12,6 +13,7 @@ import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/display_formatters.dart';
@@ -102,7 +104,8 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
           members: members,
           rolePermissions: rolePermissions,
         );
-    if (result.removed && result.removedSelf && mounted) {
+    showFeedbackToast(result.feedback);
+    if (result.ok && isSelf && mounted) {
       ref.read(routerProvider).go(AppRoutes.home);
     }
   }
@@ -126,7 +129,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
       _NoRole() => null,
       _Role(:final roleId) => roleId,
     };
-    await ref
+    final result = await ref
         .read(workspaceUsersViewModelProvider(widget.workspaceId).notifier)
         .updateMemberRole(
           member: member,
@@ -134,6 +137,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
           members: members,
           rolePermissions: rolePermissions,
         );
+    showFeedbackToast(result.feedback);
   }
 
   @override
@@ -171,6 +175,10 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
         }
 
         final roles = workspace.roles ?? const <String, String>{};
+        final assignable = ref.watch(
+          assignableRolesProvider(widget.workspaceId),
+        );
+        final currentUid = ref.watch(authStateProvider).value?.uid;
         final rolePermissions =
             rolePermissionsAsync.value ?? const <String, dynamic>{};
         final perms = permsAsync.value ?? emptyPermissions();
@@ -204,6 +212,7 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                             child: _InviteCard(
                               workspace: workspace,
                               roles: roles,
+                              assignableRoles: assignable,
                               perms: perms,
                               emailController: _emailController,
                               uiState: uiState,
@@ -356,11 +365,13 @@ class _WorkspaceUsersScreenState extends ConsumerState<WorkspaceUsersScreen> {
                                   roleName: roleName,
                                   isAdmin: isAdmin,
                                   isBusy: isBusy,
-                                  canEditRole: perms.people.edit,
+                                  canEditRole:
+                                      perms.people.edit &&
+                                      member.uid != currentUid,
                                   canRemove: perms.people.delete,
                                   onEditRole: () => _pickAndUpdateRole(
                                     member: member,
-                                    roles: roles,
+                                    roles: assignable,
                                     members: members,
                                     rolePermissions: rolePermissions,
                                   ),
@@ -450,6 +461,7 @@ class _InviteCard extends StatelessWidget {
   const _InviteCard({
     required this.workspace,
     required this.roles,
+    required this.assignableRoles,
     required this.perms,
     required this.emailController,
     required this.uiState,
@@ -459,6 +471,7 @@ class _InviteCard extends StatelessWidget {
 
   final WorkspaceModel workspace;
   final Map<String, String> roles;
+  final Map<String, String> assignableRoles;
   final Permissions perms;
   final TextEditingController emailController;
   final WorkspaceUsersUiState uiState;
@@ -518,7 +531,7 @@ class _InviteCard extends StatelessWidget {
       );
     }
 
-    final safeRoleId = roles.containsKey(uiState.selectedInviteRoleId)
+    final safeRoleId = assignableRoles.containsKey(uiState.selectedInviteRoleId)
         ? uiState.selectedInviteRoleId
         : null;
 
@@ -567,7 +580,7 @@ class _InviteCard extends StatelessWidget {
             DropdownButtonFormField<String>(
               initialValue: safeRoleId,
               isExpanded: true,
-              items: roles.entries
+              items: assignableRoles.entries
                   .map(
                     (entry) => DropdownMenuItem<String>(
                       value: entry.key,
@@ -586,12 +599,13 @@ class _InviteCard extends StatelessWidget {
               label: l10n.inviteSendButton,
               isLoading: uiState.isInviting,
               onPressed: () async {
-                final ok = await vm.inviteUser(
+                final result = await vm.inviteUser(
                   workspace: workspace,
                   rawEmail: emailController.text,
                   currentMembers: members,
                 );
-                if (ok) emailController.clear();
+                showFeedbackToast(result.feedback);
+                if (result.ok && context.mounted) emailController.clear();
               },
             ),
           ],

@@ -5,6 +5,7 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/display_formatters.dart';
@@ -69,11 +70,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   Future<void> _submitSave(EditProfileViewModel vm) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final ok = await vm.save(
+    final result = await vm.save(
       displayName: _displayNameController.text,
       pfpUrl: _pfpController.text,
     );
-    if (ok) {
+    showFeedbackToast(result.feedback);
+    if (result.ok) {
       unawaited(AppHaptics.medium());
       if (mounted) {
         ref.read(routerProvider).pop();

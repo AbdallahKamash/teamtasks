@@ -15,6 +15,8 @@ import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/widgets/app_skeleton.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_users_view_model.dart';
 
+import '../helpers/fakes.dart';
+
 void main() {
   group('WorkspaceUsersViewModel & WorkspaceUsersScreen', () {
     final workspace = WorkspaceModel(
@@ -163,7 +165,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
-              authStateProvider.overrideWith((_) => Stream.value(null)),
+              authStateProvider.overrideWith(
+                (_) => Stream.value(FakeUser('u1')),
+              ),
               workspacesProvider.overrideWith((_) => Stream.value([workspace])),
               workspaceMembersProvider(
                 'w1',

@@ -42,7 +42,7 @@ final class ForgotPasswordViewModelProvider
 }
 
 String _$forgotPasswordViewModelHash() =>
-    r'60d2ef58d2d255b44462b0dd854deb9a556690ae';
+    r'7754bcc7ca9e13c57509bc200cf9c3b7185a39fd';
 
 abstract class _$ForgotPasswordViewModel
     extends $Notifier<ForgotPasswordUiState> {

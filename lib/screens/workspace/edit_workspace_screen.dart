@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_dialog.dart';
@@ -7,6 +8,7 @@ import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/screens/legacy_feedback.dart';
 import 'package:teamtasks/screens/workspace/delete_confirmation_dialog.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
@@ -60,12 +62,13 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
 
   Future<void> _submitSave(EditWorkspaceViewModel vm) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final ok = await vm.save(
+    final result = await vm.save(
       name: _nameController.text,
       description: _descriptionController.text,
       logoUrl: _logoUrlController.text,
     );
-    if (ok) {
+    showFeedbackToast(result.feedback);
+    if (result.ok) {
       unawaited(AppHaptics.medium());
       if (mounted) {
         ref.read(routerProvider).pop();
@@ -83,7 +86,8 @@ class _EditWorkspaceScreenState extends ConsumerState<EditWorkspaceScreen> {
     if (confirmed != true || !mounted) return;
 
     final deleted = await vm.deleteWorkspace();
-    if (!deleted || !mounted) return;
+    showFeedbackToast(deleted.feedback);
+    if (!deleted.ok || !mounted) return;
     unawaited(AppHaptics.medium());
     final router = ref.read(routerProvider);
     router.canPop() ? router.pop() : router.go(AppRoutes.home);

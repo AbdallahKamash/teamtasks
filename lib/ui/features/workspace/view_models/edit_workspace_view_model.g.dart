@@ -60,7 +60,7 @@ final class EditWorkspaceViewModelProvider
 }
 
 String _$editWorkspaceViewModelHash() =>
-    r'611bd2b75532c09eb3d584622d159904c4e1a372';
+    r'01fd42a04c4ee628503a96ac9d5b0f1ed414d54f';
 
 final class EditWorkspaceViewModelFamily extends $Family
     with

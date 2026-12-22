@@ -80,8 +80,9 @@ class WorkspaceSwitcherViewModel extends _$WorkspaceSwitcherViewModel {
   }
 
   Future<void> selectWorkspace(String workspaceId) async {
+    final selection = ref.read(selectedWorkspaceIdProvider.notifier);
     await AppHaptics.selection();
-    await ref.read(selectedWorkspaceIdProvider.notifier).select(workspaceId);
+    await selection.select(workspaceId);
   }
 
   void retry() {
