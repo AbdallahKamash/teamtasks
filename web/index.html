@@ -20,7 +20,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="إدارة مساحات العمل ومهام الفريق بسلاسة — TeamTasks.">
-  <meta name="theme-color" content="#7C3AED">
+  <meta name="theme-color" content="#FBFBF9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E0E0D" media="(prefers-color-scheme: dark)">
 
   <!-- Open Graph & Twitter metadata -->
   <meta property="og:type" content="website">
@@ -32,7 +33,7 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="TeamTasks">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
@@ -44,18 +45,19 @@
   <style>
     :root {
       color-scheme: light dark;
-      --tt-bg: #F8FAFC;
-      --tt-fg: #0F172A;
-      --tt-muted: #64748B;
-      --tt-track: #E2E8F0;
-      --tt-accent: #7C3AED;
+      --tt-bg: #FBFBF9;
+      --tt-ink: #111110;
+      --tt-muted: #55554F;
+      --tt-track: #E3E3DE;
+      --tt-signal: #D7331A;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --tt-bg: #0F172A;
-        --tt-fg: #F8FAFC;
-        --tt-muted: #94A3B8;
-        --tt-track: #1E293B;
+        --tt-bg: #0E0E0D;
+        --tt-ink: #F4F4F0;
+        --tt-muted: #B8B8B0;
+        --tt-track: #2B2B28;
+        --tt-signal: #FF6A4D;
       }
     }
     html, body {
@@ -75,25 +77,16 @@
       justify-content: center;
       gap: 16px;
       background-color: var(--tt-bg);
-      color: var(--tt-fg);
+      color: var(--tt-ink);
       transition: opacity 220ms ease-out;
     }
     #tt-boot-splash.tt-hidden {
       opacity: 0;
       pointer-events: none;
     }
-    .tt-badge {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      background: var(--tt-accent);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
+    .tt-mark {
+      width: 96px;
+      height: 96px;
     }
     .tt-label {
       font-size: 14px;
@@ -111,7 +104,7 @@
       width: 45%;
       height: 100%;
       border-radius: 999px;
-      background-color: var(--tt-accent);
+      background-color: var(--tt-ink);
       animation: tt-slide 1.15s ease-in-out infinite;
     }
     @keyframes tt-slide {
@@ -126,7 +119,14 @@
 </head>
 <body>
   <div id="tt-boot-splash" role="status" aria-live="polite">
-    <div class="tt-badge" aria-hidden="true">TT</div>
+    <!-- The brand mark. Proportions: BrandMarkGeometry in
+         lib/ui/core/design_system/brand/brand_mark.dart. -->
+    <svg class="tt-mark" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="43.75" fill="none" stroke="var(--tt-ink)" stroke-width="12.5"/>
+      <path d="M62.5,50V8.074A43.75,43.75 0 0,1 93.75,50z" fill="var(--tt-ink)"/>
+      <path d="M50,50V25" stroke="var(--tt-signal)" stroke-width="12.5" stroke-linecap="round"/>
+      <circle cx="50" cy="50" r="8" fill="var(--tt-signal)"/>
+    </svg>
     <div class="tt-label">جارٍ التحميل...</div>
     <div class="tt-progress" aria-hidden="true">
       <div class="tt-bar"></div>
