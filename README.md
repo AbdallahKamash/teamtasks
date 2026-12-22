@@ -196,8 +196,10 @@ Generated files are committed.
 
 ## License
 
-This project is currently unlicensed and is part of a personal portfolio. All
-rights reserved.
+Copyright © 2025–2026 Abdallah Kamash. **All rights reserved.**
+
+This code is not open source. You may not use, copy, modify or distribute any
+part of it without written permission from me. See [LICENSE](LICENSE).
 
 ## Author
 
