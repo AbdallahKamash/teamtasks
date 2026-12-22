@@ -114,6 +114,70 @@ void main() {
     handle.dispose();
   });
 
+  for (final (label, locale) in [
+    ("I've verified — continue", kEnglish),
+    ('تحققت من بريدي — متابعة', kArabic),
+  ]) {
+    for (final expand in [false, true]) {
+      testWidgets('a long label wraps at 200% on 360 dp, loading or not '
+          '($locale, expand: $expand)', (tester) async {
+        Widget build({required bool loading}) => Padding(
+          padding: const EdgeInsets.all(AppSpace.x5),
+          child: Center(
+            child: TTButton(
+              label: label,
+              icon: AppIcons.check,
+              expand: expand,
+              loading: loading,
+              onPressed: () {},
+            ),
+          ),
+        );
+        Future<void> pump({required bool loading}) => tester.pumpApp(
+          build(loading: loading),
+          locale: locale,
+          textScale: 2,
+          size: TestSizes.smallPhone,
+          settle: false,
+        );
+        await pump(loading: false);
+        expectNoLayoutErrors(tester);
+        final text = tester.renderObject<RenderParagraph>(find.text(label));
+        expect(text.didExceedMaxLines, isFalse);
+        final line = text.getFullHeightForCaret(const TextPosition(offset: 0));
+        expect(text.size.height, greaterThan(line * 1.5));
+        final idle = tester.getRect(_surface());
+        expect(idle.height, greaterThan(text.size.height));
+        if (expand) expect(idle.width, 320);
+        final icon = tester.getRect(find.byIcon(AppIcons.check));
+        final words = tester.getRect(find.text(label));
+        expect(icon.center.dy, moreOrLessEquals(words.center.dy, epsilon: 1));
+        expect(
+          locale == kArabic ? icon.left - words.right : words.left - icon.right,
+          moreOrLessEquals(AppSpace.x2),
+        );
+        await expectMeetsA11yGuidelines(tester);
+
+        await pump(loading: true);
+        expect(tester.getRect(_surface()), idle);
+      });
+    }
+  }
+
+  testWidgets('gives up after the second line', (tester) async {
+    await tester.pumpApp(
+      TTButton(label: 'word ' * 60, onPressed: () {}),
+      size: TestSizes.smallPhone,
+    );
+    expectNoLayoutErrors(tester);
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.textContaining('word'))
+          .didExceedMaxLines,
+      isTrue,
+    );
+  });
+
   testWidgets('exposes label, role and enabled state', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpApp(

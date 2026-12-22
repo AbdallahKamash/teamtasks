@@ -33,7 +33,9 @@ enum TTButtonSize {
 
 /// The text button. The tappable area is at least 48 dp tall at every size.
 ///
-/// A null [onPressed] disables it. While [loading] it keeps its width, shows a
+/// A label that does not fit wraps to a second line and the button grows.
+///
+/// A null [onPressed] disables it. While [loading] it keeps its size, shows a
 /// progress indicator and ignores taps.
 class TTButton extends StatelessWidget {
   const TTButton({
@@ -83,7 +85,14 @@ class TTButton extends StatelessWidget {
           const SizedBox(width: AppSpace.x2),
         ],
         Flexible(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            // Keeps the icon beside the text when it wraps.
+            textWidthBasis: TextWidthBasis.longestLine,
+          ),
         ),
       ],
     );
