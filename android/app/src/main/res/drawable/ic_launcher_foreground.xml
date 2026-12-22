@@ -7,14 +7,14 @@
     android:viewportHeight="108">
     <path
         android:pathData="M33.875,54a20.125,20.125 0 1,1 40.25,0a20.125,20.125 0 1,1 -40.25,0z"
-        android:strokeColor="#111110"
+        android:strokeColor="@color/brand_ink"
         android:strokeWidth="5.75" />
     <path
-        android:fillColor="#111110"
+        android:fillColor="@color/brand_ink"
         android:pathData="M57.91,54V34.258A20.125,20.125 0 0,1 74.125,54z" />
     <path
         android:pathData="M54,54L54,42.5"
-        android:strokeColor="#D7331A"
+        android:strokeColor="@color/brand_signal"
         android:strokeLineCap="round"
         android:strokeWidth="3.91" />
 </vector>

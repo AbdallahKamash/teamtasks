@@ -80,11 +80,12 @@ void main() {
     // promises the central 66 dp circle.
     _writeText(
       '$_android/drawable/ic_launcher_foreground.xml',
+      // By name, so that a launcher in dark mode draws the night colours.
       _vector(
         canvas: 108,
         mark: 46,
-        ink: _hex(BrandMarkColors.ink),
-        signal: _hex(BrandMarkColors.signal),
+        ink: '@color/brand_ink',
+        signal: '@color/brand_signal',
       ),
     );
     _writeText(
@@ -377,9 +378,6 @@ int _crc32(List<int> bytes) {
   }
   return crc ^ 0xFFFFFFFF;
 }
-
-String _hex(Color color) =>
-    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
 /// An Android vector drawable of the mark at diameter [mark], centred on a
 /// square of [canvas] dp.
