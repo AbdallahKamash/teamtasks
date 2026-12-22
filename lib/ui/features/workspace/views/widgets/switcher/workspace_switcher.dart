@@ -1,4 +1,5 @@
-// STUB — replaced in Phase 18.
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
@@ -10,6 +11,8 @@ import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
 import 'package:teamtasks/ui/core/design_system/components/workspace_plate.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_list.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_popover.dart';
 
 /// The selected workspace; opens [showWorkspaceSwitcher]. Shows nothing while
 /// there is none.
@@ -37,14 +40,17 @@ class WorkspaceSwitcherButton extends ConsumerWidget {
       showDivider: false,
       leading: _plate(workspace),
       title: Text(workspace.name),
-      trailing: const Icon(AppIcons.chevronDown, size: AppIconSizes.md),
-      semanticLabel: context.l10n.workspaceSwitchSemantics(workspace.name),
-      onTap: () => showWorkspaceSwitcher(context),
+      trailing: Icon(
+        AppIcons.chevronDown,
+        size: AppIconSizes.md,
+        color: context.colors.textSecondary,
+      ),
+      semanticLabel: context.l10n.wspSwitchSemantics(workspace.name),
+      onTap: () => unawaited(showWorkspaceSwitcher(context)),
     );
   }
 
   Widget _compact(BuildContext context, WorkspaceModel workspace) {
-    final colors = context.colors;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       heightFactor: 1,
@@ -52,35 +58,38 @@ class WorkspaceSwitcherButton extends ConsumerWidget {
         padding: EdgeInsetsDirectional.symmetric(
           horizontal: margin ?? AppBreakpoints.margin(context),
         ),
-        child: Semantics(
-          container: true,
-          button: true,
-          label: context.l10n.workspaceSwitchSemantics(workspace.name),
-          child: TTTappable(
-            borderRadius: AppShape.controlRadius,
-            onTap: () => showWorkspaceSwitcher(context),
-            child: ExcludeSemantics(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: _compactHeight),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: AppSpace.x2,
-                  children: [
-                    _plate(workspace, size: _compactPlate),
-                    Flexible(
-                      child: Text(
-                        workspace.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.type.label,
+        // The popover lines up with the button, not with the page.
+        child: Builder(
+          builder: (context) => Semantics(
+            container: true,
+            button: true,
+            label: context.l10n.wspSwitchSemantics(workspace.name),
+            child: TTTappable(
+              borderRadius: AppShape.controlRadius,
+              onTap: () => unawaited(showWorkspaceSwitcher(context)),
+              child: ExcludeSemantics(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: _compactHeight),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpace.x2,
+                    children: [
+                      _plate(workspace, size: _compactPlate),
+                      Flexible(
+                        child: Text(
+                          workspace.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.type.label,
+                        ),
                       ),
-                    ),
-                    Icon(
-                      AppIcons.chevronDown,
-                      size: AppIconSizes.sm,
-                      color: colors.textSecondary,
-                    ),
-                  ],
+                      Icon(
+                        AppIcons.chevronDown,
+                        size: AppIconSizes.sm,
+                        color: context.colors.textSecondary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -89,52 +98,37 @@ class WorkspaceSwitcherButton extends ConsumerWidget {
       ),
     );
   }
+
+  static Widget _plate(WorkspaceModel workspace, {double size = 32}) =>
+      ExcludeSemantics(
+        child: WorkspacePlate(
+          name: workspace.name,
+          color: ColorUtils.parseHexColor(workspace.color),
+          logoUrl: workspace.logoUrl,
+          size: size,
+        ),
+      );
 }
 
-/// Lists the user's workspaces and selects the one they pick.
-Future<void> showWorkspaceSwitcher(BuildContext context) => showTTSheet<void>(
-  context,
-  title: context.l10n.workspacesSheetTitle,
-  padded: false,
-  builder: (context) => const _WorkspaceList(),
-);
-
-class _WorkspaceList extends ConsumerWidget {
-  const _WorkspaceList();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final workspaces = ref.watch(workspacesProvider).value ?? const [];
-    final selected = ref.watch(selectedWorkspaceProvider);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final workspace in workspaces)
-          TTListRow(
-            leading: _plate(workspace),
-            title: Text(workspace.name),
-            selected: workspace.id == selected?.id,
-            trailing: workspace.id == selected?.id
-                ? const Icon(AppIcons.check, size: AppIconSizes.md)
-                : null,
-            onTap: () async {
-              final navigator = Navigator.of(context);
-              await ref
-                  .read(selectedWorkspaceIdProvider.notifier)
-                  .select(workspace.id);
-              navigator.pop();
-            },
-          ),
-      ],
+/// Lists the user's workspaces, selects the one they pick and offers to create
+/// another.
+///
+/// A sheet on compact widths. On wider ones a popover under the widget that
+/// [context] belongs to, so pass the context of the button that opened it.
+Future<void> showWorkspaceSwitcher(BuildContext context) {
+  final title = context.l10n.workspacesSheetTitle;
+  if (context.windowClass == WindowClass.compact) {
+    return showTTSheet<void>(
+      context,
+      title: title,
+      padded: false,
+      scrollable: false,
+      builder: (_) => const WorkspaceList(),
     );
   }
+  return showWorkspacePopover(
+    context,
+    title: title,
+    child: const WorkspaceList(margin: AppSpace.x4),
+  );
 }
-
-Widget _plate(WorkspaceModel workspace, {double size = 32}) => ExcludeSemantics(
-  child: WorkspacePlate(
-    name: workspace.name,
-    color: ColorUtils.parseHexColor(workspace.color),
-    logoUrl: workspace.logoUrl,
-    size: size,
-  ),
-);
