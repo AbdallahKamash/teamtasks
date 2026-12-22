@@ -3,7 +3,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/data/services/firestore_reads.dart';
-import 'package:teamtasks/data/services/firestore_timeouts.dart';
+import 'package:teamtasks/data/services/firestore_write.dart';
 import 'package:teamtasks/models/permissions_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -106,7 +106,9 @@ class WorkspaceRepository {
           {'workspaceId': workspaceRef.id},
         ]),
       }, SetOptions(merge: true));
-    await batch.commit();
+    // Works offline: Firestore sends the batch, then whatever the user adds
+    // to the new workspace, in that order.
+    await awaitLocalCommit(batch.commit(), operation: 'workspace.create');
 
     return workspaceRef.id;
   }
@@ -114,12 +116,15 @@ class WorkspaceRepository {
   /// Saves the details screen's fields only (name, description, color,
   /// logo), so roles or permissions changed meanwhile are not overwritten.
   Future<void> updateWorkspace(WorkspaceModel workspace) async {
-    await _firestore.collection('workspaces').doc(workspace.id).update({
-      'name': workspace.name,
-      'description': workspace.description,
-      'color': workspace.color,
-      'logoUrl': workspace.logoUrl,
-    });
+    await awaitLocalCommit(
+      _firestore.collection('workspaces').doc(workspace.id).update({
+        'name': workspace.name,
+        'description': workspace.description,
+        'color': workspace.color,
+        'logoUrl': workspace.logoUrl,
+      }),
+      operation: 'workspace.edit',
+    );
   }
 
   /// Atomically updates roles, org-chart scheme, and rolePermissions together.
@@ -129,11 +134,14 @@ class WorkspaceRepository {
     WorkspaceModel workspace,
     Map<String, dynamic> perms,
   ) async {
-    await _firestore.collection('workspaces').doc(workspace.id).update({
-      'roles': workspace.roles,
-      'scheme': workspace.scheme,
-      'rolePermissions': perms,
-    });
+    await awaitLocalCommit(
+      _firestore.collection('workspaces').doc(workspace.id).update({
+        'roles': workspace.roles,
+        'scheme': workspace.scheme,
+        'rolePermissions': perms,
+      }),
+      operation: 'workspace.roles',
+    );
   }
 
   Stream<Map<String, dynamic>> watchRolePermissions(String workspaceId) {
@@ -146,47 +154,67 @@ class WorkspaceRepository {
         );
   }
 
-  /// Cascading batched delete of workspace, members, invites, tasks, and notifications.
-  /// Deletes [workspaceId] with everything in it, client-side.
+  /// Deletes [workspaceId] with everything in it that [callerUid], the
+  /// signed-in user, may delete. Other people's notifications stay behind:
+  /// only their recipient can read or delete them.
   ///
-  /// Every delete is checked by the rules against the deleter's own
-  /// membership, so [callerUid]'s member doc is deleted last, just before
-  /// the workspace itself.
-  Future<void> deleteWorkspace(String workspaceId, {String? callerUid}) async {
+  /// Every delete is checked against the caller's own membership, so it goes
+  /// in the last batch together with the workspace. As many other members as
+  /// fit go with it, because removing an admin is only certain to be allowed
+  /// when the workspace goes at the same time.
+  ///
+  /// Throws [NeedsConnectionException] offline, where the cache cannot say
+  /// what there is to delete.
+  Future<void> deleteWorkspace(
+    String workspaceId, {
+    required String callerUid,
+  }) async {
     final workspaceRef = _firestore.collection('workspaces').doc(workspaceId);
-    final membersSnapshot = await workspaceRef
-        .collection('members')
-        .get()
-        .withReadTimeout();
-    final pendingSnapshot = await _firestore
-        .collection('pending_assignments')
-        .where('workspaceId', isEqualTo: workspaceId)
-        .get()
-        .withReadTimeout();
-    final tasksSnapshot = await _firestore
-        .collection('tasks')
-        .where('workspaceId', isEqualTo: workspaceId)
-        .get()
-        .withReadTimeout();
-    final notificationsSnapshot = await _firestore
-        .collection('notifications')
-        .where('workspaceId', isEqualTo: workspaceId)
-        .get()
-        .withReadTimeout();
-
-    final members = [...membersSnapshot.docs]
-      ..sort(
-        (a, b) => (a.id == callerUid ? 1 : 0) - (b.id == callerUid ? 1 : 0),
+    Future<List<DocumentReference<Map<String, dynamic>>>> refs(
+      Query<Map<String, dynamic>> query,
+    ) async {
+      final snapshot = await requireServer(
+        () => query.get(kFromServer),
+        operation: 'workspace.delete',
       );
-    final ops = <void Function(WriteBatch)>[
-      for (final doc in pendingSnapshot.docs) (b) => b.delete(doc.reference),
-      for (final doc in tasksSnapshot.docs) (b) => b.delete(doc.reference),
-      for (final doc in notificationsSnapshot.docs)
-        (b) => b.delete(doc.reference),
-      for (final memberDoc in members) (b) => b.delete(memberDoc.reference),
-      (b) => b.delete(workspaceRef),
-    ];
+      return [for (final doc in snapshot.docs) doc.reference];
+    }
 
-    await FirestoreBatchHelper.runChunked(_firestore, ops, (b, op) => op(b));
+    final [invites, tasks, notifications, members] = await Future.wait([
+      refs(
+        _firestore
+            .collection('pending_assignments')
+            .where('workspaceId', isEqualTo: workspaceId),
+      ),
+      refs(
+        _firestore
+            .collection('tasks')
+            .where('workspaceId', isEqualTo: workspaceId),
+      ),
+      refs(
+        _firestore
+            .collection('notifications')
+            .where('userId', isEqualTo: callerUid)
+            .where('workspaceId', isEqualTo: workspaceId),
+      ),
+      refs(workspaceRef.collection('members')),
+    ]);
+
+    final others = members.where((ref) => ref.id != callerUid).toList();
+    final fitting = FirestoreBatchHelper.maxBatchSize - 2;
+    final early = others.skip(fitting);
+    await commitInChunks(_firestore, [
+      for (final ref in [...invites, ...tasks, ...notifications, ...early])
+        (batch) => batch.delete(ref),
+    ], operation: 'workspace.delete');
+
+    final last = _firestore.batch();
+    for (final ref in others.take(fitting)) {
+      last.delete(ref);
+    }
+    last
+      ..delete(workspaceRef.collection('members').doc(callerUid))
+      ..delete(workspaceRef);
+    await awaitLocalCommit(last.commit(), operation: 'workspace.delete');
   }
 }
