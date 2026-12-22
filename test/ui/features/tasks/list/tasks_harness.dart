@@ -171,11 +171,12 @@ class TasksHarness {
     Locale locale = kEnglish,
     Brightness brightness = Brightness.light,
     double textScale = 1,
+    Duration? retryAfter,
   }) async {
     tester.useScreen(size);
     final context = workspace ?? testWorkspace();
     container = ProviderContainer(
-      retry: (_, _) => null,
+      retry: (_, _) => retryAfter,
       overrides: [
         clockProvider.overrideWithValue(() => kNow),
         workspaceSelectionProvider.overrideWithValue(

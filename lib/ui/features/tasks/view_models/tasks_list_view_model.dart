@@ -144,39 +144,51 @@ class TasksListView {
   final List<TaskDueGroup>? groups;
 }
 
-/// The tasks of one tab as the user filtered and sorted them.
+/// The tasks of one tab as the user filtered and sorted them. Has data as long
+/// as there are tasks to show, also when loading them again fails.
 final tasksListViewProvider = Provider.autoDispose
     .family<AsyncValue<TasksListView>, ({String workspaceId, TasksTab tab})>((
       ref,
       key,
     ) {
       final (:workspaceId, :tab) = key;
-      final source = switch (tab) {
-        TasksTab.mine => ref.watch(myOpenTasksProvider(workspaceId)),
-        TasksTab.assigned => ref.watch(
-          assignedByMeOpenTasksProvider(workspaceId),
-        ),
-        TasksTab.done =>
-          ref
-              .watch(doneTasksProvider(workspaceId))
-              .whenData((done) => done.items),
-      };
+      final AsyncValue<Object?> source;
+      final List<TaskModel>? all;
+      // Read from the source itself: `whenData` forgets the previous value.
+      switch (tab) {
+        case TasksTab.mine:
+          final tasks = ref.watch(myOpenTasksProvider(workspaceId));
+          (source, all) = (tasks, tasks.value);
+        case TasksTab.assigned:
+          final tasks = ref.watch(assignedByMeOpenTasksProvider(workspaceId));
+          (source, all) = (tasks, tasks.value);
+        case TasksTab.done:
+          final done = ref.watch(doneTasksProvider(workspaceId));
+          (source, all) = (done, done.value?.items);
+      }
       final (query, sort) = ref.watch(
         tasksListControlsProvider(
           workspaceId,
         ).select((c) => (c.queryOf(tab), c.sortOf(tab))),
       );
       final now = ref.watch(nowProvider);
-      return source.whenData((all) {
-        final tasks = sortTasks(query.apply(all, now: now), sort);
-        return TasksListView(
+      if (all == null) {
+        // An automatic retry in the background still counts as failed.
+        final error = source.error;
+        return error != null && (!source.isLoading || source.retrying)
+            ? AsyncError(error, source.stackTrace ?? StackTrace.empty)
+            : const AsyncLoading();
+      }
+      final tasks = sortTasks(query.apply(all, now: now), sort);
+      return AsyncData(
+        TasksListView(
           tasks: tasks,
           total: all.length,
           groups: sort == TaskSort.dueDate && tab != TasksTab.done
               ? groupByDue(tasks, now: now)
               : null,
-        );
-      });
+        ),
+      );
     });
 
 /// Splits open [tasks] by when they are due, in the order of [DueWindow] and

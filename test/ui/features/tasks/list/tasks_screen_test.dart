@@ -509,6 +509,43 @@ void main() {
       expect(_shown(tester), ['a']);
     });
 
+    testWidgets('a later failure leaves the tasks in place', (tester) async {
+      final tasks = StreamController<List<TaskModel>>();
+      addTearDown(tasks.close);
+      await h.pump(tester, mineStream: () => tasks.stream);
+      tasks.add([testTask('a')]);
+      await h.settle(tester);
+      tasks.addError(StateError('down'));
+      await h.settle(tester);
+      expect(_shown(tester), ['a']);
+      expect(find.byType(TTErrorState), findsNothing);
+    });
+
+    testWidgets('a refresh that fails says so above the tasks', (tester) async {
+      var loads = 0;
+      await h.pump(
+        tester,
+        mineStream: () => loads++ == 0
+            ? Stream.value([testTask('a')])
+            : Stream.error(StateError('down')),
+      );
+      await tester.drag(find.byType(TaskRow), const Offset(0, 400));
+      await h.settle(tester);
+      expect(_shown(tester), ['a']);
+      expect(find.text('Could not load tasks'), findsOneWidget);
+    });
+
+    testWidgets('failed while it retries by itself', (tester) async {
+      await h.pump(
+        tester,
+        mineStream: () => Stream.error(StateError('down')),
+        retryAfter: const Duration(minutes: 1),
+      );
+      expect(find.byType(TTErrorState), findsOneWidget);
+      expect(find.byType(TTSkeletonList), findsNothing);
+      h.container.dispose();
+    });
+
     for (final (tab, title) in [
       ('mine', 'Nothing assigned to you'),
       ('assigned', 'You have not assigned any tasks'),

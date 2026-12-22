@@ -41,15 +41,12 @@ class TasksListBody extends StatelessWidget {
   /// Null when the user may not add tasks.
   final VoidCallback? onAddTask;
 
-  /// An automatic retry in the background still counts as failed.
-  bool get _failed => view.hasError && (!view.isLoading || view.retrying);
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final data = view.value;
     if (data == null) {
-      return _failed
+      return view.hasError
           ? SliverFillRemaining(
               hasScrollBody: false,
               child: TTErrorState(
