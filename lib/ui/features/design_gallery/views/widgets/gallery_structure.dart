@@ -7,6 +7,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_menu.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_swipe_action.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_tabs.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
@@ -102,6 +103,44 @@ class RowSamples extends StatelessWidget {
                 onPressed: _nothing,
               ),
               showDivider: false,
+            ),
+          ],
+        ),
+        GalleryGroup(
+          'TTSwipeAction: neutral, positive, signal, disabled',
+          fullWidth: true,
+          children: [
+            for (final tone in TTSwipeTone.values)
+              TTSwipeAction(
+                tone: tone,
+                label: switch (tone) {
+                  TTSwipeTone.neutral => sample(context, 'Submit', 'إرسال'),
+                  TTSwipeTone.positive => sample(context, 'Approve', 'اعتماد'),
+                  TTSwipeTone.signal => sample(context, 'Delete', 'حذف'),
+                },
+                icon: switch (tone) {
+                  TTSwipeTone.neutral => AppIcons.send,
+                  TTSwipeTone.positive => AppIcons.check,
+                  TTSwipeTone.signal => AppIcons.delete,
+                },
+                onTriggered: _nothing,
+                child: TTListRow(
+                  title: Text(
+                    sample(context, 'Swipe this row', 'اسحب هذا الصف'),
+                  ),
+                  onTap: _nothing,
+                ),
+              ),
+            TTSwipeAction(
+              enabled: false,
+              label: sample(context, 'Submit', 'إرسال'),
+              icon: AppIcons.send,
+              onTriggered: _nothing,
+              child: TTListRow(
+                title: Text(sample(context, 'Disabled', 'معطّل')),
+                onTap: _nothing,
+                showDivider: false,
+              ),
             ),
           ],
         ),

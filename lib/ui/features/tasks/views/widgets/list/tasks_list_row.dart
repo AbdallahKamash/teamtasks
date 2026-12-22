@@ -9,9 +9,9 @@ import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_menu.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_swipe_action.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
-import 'package:teamtasks/ui/features/tasks/views/widgets/list/swipe_action.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/task_row.dart';
 
 enum TaskRowAction { open, submit, edit, delete }
@@ -134,7 +134,7 @@ class TasksListRow extends StatelessWidget {
       ),
     );
     if (!compact || !may.canSubmit) return row;
-    return SwipeAction(
+    return TTSwipeAction(
       label: workspace!.completesDirectly
           ? l10n.tslSwipeComplete
           : l10n.tslSwipeSubmit,

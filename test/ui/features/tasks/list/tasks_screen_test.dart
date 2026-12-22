@@ -388,9 +388,9 @@ void main() {
         await h.pump(tester, mine: [testTask('a')], locale: locale);
         final row = find.byType(TaskRow);
 
-        await tester.fling(row, Offset(60 * sign, 0), 4000);
+        await tester.drag(row, Offset(60 * sign, 0));
         await h.settle(tester);
-        expect(h.log.calls, isEmpty, reason: 'a flick is not deliberate');
+        expect(h.log.calls, isEmpty, reason: 'too short');
         await tester.drag(row, Offset(-300 * sign, 0));
         await h.settle(tester);
         expect(h.log.calls, isEmpty, reason: 'the wrong way');

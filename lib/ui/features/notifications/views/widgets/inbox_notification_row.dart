@@ -1,17 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/domain/models/notification_model.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_menu.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_swipe_action.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/features/notifications/notification_text.dart';
-import 'package:teamtasks/ui/features/notifications/views/widgets/inbox_swipe.dart';
 import 'package:teamtasks/ui/features/notifications/views/widgets/inbox_time.dart';
 
 enum _RowAction { open, markRead }
@@ -134,19 +133,12 @@ class InboxNotificationRow extends StatelessWidget {
       ),
     );
     if (!compact) return row;
-    return MergeSemantics(
-      child: Semantics(
-        // VoiceOver has no long press.
-        customSemanticsActions: unread
-            ? {CustomSemanticsAction(label: l10n.inbMarkRead): onMarkRead}
-            : null,
-        child: InboxSwipe(
-          label: l10n.inbMarkRead,
-          icon: AppIcons.check,
-          onTriggered: unread ? onMarkRead : null,
-          child: row,
-        ),
-      ),
+    return TTSwipeAction(
+      label: l10n.inbMarkRead,
+      icon: AppIcons.check,
+      enabled: unread,
+      onTriggered: onMarkRead,
+      child: row,
     );
   }
 
