@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
-import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
@@ -217,7 +216,7 @@ class AddTaskViewModel extends _$AddTaskViewModel {
   ///
   /// [defaultAssigneeId] gets a new task for which nobody was picked. Says
   /// nothing to the user. Throws a [MissingAssigneeException], an
-  /// [InvalidChecklistException], or whatever the write failed with.
+  /// [InvalidStepsException], or whatever the write failed with.
   Future<String?> save({
     required String title,
     required String description,

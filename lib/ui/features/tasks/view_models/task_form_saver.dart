@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
-import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_draft.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
@@ -18,6 +17,16 @@ class MissingAssigneeException implements Exception {
   String toString() => 'MissingAssigneeException';
 }
 
+/// More steps than a task may have, or one that is not valid.
+class InvalidStepsException implements Exception {
+  const InvalidStepsException(this.problem);
+
+  final ChecklistProblem problem;
+
+  @override
+  String toString() => 'InvalidStepsException(${problem.name})';
+}
+
 /// Writes what the quick-add sheet and the task form collect.
 ///
 /// It is not tied to either: a save goes on when its screen closes.
@@ -31,7 +40,7 @@ class TaskFormSaver {
 
   static void _check(List<ChecklistItem> checklist) {
     final problem = validateChecklist(checklist);
-    if (problem != null) throw InvalidChecklistException(problem);
+    if (problem != null) throw InvalidStepsException(problem);
   }
 
   /// Creates a task and returns its id.

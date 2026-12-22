@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 
 import 'detail_fixtures.dart';
 import 'detail_pump.dart';
@@ -122,7 +122,7 @@ void main() {
     testWidgets('a vacant reviewing role is explained', (tester) async {
       await tester.pumpDetail(
         context: team('lina', members: [kTeam.first]),
-        log: ActionLog()..error = const NoReviewerAvailable(),
+        log: ActionLog()..error = const MissingReviewerException(),
       );
       await tester.tapText('Submit for review');
       expect(find.text('No one can review this yet'), findsOneWidget);

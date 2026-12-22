@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
-import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
@@ -93,7 +92,7 @@ class _DetailActionsState extends ConsumerState<DetailActions> {
         direct ? l10n.taskCompletedToast : l10n.taskSubmittedToast,
         tone: TTSnackTone.success,
       );
-    } on NoReviewerAvailable {
+    } on MissingReviewerException {
       if (!mounted) return;
       await showTTDialog<void>(
         context,

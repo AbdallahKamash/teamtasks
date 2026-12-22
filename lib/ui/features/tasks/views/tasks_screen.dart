@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
-import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/domain/services/task_query.dart';
@@ -175,7 +174,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             : TTSnackbar.show(context, success, tone: TTSnackTone.success);
       }
       return done;
-    } on NoReviewerAvailable {
+    } on MissingReviewerException {
       if (mounted) TTSnackbar.error(context, context.l10n.tslNoReviewer);
       return false;
     } finally {

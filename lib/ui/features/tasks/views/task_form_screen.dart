@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
-import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
@@ -272,7 +271,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       if (!mounted) return;
       _rejectedAssignee = ui.assigneeId ?? defaultAssigneeOf(workspace);
       _goTo(_Field.assignee);
-    } on InvalidChecklistException {
+    } on InvalidStepsException {
       // Valid here, so it is what a teammate added that makes it too long.
       if (mounted) _error = l10n.tfmStepLimit(ChecklistItem.maxItems);
     } on Object catch (e) {

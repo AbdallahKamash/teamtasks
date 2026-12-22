@@ -5,9 +5,9 @@ import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/repositories/activity_repository.dart';
-import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
+import 'package:teamtasks/domain/models/task_activity.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/domain/models/workspace_member_model.dart';
@@ -18,6 +18,14 @@ import 'package:teamtasks/ui/features/tasks/view_models/approval_undo.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/local_task_changes.dart';
 
 part 'task_detail_view_model.g.dart';
+
+/// The user's work has to be reviewed, but nobody holds the role that does it.
+class MissingReviewerException implements Exception {
+  const MissingReviewerException();
+
+  @override
+  String toString() => 'MissingReviewerException';
+}
 
 @immutable
 class TaskDetailUiState {
@@ -37,9 +45,8 @@ class TaskDetailUiState {
 
 /// The actions on one task.
 ///
-/// Each returns whether it succeeded and tells the user about a failure. What
-/// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// Each returns whether it succeeded and tells the user about a failure. Only
+/// [submit] throws one, which the interface explains itself. Success is left to the interface, which
 /// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
@@ -95,11 +102,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     try {
       await ref.read(localTaskChangesProvider).during(() => action(l10n));
       return true;
-    } on NoReviewerAvailable {
-      rethrow;
-    } on InvalidChecklistException {
-      rethrow;
-    } on InvalidCommentException {
+    } on MissingReviewerException {
       rethrow;
     } on Object catch (e) {
       debugPrint('Task action failed: $e');
@@ -123,7 +126,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
   /// otherwise sends it to [reviewerId], by default the first eligible
   /// reviewer.
   ///
-  /// Throws [NoReviewerAvailable] when a manager role exists but no member
+  /// Throws [MissingReviewerException] when a manager role exists but no member
   /// holds it.
   Future<bool> submit(TaskModel task, {String? reviewerId}) =>
       _run((l10n) => l10n.taskUpdateErrorToast, (l10n) async {
@@ -139,7 +142,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
         final reviewer = reviewerId == null
             ? reviewers.firstOrNull
             : reviewers.where((m) => m.uid == reviewerId).firstOrNull;
-        if (reviewer == null) throw const NoReviewerAvailable();
+        if (reviewer == null) throw const MissingReviewerException();
         await repository.submitTaskForReview(
           task: task,
           reviewerId: reviewer.uid,
@@ -226,8 +229,8 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     busy: false,
   );
 
-  /// Replaces the checklist, to add, rename, reorder or remove items. Throws
-  /// an [InvalidChecklistException] when it breaks a limit.
+  /// Replaces the checklist, to add, rename, reorder or remove items. Check
+  /// them with [validateChecklist] first, which says what is wrong.
   Future<bool> setChecklist(TaskModel task, List<ChecklistItem> items) => _run(
     (l10n) => l10n.taskUpdateErrorToast,
     (_) => ref.read(taskRepositoryProvider).setChecklist(task.id, items),
@@ -243,7 +246,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
         busy: false,
       );
 
-  /// Throws an [InvalidCommentException] for a blank or overlong [body].
+  /// [body] must not be blank, or longer than [TaskActivity.maxBodyLength].
   Future<bool> addComment(TaskModel task, String body) =>
       _run((l10n) => l10n.taskUpdateErrorToast, (_) async {
         final repository = ref.read(activityRepositoryProvider);

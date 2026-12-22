@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/data/repositories/activity_repository.dart';
 import 'package:teamtasks/domain/models/task_activity.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
@@ -34,23 +33,6 @@ class _DetailComposerState extends State<DetailComposer> {
   static const int _countFrom = TaskActivity.maxBodyLength - 200;
 
   bool _sending = false;
-  CommentProblem? _problem;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_onText);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_onText);
-    super.dispose();
-  }
-
-  void _onText() {
-    if (_problem != null) setState(() => _problem = null);
-  }
 
   /// Measured as it is stored: trimmed, in UTF-16 units.
   int get _length => widget.controller.text.trim().length;
@@ -63,8 +45,6 @@ class _DetailComposerState extends State<DetailComposer> {
       if (sent && mounted && widget.controller.text == text) {
         widget.controller.clear();
       }
-    } on InvalidCommentException catch (e) {
-      if (mounted) setState(() => _problem = e.problem);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -119,21 +99,14 @@ class _DetailComposerState extends State<DetailComposer> {
     );
   }
 
-  bool get _tooLong =>
-      _length > TaskActivity.maxBodyLength ||
-      _problem == CommentProblem.tooLong;
+  bool get _tooLong => _length > TaskActivity.maxBodyLength;
 
   /// What is wrong with the text, and near the limit its length.
   Widget _note(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
     const max = TaskActivity.maxBodyLength;
-    final over = _length - max;
-    final note = _tooLong
-        ? l10n.tdtCommentTooLong(over > 0 ? over : 1, max)
-        : _problem == CommentProblem.empty
-        ? l10n.tdtCommentEmpty
-        : null;
+    final note = _tooLong ? l10n.tdtCommentTooLong(_length - max, max) : null;
     if (note == null && _length < _countFrom) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.x2),

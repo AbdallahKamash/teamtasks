@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
@@ -138,10 +137,11 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
     final l10n = context.l10n;
     setState(() => _edits.add(edit));
     try {
+      if (validateChecklist(_items) case final problem?) {
+        TTSnackbar.error(context, _problem(l10n, problem));
+        return false;
+      }
       return await _actions.setChecklist(widget.task, _items);
-    } on InvalidChecklistException catch (e) {
-      if (mounted) TTSnackbar.error(context, _problem(l10n, e.problem));
-      return false;
     } finally {
       _edits.remove(edit);
       if (mounted) _rebuild();

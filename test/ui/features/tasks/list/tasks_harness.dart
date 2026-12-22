@@ -140,7 +140,7 @@ class _FakeDetail extends TaskDetailViewModel {
   @override
   Future<bool> submit(TaskModel task, {String? reviewerId}) async {
     log.calls.add('submit ${task.id}');
-    if (log.noReviewer) throw const NoReviewerAvailable();
+    if (log.noReviewer) throw const MissingReviewerException();
     return log.succeeds;
   }
 

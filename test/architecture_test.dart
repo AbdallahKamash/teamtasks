@@ -31,15 +31,8 @@ const knownLayerViolations = <String>{
       'package:teamtasks/l10n/app_localizations.dart',
 };
 
-// TODO(lead): these exceptions belong in lib/domain. Views catch them, and find
-// them only in the repositories that throw them.
-const knownRepositoryImports = <String, int>{
-  '$_features/tasks/views/task_form_screen.dart': 1,
-  '$_features/tasks/views/tasks_screen.dart': 1,
-  '$_features/tasks/views/widgets/detail/detail_actions.dart': 1,
-  '$_features/tasks/views/widgets/detail/detail_checklist.dart': 1,
-  '$_features/tasks/views/widgets/detail/detail_composer.dart': 1,
-};
+/// How often a view imports a repository.
+const knownRepositoryImports = <String, int>{};
 
 /// How often a file imports legacy code.
 const knownLegacyImports = <String, int>{};

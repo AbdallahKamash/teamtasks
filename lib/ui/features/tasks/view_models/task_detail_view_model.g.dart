@@ -10,9 +10,8 @@ part of 'task_detail_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 /// The actions on one task.
 ///
-/// Each returns whether it succeeded and tells the user about a failure. What
-/// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// Each returns whether it succeeded and tells the user about a failure. Only
+/// [submit] throws one, which the interface explains itself. Success is left to the interface, which
 /// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
@@ -23,9 +22,8 @@ final taskDetailViewModelProvider = TaskDetailViewModelFamily._();
 
 /// The actions on one task.
 ///
-/// Each returns whether it succeeded and tells the user about a failure. What
-/// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// Each returns whether it succeeded and tells the user about a failure. Only
+/// [submit] throws one, which the interface explains itself. Success is left to the interface, which
 /// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
@@ -34,9 +32,8 @@ final class TaskDetailViewModelProvider
     extends $NotifierProvider<TaskDetailViewModel, TaskDetailUiState> {
   /// The actions on one task.
   ///
-  /// Each returns whether it succeeded and tells the user about a failure. What
-  /// the interface has to explain itself is thrown instead: see [submit],
-  /// [setChecklist] and [addComment]. Success is left to the interface, which
+  /// Each returns whether it succeeded and tells the user about a failure. Only
+  /// [submit] throws one, which the interface explains itself. Success is left to the interface, which
   /// knows whether the result is already in view.
   ///
   /// Members, permissions and reviewers come from the task's own workspace,
@@ -86,13 +83,12 @@ final class TaskDetailViewModelProvider
 }
 
 String _$taskDetailViewModelHash() =>
-    r'4b6b2b3ec136ce35f6c04a7c14ac72f71bc7c2a3';
+    r'bd3332e4cb34caa1b2eed94cdc8acaa4b6498a16';
 
 /// The actions on one task.
 ///
-/// Each returns whether it succeeded and tells the user about a failure. What
-/// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// Each returns whether it succeeded and tells the user about a failure. Only
+/// [submit] throws one, which the interface explains itself. Success is left to the interface, which
 /// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
@@ -118,9 +114,8 @@ final class TaskDetailViewModelFamily extends $Family
 
   /// The actions on one task.
   ///
-  /// Each returns whether it succeeded and tells the user about a failure. What
-  /// the interface has to explain itself is thrown instead: see [submit],
-  /// [setChecklist] and [addComment]. Success is left to the interface, which
+  /// Each returns whether it succeeded and tells the user about a failure. Only
+  /// [submit] throws one, which the interface explains itself. Success is left to the interface, which
   /// knows whether the result is already in view.
   ///
   /// Members, permissions and reviewers come from the task's own workspace,
@@ -135,9 +130,8 @@ final class TaskDetailViewModelFamily extends $Family
 
 /// The actions on one task.
 ///
-/// Each returns whether it succeeded and tells the user about a failure. What
-/// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// Each returns whether it succeeded and tells the user about a failure. Only
+/// [submit] throws one, which the interface explains itself. Success is left to the interface, which
 /// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
