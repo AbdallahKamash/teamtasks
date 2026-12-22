@@ -3240,7 +3240,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pplMatrixNote =>
-      'Grey boxes are locked: your own role, and permissions you do not have yourself.';
+      'A lock marks what you cannot change: your own role, and permissions you do not have yourself.';
 
   @override
   String pplCellOn(String role, String permission) {

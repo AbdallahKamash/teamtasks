@@ -5506,7 +5506,7 @@ abstract class AppLocalizations {
   /// No description provided for @pplMatrixNote.
   ///
   /// In en, this message translates to:
-  /// **'Grey boxes are locked: your own role, and permissions you do not have yourself.'**
+  /// **'A lock marks what you cannot change: your own role, and permissions you do not have yourself.'**
   String get pplMatrixNote;
 
   /// No description provided for @pplCellOn.

@@ -1495,7 +1495,7 @@
   "pplAllowed": "Allowed",
   "pplNotAllowed": "Not allowed",
   "pplPermissions": "Permissions",
-  "pplMatrixNote": "Grey boxes are locked: your own role, and permissions you do not have yourself.",
+  "pplMatrixNote": "A lock marks what you cannot change: your own role, and permissions you do not have yourself.",
   "pplCellOn": "{role}: {permission}, on",
   "@pplCellOn": {"placeholders": {"role": {"type": "String"}, "permission": {"type": "String"}}},
   "pplCellOff": "{role}: {permission}, off",

@@ -3309,7 +3309,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pplMatrixNote =>
-      'المربعات الرمادية مقفلة: دورك أنت، والأذونات التي لا تملكها.';
+      'يشير القفل إلى ما لا يمكنك تغييره: دورك أنت، والأذونات التي لا تملكها.';
 
   @override
   String pplCellOn(String role, String permission) {

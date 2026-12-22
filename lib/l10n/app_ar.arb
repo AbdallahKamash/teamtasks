@@ -930,7 +930,7 @@
   "pplAllowed": "مسموح",
   "pplNotAllowed": "غير مسموح",
   "pplPermissions": "الأذونات",
-  "pplMatrixNote": "المربعات الرمادية مقفلة: دورك أنت، والأذونات التي لا تملكها.",
+  "pplMatrixNote": "يشير القفل إلى ما لا يمكنك تغييره: دورك أنت، والأذونات التي لا تملكها.",
   "pplCellOn": "{role}: {permission}، مفعّل",
   "pplCellOff": "{role}: {permission}، غير مفعّل",
   "pplPermWorkspaceEdit": "تعديل بيانات مساحة العمل",
