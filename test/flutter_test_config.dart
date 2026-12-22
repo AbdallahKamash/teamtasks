@@ -13,6 +13,14 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await _loadFont('Inter', 'assets/fonts/Inter/Inter-Variable.ttf');
   await _loadFont('Alexandria', 'assets/fonts/Alexandria.ttf');
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  if (flutterRoot != null) {
+    // Icons too, so they are drawn as icons rather than empty boxes.
+    await _loadFont(
+      'MaterialIcons',
+      '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
+  }
   await testMain();
 }
 
