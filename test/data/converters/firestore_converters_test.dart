@@ -12,6 +12,8 @@ import 'package:teamtasks/data/converters/workspace_member_converter.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/json_readers.dart';
 import 'package:teamtasks/domain/models/task_activity.dart';
+import 'package:teamtasks/domain/models/task_draft.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
 
 /// `DateTime.now().toIso8601String()` as the production build stores it:
 /// local time, no offset.
@@ -122,6 +124,20 @@ void main() {
       expect(task.meta, isNull);
       expect(malformed, isEmpty);
     });
+  });
+
+  test('a draft writes its due date as a timestamp', () {
+    final task = TaskModel.fromJson({'id': 't1', 'title': 'Fix login'});
+    TaskDraft edit(DateTime? dueAt) => TaskDraft.edit(
+      original: task,
+      title: task.title,
+      description: task.description,
+      priority: task.priority,
+      dueAt: dueAt,
+      checklist: task.checklist,
+    );
+    expect(taskDraftToFirestore(edit(_moment)), {'dueAt': _timestamp});
+    expect(taskDraftToFirestore(edit(null)), isEmpty);
   });
 
   group('activity', () {

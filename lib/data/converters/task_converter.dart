@@ -1,5 +1,6 @@
 import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/data/converters/firestore_dates.dart';
+import 'package:teamtasks/domain/models/task_draft.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 
@@ -37,3 +38,9 @@ Map<String, dynamic> taskToFirestore(TaskModel task) => {
   'dueAt': timestampOrNull(task.dueAt),
   'updatedAt': timestampOrNull(task.updatedAt),
 };
+
+/// The fields [draft] stores: the whole document for a new task (without
+/// `id`, `createdAt` and `updatedAt`, which the repository sets), or only the
+/// changed fields for an edit, which can be none.
+Map<String, dynamic> taskDraftToFirestore(TaskDraft draft) =>
+    withTimestamps(draft.toFirestore());
