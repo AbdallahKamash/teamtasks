@@ -356,6 +356,17 @@ void main() {
       expect(find.byType(TextField), findsNothing);
     });
 
+    testWidgets('a completed task is not edited', (tester) async {
+      final harness = FormHarness(tester);
+      await harness.pump(
+        location: _edit,
+        initialTask: testTask(status: 'completed'),
+      );
+      expect(find.text('You cannot edit this task'), findsOneWidget);
+      expect(find.text(l10nEn.polBCompletedReadOnly), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+    });
+
     testWidgets('an overdue task can be given a new date', (tester) async {
       final harness = FormHarness(tester);
       await harness.pump(

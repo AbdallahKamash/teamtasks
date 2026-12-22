@@ -15,6 +15,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_date_field.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_access.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_rules.dart';
@@ -44,12 +45,10 @@ class DetailProperties extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final permissions = workspace.permissionsFor(task);
+    final permissions = workspace.accessTo(task);
     // During a review the assignee is the reviewer; that change needs the
     // rules of the edit form.
-    final canReassign =
-        permissions.canReassign ||
-        (permissions.canEdit && task.taskStatus.canWorkerSubmit);
+    final canReassign = permissions.canEdit && task.taskStatus.canWorkerSubmit;
     final reviewer = flow.reviewerId;
 
     final rows = [
@@ -193,9 +192,7 @@ class DetailProperties extends ConsumerWidget {
         },
       ),
     );
-    if (picked == null || !context.mounted) return;
-    // The same person again only makes sense to reopen a finished task.
-    if (picked == flow.workerId && !task.taskStatus.isCompleted) return;
+    if (picked == null || picked == flow.workerId || !context.mounted) return;
     await ref
         .read(taskDetailViewModelProvider(task.id).notifier)
         .reassignTask(task: task, newAssigneeId: picked);

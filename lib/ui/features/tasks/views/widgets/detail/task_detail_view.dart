@@ -23,6 +23,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_access.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_actions.dart';
@@ -169,7 +170,7 @@ class _TaskDetailViewState extends ConsumerState<TaskDetailView> {
 
   Widget _document(TaskModel task, WorkspaceContext workspace) {
     final l10n = context.l10n;
-    final permissions = workspace.permissionsFor(task);
+    final permissions = workspace.accessTo(task);
     final busy =
         _deleting ||
         ref.watch(
@@ -436,7 +437,7 @@ class _DocumentState extends ConsumerState<_Document>
   Widget build(BuildContext context) {
     final task = widget.task;
     final workspace = widget.workspace;
-    final permissions = workspace.permissionsFor(task);
+    final permissions = workspace.accessTo(task);
     final now = ref.watch(nowProvider);
     final flow = TaskFlow.of(
       task,

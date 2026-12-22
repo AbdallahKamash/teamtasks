@@ -1546,5 +1546,6 @@
     "placeholders": {
       "word": { "type": "String" }
     }
-  }
+  },
+  "polBCompletedReadOnly": "It is completed. A completed task can only be read and discussed."
 }

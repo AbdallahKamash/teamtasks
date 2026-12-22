@@ -959,5 +959,6 @@
   "tdtMinutesAgo": "{count, plural, one{منذ دقيقة} two{منذ دقيقتين} few{منذ {count} دقائق} many{منذ {count} دقيقة} other{منذ {count} دقيقة}}",
   "tdtHoursAgo": "{count, plural, one{منذ ساعة} two{منذ ساعتين} few{منذ {count} ساعات} many{منذ {count} ساعة} other{منذ {count} ساعة}}",
   "tdtDaysAgo": "{count, plural, one{منذ يوم} two{منذ يومين} few{منذ {count} أيام} many{منذ {count} يومًا} other{منذ {count} يوم}}",
-  "stgDeleteTypeWord": "اكتب «{word}» للتأكيد"
+  "stgDeleteTypeWord": "اكتب «{word}» للتأكيد",
+  "polBCompletedReadOnly": "المهمة مكتملة، والمهمة المكتملة متاحة للقراءة والتعليق فقط."
 }

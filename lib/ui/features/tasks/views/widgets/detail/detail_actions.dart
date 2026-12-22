@@ -13,13 +13,14 @@ import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_access.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_reject_sheet.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
 
 /// Whether [DetailActions] has anything to offer the current user.
 bool hasDetailActions(WorkspaceContext workspace, TaskModel task) {
-  final permissions = workspace.permissionsFor(task);
+  final permissions = workspace.accessTo(task);
   return permissions.canSubmit || permissions.canReview;
 }
 
@@ -174,7 +175,7 @@ class _DetailActionsState extends ConsumerState<DetailActions> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final permissions = widget.workspace.permissionsFor(_task);
+    final permissions = widget.workspace.accessTo(_task);
     final busy =
         _running != null ||
         ref.watch(

@@ -12,6 +12,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_menu.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_swipe_action.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_access.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/task_row.dart';
 
 enum TaskRowAction { open, submit, edit, delete }
@@ -88,7 +89,7 @@ class TasksListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final compact = context.windowClass == WindowClass.compact;
-    final may = workspace?.permissionsFor(task) ?? TaskPermissions.none;
+    final may = workspace?.accessTo(task) ?? TaskPermissions.none;
     final items = _items(l10n, may);
     // A finished task belongs to whoever did it, not to who approved it.
     final assignee = tab == TasksTab.mine

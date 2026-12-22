@@ -5682,6 +5682,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type “{word}” to confirm'**
   String stgDeleteTypeWord(String word);
+
+  /// No description provided for @polBCompletedReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'It is completed. A completed task can only be read and discussed.'**
+  String get polBCompletedReadOnly;
 }
 
 class _AppLocalizationsDelegate

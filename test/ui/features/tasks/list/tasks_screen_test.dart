@@ -313,6 +313,19 @@ void main() {
       expect(find.text('edit a'), findsOneWidget);
     });
 
+    testWidgets('leave Edit out for a completed task', (tester) async {
+      await h.pump(
+        tester,
+        done: () => FakeDoneTasks(DoneTasksState(items: _done(0, 1))),
+        workspace: testWorkspace(edit: true, delete: true),
+        at: '/tasks?tab=done',
+      );
+      await openMenu(tester);
+      expect(find.text('Open'), findsOneWidget);
+      expect(find.text('Edit'), findsNothing);
+      expect(find.text('Delete'), findsOneWidget);
+    });
+
     testWidgets('submit from the menu', (tester) async {
       await h.pump(tester, mine: [testTask('a')]);
       await openMenu(tester);

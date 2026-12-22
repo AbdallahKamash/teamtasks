@@ -3443,4 +3443,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String stgDeleteTypeWord(String word) {
     return 'اكتب «$word» للتأكيد';
   }
+
+  @override
+  String get polBCompletedReadOnly =>
+      'المهمة مكتملة، والمهمة المكتملة متاحة للقراءة والتعليق فقط.';
 }

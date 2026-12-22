@@ -13,6 +13,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_checkbox.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
+import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_properties.dart';
 
 import '../../../../helpers/pump_app.dart';
@@ -141,16 +142,34 @@ void main() {
       expect(find.text('Tomorrow'), findsNothing);
     });
 
-    testWidgets('a finished task is given out again', (tester) async {
+    testWidgets('a completed task can only be read, discussed and deleted', (
+      tester,
+    ) async {
       final log = ActionLog();
       await tester.pumpDetail(
-        task: sampleTask(status: TaskStatus.completed),
+        task: sampleTask(status: TaskStatus.completed, description: ''),
         context: team('omar', permissions: kEditor),
         log: log,
       );
+      expect(find.byIcon(AppIcons.chevronDown), findsNothing);
+      expect(find.byType(ReorderableDragStartListener), findsNothing);
+      expect(
+        labelled('Options for \u2068Call the second supplier\u2069'),
+        findsNothing,
+      );
+      expect(find.text('Add a step'), findsNothing);
+      expect(find.text('Add a description'), findsNothing);
       await tester.tapText('Assignee');
-      await tester.tapText('Lina Haddad');
-      expect(log.calls, ['reassign:lina']);
+      await tester.tapText('Due');
+      await tester.tapText('Call the second supplier');
+      expect(find.text('Tomorrow'), findsNothing);
+      expect(log.calls, isEmpty);
+
+      expect(field('Write a comment'), findsOneWidget);
+      await tester.tap(labelled('Task options'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit task'), findsNothing);
+      expect(find.text('Delete task'), findsOneWidget);
     });
   });
 

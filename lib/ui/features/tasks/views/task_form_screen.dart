@@ -28,6 +28,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/add_task_view_model.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_access.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_rules.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_saver.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/form/checklist_editor.dart';
@@ -425,14 +426,16 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
         workspace != null &&
         (latest == null
             ? workspace.me != null && workspace.permissions.tasks.add
-            : workspace.permissionsFor(latest).canEdit);
+            : workspace.accessTo(latest).canEdit);
     if (allowed) return (workspace: workspace, instead: null);
     if (workspace != null || async.error is NotAWorkspaceMember) {
       return instead(
         message(
           AppIcons.lock,
           latest == null ? l10n.tfmCannotAddTitle : l10n.tfmReadOnlyTitle,
-          l10n.tfmReadOnlyMessage,
+          (latest?.taskStatus.isCompleted ?? false)
+              ? l10n.polBCompletedReadOnly
+              : l10n.tfmReadOnlyMessage,
         ),
       );
     }

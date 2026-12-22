@@ -3364,4 +3364,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String stgDeleteTypeWord(String word) {
     return 'Type “$word” to confirm';
   }
+
+  @override
+  String get polBCompletedReadOnly =>
+      'It is completed. A completed task can only be read and discussed.';
 }
