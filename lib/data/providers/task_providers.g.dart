@@ -235,7 +235,7 @@ final class DoneTasksProvider
   }
 }
 
-String _$doneTasksHash() => r'f3414afc627e8e2c2c3fda30d3935c5816cc0748';
+String _$doneTasksHash() => r'59ecc92639497ed8e410b60132edc67d528eb77d';
 
 /// Completed tasks the user worked on, reviewed or created, newest first. The
 /// first page is live; older pages load on request.
@@ -453,7 +453,7 @@ final class TaskProvider
   }
 }
 
-String _$taskHash() => r'aedec7d152fe6ab70601d1cb4c7ee9663a89cc0a';
+String _$taskHash() => r'fcb4fb8e3db487e5a0e02988d6877653f8fb5215';
 
 /// One task, live. Null once it is deleted, or when the user may not see it.
 
