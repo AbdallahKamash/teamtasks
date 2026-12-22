@@ -53,7 +53,12 @@ void main() {
             _item('b', title: 'b2'),
             _item('d'),
           ],
-          edited: [_item('b'), _item('a', title: 'a2'), _item('c'), _item('e')],
+          edited: [
+            _item('b'),
+            _item('a', title: 'a2'),
+            _item('c'),
+            _item('e'),
+          ],
         ),
         [
           _item('b', title: 'b2'),
