@@ -10,4 +10,9 @@
          dark wherever Android draws it in dark mode. A launcher keeps the copy
          it drew when the app was installed or updated. -->
     <color name="ic_launcher_background">#FBFBF9</color>
+
+    <!-- Behind the icons a person chooses in Settings. These stay as they are
+         in dark mode: the choice is what makes them light or dark. -->
+    <color name="ic_launcher_background_light">#FBFBF9</color>
+    <color name="ic_launcher_background_dark">#0E0E0D</color>
 </resources>
