@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
@@ -7,6 +10,63 @@ import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
 import 'package:teamtasks/data/services/role_rules.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
+
+/// What one snapshot says about the user's workspaces.
+typedef WorkspaceIdsSnapshot = ({bool fromCache, List<String> ids});
+
+/// Whether a snapshot may be believed. An empty cache looks the same as
+/// belonging to no workspace, so only the server can say that.
+bool shouldEmitWorkspaceIds({
+  required bool fromCache,
+  required List<String> ids,
+}) => ids.isNotEmpty || !fromCache;
+
+/// The ids worth showing from [snapshots], without repeats. When there is
+/// nothing to show within [timeout], adds a [NeedsConnectionException] and
+/// keeps listening, so the ids still arrive once the server is reached.
+@visibleForTesting
+Stream<List<String>> believableWorkspaceIds(
+  Stream<WorkspaceIdsSnapshot> snapshots, {
+  Duration timeout = kServerTimeout,
+}) {
+  late final StreamController<List<String>> controller;
+  StreamSubscription<WorkspaceIdsSnapshot>? subscription;
+  Timer? timer;
+  List<String>? last;
+  controller = StreamController<List<String>>(
+    onListen: () {
+      timer = Timer(
+        timeout,
+        () => controller.addError(
+          const NeedsConnectionException('workspaces.list'),
+        ),
+      );
+      subscription = snapshots.listen(
+        (snapshot) {
+          final (:fromCache, :ids) = snapshot;
+          if (!shouldEmitWorkspaceIds(fromCache: fromCache, ids: ids)) return;
+          timer?.cancel();
+          if (listEquals(ids, last)) return;
+          last = ids;
+          controller.add(ids);
+        },
+        onError: (Object error, StackTrace stack) {
+          timer?.cancel();
+          controller.addError(error, stack);
+        },
+        onDone: () {
+          timer?.cancel();
+          unawaited(controller.close());
+        },
+      );
+    },
+    onCancel: () {
+      timer?.cancel();
+      return subscription?.cancel();
+    },
+  );
+  return controller.stream;
+}
 
 /// Workspace members: who belongs to which workspace, their roles, and removing them.
 class MembershipRepository {
@@ -38,21 +98,36 @@ class MembershipRepository {
   /// is still building. A refusal is an error, not a reason to fall back: it
   /// means the ID token is out of date, and hiding it would show the user an
   /// empty app instead of refreshing the token.
+  ///
+  /// Empty only when the server says so, see [believableWorkspaceIds].
   Stream<List<String>> watchWorkspaceIds(String userId) {
     final legacy = _firestore
         .collection('users_workspaces')
         .doc(userId)
-        .snapshots()
-        .map((doc) => workspaceIdsFrom(doc.data()));
-    return _firestore
+        // Metadata too: a server that confirms an empty cache changes only
+        // that.
+        .snapshots(includeMetadataChanges: true)
+        .map<WorkspaceIdsSnapshot>(
+          (doc) => (
+            fromCache: doc.metadata.isFromCache,
+            ids: workspaceIdsFrom(doc.data()),
+          ),
+        );
+    final memberships = _firestore
         .collectionGroup('members')
         .where('uid', isEqualTo: userId)
-        .snapshots()
-        .map(workspaceIdsFromMemberships)
+        .snapshots(includeMetadataChanges: true)
+        .map<WorkspaceIdsSnapshot>(
+          (snapshot) => (
+            fromCache: snapshot.metadata.isFromCache,
+            ids: workspaceIdsFromMemberships(snapshot),
+          ),
+        )
         .onErrorResume((error, stackTrace) {
           if (_isIndexBuilding(error)) return legacy;
           return Stream.error(error, stackTrace);
         });
+    return believableWorkspaceIds(memberships);
   }
 
   /// Workspace ids from a `members` collection-group snapshot: each member
