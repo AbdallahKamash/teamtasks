@@ -1,9 +1,12 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/data/services/late_write_errors.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
+import 'package:teamtasks/domain/models/permissions_model.dart';
+import 'package:teamtasks/domain/models/workspace_member_model.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/adaptive_scaffold.dart';
@@ -12,6 +15,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_banner.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/notifications/views/inbox_screen.dart';
 import 'package:teamtasks/ui/features/settings/views/settings_screen.dart';
@@ -37,6 +41,7 @@ Future<RouterHarness> _open(
   double textScale = 1,
   bool canAddTasks = true,
   int unread = 0,
+  List<Override> overrides = const [],
 }) async {
   final h = RouterHarness(user: TestUser());
   await h.pump(
@@ -47,10 +52,29 @@ Future<RouterHarness> _open(
     textScale: textScale,
     canAddTasks: canAddTasks,
     unread: unread,
+    overrides: overrides,
   );
   await h.loadWorkspaces(tester);
   return h;
 }
+
+/// The user as a member who may add tasks; the harness has no members.
+final _mayAdd = workspaceContextProvider('w1').overrideWith(
+  (_) => WorkspaceContext(
+    uid: 'u1',
+    workspace: kWorkspace,
+    members: [
+      WorkspaceMemberModel(
+        uid: 'u1',
+        email: 'sara@example.com',
+        displayName: 'Sara Ali',
+        roleId: 'r1',
+        joinedAt: DateTime(2026),
+      ),
+    ],
+    permissions: Permissions.fromMap(const {'tasks_add': true}),
+  ),
+);
 
 /// A destination in the bar, the rail or the sidebar.
 Finder _destination(String label) => find.byWidgetPredicate(
@@ -58,6 +82,12 @@ Finder _destination(String label) => find.byWidgetPredicate(
       w is Semantics &&
       w.properties.label == label &&
       w.properties.button == true,
+);
+
+/// The title field of the quick-add sheet.
+final _sheetTitle = find.descendant(
+  of: find.byType(BottomSheet),
+  matching: find.widgetWithText(TTTextField, 'Title'),
 );
 
 /// What the rail or the sidebar takes, with its hairline.
@@ -125,7 +155,7 @@ void main() {
     testWidgets('one switcher is in reach at ${size.width} dp', (tester) async {
       final h = await _open(tester, size: size);
       expect(find.byType(WorkspaceSwitcherButton), findsOneWidget);
-      await tester.tap(_destination('Switch workspace: Studio'));
+      await tester.tap(_destination('Workspace: Studio. Switch workspace'));
       await h.settle(tester);
       expect(find.text('Workspaces'), findsOneWidget);
     });
@@ -186,7 +216,7 @@ void main() {
 
   group('new task', () {
     testWidgets('is offered on Today and Tasks', (tester) async {
-      final h = await _open(tester);
+      final h = await _open(tester, overrides: [_mayAdd]);
       for (final (label, shown) in [
         ('Tasks', true),
         ('Inbox', false),
@@ -203,7 +233,21 @@ void main() {
       }
       await tester.tap(find.byType(FloatingActionButton));
       await h.settle(tester);
+      expect(_sheetTitle, findsOneWidget);
+      expect(find.byType(TaskFormScreen), findsNothing);
+    });
+
+    testWidgets('goes on in the full form with what was typed', (tester) async {
+      final h = await _open(tester, overrides: [_mayAdd]);
+      await tester.tap(find.byType(FloatingActionButton));
+      await h.settle(tester);
+      await tester.enterText(_sheetTitle, 'Order paper');
+      await tester.pump();
+      await tester.tap(find.text('More options'));
+      await h.settle(tester);
       expect(find.byType(TaskFormScreen), findsOneWidget);
+      expect(find.text('More options'), findsNothing);
+      expect(find.text('Order paper'), findsOneWidget);
     });
 
     testWidgets('leaves the sidebar in place elsewhere', (tester) async {
