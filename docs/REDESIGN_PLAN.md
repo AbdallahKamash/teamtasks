@@ -66,6 +66,44 @@ lib/
 
 `lib/screens`, `lib/components`, `lib/models`, `lib/auth` and `lib/ui/core/widgets` are gone by the end of Phase 25.
 
+## Route map
+
+One table every screen phase builds against. Paths, class names and files are fixed; `AppRoutes` holds the constants and builders named in the last column.
+
+| Path | Screen class | File under `lib/ui/features/` | `AppRoutes` | Phase |
+|---|---|---|---|---|
+| `/` | launch (redirect only) | `shell/views/launch_screen.dart` | `launch` | 11 |
+| `/welcome` | `WelcomeScreen()` | `auth/views/welcome_screen.dart` | `welcome` | 12 |
+| `/sign-in` | `SignInScreen()` | `auth/views/sign_in_screen.dart` | `signIn` | 12 |
+| `/sign-up` | `SignUpScreen()` | `auth/views/sign_up_screen.dart` | `signUp` | 12 |
+| `/forgot-password` | `ForgotPasswordScreen()` | `auth/views/forgot_password_screen.dart` | `forgotPassword` | 12 |
+| `/verify` | `VerifyEmailScreen()` | `auth/views/verify_email_screen.dart` | `verify` | 12 |
+| `/start` | `FirstRunScreen()` | `auth/views/first_run_screen.dart` | `start` | 12 |
+| `/today` (shell) | `TodayScreen()` | `today/views/today_screen.dart` | `today` | 13 |
+| `/tasks?tab=mine\|assigned\|done` (shell) | `TasksScreen({TasksTab tab})` | `tasks/views/tasks_screen.dart` | `tasks`, `tasksTab(tab)` | 14 |
+| `/inbox` (shell) | `InboxScreen()` | `notifications/views/inbox_screen.dart` | `inbox` | 17 |
+| `/workspace` (shell) | `WorkspaceHomeScreen()` | `workspace/views/workspace_home_screen.dart` | `workspace` | 18 |
+| `/tasks/new` | `TaskFormScreen()` | `tasks/views/task_form_screen.dart` | `taskNew` | 16 |
+| `/tasks/:taskId` | `TaskDetailScreen({required String taskId})` | `tasks/views/task_detail_screen.dart` | `taskDetail(id)` | 15 |
+| `/tasks/:taskId/edit` | `TaskFormScreen({String? taskId})` | `tasks/views/task_form_screen.dart` | `taskEdit(id)` | 16 |
+| `/workspaces/new` | `WorkspaceFormScreen()` | `workspace/views/workspace_form_screen.dart` | `workspaceNew` | 18 |
+| `/workspaces/:workspaceId/edit` | `WorkspaceFormScreen({String? workspaceId})` | same | `workspaceEdit(id)` | 18 |
+| `/workspaces/:workspaceId/members` | `MembersScreen({required String workspaceId})` | `workspace/views/members_screen.dart` | `workspaceMembers(id)` | 19 |
+| `/workspaces/:workspaceId/roles` | `RolesScreen({required String workspaceId})` | `workspace/views/roles_screen.dart` | `workspaceRoles(id)` | 19 |
+| `/settings` | `SettingsScreen()` | `settings/views/settings_screen.dart` | `settings` | 20 |
+| `/settings/profile` | `ProfileScreen()` | `settings/views/profile_screen.dart` | `settingsProfile` | 20 |
+| `/settings/password` | `ChangePasswordScreen()` | `settings/views/change_password_screen.dart` | `settingsPassword` | 20 |
+| `/settings/delete-account` | `DeleteAccountScreen()` | `settings/views/delete_account_screen.dart` | `settingsDeleteAccount` | 20 |
+| `/_design` (debug builds) | `DesignGalleryScreen()` | `design_gallery/views/design_gallery_screen.dart` | `designGallery` | 6 |
+
+Rules that go with the table:
+
+- The four shell destinations live in a `StatefulShellRoute` on `AdaptiveScaffold`. Everything else is pushed on the root navigator with `context.push`, so Back returns to wherever the user came from. On expanded widths the Tasks screen shows the selected task beside the list itself; the pushed detail page is for compact widths and deep links.
+- Screens take IDs, never model objects, and load their own data. No route uses `extra`.
+- Old paths (`/home`, `/assigned`, `/history`, `/notifications`, `/workspace-settings`, `/auth`) redirect to their replacements.
+- Invitations are answered inline in the Inbox; `/invitations/:id` redirects to `/inbox`.
+- Shared pieces with one owner each: `TaskRow` (`tasks/views/widgets/task_row.dart`, Phase 11), `showQuickAddSheet(context)` (`tasks/views/quick_add_sheet.dart`, stub in 11, real in 16), `WorkspaceSwitcherButton` and `showWorkspaceSwitcher(context)` (`workspace/views/widgets/switcher/workspace_switcher.dart`, stub in 11, real in 18).
+
 ## New data (schema v2)
 
 All additions are optional and backwards compatible.
@@ -256,7 +294,7 @@ Phases are grouped into waves. Inside a wave, agents work at the same time on fi
 *Owner: `lib/router/**`, `lib/ui/features/shell/**`, `lib/main.dart` (app widget only), stub files for every screen in Phases 12–20, `test/router/**`.*
 
 1. New information architecture: **Today, Tasks, Inbox, Workspace**. Settings sits behind the avatar in the top bar. The drawer is removed.
-2. `StatefulShellRoute` on `AdaptiveScaffold`, so each destination keeps its scroll position and detail pages keep the rail on wide screens.
+2. `StatefulShellRoute` on `AdaptiveScaffold`, so each destination keeps its scroll position. Detail pages are pushed over the shell (see "Route map").
 3. Route table with typed paths; every legacy `extra`-based route is deleted.
 4. Redirect keeps the original deep link through sign-in and verification.
 5. The Workspace destination is visible to every member; what it shows depends on permissions.
