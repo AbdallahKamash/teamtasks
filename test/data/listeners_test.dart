@@ -150,6 +150,7 @@ void main() {
 
   test('a cold start to Today opens six listeners', () async {
     final db = _CountingDb();
+    final memberLists = <String>[];
     for (final id in ['w1', 'w2']) {
       await db.doc('workspaces/$id').set({
         'name': id,
@@ -172,6 +173,10 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(
           await SharedPreferences.getInstance(),
         ),
+        workspaceMembersProvider.overrideWith((ref, id) {
+          memberLists.add(id);
+          return Stream.value(const []);
+        }),
       ],
     );
     db.queries.clear();
@@ -188,7 +193,7 @@ void main() {
     );
     await pumpEventQueue(times: 100);
     expect(c.read(currentUserPermissionsProvider).value?.tasks.add, isTrue);
-    expect(c.exists(workspaceMembersProvider('w1')), isFalse);
+    expect(memberLists, isEmpty);
     // The legacy index is only named, and listened to if the query fails. The
     // fake looks through each members collection to answer the group query.
     expect(
@@ -387,6 +392,42 @@ void main() {
       await pumpEventQueue();
       expect(c.read(workspacesProvider).value, hasLength(2));
     });
+
+    test('roles recover when only the ids are retried', () async {
+      c.listen(workspaceIdsProvider, (_, _) {});
+      c.listen(currentUserPermissionsProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(mayAddTasks(), isTrue);
+
+      memberships.fail(StateError('refused'));
+      await pumpEventQueue();
+      expect(c.read(workspaceIdsProvider).hasError, isTrue);
+
+      memberships.recover();
+      c.invalidate(workspaceIdsProvider);
+      await pumpEventQueue();
+      memberships.setRole('w1', 'r2');
+      await pumpEventQueue();
+      expect(c.read(myRoleIdsProvider).value?['w1'], 'r2');
+      expect(mayAddTasks(), isFalse);
+    });
+
+    test('role permissions do without a list that failed', () async {
+      workspaces.failure = StateError('refused');
+      c.listen(rolePermissionsProvider('w1'), (_, _) {});
+      await pumpEventQueue();
+      expect(c.read(workspacesProvider).hasError, isTrue);
+      expect(c.read(rolePermissionsProvider('w1')).value, hasLength(2));
+      expect(workspaces.rolesAmong, {'w1': null});
+
+      workspaces.failure = null;
+      c.invalidate(workspacesProvider);
+      await pumpEventQueue();
+      expect(c.read(rolePermissionsProvider('w1')).value, hasLength(2));
+      expect(workspaces.rolesAmong, {
+        'w1': ['w1', 'w2'],
+      });
+    });
   });
 }
 
@@ -412,10 +453,16 @@ class _CountingDb extends FakeFirebaseFirestore {
 class _Memberships extends MembershipRepository {
   _Memberships(super.firestore);
 
-  final _own = BehaviorSubject.seeded(const <String, String?>{});
+  BehaviorSubject<Map<String, String?>> _own = BehaviorSubject.seeded(const {});
+  Map<String, String?> _roles = const {};
 
   void setRole(String workspaceId, String? roleId) =>
-      _own.add({..._own.value, workspaceId: roleId});
+      _own.add(_roles = {..._roles, workspaceId: roleId});
+
+  void fail(Error error) => _own.addError(error);
+
+  /// Only for new listeners: one that failed gets nothing more.
+  void recover() => _own = BehaviorSubject.seeded(_roles);
 
   int idLists = 0;
   final memberLists = <String>[];
@@ -465,6 +512,9 @@ class _Workspaces extends WorkspaceRepository {
   }) {
     roleLists++;
     rolesAmong[workspaceId] = among;
+    if (failure case final error? when among != null) {
+      return Stream.error(error);
+    }
     return super.watchRolePermissions(workspaceId, among: among);
   }
 }

@@ -10,12 +10,12 @@ import 'package:teamtasks/data/providers/stream_cache.dart';
 import 'package:teamtasks/data/repositories/activity_repository.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
-import 'package:teamtasks/domain/services/task_permissions.dart';
 import 'package:teamtasks/domain/models/pending_assignment_model.dart';
 import 'package:teamtasks/domain/models/permissions_model.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/domain/models/workspace_member_model.dart';
 import 'package:teamtasks/domain/models/workspace_model.dart';
+import 'package:teamtasks/domain/services/task_permissions.dart';
 
 part 'workspace_providers.g.dart';
 
@@ -39,6 +39,8 @@ Stream<List<String>> workspaceIds(Ref ref) {
 Stream<Map<String, String?>> myRoleIds(Ref ref) {
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   if (uid == null) return Stream.value(const {});
+  // Both fail together, but screens only retry the ids: follow them back.
+  ref.watch(workspaceIdsProvider.select((a) => a.hasError));
   return ref.watch(membershipRepositoryProvider).watchMyRoleIds(uid);
 }
 
@@ -202,13 +204,15 @@ Stream<Map<String, dynamic>> rolePermissions(Ref ref, String workspaceId) {
   );
   // Whether this workspace is one of the user's is about to be known.
   if (ids.pending) return Rx.never();
-  // A list that finished loading without this workspace will not bring it.
+  // A list that failed, or finished loading without this workspace, will not
+  // bring it. Once the list recovers, this goes back to sharing with it.
   final missing = ref.watch(
     workspacesProvider.select(
       (a) =>
-          a.hasValue &&
-          !a.isLoading &&
-          !a.requireValue.any((w) => w.id == workspaceId),
+          a.hasError ||
+          (a.hasValue &&
+              !a.isLoading &&
+              !a.requireValue.any((w) => w.id == workspaceId)),
     ),
   );
   final listed = missing ? null : ids.listed;

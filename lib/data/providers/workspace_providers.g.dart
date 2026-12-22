@@ -98,7 +98,7 @@ final class MyRoleIdsProvider
   }
 }
 
-String _$myRoleIdsHash() => r'4abf7775b640fc92fb8632a55e1562867fc74365';
+String _$myRoleIdsHash() => r'6bc5cecb8448168b60d47cb64183ab6fb716c66d';
 
 @ProviderFor(workspaces)
 final workspacesProvider = WorkspacesProvider._();
@@ -431,7 +431,7 @@ final class RolePermissionsProvider
   }
 }
 
-String _$rolePermissionsHash() => r'09ff1aa7c0396dd2d492b965ebc7b0ceab150eb8';
+String _$rolePermissionsHash() => r'62a8809412f8b9de810d65522b5084296cdd452c';
 
 /// What each role of [workspaceId] allows, by role id. Read from the listener
 /// of [workspacesProvider] when the workspace is in that list.
