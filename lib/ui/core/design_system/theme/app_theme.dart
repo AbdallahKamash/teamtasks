@@ -108,6 +108,7 @@ abstract final class AppTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: colors.textPrimary,
         foregroundColor: colors.canvas,
+        mouseCursor: WidgetStateMouseCursor.clickable,
         elevation: 0,
         focusElevation: 0,
         hoverElevation: 0,
@@ -206,6 +207,7 @@ abstract final class AppTheme {
         dialBackgroundColor: colors.surfaceSunken,
       ),
       popupMenuTheme: PopupMenuThemeData(
+        mouseCursor: WidgetStateMouseCursor.clickable,
         color: colors.surface,
         surfaceTintColor: Colors.transparent,
         shadowColor: overlayShadow,

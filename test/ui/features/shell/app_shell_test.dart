@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/adaptive_scaffold.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_banner.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
@@ -121,6 +123,47 @@ void main() {
       expect(find.byType(FloatingActionButton), findsOneWidget);
       expect(find.byType(ShellAvatarAction), findsOneWidget);
     });
+
+    for (final size in [TestSizes.phone, _rail, TestSizes.desktop]) {
+      testWidgets('Tab reaches all of it at ${size.width} dp, with a ring', (
+        tester,
+      ) async {
+        FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.alwaysTraditional;
+        addTearDown(
+          () => FocusManager.instance.highlightStrategy =
+              FocusHighlightStrategy.automatic,
+        );
+        await _open(tester, size: size);
+        final wanted = {
+          for (final label in ['Today', 'Tasks', 'Inbox', 'Workspace'])
+            label: _destination(label),
+          'new task': size == TestSizes.desktop
+              ? find.widgetWithText(TTButton, 'New task')
+              : find.byType(FloatingActionButton),
+        };
+        final reached = <String>{};
+        for (var i = 0; i < 30 && reached.length < wanted.length; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump(const Duration(milliseconds: 400));
+          final focus = FocusManager.instance.primaryFocus!.rect.center;
+          for (final MapEntry(key: name, value: finder) in wanted.entries) {
+            if (!tester.getRect(finder).contains(focus)) continue;
+            reached.add(name);
+            expect(
+              find.byWidgetPredicate(
+                (w) =>
+                    w is CustomPaint &&
+                    w.foregroundPainter is TTFocusRingPainter,
+              ),
+              findsOne,
+              reason: name,
+            );
+          }
+        }
+        expect(reached, wanted.keys.toSet());
+      });
+    }
 
     testWidgets('a sidebar with workspace, new task and account on a desktop', (
       tester,

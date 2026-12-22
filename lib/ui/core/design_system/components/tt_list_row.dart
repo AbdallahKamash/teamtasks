@@ -188,6 +188,7 @@ class _TTListRowState extends State<TTListRow> {
                     onLongPress: widget.onLongPress,
                     onFocusChange: (focused) =>
                         setState(() => _focused = focused),
+                    mouseCursor: WidgetStateMouseCursor.clickable,
                     splashFactory: NoSplash.splashFactory,
                     overlayColor: ttOverlay(colors.textPrimary),
                     child: content,

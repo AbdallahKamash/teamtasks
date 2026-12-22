@@ -187,6 +187,8 @@ ButtonStyle ttButtonStyle(
     foregroundColor: WidgetStatePropertyAll(foreground),
     iconColor: WidgetStatePropertyAll(foreground),
     overlayColor: ttOverlay(foreground),
+    // Set explicitly: the default is a plain arrow everywhere but on the web.
+    mouseCursor: WidgetStateMouseCursor.clickable,
     splashFactory: NoSplash.splashFactory,
     textStyle: WidgetStatePropertyAll(context.type.bodyStrong),
     minimumSize: WidgetStatePropertyAll(minimumSize),
@@ -274,6 +276,42 @@ class _TTFocusRingState extends State<TTFocusRing> {
       child: widget.child,
     );
   }
+}
+
+/// A [TTFocusRing] that shows while something inside [child] has the focus. For
+/// controls that do not say so themselves.
+class TTFocusWithin extends StatefulWidget {
+  const TTFocusWithin({
+    super.key,
+    this.radius = AppShape.control,
+    this.offset = TTFocusRing.outside,
+    required this.child,
+  });
+
+  final double radius;
+  final double offset;
+  final Widget child;
+
+  @override
+  State<TTFocusWithin> createState() => _TTFocusWithinState();
+}
+
+class _TTFocusWithinState extends State<TTFocusWithin> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: (focused) => setState(() => _focused = focused),
+    child: TTFocusRing(
+      focused: _focused,
+      radius: widget.radius,
+      offset: widget.offset,
+      child: widget.child,
+    ),
+  );
 }
 
 class TTFocusRingPainter extends CustomPainter {
@@ -377,6 +415,7 @@ class _TTTappableState extends State<TTTappable> {
               widget.onFocusChange?.call(focused);
             },
             borderRadius: widget.borderRadius,
+            mouseCursor: WidgetStateMouseCursor.clickable,
             splashFactory: NoSplash.splashFactory,
             overlayColor: ttOverlay(
               widget.overlayInk ?? context.colors.textPrimary,

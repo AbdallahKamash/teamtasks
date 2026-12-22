@@ -94,11 +94,13 @@ class AppShell extends ConsumerWidget {
         ],
         banner: _banner(context, ref),
         floatingAction: !sidebar && canAdd && tab.offersNewTask
-            ? FloatingActionButton(
-                heroTag: null,
-                tooltip: l10n.addTaskTitle,
-                onPressed: withSelectionHaptic(addTask),
-                child: const Icon(AppIcons.add, size: AppIconSizes.lg),
+            ? TTFocusWithin(
+                child: FloatingActionButton(
+                  heroTag: null,
+                  tooltip: l10n.addTaskTitle,
+                  onPressed: withSelectionHaptic(addTask),
+                  child: const Icon(AppIcons.add, size: AppIconSizes.lg),
+                ),
               )
             : null,
         sidebarHeader: Padding(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
@@ -62,8 +63,6 @@ Future<T?> showTTMenu<T>(
     );
   }
 
-  final colors = context.colors;
-  final type = context.type;
   final anchor = context.findRenderObject()! as RenderBox;
   final overlay =
       Navigator.of(
@@ -98,38 +97,55 @@ Future<T?> showTTMenu<T>(
           value: item.value,
           enabled: item.enabled,
           onTap: () => unawaited(AppHaptics.selection()),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.x4,
-            vertical: AppSpace.x2,
-          ),
-          child: Semantics(
-            selected: item.selected ? true : null,
-            child: Row(
-              children: [
-                if (item.icon != null) ...[
-                  Icon(
-                    item.icon,
-                    size: AppIconSizes.md,
-                    color: item._color(colors),
-                  ),
-                  const SizedBox(width: AppSpace.x3),
-                ],
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: type.body.copyWith(color: item._color(colors)),
-                  ),
-                ),
-                if (item.selected) ...[
-                  const SizedBox(width: AppSpace.x3),
-                  _Check(item._color(colors)),
-                ],
-              ],
-            ),
-          ),
+          padding: EdgeInsets.zero,
+          child: _PopupRow(item),
         ),
     ],
   );
+}
+
+/// Fills its menu item, so that the focus ring surrounds all of it.
+class _PopupRow extends StatelessWidget {
+  const _PopupRow(this.item);
+
+  final TTMenuItem<Object?> item;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = item._color(context.colors);
+    return TTFocusRing(
+      focused: Focus.of(context).hasFocus,
+      offset: TTFocusRing.inside,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.x4,
+          vertical: AppSpace.x2,
+        ),
+        child: Semantics(
+          selected: item.selected ? true : null,
+          child: Row(
+            children: [
+              if (item.icon != null) ...[
+                Icon(item.icon, size: AppIconSizes.md, color: color),
+                const SizedBox(width: AppSpace.x3),
+              ],
+              Expanded(
+                child: Text(
+                  item.label,
+                  style: context.type.body.copyWith(color: color),
+                ),
+              ),
+              if (item.selected) ...[
+                const SizedBox(width: AppSpace.x3),
+                _Check(color),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _SheetItem<T> extends StatelessWidget {
