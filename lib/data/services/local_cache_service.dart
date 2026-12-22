@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/models/workspace_model.dart';
@@ -23,6 +24,17 @@ class LocalCacheService {
   String _workspacesKey(String uid) => '$keyPrefix${uid}_workspaces';
   String _tasksKey(String uid, String scopeKey) =>
       '$keyPrefix${uid}_tasks_$scopeKey';
+
+  /// Saves [value] unless it is what is stored already: every write goes to
+  /// disk, and the first live data usually equals what was cached.
+  static Future<void> _write(
+    SharedPreferences prefs,
+    String key,
+    String value,
+  ) async {
+    if (prefs.getString(key) == value) return;
+    await prefs.setString(key, value);
+  }
 
   UserModel? readUser(String uid) {
     final prefs = _prefs;
@@ -61,7 +73,7 @@ class LocalCacheService {
         'dob': user.dob?.toIso8601String(),
         'createdAt': user.createdAt?.toIso8601String(),
       });
-      await prefs.setString(_userKey(uid), encoded);
+      await _write(prefs, _userKey(uid), encoded);
     } catch (e) {
       debugPrint('LocalCacheService.saveUser error: $e');
     }
@@ -92,7 +104,7 @@ class LocalCacheService {
     if (prefs == null || uid.isEmpty) return;
     try {
       final list = workspaces.map((w) => _sanitizeValue(w.toJson())).toList();
-      await prefs.setString(_workspacesKey(uid), jsonEncode(list));
+      await _write(prefs, _workspacesKey(uid), jsonEncode(list));
     } catch (e) {
       debugPrint('LocalCacheService.saveWorkspaces error: $e');
     }
@@ -128,7 +140,7 @@ class LocalCacheService {
           ? tasks.sublist(0, maxItems)
           : tasks;
       final list = capped.map((t) => _sanitizeValue(t.toJson())).toList();
-      await prefs.setString(_tasksKey(uid, scopeKey), jsonEncode(list));
+      await _write(prefs, _tasksKey(uid, scopeKey), jsonEncode(list));
     } catch (e) {
       debugPrint('LocalCacheService.saveTasks error: $e');
     }
@@ -155,7 +167,8 @@ class LocalCacheService {
     }
   }
 
-  /// Prepends a warm cached value before live updates and writes back fresh data.
+  /// Prepends a warm cached value before live updates and writes back fresh
+  /// data. Live data equal to the cached value is not given again.
   static Stream<T> staleWhileRevalidate<T>({
     required T? Function() readCached,
     required Future<void> Function(T data) writeCache,
@@ -166,7 +179,7 @@ class LocalCacheService {
       unawaited(writeCache(data));
     });
     if (cached != null) {
-      return Rx.concat([Stream.value(cached), updatedLive]);
+      return Rx.concat([Stream.value(cached), updatedLive]).distinctByValue();
     }
     return updatedLive;
   }
