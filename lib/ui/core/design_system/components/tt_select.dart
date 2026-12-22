@@ -42,6 +42,7 @@ class TTSelect<T> extends StatelessWidget {
     this.errorText,
     this.allowNone = false,
     this.noneLabel,
+    this.focusNode,
   });
 
   static const int searchThreshold = 7;
@@ -64,6 +65,9 @@ class TTSelect<T> extends StatelessWidget {
 
   /// Names the "none" option, such as "Anyone".
   final String? noneLabel;
+
+  /// Lets a form move the focus here, as to the first invalid field.
+  final FocusNode? focusNode;
 
   Future<void> _open(BuildContext context) async {
     // Wrapped, so that choosing "none" differs from dismissing the list.
@@ -96,6 +100,7 @@ class TTSelect<T> extends StatelessWidget {
       errorText: errorText,
       leading: current?.leading,
       trailingIcon: AppIcons.chevronDown,
+      focusNode: focusNode,
       onTap: onChanged == null ? null : () => unawaited(_open(context)),
     );
   }
@@ -224,6 +229,7 @@ class TTFieldTrigger extends StatelessWidget {
     this.helper,
     this.errorText,
     this.leading,
+    this.focusNode,
   });
 
   static const double _minHeight = 48;
@@ -236,6 +242,7 @@ class TTFieldTrigger extends StatelessWidget {
   final Widget? leading;
   final IconData trailingIcon;
   final VoidCallback? onTap;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +261,7 @@ class TTFieldTrigger extends StatelessWidget {
           value: valueText ?? placeholder,
           child: TTTappable(
             onTap: onTap,
+            focusNode: focusNode,
             borderRadius: AppShape.controlRadius,
             focusOffset: TTFocusRing.outside,
             child: ExcludeSemantics(

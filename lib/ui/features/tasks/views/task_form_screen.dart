@@ -58,9 +58,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
 
   final _titleFocus = FocusNode();
   final _descriptionFocus = FocusNode();
-
-  /// Only finds the select's own focus node; takes no focus itself.
-  final _assigneeFocus = FocusNode(canRequestFocus: false, skipTraversal: true);
+  final _assigneeFocus = FocusNode();
 
   final _keys = {for (final field in _Field.values) field: GlobalKey()};
   final _checklist = GlobalKey<ChecklistEditorState>();
@@ -209,10 +207,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
         case _Field.description:
           _descriptionFocus.requestFocus();
         case _Field.assignee:
-          _assigneeFocus.descendants
-              .where((node) => node.canRequestFocus && !node.skipTraversal)
-              .firstOrNull
-              ?.requestFocus();
+          _assigneeFocus.requestFocus();
         case _Field.checklist:
           _checklist.currentState?.focusFirstInvalid();
           // The step scrolls itself into view when it gets the focus; the
@@ -587,26 +582,22 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           showCounter: _descriptionNearLimit,
         ),
         rule,
-        Focus(
+        TTSelect<String>(
           key: _keys[_Field.assignee],
           focusNode: _assigneeFocus,
-          canRequestFocus: false,
-          skipTraversal: true,
-          child: TTSelect<String>(
-            label: l10n.tfmAssigneeLabel,
-            options: assigneeOptions(context, workspace, assignees),
-            value:
-                ui.assigneeId ??
-                (ui.original == null ? defaultAssigneeOf(workspace) : null),
-            placeholder: _absentAssignee(context, ui, workspace),
-            helper: ui.latest?.taskStatus.isPendingReview ?? false
-                ? l10n.tfmAssigneeReviewHelper
-                : null,
-            errorText: _checked.contains(_Field.assignee)
-                ? _assigneeError(context, ui, workspace)
-                : null,
-            onChanged: enabled ? vm.setAssignee : null,
-          ),
+          label: l10n.tfmAssigneeLabel,
+          options: assigneeOptions(context, workspace, assignees),
+          value:
+              ui.assigneeId ??
+              (ui.original == null ? defaultAssigneeOf(workspace) : null),
+          placeholder: _absentAssignee(context, ui, workspace),
+          helper: ui.latest?.taskStatus.isPendingReview ?? false
+              ? l10n.tfmAssigneeReviewHelper
+              : null,
+          errorText: _checked.contains(_Field.assignee)
+              ? _assigneeError(context, ui, workspace)
+              : null,
+          onChanged: enabled ? vm.setAssignee : null,
         ),
         gap,
         TTDateField(

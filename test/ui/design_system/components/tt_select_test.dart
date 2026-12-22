@@ -303,4 +303,28 @@ void main() {
     expect(find.byType(TTOptionRow), findsNothing);
     handle.dispose();
   });
+
+  testWidgets('a form can move the focus to it', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final changes = <int?>[];
+    await tester.pumpApp(
+      TTSelect<int>(
+        label: 'Assignee',
+        options: _people(2),
+        value: null,
+        onChanged: changes.add,
+        focusNode: focus,
+      ),
+      size: TestSizes.phone,
+    );
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Person 2'));
+    await tester.pumpAndSettle();
+    expect(changes, [2]);
+  });
 }

@@ -7,8 +7,10 @@ import 'package:teamtasks/data/services/network_status_service.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_form_saver.dart';
 
 import '../../../../helpers/pump_app.dart';
 import 'form_fixtures.dart';
@@ -51,6 +53,21 @@ void main() {
   ];
 
   group('a new task', () {
+    testWidgets('an assignee who just left gets the focus and the error', (
+      tester,
+    ) async {
+      final harness = FormHarness(tester);
+      await harness.pump(location: '/tasks/new', size: _tall);
+      await tester.enterText(field('Title'), 'Paint the sign');
+      harness.repository.error = const MissingAssigneeException();
+      await save(tester);
+      expect(find.text(l10nEn.tfmAssigneeMissing), findsOneWidget);
+      final select = tester.widget<TTSelect<String>>(
+        find.byType(TTSelect<String>),
+      );
+      expect(select.focusNode!.hasPrimaryFocus, isTrue);
+    });
+
     testWidgets('is saved with every field and confirmed', (tester) async {
       final harness = FormHarness(tester);
       await harness.pump(location: '/tasks/new', size: _tall);
