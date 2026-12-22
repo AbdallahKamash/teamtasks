@@ -152,6 +152,15 @@ The end-to-end journey runs on one emulator or simulator, with
 tool/integration_test.sh emulator-5554
 ```
 
+Golden images of every component and of the main screens are in
+`test/goldens/images/`, in English light and Arabic dark. They are compared on
+macOS only, because text is not drawn alike on every system. After an intended
+change to how something looks, remake them and review the difference:
+
+```bash
+flutter test --update-goldens --tags golden
+```
+
 CI (`.github/workflows/ci.yml`) runs generated-code, format, analyzer, tests
 with a coverage gate, and the rules tests.
 
