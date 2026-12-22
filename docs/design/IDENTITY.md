@@ -138,7 +138,7 @@ Seven roles. Arabic is set one point larger with a line height of 1.6, because A
 
 ## Icons
 
-Phosphor, regular weight, at 16, 20 and 24 dp. The fill weight is used only for the selected navigation destination. Icons that imply direction (arrows, chevrons) mirror in RTL; checks, clocks and the dial glyph do not.
+Material outlined icons, reached only through the `AppIcons` class so the family can be swapped in one file, at 16, 20 and 24 dp. The filled variant is used only for the selected navigation destination. Icons that imply direction (arrows, chevrons) mirror in RTL; checks, clocks and the dial glyph do not.
 
 ## Motion
 

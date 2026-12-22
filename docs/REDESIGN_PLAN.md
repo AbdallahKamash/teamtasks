@@ -137,7 +137,7 @@ Phases are grouped into waves. Inside a wave, agents work at the same time on fi
 2. Contrast test: every pairing in IDENTITY.md's contrast rules is asserted; adjust values that fail and update the spec table.
 3. `AppType`: the seven roles, per-script metrics (Arabic +1 pt, line height 1.6), tabular-figure helper.
 4. `AppSpace`, `AppShape`, `AppMotion` (durations, curves, reduced-motion helper), `AppBreakpoints` (window classes, margins, content caps), `AppIconSizes`.
-5. Add `phosphor_flutter`; expose the app's icon vocabulary through one `AppIcons` class so the family can be swapped in one file.
+5. Expose the app's icon vocabulary through one `AppIcons` class so the family can be swapped in one file. It is backed by Material outlined icons: `phosphor_flutter` does not compile on Flutter 3.50, where `IconData` is final.
 6. `AppTheme` rebuilt from tokens: explicit `ColorScheme` (no `fromSeed`), every component theme (app bar, inputs, buttons, chips, sheets, dialogs, navigation, switch, checkbox, divider, snackbar, tooltip, text selection, scrollbar), system-bar overlay styles.
 7. Remove the 1.35 text-scale clamp; allow up to 2.0.
 8. Keep the old token names (`AppSpacing`, `AppRadii`, `AppSemanticColors`) as thin aliases over the new ones so legacy screens keep compiling until they are replaced.
@@ -147,7 +147,7 @@ Phases are grouped into waves. Inside a wave, agents work at the same time on fi
 
 *Owner: `lib/ui/core/design_system/brand/**`, `tool/brand/**`, `android/**`, `ios/**`, `web/icons/**`, `web/favicon.png`, `web/manifest.json`, `web/index.html`.*
 
-1. Brand mark as a `CustomPainter`: an ink dial with the hand at the quarter and a vermilion centre, plus Latin and Arabic wordmark lockups.
+1. Brand mark as a `CustomPainter`: an ink dial with its first quarter filled and one plain vermilion hand pointing to twelve, plus a wordmark lockup.
 2. `tool/brand/render_icons_test.dart`: renders the mark to PNG at every required size from one source, so icons are reproducible.
 3. Android: adaptive icon (foreground, background, monochrome), legacy mipmaps, Android 12+ splash (`values-v31`, `values-night-v31`), pre-12 launch background in both themes.
 4. iOS: complete AppIcon set including dark and tinted variants, launch screen with a named colour that follows light and dark.
