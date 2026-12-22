@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
@@ -36,13 +35,8 @@ final todayViewModelProvider =
 
 /// The Today screen of the selected workspace.
 class TodayViewModel extends Notifier<TodayUiState> {
-  /// The groups shown last, and whose they are. They stay on screen when the
-  /// tasks fail to load again, where [todayGroupsProvider] has only the error.
-  ({String? uid, String workspaceId, TodayGroups groups})? _last;
-
   @override
   TodayUiState build() {
-    final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
     final workspaceId = ref.watch(
       workspaceSelectionProvider.select(
         (s) => s is WorkspaceSelected ? s.workspace.id : null,
@@ -52,12 +46,7 @@ class TodayViewModel extends Notifier<TodayUiState> {
 
     final loaded = ref.watch(todayGroupsProvider(workspaceId));
     if (loaded.value case final groups?) {
-      _last = (uid: uid, workspaceId: workspaceId, groups: groups);
       return TodayUiState(workspaceId: workspaceId, groups: groups);
-    }
-    if (_last case final last?
-        when last.uid == uid && last.workspaceId == workspaceId) {
-      return TodayUiState(workspaceId: workspaceId, groups: last.groups);
     }
     // An automatic retry in the background still counts as failed.
     final failed = loaded.hasError && (!loaded.isLoading || loaded.retrying);

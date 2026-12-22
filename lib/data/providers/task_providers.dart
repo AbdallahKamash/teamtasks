@@ -187,12 +187,42 @@ class DoneTasks extends _$DoneTasks {
   }
 }
 
+/// [myOpenTasksProvider], except that it keeps the tasks last read when reading
+/// them again fails. The error is then only in the source.
+final _keptOpenTasksProvider = NotifierProvider.autoDispose
+    .family<_KeptOpenTasks, AsyncValue<List<TaskModel>>, String>(
+      _KeptOpenTasks.new,
+    );
+
+class _KeptOpenTasks extends Notifier<AsyncValue<List<TaskModel>>> {
+  _KeptOpenTasks(this.workspaceId);
+
+  final String workspaceId;
+
+  /// Not the previous value inside an [AsyncError]: that may be another user's,
+  /// or the empty list from while nobody was signed in.
+  ({String? uid, AsyncData<List<TaskModel>> tasks})? _last;
+
+  @override
+  AsyncValue<List<TaskModel>> build() {
+    final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
+    final tasks = ref.watch(myOpenTasksProvider(workspaceId));
+    if (tasks is AsyncData<List<TaskModel>>) {
+      _last = (uid: uid, tasks: tasks);
+      return tasks;
+    }
+    final last = _last;
+    return last != null && last.uid == uid ? last.tasks : tasks;
+  }
+}
+
 /// The sections of the Today screen. Follows [myOpenTasksProvider], and
-/// regroups by itself when a task becomes overdue and at midnight.
+/// regroups by itself when a task becomes overdue and at midnight. Has data as
+/// long as there are tasks to show, also when loading them again fails.
 @riverpod
 AsyncValue<TodayGroups> todayGroups(Ref ref, String workspaceId) {
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
-  final tasks = ref.watch(myOpenTasksProvider(workspaceId));
+  final tasks = ref.watch(_keptOpenTasksProvider(workspaceId));
   final now = ref.watch(clockProvider)();
 
   var next = DateTime(now.year, now.month, now.day + 1);

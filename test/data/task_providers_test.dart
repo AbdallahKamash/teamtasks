@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,10 +9,13 @@ import 'package:teamtasks/data/providers/activity_providers.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
 
 class _FakeUser extends Fake implements User {
+  _FakeUser([this.uid = 'dev']);
+
   @override
-  String get uid => 'dev';
+  final String uid;
 }
 
 void main() {
@@ -140,6 +145,72 @@ void main() {
     final groups = c.read(todayGroupsProvider('w1')).requireValue;
     expect(groups.overdue.map((t) => t.id), ['late']);
     expect(groups.upcoming.map((t) => t.id), ['soon']);
+  });
+
+  group('todayGroupsProvider after a failed reload', () {
+    late StreamController<User?> auth;
+    late Stream<List<TaskModel>> Function() load;
+    late ProviderContainer c;
+    final tasks = [
+      TaskModel(
+        id: 'late',
+        workspaceId: 'w1',
+        title: 'late',
+        description: '',
+        type: 'normal',
+        assigneeId: 'dev',
+        workerId: 'dev',
+        creatorId: 'lead',
+        status: 'assigned',
+        createdAt: DateTime(2026),
+        dueAt: DateTime(2026, 1, 2),
+      ),
+    ];
+
+    setUp(() async {
+      auth = StreamController();
+      addTearDown(auth.close);
+      load = () => Stream.value(tasks);
+      c = ProviderContainer.test(
+        retry: (_, _) => null,
+        overrides: [
+          authStateProvider.overrideWith((_) => auth.stream),
+          myOpenTasksProvider.overrideWith((ref, _) {
+            final uid = ref.watch(
+              authStateProvider.select((a) => a.value?.uid),
+            );
+            return uid == null ? Stream.value(const []) : load();
+          }),
+        ],
+      );
+      auth.add(_FakeUser());
+      c.listen(todayGroupsProvider('w1'), (_, _) {});
+      await pumpEventQueue();
+      expect(c.read(todayGroupsProvider('w1')).value?.total, 1);
+      load = () => Stream.error(Exception('offline'));
+    });
+
+    test('keeps the groups; the source has the error', () async {
+      c.invalidate(myOpenTasksProvider('w1'));
+      await pumpEventQueue();
+      expect(c.read(myOpenTasksProvider('w1')).hasError, isTrue);
+      expect(c.read(todayGroupsProvider('w1')).requireValue.total, 1);
+    });
+
+    test('shows the next user an error, not what was there before', () async {
+      auth.add(_FakeUser('other'));
+      await pumpEventQueue();
+      expect(c.read(todayGroupsProvider('w1')).hasValue, isFalse);
+      expect(c.read(todayGroupsProvider('w1')).hasError, isTrue);
+
+      // Nor "all clear" from while nobody was signed in.
+      auth.add(null);
+      await pumpEventQueue();
+      auth.add(_FakeUser('third'));
+      await pumpEventQueue();
+      expect(c.read(todayGroupsProvider('w1')).hasValue, isFalse);
+      expect(c.read(todayGroupsProvider('w1')).hasError, isTrue);
+    });
   });
 
   test('taskProvider becomes null once the task is deleted', () async {
