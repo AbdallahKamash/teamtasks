@@ -6,6 +6,8 @@
     <color name="brand_ink">#111110</color>
     <color name="brand_signal">#D7331A</color>
 
-    <!-- The launcher icon is always on paper, so this has no dark value. -->
+    <!-- Behind the launcher icon's mark. Dark in values-night, so the icon is
+         dark wherever Android draws it in dark mode. A launcher keeps the copy
+         it drew when the app was installed or updated. -->
     <color name="ic_launcher_background">#FBFBF9</color>
 </resources>
