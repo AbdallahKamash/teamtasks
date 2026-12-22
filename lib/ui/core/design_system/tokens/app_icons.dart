@@ -68,6 +68,6 @@ abstract final class AppIcons {
   // Status messages.
   static const IconData warning = Icons.warning_amber_outlined;
   static const IconData info = Icons.info_outlined;
-  static const IconData error = Icons.error_outlined;
+  static const IconData error = Icons.error_outline;
   static const IconData offline = Icons.cloud_off_outlined;
 }
