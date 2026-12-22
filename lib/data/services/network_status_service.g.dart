@@ -88,7 +88,7 @@ final class NetworkStatusProvider
   }
 }
 
-String _$networkStatusHash() => r'824baeb9112465aacd3a3b3139ab3f8648dbafe8';
+String _$networkStatusHash() => r'f231cdd87e5850fdd110b3d3bbd07ade4afb9ce4';
 
 abstract class _$NetworkStatus extends $Notifier<AppConnectionStatus> {
   AppConnectionStatus build();

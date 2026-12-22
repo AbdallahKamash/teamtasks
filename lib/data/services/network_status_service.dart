@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:teamtasks/data/services/network_signals.dart';
 
 part 'network_status_service.g.dart';
 
@@ -37,12 +38,37 @@ ConnectivityProbe connectivityProbe(Ref ref) => _defaultConnectivityProbe;
 @Riverpod(keepAlive: true)
 class NetworkStatus extends _$NetworkStatus {
   bool _hasPendingWrites = false;
+  bool _isSyncing = false;
   bool _isFromCache = false;
   bool _timedOutRecently = false;
   bool _reachable = true;
 
   @override
-  AppConnectionStatus build() => AppConnectionStatus.online;
+  AppConnectionStatus build() {
+    final signals = NetworkSignals.stream.listen((signal) {
+      switch (signal) {
+        case NetworkSignal.reached:
+          _reachable = true;
+          _timedOutRecently = false;
+          _recompute();
+        case NetworkSignal.unreachable:
+          reportNetworkFailure();
+        case NetworkSignal.timedOut:
+          reportNetworkFailure(timedOut: true);
+      }
+    });
+    final pending = NetworkSignals.pendingWritesStream.listen(
+      (count) => markSyncing(count > 0),
+    );
+    ref.onDispose(() {
+      unawaited(signals.cancel());
+      unawaited(pending.cancel());
+    });
+    _isSyncing = NetworkSignals.pendingWrites > 0;
+    return _isSyncing
+        ? AppConnectionStatus.syncing
+        : AppConnectionStatus.online;
+  }
 
   void reportSnapshotMetadata({
     required bool isFromCache,
@@ -57,8 +83,9 @@ class NetworkStatus extends _$NetworkStatus {
     _recompute();
   }
 
+  /// Whether any write is still waiting for the server.
   void markSyncing(bool pending) {
-    _hasPendingWrites = pending;
+    _isSyncing = pending;
     _recompute();
   }
 
@@ -85,7 +112,7 @@ class NetworkStatus extends _$NetworkStatus {
   void _recompute() {
     if (!_reachable) {
       state = AppConnectionStatus.offline;
-    } else if (_hasPendingWrites) {
+    } else if (_hasPendingWrites || _isSyncing) {
       state = AppConnectionStatus.syncing;
     } else if (_timedOutRecently || _isFromCache) {
       state = AppConnectionStatus.degraded;
