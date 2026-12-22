@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/invitation_providers.dart';
+import 'package:teamtasks/data/providers/notification_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
@@ -145,6 +146,64 @@ void main() {
       );
       expect(db.queries, ['workspaces']);
     });
+  });
+
+  test('a cold start to Today opens six listeners', () async {
+    final db = _CountingDb();
+    for (final id in ['w1', 'w2']) {
+      await db.doc('workspaces/$id').set({
+        'name': id,
+        'createdAt': '2026-01-01T00:00:00.000',
+        'rolePermissions': {
+          'r1': {'tasks_add': true},
+        },
+      });
+      await db.doc('workspaces/$id/members/u1').set({
+        'uid': 'u1',
+        'roleId': 'r1',
+      });
+    }
+    SharedPreferences.setMockInitialValues({});
+    final c = ProviderContainer.test(
+      retry: (_, _) => null,
+      overrides: [
+        fbAuthProvider.overrideWithValue(FakeAuth(FakeUser('u1'))),
+        fbFirestoreProvider.overrideWithValue(db),
+        sharedPreferencesProvider.overrideWithValue(
+          await SharedPreferences.getInstance(),
+        ),
+      ],
+    );
+    db.queries.clear();
+    // What the shell and an empty Today watch.
+    c.listen(currentUserDataProvider, (_, _) {});
+    c.listen(currentUserPermissionsProvider, (_, _) {});
+    c.listen(unreadNotificationsCountProvider, (_, _) {});
+    c.listen(
+      Provider((ref) {
+        final id = ref.watch(selectedWorkspaceProvider.select((w) => w?.id));
+        return id == null ? null : ref.watch(todayGroupsProvider(id)).value;
+      }),
+      (_, _) {},
+    );
+    await pumpEventQueue(times: 100);
+    expect(c.read(currentUserPermissionsProvider).value?.tasks.add, isTrue);
+    expect(c.exists(workspaceMembersProvider('w1')), isFalse);
+    // The legacy index is only named, and listened to if the query fails. The
+    // fake looks through each members collection to answer the group query.
+    expect(
+      db.queries.where(
+        (q) => q != 'users_workspaces' && !q.endsWith('/members'),
+      ),
+      unorderedEquals([
+        'users',
+        'group members',
+        'workspaces',
+        'pending_assignments',
+        'notifications',
+        'tasks',
+      ]),
+    );
   });
 
   group('providers', () {

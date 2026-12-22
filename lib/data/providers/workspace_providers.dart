@@ -191,12 +191,17 @@ Stream<Map<String, dynamic>> rolePermissions(Ref ref, String workspaceId) {
   final repository = ref.watch(workspaceRepositoryProvider);
   final ids = ref.watch(
     workspaceIdsProvider.select(
-      (a) => (key: a.value?.join('|'), failed: a.hasError),
+      (a) => switch (a.value) {
+        final ids? when ids.contains(workspaceId) => (
+          listed: ids.join('|'),
+          pending: false,
+        ),
+        _ => (listed: null, pending: _isPending(a)),
+      },
     ),
   );
   // Whether this workspace is one of the user's is about to be known.
-  if (ids.key == null && !ids.failed) return Rx.never();
-  final listed = ids.key?.split('|') ?? const [];
+  if (ids.pending) return Rx.never();
   // A list that finished loading without this workspace will not bring it.
   final missing = ref.watch(
     workspacesProvider.select(
@@ -206,9 +211,10 @@ Stream<Map<String, dynamic>> rolePermissions(Ref ref, String workspaceId) {
           !a.requireValue.any((w) => w.id == workspaceId),
     ),
   );
-  return listed.contains(workspaceId) && !missing
-      ? repository.watchRolePermissions(workspaceId, among: listed)
-      : repository.watchRolePermissions(workspaceId);
+  final listed = missing ? null : ids.listed;
+  return listed == null
+      ? repository.watchRolePermissions(workspaceId)
+      : repository.watchRolePermissions(workspaceId, among: listed.split('|'));
 }
 
 @Riverpod(keepAlive: true)
@@ -416,6 +422,11 @@ Permissions _permissionsOf(String? roleId, Map<String, dynamic> roles) {
       : emptyPermissions();
 }
 
+/// Whether an answer is still coming. A value from before, such as the empty
+/// one from while nobody was signed in, does not count as an answer.
+bool _isPending(AsyncValue<Object?> value) =>
+    !value.hasError && (value.isLoading || !value.hasValue);
+
 /// The role of [uid], the current user, in [workspaceId]; null data without
 /// one. Watches the members of the workspace only when the user's own
 /// membership records do not tell.
@@ -425,7 +436,7 @@ AsyncValue<String?> watchOwnRole(Ref ref, String uid, String workspaceId) {
       (a) => (
         known: a.value?.containsKey(workspaceId) ?? false,
         roleId: a.value?[workspaceId],
-        pending: !a.hasValue && !a.hasError,
+        pending: _isPending(a),
       ),
     ),
   );
