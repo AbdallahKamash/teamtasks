@@ -10,6 +10,17 @@ iOS and the web, with Firebase Auth and Cloud Firestore behind it.
 - [docs/design/IDENTITY.md](docs/design/IDENTITY.md) — the design identity, in full
 - [docs/REDESIGN_PLAN.md](docs/REDESIGN_PLAN.md) — the 25-phase plan this version was built from
 
+| Today | Tasks | A task | Inbox |
+| --- | --- | --- | --- |
+| ![Today](docs/screens/after/ios-02-today.png) | ![Tasks](docs/screens/after/ios-03-tasks.png) | ![A task](docs/screens/after/ios-04-task.png) | ![Inbox](docs/screens/after/ios-05-inbox.png) |
+
+| Workspace | Settings | Today, Arabic and dark | A task, Arabic and dark |
+| --- | --- | --- | --- |
+| ![Workspace](docs/screens/after/ios-06-workspace.png) | ![Settings](docs/screens/after/ios-07-settings.png) | ![Today in Arabic, dark](docs/screens/after/ios-08-today-ar-dark.png) | ![A task in Arabic, dark](docs/screens/after/ios-09-task-ar-dark.png) |
+
+Taken on an iPhone simulator against the local demo data. Android screenshots
+and the screens before the redesign are in [docs/screens](docs/screens).
+
 ## What it does
 
 - **Today** — what needs you now: reviews waiting, work returned to you,
