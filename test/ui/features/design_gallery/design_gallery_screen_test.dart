@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
+import 'package:teamtasks/ui/core/design_system/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/design_gallery/views/design_gallery_screen.dart';
 
@@ -114,5 +117,40 @@ void main() {
     final title = find.text('اعتماد المهمة');
     expect(title, findsOne);
     expect(Directionality.of(tester.element(title)), TextDirection.rtl);
+  });
+
+  testWidgets('its snackbars follow its settings even with the app-wide '
+      'messenger installed', (tester) async {
+    tester.useScreen(TestSizes.phone);
+    await tester.pumpWidget(
+      MaterialApp(
+        scaffoldMessengerKey: TTSnackbar.messengerKey,
+        localizationsDelegates: kAppLocalizationDelegates,
+        supportedLocales: const [kEnglish, kArabic],
+        locale: kEnglish,
+        theme: AppTheme.light(kEnglish),
+        home: const DesignGalleryScreen(),
+      ),
+    );
+    await tester.tap(find.text('RTL'));
+    await advance(tester);
+    final success = find.widgetWithText(TTButton, 'Success');
+    await tester.scrollUntilVisible(
+      success,
+      400,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(success);
+    await advance(tester);
+    await tester.tap(success);
+    await advance(tester);
+    final message = find.text('اعتُمدت المهمة');
+    expect(message, findsOne);
+    expect(Directionality.of(tester.element(message)), TextDirection.rtl);
   });
 }

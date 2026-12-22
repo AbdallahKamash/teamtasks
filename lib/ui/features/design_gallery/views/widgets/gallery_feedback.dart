@@ -8,6 +8,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/design_gallery/views/widgets/gallery_layout.dart';
 
@@ -28,11 +29,12 @@ class OverlaySamples extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GalleryGroup(
-          'showTTSheet, showTTConfirm',
+          'showTTSheet, showTTDialog, showTTConfirm',
           children: [
             GalleryWrap(
               children: [
                 open('Sheet', () => _openSheet(context)),
+                open('Dialog', () => _openDialog(context)),
                 open('Confirm', () => _confirm(context)),
                 open('Destructive', () => _confirm(context, destructive: true)),
                 open(
@@ -107,6 +109,20 @@ class OverlaySamples extends StatelessWidget {
           TTListRow(title: Text(name), onTap: () => Navigator.pop(context)),
       ],
     ),
+  );
+
+  static Future<void> _openDialog(BuildContext context) => showTTDialog<void>(
+    context,
+    useRootNavigator: false,
+    title: sample(context, 'Rename workspace', 'إعادة تسمية المساحة'),
+    builder: (context) => TTTextField(label: sample(context, 'Name', 'الاسم')),
+    actions: (context, {required stacked}) => [
+      TTButton(
+        label: sample(context, 'Save', 'حفظ'),
+        expand: stacked,
+        onPressed: () => Navigator.pop(context),
+      ),
+    ],
   );
 
   static Future<bool> _confirm(

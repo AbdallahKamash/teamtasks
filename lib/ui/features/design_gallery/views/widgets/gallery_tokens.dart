@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_page.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/design_gallery/views/widgets/gallery_layout.dart';
 
@@ -188,6 +189,21 @@ class SpaceTokens extends StatelessWidget {
                   ),
                 ],
               ),
+          ],
+        ),
+        GalleryGroup(
+          'TTPage: reading width, 720 at most',
+          fullWidth: true,
+          children: [
+            TTPage(
+              reading: true,
+              child: Container(
+                height: AppSpace.x8,
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.lineStrong),
+                ),
+              ),
+            ),
           ],
         ),
         GalleryGroup(
