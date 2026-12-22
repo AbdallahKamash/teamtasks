@@ -44,7 +44,6 @@ class Journey {
       reason: 'The app opens neither signed out nor on a main screen',
       timeout: const Duration(seconds: 60),
     );
-    _dropKnownStartUpError();
     if (welcome.evaluate().isEmpty) {
       await signOut();
       return;
@@ -53,22 +52,6 @@ class Journey {
     final toEnglish = AppDriver.button('English');
     if (toEnglish.evaluate().isNotEmpty) await app.tap(toEnglish);
     await app.pumpUntilFound(AppDriver.button('Sign in'));
-  }
-
-  // TODO(lead): remove this with the error. The ListenableBuilder around the
-  // app's title in lib/main.dart listens to the router delegate, which already
-  // notifies while the first frame is being built. It does no harm there, but
-  // would fail the test. Any other error still does.
-  void _dropKnownStartUpError() {
-    final error = app.tester.takeException();
-    if (error == null) return;
-    expect(
-      '$error',
-      allOf(
-        contains('called during build'),
-        contains('This ListenableBuilder widget cannot be marked'),
-      ),
-    );
   }
 
   /// From the welcome screen to Today.

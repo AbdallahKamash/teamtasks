@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/components/app_toast.dart';
@@ -311,17 +313,9 @@ class MyApp extends ConsumerWidget {
               maxScaleFactor: 2.0,
             ),
           ),
-          child: ListenableBuilder(
-            listenable: router.routerDelegate,
-            builder: (titleCtx, inner) {
-              final location = router.routerDelegate.currentConfiguration.uri
-                  .toString();
-              return Title(
-                title: AppRoutes.titleForLocation(location, l10n),
-                color: Theme.of(titleCtx).colorScheme.primary,
-                child: inner!,
-              );
-            },
+          child: _RouteTitle(
+            router: router,
+            l10n: l10n,
             child: LateWriteListener(
               child: AppToastHost(child: AuthCurtainHost(child: child!)),
             ),
@@ -335,4 +329,71 @@ class MyApp extends ConsumerWidget {
       themeMode: themeMode,
     );
   }
+}
+
+/// Names the window or browser tab after the page on top.
+///
+/// The router reports its first location while the first frame is still being
+/// built, so a change that arrives during a build is applied after the frame.
+class _RouteTitle extends StatefulWidget {
+  const _RouteTitle({
+    required this.router,
+    required this.l10n,
+    required this.child,
+  });
+
+  final GoRouter router;
+  final AppLocalizations l10n;
+  final Widget child;
+
+  @override
+  State<_RouteTitle> createState() => _RouteTitleState();
+}
+
+class _RouteTitleState extends State<_RouteTitle> {
+  late String _location = _current;
+
+  String get _current =>
+      widget.router.routerDelegate.currentConfiguration.uri.toString();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.router.routerDelegate.addListener(_onRoute);
+  }
+
+  @override
+  void didUpdateWidget(_RouteTitle old) {
+    super.didUpdateWidget(old);
+    if (old.router == widget.router) return;
+    old.router.routerDelegate.removeListener(_onRoute);
+    widget.router.routerDelegate.addListener(_onRoute);
+    _location = _current;
+  }
+
+  @override
+  void dispose() {
+    widget.router.routerDelegate.removeListener(_onRoute);
+    super.dispose();
+  }
+
+  void _onRoute() {
+    if (_current == _location) return;
+    final building =
+        SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks;
+    if (!building) return setState(() => _location = _current);
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _current != _location) {
+        setState(() => _location = _current);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Title(
+    title: AppRoutes.titleForLocation(_location, widget.l10n),
+    color: Theme.of(context).colorScheme.primary,
+    child: widget.child,
+  );
 }
