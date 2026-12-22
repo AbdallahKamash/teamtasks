@@ -8,12 +8,36 @@ part of 'task_detail_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The actions on one task.
+///
+/// Each returns whether it succeeded and tells the user about a failure. What
+/// the interface has to explain itself is thrown instead: see [submit],
+/// [setChecklist] and [addComment].
+///
+/// Members, permissions and reviewers come from the task's own workspace,
+/// which need not be the selected one.
 
 @ProviderFor(TaskDetailViewModel)
 final taskDetailViewModelProvider = TaskDetailViewModelFamily._();
 
+/// The actions on one task.
+///
+/// Each returns whether it succeeded and tells the user about a failure. What
+/// the interface has to explain itself is thrown instead: see [submit],
+/// [setChecklist] and [addComment].
+///
+/// Members, permissions and reviewers come from the task's own workspace,
+/// which need not be the selected one.
 final class TaskDetailViewModelProvider
     extends $NotifierProvider<TaskDetailViewModel, TaskDetailUiState> {
+  /// The actions on one task.
+  ///
+  /// Each returns whether it succeeded and tells the user about a failure. What
+  /// the interface has to explain itself is thrown instead: see [submit],
+  /// [setChecklist] and [addComment].
+  ///
+  /// Members, permissions and reviewers come from the task's own workspace,
+  /// which need not be the selected one.
   TaskDetailViewModelProvider._({
     required TaskDetailViewModelFamily super.from,
     required String super.argument,
@@ -59,7 +83,16 @@ final class TaskDetailViewModelProvider
 }
 
 String _$taskDetailViewModelHash() =>
-    r'd87a6309b86811d0eca080dcf1cfc4ef2fb375ef';
+    r'12cd4ee42199b50e18e0215d213050f952c5f0b5';
+
+/// The actions on one task.
+///
+/// Each returns whether it succeeded and tells the user about a failure. What
+/// the interface has to explain itself is thrown instead: see [submit],
+/// [setChecklist] and [addComment].
+///
+/// Members, permissions and reviewers come from the task's own workspace,
+/// which need not be the selected one.
 
 final class TaskDetailViewModelFamily extends $Family
     with
@@ -79,12 +112,30 @@ final class TaskDetailViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
+  /// The actions on one task.
+  ///
+  /// Each returns whether it succeeded and tells the user about a failure. What
+  /// the interface has to explain itself is thrown instead: see [submit],
+  /// [setChecklist] and [addComment].
+  ///
+  /// Members, permissions and reviewers come from the task's own workspace,
+  /// which need not be the selected one.
+
   TaskDetailViewModelProvider call(String taskId) =>
       TaskDetailViewModelProvider._(argument: taskId, from: this);
 
   @override
   String toString() => r'taskDetailViewModelProvider';
 }
+
+/// The actions on one task.
+///
+/// Each returns whether it succeeded and tells the user about a failure. What
+/// the interface has to explain itself is thrown instead: see [submit],
+/// [setChecklist] and [addComment].
+///
+/// Members, permissions and reviewers come from the task's own workspace,
+/// which need not be the selected one.
 
 abstract class _$TaskDetailViewModel extends $Notifier<TaskDetailUiState> {
   late final _$args = ref.$arg as String;

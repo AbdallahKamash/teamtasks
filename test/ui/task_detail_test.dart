@@ -1,3 +1,4 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +7,9 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/repositories/activity_repository.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
+import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/permissions_model.dart';
@@ -54,93 +57,6 @@ void main() {
       ),
     ];
 
-    test(
-      'canCurrentUserSubmit & canCurrentUserReview enforce lifecycle guards',
-      () {
-        final assignedTask = TaskModel(
-          id: 't1',
-          workspaceId: 'w1',
-          title: 'بناء واجهة',
-          description: '',
-          type: 'normal',
-          assigneeId: 'u_dev',
-          workerId: 'u_dev',
-          creatorId: 'u_mgr',
-          status: 'assigned',
-          createdAt: DateTime(2026),
-        );
-        expect(
-          TaskDetailViewModel.canCurrentUserSubmit(assignedTask, 'u_dev'),
-          isTrue,
-        );
-        expect(
-          TaskDetailViewModel.canCurrentUserSubmit(assignedTask, 'u_mgr'),
-          isFalse,
-        );
-        expect(
-          TaskDetailViewModel.canCurrentUserReview(assignedTask, 'u_mgr'),
-          isFalse,
-        );
-
-        final reviewTask = assignedTask.copyWith(
-          status: 'submitted_for_review',
-          assigneeId: 'u_mgr',
-        );
-        expect(
-          TaskDetailViewModel.canCurrentUserSubmit(reviewTask, 'u_dev'),
-          isFalse,
-        );
-        expect(
-          TaskDetailViewModel.canCurrentUserReview(reviewTask, 'u_mgr'),
-          isTrue,
-        );
-        expect(
-          TaskDetailViewModel.canCurrentUserReview(reviewTask, 'u_dev'),
-          isFalse,
-        );
-
-        final underReviewTask = reviewTask.copyWith(status: 'under_review');
-        expect(
-          TaskDetailViewModel.canCurrentUserReview(underReviewTask, 'u_mgr'),
-          isTrue,
-        );
-      },
-    );
-
-    test('computeEligibleReassignMembers terminates on cyclic scheme', () {
-      final cyclicWorkspace = WorkspaceModel(
-        id: 'w_cyc',
-        name: 'حلقة',
-        color: '#7C3AED',
-        createdAt: DateTime(2026),
-        roles: const {'r1': 'أول', 'r2': 'ثاني'},
-        scheme: const {'r1': 'r2', 'r2': 'r1'},
-      );
-      final cyclicMembers = [
-        WorkspaceMemberModel(
-          uid: 'u1',
-          email: 'u1@test.com',
-          displayName: 'الأول',
-          roleId: 'r1',
-          joinedAt: DateTime(2026),
-        ),
-        WorkspaceMemberModel(
-          uid: 'u2',
-          email: 'u2@test.com',
-          displayName: 'الثاني',
-          roleId: 'r2',
-          joinedAt: DateTime(2026),
-        ),
-      ];
-
-      final eligible = TaskDetailViewModel.computeEligibleReassignMembers(
-        workspace: cyclicWorkspace,
-        members: cyclicMembers,
-        currentUid: 'u1',
-      );
-      expect(eligible.map((m) => m.uid).toSet(), {'u1', 'u2'});
-    });
-
     testWidgets(
       'shows rejection banner, under_review status, and reviewer card without overflow',
       (tester) async {
@@ -168,36 +84,16 @@ void main() {
               authStateProvider.overrideWith(
                 (_) => Stream.value(_FakeUser('u_mgr')),
               ),
-              selectedWorkspaceProvider.overrideWithValue(workspace),
-              workspaceMembersProvider(
-                'w1',
-              ).overrideWith((_) => Stream.value(members)),
-              taskByIdProvider('t_rev').overrideWith((_) => Stream.value(task)),
-              currentUserPermissionsProvider.overrideWithValue(
-                AsyncData(
-                  Permissions(
-                    workspace: WorkspacePermissions(edit: false, delete: false),
-                    tasks: TasksPermissions(
-                      add: true,
-                      edit: true,
-                      delete: false,
-                    ),
-                    messages: MessagesPermissions(
-                      add: false,
-                      edit: false,
-                      delete: false,
-                    ),
-                    roles: RolesPermissions(
-                      add: false,
-                      edit: false,
-                      delete: false,
-                    ),
-                    people: PeoplePermissions(
-                      add: false,
-                      edit: false,
-                      delete: false,
-                    ),
-                  ),
+              taskProvider('t_rev').overrideWith((_) => Stream.value(task)),
+              workspaceContextProvider('w1').overrideWith(
+                (_) => WorkspaceContext(
+                  uid: 'u_mgr',
+                  workspace: workspace,
+                  members: members,
+                  permissions: Permissions.fromMap(const {
+                    'tasks_add': true,
+                    'tasks_edit': true,
+                  }),
                 ),
               ),
             ],
@@ -236,28 +132,6 @@ void main() {
         creatorId: 'u_mgr',
         status: status,
         createdAt: DateTime(2026),
-      );
-
-      test(
-        'findReviewer returns the parent-role member, or null at the top',
-        () {
-          expect(
-            TaskDetailViewModel.findReviewer(
-              workspace: workspace,
-              members: members,
-              uid: 'u_dev',
-            )?.uid,
-            'u_mgr',
-          );
-          expect(
-            TaskDetailViewModel.findReviewer(
-              workspace: workspace,
-              members: members,
-              uid: 'u_mgr',
-            ),
-            isNull,
-          );
-        },
       );
 
       test('label names the reviewer, or says "complete" without one', () {
@@ -301,79 +175,151 @@ void main() {
       });
     });
 
-    group('rejectTask', () {
-      final submitted = TaskModel(
+    group('actions', () {
+      late FakeFirebaseFirestore db;
+      late ProviderContainer container;
+
+      // The task lives in w2, where u_dev reports to a role held by u_ann. In
+      // w1, the selected workspace, it is u_mgr.
+      Future<void> addWorkspace(String id, Map<String, String> roles) async {
+        await db.collection('workspaces').doc(id).set({
+          'id': id,
+          'name': id,
+          'color': '#000000',
+          'createdAt': '2026-01-01T00:00:00.000',
+          'roles': {'r_mgr': 'Manager', 'r_dev': 'Developer'},
+          'scheme': {'r_dev': 'r_mgr'},
+          'rolePermissions': <String, dynamic>{},
+        });
+        for (final MapEntry(key: uid, value: role) in roles.entries) {
+          await db.collection('workspaces/$id/members').doc(uid).set({
+            'uid': uid,
+            'displayName': uid,
+            'roleId': role,
+            'joinedAt': '2026-01-01T00:00:00.000',
+          });
+        }
+      }
+
+      final assigned = TaskModel(
         id: 't9',
-        workspaceId: 'w1',
-        title: 'مراجعة التصميم',
+        workspaceId: 'w2',
+        title: 'Design review',
         description: '',
         type: 'normal',
-        assigneeId: 'u_mgr',
+        assigneeId: 'u_dev',
         workerId: 'u_dev',
-        creatorId: 'u_mgr',
-        status: 'submitted_for_review',
+        creatorId: 'u_ann',
+        status: 'assigned',
         createdAt: DateTime(2026),
       );
 
-      ProviderContainer containerWith(_RecordingTaskRepository repo) {
-        final container = ProviderContainer(
+      Future<TaskDetailViewModel> start(
+        String uid,
+        TaskModel task, {
+        Map<String, String> w2 = const {'u_dev': 'r_dev', 'u_ann': 'r_mgr'},
+      }) async {
+        db = FakeFirebaseFirestore();
+        await addWorkspace('w1', {'u_dev': 'r_dev', 'u_mgr': 'r_mgr'});
+        await addWorkspace('w2', w2);
+        await db.collection('tasks').doc(task.id).set(task.toJson());
+        container = ProviderContainer.test(
           overrides: [
-            taskRepositoryProvider.overrideWithValue(repo),
+            fbFirestoreProvider.overrideWithValue(db),
+            authStateProvider.overrideWith((_) => Stream.value(_FakeUser(uid))),
+            selectedWorkspaceProvider.overrideWithValue(workspace),
             appLocalizationsProvider.overrideWithValue(
               lookupAppLocalizations(const Locale('en')),
             ),
           ],
         );
-        addTearDown(container.dispose);
-        return container;
+        return container.read(taskDetailViewModelProvider('t9').notifier);
       }
 
-      test('requires a reason and does not reject without one', () async {
-        final repo = _RecordingTaskRepository();
-        final container = containerWith(repo);
-        final vm = container.read(taskDetailViewModelProvider('t9').notifier);
+      Future<Map<String, dynamic>> stored() async =>
+          (await db.doc('tasks/t9').get()).data()!;
 
-        final ok = await vm.rejectTask(submitted, '   ');
+      test("submit uses the reviewer of the task's own workspace", () async {
+        final vm = await start('u_dev', assigned);
+        expect(await vm.submit(assigned), isTrue);
+        expect((await stored())['assigneeId'], 'u_ann');
+        expect((await stored())['workerId'], 'u_dev');
+      });
 
-        expect(ok, isFalse);
-        expect(repo.rejectedReasons, isEmpty);
-        expect(
-          container.read(taskDetailViewModelProvider('t9')).showReasonError,
-          isTrue,
+      test('submit completes the work of someone nobody reviews', () async {
+        final task = assigned.copyWith(assigneeId: 'u_ann', workerId: 'u_ann');
+        final vm = await start('u_ann', task);
+        expect(await vm.submit(task), isTrue);
+        expect((await stored())['status'], 'completed');
+      });
+
+      test('submit throws when nobody holds the manager role', () async {
+        final vm = await start(
+          'u_dev',
+          assigned,
+          w2: const {'u_dev': 'r_dev', 'u_qa': 'r_dev'},
         );
-
-        vm.clearReasonError();
+        await expectLater(
+          vm.submit(assigned),
+          throwsA(isA<NoReviewerAvailable>()),
+        );
+        expect((await stored())['status'], 'assigned');
         expect(
-          container.read(taskDetailViewModelProvider('t9')).showReasonError,
+          container.read(taskDetailViewModelProvider('t9')).isBusy,
           isFalse,
         );
       });
 
-      test('rejects with a trimmed reason', () async {
-        final repo = _RecordingTaskRepository();
-        final vm = containerWith(
-          repo,
-        ).read(taskDetailViewModelProvider('t9').notifier);
+      final submitted = assigned.copyWith(
+        status: 'submitted_for_review',
+        assigneeId: 'u_ann',
+      );
 
-        final ok = await vm.rejectTask(submitted, '  Fix the spacing  ');
+      test('rejecting requires a reason', () async {
+        final vm = await start('u_ann', submitted);
+        bool reasonError() =>
+            container.read(taskDetailViewModelProvider('t9')).showReasonError;
 
-        expect(ok, isTrue);
-        expect(repo.rejectedReasons, ['Fix the spacing']);
+        expect(await vm.rejectTask(submitted, '   '), isFalse);
+        expect((await stored())['status'], 'submitted_for_review');
+        expect(reasonError(), isTrue);
+        vm.clearReasonError();
+        expect(reasonError(), isFalse);
+
+        expect(await vm.rejectTask(submitted, '  Fix it  '), isTrue);
+        expect((await stored())['status'], 'rejected');
+        expect(((await stored())['meta'] as Map)['rejectionReason'], 'Fix it');
+      });
+
+      test('comments, checklist and due date', () async {
+        final vm = await start('u_dev', assigned);
+        expect(await vm.addComment(assigned, 'Started'), isTrue);
+        final comment = (await db.collection('tasks/t9/activity').get()).docs;
+        expect(comment.single.data()['authorName'], 'u_dev');
+        await expectLater(
+          vm.addComment(assigned, ' '),
+          throwsA(isA<InvalidCommentException>()),
+        );
+        expect(await vm.deleteComment(comment.single.id), isTrue);
+
+        const items = [ChecklistItem(id: 'a', title: 'One')];
+        expect(await vm.setChecklist(assigned, items), isTrue);
+        expect(await vm.toggleChecklistItem(assigned, 'a', true), isTrue);
+        expect((await stored())['checklist'], [
+          {'id': 'a', 'title': 'One', 'done': true},
+        ]);
+        expect(await vm.setDueDate(assigned, DateTime(2026, 5)), isTrue);
+        expect((await stored())['dueAt'], isNotNull);
+      });
+
+      test('an outsider is refused before anything is written', () async {
+        final vm = await start(
+          'u_mgr',
+          submitted.copyWith(assigneeId: 'u_mgr'),
+        );
+        expect(await vm.approveTask(submitted), isFalse);
+        expect((await stored())['status'], 'submitted_for_review');
       });
     });
   });
-}
-
-class _RecordingTaskRepository extends Fake implements TaskRepository {
-  final rejectedReasons = <String>[];
-
-  @override
-  Future<void> rejectTask({
-    required TaskModel task,
-    required String reason,
-    String? returnAssigneeId,
-    AppLocalizations? l10n,
-  }) async {
-    rejectedReasons.add(reason);
-  }
 }

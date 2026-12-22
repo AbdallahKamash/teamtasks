@@ -33,13 +33,13 @@ class MyTasksScreen extends ConsumerWidget {
     Future<void> handleRefresh() => triggerTaskRefresh(
       ref,
       selectedWorkspace.id,
-      () => ref.invalidate(assignedTasksProvider(selectedWorkspace.id)),
+      () => ref.invalidate(myOpenTasksProvider(selectedWorkspace.id)),
     );
 
     final l10n = context.l10n;
     return TaskView(
       listKey: 'my_${selectedWorkspace.id}',
-      tasks: ref.watch(assignedTasksProvider(selectedWorkspace.id)),
+      tasks: ref.watch(myOpenTasksProvider(selectedWorkspace.id)),
       title: l10n.navMyTasks,
       workspaceName: selectedWorkspace.name,
       emptyMessage: l10n.myTasksEmpty,

@@ -1,27 +1,24 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/components/app_toast.dart';
+import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
-import 'package:teamtasks/data/repositories/task_repository.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/task_model.dart';
+import 'package:teamtasks/models/workspace_member_model.dart';
+import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
-import 'package:teamtasks/ui/features/tasks/view_models/deferred_approvals.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 
-class _RecordingTaskRepository extends Fake implements TaskRepository {
-  final approved = <String>[];
-
+class _FakeUser extends Fake implements User {
   @override
-  Future<void> approveTask({
-    required TaskModel task,
-    AppLocalizations? l10n,
-  }) async {
-    approved.add(task.id);
-  }
+  String get uid => 'lead';
 }
 
 final _task = TaskModel(
@@ -30,60 +27,89 @@ final _task = TaskModel(
   title: 'Review copy',
   description: '',
   type: 'normal',
-  assigneeId: 'u_mgr',
-  workerId: 'u_dev',
-  creatorId: 'u_mgr',
+  assigneeId: 'lead',
+  workerId: 'dev',
+  creatorId: 'lead',
   status: 'submitted_for_review',
   createdAt: DateTime(2026),
 );
 
+WorkspaceContext _context() => WorkspaceContext(
+  uid: 'lead',
+  workspace: WorkspaceModel(
+    id: 'w1',
+    name: 'Team',
+    color: '#000000',
+    createdAt: DateTime(2026),
+  ),
+  members: [
+    for (final uid in ['lead', 'dev'])
+      WorkspaceMemberModel(
+        uid: uid,
+        email: '$uid@test.com',
+        displayName: uid,
+        joinedAt: DateTime(2026),
+      ),
+  ],
+  permissions: emptyPermissions(),
+);
+
 void main() {
-  late _RecordingTaskRepository repo;
+  late FakeFirebaseFirestore db;
   late ProviderContainer container;
 
-  setUp(() {
+  setUp(() async {
     Toast.reset();
-    repo = _RecordingTaskRepository();
-    container = ProviderContainer(
+    db = FakeFirebaseFirestore();
+    await db.collection('tasks').doc('t1').set(_task.toJson());
+    container = ProviderContainer.test(
       overrides: [
-        taskRepositoryProvider.overrideWithValue(repo),
+        fbFirestoreProvider.overrideWithValue(db),
+        authStateProvider.overrideWith((_) => Stream.value(_FakeUser())),
+        workspaceContextProvider('w1').overrideWith((_) => _context()),
         appLocalizationsProvider.overrideWithValue(
           lookupAppLocalizations(const Locale('en')),
         ),
       ],
     );
   });
-  tearDown(() => container.dispose());
 
-  // testWidgets drives fake time, so the undo window elapses instantly.
-  testWidgets('approval is written only after the undo window', (tester) async {
-    final ok = await container
-        .read(taskDetailViewModelProvider('t1').notifier)
-        .approveTask(_task);
+  Future<Object?> status() async =>
+      (await db.doc('tasks/t1').get()).data()?['status'];
 
-    expect(ok, isTrue);
-    expect(repo.approved, isEmpty, reason: 'still inside the undo window');
-    expect(container.read(deferredApprovalsProvider), {'t1'});
-
-    await tester.pump(kApprovalUndoWindow + const Duration(milliseconds: 10));
-
-    expect(repo.approved, ['t1']);
-    expect(container.read(deferredApprovalsProvider), isEmpty);
+  test('approving writes at once', () async {
+    final vm = container.read(taskDetailViewModelProvider('t1').notifier);
+    expect(await vm.approveTask(_task), isTrue);
+    expect(await status(), 'completed');
   });
 
-  testWidgets('undo within the window cancels the approval', (tester) async {
+  test('undoApprove puts the task back in review, once', () async {
     await container
         .read(taskDetailViewModelProvider('t1').notifier)
         .approveTask(_task);
+    // The screen closes after approving; undo works from a new view model.
+    container.invalidate(taskDetailViewModelProvider('t1'));
+    await pumpEventQueue();
 
-    final undone = container
-        .read(deferredApprovalsProvider.notifier)
-        .cancel('t1');
-    await tester.pump(kApprovalUndoWindow * 2);
+    final vm = container.read(taskDetailViewModelProvider('t1').notifier);
+    expect(await vm.undoApprove('t1'), isTrue);
+    expect(await status(), 'submitted_for_review');
+    expect(await vm.undoApprove('t1'), isFalse);
+  });
 
-    expect(undone, isTrue);
-    expect(repo.approved, isEmpty);
-    expect(container.read(deferredApprovalsProvider), isEmpty);
+  test('undoApprove does not touch a task that has moved on', () async {
+    final vm = container.read(taskDetailViewModelProvider('t1').notifier);
+    await vm.approveTask(_task);
+    await db.doc('tasks/t1').update({'status': 'assigned'});
+
+    expect(await vm.undoApprove('t1'), isFalse);
+    expect(await status(), 'assigned');
+  });
+
+  test('undoApprove without an approval does nothing', () async {
+    final vm = container.read(taskDetailViewModelProvider('t1').notifier);
+    expect(await vm.undoApprove('t1'), isFalse);
+    expect(await status(), 'submitted_for_review');
   });
 
   testWidgets('a toast action button runs its callback', (tester) async {

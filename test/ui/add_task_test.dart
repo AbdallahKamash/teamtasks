@@ -1,8 +1,15 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/repositories/task_repository.dart';
+import 'package:teamtasks/domain/models/checklist_item.dart';
+import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/task_model.dart';
@@ -11,7 +18,13 @@ import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/screens/tasks/add_task_screen.dart';
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/widgets/app_buttons.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/add_task_view_model.dart';
+
+class _FakeUser extends Fake implements User {
+  @override
+  String get uid => 'u_admin';
+}
 
 void main() {
   group('AddTaskViewModel & AddTaskScreen', () {
@@ -41,21 +54,150 @@ void main() {
       ),
     ];
 
-    test('computeEligibleAssignees includes subordinates and self', () {
-      final forAdmin = AddTaskViewModel.computeEligibleAssignees(
-        workspace: workspace,
-        members: members,
-        currentUid: 'u_admin',
-      );
-      expect(forAdmin.map((m) => m.uid), ['u_admin', 'u_dev']);
+    WorkspaceContext contextFor(String uid) => WorkspaceContext(
+      uid: uid,
+      workspace: workspace,
+      members: members,
+      permissions: emptyPermissions(),
+    );
 
-      // Dev has no subordinates, still gets self-assignment fallback.
-      final forDev = AddTaskViewModel.computeEligibleAssignees(
-        workspace: workspace,
-        members: members,
-        currentUid: 'u_dev',
-      );
-      expect(forDev.map((m) => m.uid), ['u_dev']);
+    TaskModel task({
+      String status = 'assigned',
+      String assigneeId = 'u_dev',
+      String title = 'Old title',
+    }) => TaskModel(
+      id: 't1',
+      workspaceId: 'w1',
+      title: title,
+      description: '',
+      type: 'normal',
+      assigneeId: assigneeId,
+      workerId: 'u_dev',
+      creatorId: 'u_admin',
+      status: status,
+      createdAt: DateTime(2026),
+    );
+
+    test('assigneesFor leaves the worker out while a task is in review', () {
+      List<String> uids(TaskModel? task) => [
+        for (final m in AddTaskViewModel.assigneesFor(
+          contextFor('u_admin'),
+          task,
+        ))
+          m.uid,
+      ];
+      expect(uids(null), ['u_admin', 'u_dev']);
+      expect(uids(task()), ['u_admin', 'u_dev']);
+      expect(uids(task(status: 'under_review')), ['u_admin']);
+    });
+
+    group('saving', () {
+      late FakeFirebaseFirestore db;
+      late ProviderContainer container;
+
+      setUp(() {
+        db = FakeFirebaseFirestore();
+        container = ProviderContainer.test(
+          overrides: [
+            fbFirestoreProvider.overrideWithValue(db),
+            authStateProvider.overrideWith((_) => Stream.value(_FakeUser())),
+            selectedWorkspaceProvider.overrideWithValue(
+              workspace.copyWith(id: 'w_selected'),
+            ),
+            workspaceContextProvider(
+              'w1',
+            ).overrideWith((_) => contextFor('u_admin')),
+            workspaceContextProvider('w_selected').overrideWith(
+              (_) => WorkspaceContext(
+                uid: 'u_admin',
+                workspace: workspace.copyWith(id: 'w_selected'),
+                members: members,
+                permissions: emptyPermissions(),
+              ),
+            ),
+            appLocalizationsProvider.overrideWithValue(
+              lookupAppLocalizations(const Locale('en')),
+            ),
+          ],
+        );
+      });
+
+      Future<Map<String, dynamic>> stored() async =>
+          (await db.collection('tasks').get()).docs.single.data();
+
+      test('a new task needs an assignee and goes to the selection', () async {
+        final provider = addTaskViewModelProvider(null);
+        container.listen(provider, (_, _) {});
+        final vm = container.read(provider.notifier);
+        expect(await vm.submit(title: 'New', description: ''), isFalse);
+
+        vm
+          ..setAssignee('u_dev')
+          ..setDueAt(DateTime(2026, 5))
+          ..setChecklist(const [ChecklistItem(id: 'a', title: 'One')]);
+        expect(await vm.submit(title: 'New', description: ''), isTrue);
+
+        final data = await stored();
+        expect(data['workspaceId'], 'w_selected');
+        expect(data['assigneeId'], 'u_dev');
+        expect(data['workerId'], 'u_dev');
+        expect(data['creatorId'], 'u_admin');
+        expect(data['dueAt'], isNotNull);
+        expect(data['checklist'], hasLength(1));
+      });
+
+      test('a live update neither resets the form nor is undone', () async {
+        await db.doc('tasks/t1').set(task().toJson());
+        final provider = addTaskViewModelProvider('t1');
+        container.listen(provider, (_, _) {});
+        expect(container.read(provider).isLoading, isTrue);
+        await pumpEventQueue();
+        final vm = container.read(provider.notifier)
+          ..setType(TaskPriority.urgent);
+
+        // Meanwhile the worker hands it in and somebody renames it.
+        await db.doc('tasks/t1').update({
+          'status': 'submitted_for_review',
+          'assigneeId': 'u_admin',
+          'title': 'Renamed',
+        });
+        await pumpEventQueue();
+        expect(container.read(provider).type, TaskPriority.urgent);
+        expect(container.read(provider).original?.title, 'Old title');
+
+        expect(
+          await vm.submit(title: 'Old title', description: 'More'),
+          isTrue,
+        );
+        final data = await stored();
+        expect(data['type'], 'urgent');
+        expect(data['description'], 'More');
+        expect(data['title'], 'Renamed');
+        expect(data['status'], 'submitted_for_review');
+        expect(data['assigneeId'], 'u_admin');
+        expect(data['workerId'], 'u_dev');
+      });
+
+      test('an assignee who has left does not block an edit', () async {
+        await db.doc('tasks/t1').set(task(assigneeId: 'u_left').toJson());
+        final provider = addTaskViewModelProvider('t1');
+        container.listen(provider, (_, _) {});
+        await pumpEventQueue();
+        final vm = container.read(provider.notifier);
+        expect(await vm.submit(title: 'New', description: ''), isTrue);
+        expect((await stored())['assigneeId'], 'u_left');
+      });
+
+      test('an invalid checklist is refused with a typed error', () async {
+        final provider = addTaskViewModelProvider(null);
+        container.listen(provider, (_, _) {});
+        final vm = container.read(provider.notifier)
+          ..setChecklist(const [ChecklistItem(id: 'a', title: ' ')]);
+        await expectLater(
+          vm.submit(title: 'New', description: ''),
+          throwsA(isA<InvalidChecklistException>()),
+        );
+      });
     });
 
     testWidgets(
@@ -79,9 +221,10 @@ void main() {
             overrides: [
               selectedWorkspaceProvider.overrideWithValue(workspace),
               authStateProvider.overrideWith((_) => Stream.value(null)),
-              workspaceMembersProvider(
+              taskProvider('t1').overrideWith((_) => Stream.value(staleTask)),
+              workspaceContextProvider(
                 'w1',
-              ).overrideWith((_) => Stream.value(members)),
+              ).overrideWith((_) => contextFor('u_admin')),
             ],
             child: MaterialApp(
               locale: const Locale('ar'),
@@ -121,9 +264,9 @@ void main() {
           overrides: [
             selectedWorkspaceProvider.overrideWithValue(workspace),
             authStateProvider.overrideWith((_) => Stream.value(null)),
-            workspaceMembersProvider(
+            workspaceContextProvider(
               'w1',
-            ).overrideWith((_) => Stream.error(Exception('offline'))),
+            ).overrideWith((_) => Future.error(Exception('offline'))),
           ],
           child: MaterialApp(
             locale: const Locale('ar'),

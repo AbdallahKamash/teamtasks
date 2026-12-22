@@ -8,11 +8,16 @@ part of 'task_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Open tasks the user has to act on or works on, by due date. Includes their
+/// own work while somebody else reviews it.
 
-@ProviderFor(assignedTasks)
-final assignedTasksProvider = AssignedTasksFamily._();
+@ProviderFor(myOpenTasks)
+final myOpenTasksProvider = MyOpenTasksFamily._();
 
-final class AssignedTasksProvider
+/// Open tasks the user has to act on or works on, by due date. Includes their
+/// own work while somebody else reviews it.
+
+final class MyOpenTasksProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<TaskModel>>,
@@ -20,23 +25,25 @@ final class AssignedTasksProvider
           Stream<List<TaskModel>>
         >
     with $FutureModifier<List<TaskModel>>, $StreamProvider<List<TaskModel>> {
-  AssignedTasksProvider._({
-    required AssignedTasksFamily super.from,
+  /// Open tasks the user has to act on or works on, by due date. Includes their
+  /// own work while somebody else reviews it.
+  MyOpenTasksProvider._({
+    required MyOpenTasksFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
-         name: r'assignedTasksProvider',
+         name: r'myOpenTasksProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$assignedTasksHash();
+  String debugGetCreateSourceHash() => _$myOpenTasksHash();
 
   @override
   String toString() {
-    return r'assignedTasksProvider'
+    return r'myOpenTasksProvider'
         ''
         '($argument)';
   }
@@ -50,12 +57,12 @@ final class AssignedTasksProvider
   @override
   Stream<List<TaskModel>> create(Ref ref) {
     final argument = this.argument as String;
-    return assignedTasks(ref, argument);
+    return myOpenTasks(ref, argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is AssignedTasksProvider && other.argument == argument;
+    return other is MyOpenTasksProvider && other.argument == argument;
   }
 
   @override
@@ -64,30 +71,42 @@ final class AssignedTasksProvider
   }
 }
 
-String _$assignedTasksHash() => r'95add446dea219e3f5e2cfc6f69b38e8b1222e7c';
+String _$myOpenTasksHash() => r'18f21b80b4d533dfa59d49668e36bbc8ce0f85ed';
 
-final class AssignedTasksFamily extends $Family
+/// Open tasks the user has to act on or works on, by due date. Includes their
+/// own work while somebody else reviews it.
+
+final class MyOpenTasksFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<TaskModel>>, String> {
-  AssignedTasksFamily._()
+  MyOpenTasksFamily._()
     : super(
         retry: null,
-        name: r'assignedTasksProvider',
+        name: r'myOpenTasksProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  AssignedTasksProvider call(String workspaceId) =>
-      AssignedTasksProvider._(argument: workspaceId, from: this);
+  /// Open tasks the user has to act on or works on, by due date. Includes their
+  /// own work while somebody else reviews it.
+
+  MyOpenTasksProvider call(String workspaceId) =>
+      MyOpenTasksProvider._(argument: workspaceId, from: this);
 
   @override
-  String toString() => r'assignedTasksProvider';
+  String toString() => r'myOpenTasksProvider';
 }
 
-@ProviderFor(createdTasks)
-final createdTasksProvider = CreatedTasksFamily._();
+/// Open tasks the user created, by due date. Includes those they gave to
+/// themself.
 
-final class CreatedTasksProvider
+@ProviderFor(assignedByMeOpenTasks)
+final assignedByMeOpenTasksProvider = AssignedByMeOpenTasksFamily._();
+
+/// Open tasks the user created, by due date. Includes those they gave to
+/// themself.
+
+final class AssignedByMeOpenTasksProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<TaskModel>>,
@@ -95,23 +114,25 @@ final class CreatedTasksProvider
           Stream<List<TaskModel>>
         >
     with $FutureModifier<List<TaskModel>>, $StreamProvider<List<TaskModel>> {
-  CreatedTasksProvider._({
-    required CreatedTasksFamily super.from,
+  /// Open tasks the user created, by due date. Includes those they gave to
+  /// themself.
+  AssignedByMeOpenTasksProvider._({
+    required AssignedByMeOpenTasksFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
-         name: r'createdTasksProvider',
+         name: r'assignedByMeOpenTasksProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$createdTasksHash();
+  String debugGetCreateSourceHash() => _$assignedByMeOpenTasksHash();
 
   @override
   String toString() {
-    return r'createdTasksProvider'
+    return r'assignedByMeOpenTasksProvider'
         ''
         '($argument)';
   }
@@ -125,12 +146,12 @@ final class CreatedTasksProvider
   @override
   Stream<List<TaskModel>> create(Ref ref) {
     final argument = this.argument as String;
-    return createdTasks(ref, argument);
+    return assignedByMeOpenTasks(ref, argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is CreatedTasksProvider && other.argument == argument;
+    return other is AssignedByMeOpenTasksProvider && other.argument == argument;
   }
 
   @override
@@ -139,73 +160,73 @@ final class CreatedTasksProvider
   }
 }
 
-String _$createdTasksHash() => r'a3eefc79008b0ed397caba64be1d5f9a6490024b';
+String _$assignedByMeOpenTasksHash() =>
+    r'4657f9551160bc94b324270e1caf9bc38b63d989';
 
-final class CreatedTasksFamily extends $Family
+/// Open tasks the user created, by due date. Includes those they gave to
+/// themself.
+
+final class AssignedByMeOpenTasksFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<TaskModel>>, String> {
-  CreatedTasksFamily._()
+  AssignedByMeOpenTasksFamily._()
     : super(
         retry: null,
-        name: r'createdTasksProvider',
+        name: r'assignedByMeOpenTasksProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  CreatedTasksProvider call(String workspaceId) =>
-      CreatedTasksProvider._(argument: workspaceId, from: this);
+  /// Open tasks the user created, by due date. Includes those they gave to
+  /// themself.
+
+  AssignedByMeOpenTasksProvider call(String workspaceId) =>
+      AssignedByMeOpenTasksProvider._(argument: workspaceId, from: this);
 
   @override
-  String toString() => r'createdTasksProvider';
+  String toString() => r'assignedByMeOpenTasksProvider';
 }
 
-@ProviderFor(taskHistory)
-final taskHistoryProvider = TaskHistoryFamily._();
+/// Completed tasks the user worked on, reviewed or created, newest first. The
+/// first page is live; older pages load on request.
 
-final class TaskHistoryProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<TaskModel>>,
-          List<TaskModel>,
-          Stream<List<TaskModel>>
-        >
-    with $FutureModifier<List<TaskModel>>, $StreamProvider<List<TaskModel>> {
-  TaskHistoryProvider._({
-    required TaskHistoryFamily super.from,
+@ProviderFor(DoneTasks)
+final doneTasksProvider = DoneTasksFamily._();
+
+/// Completed tasks the user worked on, reviewed or created, newest first. The
+/// first page is live; older pages load on request.
+final class DoneTasksProvider
+    extends $StreamNotifierProvider<DoneTasks, DoneTasksState> {
+  /// Completed tasks the user worked on, reviewed or created, newest first. The
+  /// first page is live; older pages load on request.
+  DoneTasksProvider._({
+    required DoneTasksFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
-         name: r'taskHistoryProvider',
+         name: r'doneTasksProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$taskHistoryHash();
+  String debugGetCreateSourceHash() => _$doneTasksHash();
 
   @override
   String toString() {
-    return r'taskHistoryProvider'
+    return r'doneTasksProvider'
         ''
         '($argument)';
   }
 
   @$internal
   @override
-  $StreamProviderElement<List<TaskModel>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<TaskModel>> create(Ref ref) {
-    final argument = this.argument as String;
-    return taskHistory(ref, argument);
-  }
+  DoneTasks create() => DoneTasks();
 
   @override
   bool operator ==(Object other) {
-    return other is TaskHistoryProvider && other.argument == argument;
+    return other is DoneTasksProvider && other.argument == argument;
   }
 
   @override
@@ -214,30 +235,168 @@ final class TaskHistoryProvider
   }
 }
 
-String _$taskHistoryHash() => r'699f746ef5580489aaa1c7dccb5802b1c1724144';
+String _$doneTasksHash() => r'f3414afc627e8e2c2c3fda30d3935c5816cc0748';
 
-final class TaskHistoryFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<List<TaskModel>>, String> {
-  TaskHistoryFamily._()
+/// Completed tasks the user worked on, reviewed or created, newest first. The
+/// first page is live; older pages load on request.
+
+final class DoneTasksFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          DoneTasks,
+          AsyncValue<DoneTasksState>,
+          DoneTasksState,
+          Stream<DoneTasksState>,
+          String
+        > {
+  DoneTasksFamily._()
     : super(
         retry: null,
-        name: r'taskHistoryProvider',
+        name: r'doneTasksProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  TaskHistoryProvider call(String workspaceId) =>
-      TaskHistoryProvider._(argument: workspaceId, from: this);
+  /// Completed tasks the user worked on, reviewed or created, newest first. The
+  /// first page is live; older pages load on request.
+
+  DoneTasksProvider call(String workspaceId) =>
+      DoneTasksProvider._(argument: workspaceId, from: this);
 
   @override
-  String toString() => r'taskHistoryProvider';
+  String toString() => r'doneTasksProvider';
 }
 
-@ProviderFor(taskById)
-final taskByIdProvider = TaskByIdFamily._();
+/// Completed tasks the user worked on, reviewed or created, newest first. The
+/// first page is live; older pages load on request.
 
-final class TaskByIdProvider
+abstract class _$DoneTasks extends $StreamNotifier<DoneTasksState> {
+  late final _$args = ref.$arg as String;
+  String get workspaceId => _$args;
+
+  Stream<DoneTasksState> build(String workspaceId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<DoneTasksState>, DoneTasksState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<DoneTasksState>, DoneTasksState>,
+              AsyncValue<DoneTasksState>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
+/// The sections of the Today screen. Follows [myOpenTasksProvider], and
+/// regroups by itself when a task becomes overdue and at midnight.
+
+@ProviderFor(todayGroups)
+final todayGroupsProvider = TodayGroupsFamily._();
+
+/// The sections of the Today screen. Follows [myOpenTasksProvider], and
+/// regroups by itself when a task becomes overdue and at midnight.
+
+final class TodayGroupsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<TodayGroups>,
+          AsyncValue<TodayGroups>,
+          AsyncValue<TodayGroups>
+        >
+    with $Provider<AsyncValue<TodayGroups>> {
+  /// The sections of the Today screen. Follows [myOpenTasksProvider], and
+  /// regroups by itself when a task becomes overdue and at midnight.
+  TodayGroupsProvider._({
+    required TodayGroupsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'todayGroupsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$todayGroupsHash();
+
+  @override
+  String toString() {
+    return r'todayGroupsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<TodayGroups>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<TodayGroups> create(Ref ref) {
+    final argument = this.argument as String;
+    return todayGroups(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<TodayGroups> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<TodayGroups>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TodayGroupsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$todayGroupsHash() => r'4f51a2b40f6c65364b5fb44d71e16c1f9fe7ebfd';
+
+/// The sections of the Today screen. Follows [myOpenTasksProvider], and
+/// regroups by itself when a task becomes overdue and at midnight.
+
+final class TodayGroupsFamily extends $Family
+    with $FunctionalFamilyOverride<AsyncValue<TodayGroups>, String> {
+  TodayGroupsFamily._()
+    : super(
+        retry: null,
+        name: r'todayGroupsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The sections of the Today screen. Follows [myOpenTasksProvider], and
+  /// regroups by itself when a task becomes overdue and at midnight.
+
+  TodayGroupsProvider call(String workspaceId) =>
+      TodayGroupsProvider._(argument: workspaceId, from: this);
+
+  @override
+  String toString() => r'todayGroupsProvider';
+}
+
+/// One task, live. Null once it is deleted, or when the user may not see it.
+
+@ProviderFor(task)
+final taskProvider = TaskFamily._();
+
+/// One task, live. Null once it is deleted, or when the user may not see it.
+
+final class TaskProvider
     extends
         $FunctionalProvider<
           AsyncValue<TaskModel?>,
@@ -245,23 +404,24 @@ final class TaskByIdProvider
           Stream<TaskModel?>
         >
     with $FutureModifier<TaskModel?>, $StreamProvider<TaskModel?> {
-  TaskByIdProvider._({
-    required TaskByIdFamily super.from,
+  /// One task, live. Null once it is deleted, or when the user may not see it.
+  TaskProvider._({
+    required TaskFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
-         name: r'taskByIdProvider',
+         name: r'taskProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$taskByIdHash();
+  String debugGetCreateSourceHash() => _$taskHash();
 
   @override
   String toString() {
-    return r'taskByIdProvider'
+    return r'taskProvider'
         ''
         '($argument)';
   }
@@ -274,12 +434,12 @@ final class TaskByIdProvider
   @override
   Stream<TaskModel?> create(Ref ref) {
     final argument = this.argument as String;
-    return taskById(ref, argument);
+    return task(ref, argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is TaskByIdProvider && other.argument == argument;
+    return other is TaskProvider && other.argument == argument;
   }
 
   @override
@@ -288,22 +448,26 @@ final class TaskByIdProvider
   }
 }
 
-String _$taskByIdHash() => r'08dc49594bc1463e64f7bed467f7d0aceaf68307';
+String _$taskHash() => r'aedec7d152fe6ab70601d1cb4c7ee9663a89cc0a';
 
-final class TaskByIdFamily extends $Family
+/// One task, live. Null once it is deleted, or when the user may not see it.
+
+final class TaskFamily extends $Family
     with $FunctionalFamilyOverride<Stream<TaskModel?>, String> {
-  TaskByIdFamily._()
+  TaskFamily._()
     : super(
         retry: null,
-        name: r'taskByIdProvider',
+        name: r'taskProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  TaskByIdProvider call(String taskId) =>
-      TaskByIdProvider._(argument: taskId, from: this);
+  /// One task, live. Null once it is deleted, or when the user may not see it.
+
+  TaskProvider call(String taskId) =>
+      TaskProvider._(argument: taskId, from: this);
 
   @override
-  String toString() => r'taskByIdProvider';
+  String toString() => r'taskProvider';
 }

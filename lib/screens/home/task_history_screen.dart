@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,13 +34,14 @@ class TaskHistoryScreen extends ConsumerWidget {
     Future<void> handleRefresh() => triggerTaskRefresh(
       ref,
       selectedWorkspace.id,
-      () => ref.invalidate(taskHistoryProvider(selectedWorkspace.id)),
+      () => ref.invalidate(doneTasksProvider(selectedWorkspace.id)),
     );
 
     final l10n = context.l10n;
-    return TaskView(
+    final done = doneTasksProvider(selectedWorkspace.id);
+    final list = TaskView(
       listKey: 'history_${selectedWorkspace.id}',
-      tasks: ref.watch(taskHistoryProvider(selectedWorkspace.id)),
+      tasks: ref.watch(done).whenData((page) => page.items),
       title: l10n.navHistoryFull,
       workspaceName: selectedWorkspace.name,
       emptyMessage: l10n.taskHistoryEmpty,
@@ -46,6 +49,16 @@ class TaskHistoryScreen extends ConsumerWidget {
       onRefresh: handleRefresh,
       onRetry: handleRefresh,
       scrollController: HomeScrollScope.controllerOf(context, 2),
+    );
+    // Older tasks load as the end of the list comes near.
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.extentAfter < 600) {
+          unawaited(ref.read(done.notifier).loadMore());
+        }
+        return false;
+      },
+      child: list,
     );
   }
 }

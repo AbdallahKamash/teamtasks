@@ -2,17 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/app_toast.dart';
-import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/activity_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/repositories/activity_repository.dart';
+import 'package:teamtasks/data/repositories/task_repository.dart';
+import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
-import 'package:teamtasks/domain/services/hierarchy_service.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
-import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
-import 'package:teamtasks/ui/features/tasks/view_models/deferred_approvals.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/approval_undo.dart';
 
 part 'task_detail_view_model.g.dart';
 
@@ -32,40 +34,18 @@ class TaskDetailUiState {
       );
 }
 
+/// The actions on one task.
+///
+/// Each returns whether it succeeded and tells the user about a failure. What
+/// the interface has to explain itself is thrown instead: see [submit],
+/// [setChecklist] and [addComment].
+///
+/// Members, permissions and reviewers come from the task's own workspace,
+/// which need not be the selected one.
 @riverpod
 class TaskDetailViewModel extends _$TaskDetailViewModel {
   @override
   TaskDetailUiState build(String taskId) => const TaskDetailUiState();
-
-  /// Whether [currentUid] is the active worker allowed to submit [task].
-  static bool canCurrentUserSubmit(TaskModel task, String? currentUid) {
-    if (currentUid == null || !task.taskStatus.canWorkerSubmit) return false;
-    return task.workerId == currentUid || task.assigneeId == currentUid;
-  }
-
-  /// Whether [currentUid] is the assigned reviewer on a pending-review task.
-  static bool canCurrentUserReview(TaskModel task, String? currentUid) {
-    if (currentUid == null || !task.taskStatus.isPendingReview) return false;
-    return task.assigneeId == currentUid;
-  }
-
-  /// The member who reviews work submitted by [uid]: the first member holding
-  /// the parent role in the workspace scheme. Null when [uid] is at the top
-  /// of the hierarchy (or the parent role is empty), in which case submitting
-  /// completes the task directly.
-  static WorkspaceMemberModel? findReviewer({
-    required WorkspaceModel workspace,
-    required List<WorkspaceMemberModel> members,
-    required String? uid,
-  }) {
-    final currentMember = members.where((m) => m.uid == uid).firstOrNull;
-    final parentRole = HierarchyService.findParentRole(
-      currentMember?.roleId,
-      workspace.scheme ?? const <String, String>{},
-    );
-    if (parentRole == null) return null;
-    return members.where((m) => m.roleId == parentRole).firstOrNull;
-  }
 
   /// Label for the worker's submit button, stating what will actually happen.
   static String submitLabel(
@@ -73,9 +53,10 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     required TaskModel task,
     required WorkspaceMemberModel? reviewer,
     required bool membersLoaded,
+    bool completesDirectly = true,
   }) {
     final resubmitting = task.taskStatus == TaskStatus.rejected;
-    if (!membersLoaded) {
+    if (!membersLoaded || (reviewer == null && !completesDirectly)) {
       return resubmitting
           ? l10n.taskDetailResubmitReview
           : l10n.taskDetailMarkCompleteReview;
@@ -94,110 +75,105 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  /// Computes cycle-safe eligible reassign targets under [currentUid]'s authority.
-  static List<WorkspaceMemberModel> computeEligibleReassignMembers({
-    required WorkspaceModel workspace,
-    required List<WorkspaceMemberModel> members,
-    required String? currentUid,
-  }) {
-    if (currentUid == null) return const [];
-    final currentMember = members.where((m) => m.uid == currentUid).firstOrNull;
-    if (currentMember == null) return const [];
-
-    final descendants = HierarchyService.getDescendantRoles(
-      currentMember.roleId,
-      allRoleIds: workspace.roles?.keys ?? const <String>[],
-      scheme: workspace.scheme ?? const <String, String>{},
-    );
-
-    return members
-        .where(
-          (m) =>
-              m.uid == currentUid ||
-              (m.roleId != null && descendants.contains(m.roleId)),
-        )
-        .toList();
+  Future<TaskActor> _actorFor(TaskModel task) async {
+    final context = await readWorkspaceContext(ref, task.workspaceId);
+    return context.actor ?? (throw const NotAWorkspaceMember());
   }
 
-  Future<bool> submitForReviewOrComplete(TaskModel task) async {
-    if (state.isBusy) return false;
-    final workspace = ref.read(selectedWorkspaceProvider);
-    final user = ref.read(authStateProvider).value;
-    if (workspace == null || user == null) return false;
-
+  /// Runs [action], telling the user [errorTitle] when it fails. Actions with
+  /// [busy] exclude each other and disable the buttons meanwhile.
+  Future<bool> _run(
+    String Function(AppLocalizations l10n) errorTitle,
+    Future<void> Function(AppLocalizations l10n) action, {
+    bool busy = true,
+  }) async {
+    if (busy && state.isBusy) return false;
     final l10n = ref.read(appLocalizationsProvider);
-    state = state.copyWith(isBusy: true);
+    if (busy) state = state.copyWith(isBusy: true);
     try {
-      final members = await ref
-          .read(membershipRepositoryProvider)
-          .getWorkspaceMembers(workspace.id);
-      final reviewer = findReviewer(
-        workspace: workspace,
-        members: members,
-        uid: user.uid,
-      );
-
-      if (reviewer == null) {
-        await ref
-            .read(taskRepositoryProvider)
-            .approveTask(task: task, l10n: l10n);
-        Toast.success(l10n.taskCompletedToast);
-        return true;
-      }
-
-      await ref
-          .read(taskRepositoryProvider)
-          .submitTaskForReview(
-            task: task,
-            reviewerId: reviewer.uid,
-            reviewerRoleId: reviewer.roleId ?? '',
-            l10n: l10n,
-          );
-      Toast.success(l10n.taskSubmittedToast);
+      await action(l10n);
       return true;
-    } catch (e) {
-      debugPrint('submitForReviewOrComplete error: $e');
+    } on NoReviewerAvailable {
+      rethrow;
+    } on InvalidChecklistException {
+      rethrow;
+    } on InvalidCommentException {
+      rethrow;
+    } on Object catch (e) {
+      debugPrint('Task action failed: $e');
       Toast.error(
-        l10n.taskUpdateErrorToast,
+        errorTitle(l10n),
         message: describeAuthError(e, l10n).message,
       );
       return false;
     } finally {
-      if (ref.mounted) state = state.copyWith(isBusy: false);
+      if (busy && ref.mounted) state = state.copyWith(isBusy: false);
     }
   }
 
-  /// Approves [task] after a short undo window (see [DeferredApprovals]).
-  /// Returns true at once so the screen can close; the toast offers Undo.
-  Future<bool> approveTask(TaskModel task) async {
-    if (state.isBusy) return false;
-    final l10n = ref.read(appLocalizationsProvider);
-    // Capture dependencies now: this view model is disposed when the screen
-    // closes, but the deferred write runs later.
-    final repository = ref.read(taskRepositoryProvider);
-    final approvals = ref.read(deferredApprovalsProvider.notifier);
-
-    approvals.schedule(
-      task.id,
-      commit: () => repository.approveTask(task: task, l10n: l10n),
-      onError: (e) {
-        debugPrint('approveTask error: $e');
-        Toast.error(
-          l10n.taskApproveErrorToast,
-          message: describeAuthError(e, l10n).message,
-        );
-      },
-    );
-    Toast.success(
-      l10n.taskApprovedToast,
-      duration: kApprovalUndoWindow,
-      actionLabel: l10n.undoLabel,
-      onAction: () {
-        if (approvals.cancel(task.id)) Toast.info(l10n.taskApprovalUndoneToast);
-      },
-    );
-    return true;
+  /// The done list is ordered by creation date, so a change to an old task may
+  /// lie outside its live first page.
+  void _refreshDone(TaskModel task) {
+    if (ref.mounted) ref.invalidate(doneTasksProvider(task.workspaceId));
   }
+
+  /// Hands in the user's work: completes the task when nobody reviews them,
+  /// otherwise sends it to [reviewerId], by default the first eligible
+  /// reviewer.
+  ///
+  /// Throws [NoReviewerAvailable] when a manager role exists but no member
+  /// holds it.
+  Future<bool> submit(TaskModel task, {String? reviewerId}) =>
+      _run((l10n) => l10n.taskUpdateErrorToast, (l10n) async {
+        final repository = ref.read(taskRepositoryProvider);
+        final context = await readWorkspaceContext(ref, task.workspaceId);
+        final actor = context.actor ?? (throw const NotAWorkspaceMember());
+        if (context.completesDirectly) {
+          await repository.completeTask(task: task, actor: actor, l10n: l10n);
+          _refreshDone(task);
+          Toast.success(l10n.taskCompletedToast);
+          return;
+        }
+        final reviewers = context.reviewers;
+        final reviewer = reviewerId == null
+            ? reviewers.firstOrNull
+            : reviewers.where((m) => m.uid == reviewerId).firstOrNull;
+        if (reviewer == null) throw const NoReviewerAvailable();
+        await repository.submitTaskForReview(
+          task: task,
+          reviewerId: reviewer.uid,
+          reviewerRoleId: reviewer.roleId ?? '',
+          actor: actor,
+          l10n: l10n,
+        );
+        Toast.success(l10n.taskSubmittedToast);
+      });
+
+  /// Approves [task] at once. The toast offers Undo, see [undoApprove].
+  Future<bool> approveTask(TaskModel task) =>
+      _run((l10n) => l10n.taskApproveErrorToast, (l10n) async {
+        // Read now: the screen may close, and this be disposed, meanwhile.
+        final repository = ref.read(taskRepositoryProvider);
+        final undo = ref.read(approvalUndoProvider.notifier);
+        final approval = await repository.approveTask(
+          task: task,
+          actor: await _actorFor(task),
+          l10n: l10n,
+        );
+        undo.remember(task, approval);
+        _refreshDone(task);
+        Toast.success(
+          l10n.taskApprovedToast,
+          duration: kApprovalUndoWindow,
+          actionLabel: l10n.undoLabel,
+          onAction: () => undo.undo(task.id),
+        );
+      });
+
+  /// Takes back an approval the user made in this session, if the task has not
+  /// changed since. The server allows it for ten minutes.
+  Future<bool> undoApprove(String taskId) =>
+      ref.read(approvalUndoProvider.notifier).undo(taskId);
 
   /// Clears the "reason required" error once the reviewer edits the field.
   void clearReasonError() {
@@ -214,92 +190,79 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
       state = state.copyWith(showReasonError: true);
       return false;
     }
-    final l10n = ref.read(appLocalizationsProvider);
-    state = state.copyWith(isBusy: true);
-    try {
-      await ref
-          .read(taskRepositoryProvider)
-          .rejectTask(
-            task: task,
-            reason: reason.trim(),
-            returnAssigneeId: task.workerId ?? task.creatorId,
-            l10n: l10n,
-          );
+    return _run((l10n) => l10n.taskRejectErrorToast, (l10n) async {
+      final repository = ref.read(taskRepositoryProvider);
+      await repository.rejectTask(
+        task: task,
+        reason: reason.trim(),
+        actor: await _actorFor(task),
+        l10n: l10n,
+      );
       Toast.info(l10n.taskRejectedToast);
-      return true;
-    } catch (e) {
-      debugPrint('rejectTask error: $e');
-      Toast.error(
-        l10n.taskRejectErrorToast,
-        message: describeAuthError(e, l10n).message,
-      );
-      return false;
-    } finally {
-      if (ref.mounted) state = state.copyWith(isBusy: false);
-    }
+    });
   }
 
-  Future<bool> deleteTask(String taskId) async {
-    if (state.isBusy) return false;
-    final l10n = ref.read(appLocalizationsProvider);
-    state = state.copyWith(isBusy: true);
-    try {
-      await ref.read(taskRepositoryProvider).deleteTask(taskId);
-      Toast.success(l10n.taskDeletedToast);
-      return true;
-    } catch (e) {
-      debugPrint('deleteTask error: $e');
-      Toast.error(
-        l10n.taskDeleteErrorToast,
-        message: describeAuthError(e, l10n).message,
-      );
-      return false;
-    } finally {
-      if (ref.mounted) state = state.copyWith(isBusy: false);
-    }
-  }
+  Future<bool> deleteTask(TaskModel task) =>
+      _run((l10n) => l10n.taskDeleteErrorToast, (l10n) async {
+        await ref.read(taskRepositoryProvider).deleteTask(task.id);
+        _refreshDone(task);
+        Toast.success(l10n.taskDeletedToast);
+      });
 
-  Future<List<WorkspaceMemberModel>> loadEligibleReassignMembers(
-    WorkspaceModel workspace,
-  ) async {
-    final user = ref.read(authStateProvider).value;
-    final members = await ref
-        .read(membershipRepositoryProvider)
-        .getWorkspaceMembers(workspace.id);
-    return computeEligibleReassignMembers(
-      workspace: workspace,
-      members: members,
-      currentUid: user?.uid,
-    );
-  }
-
+  /// Gives [task] to somebody else as new work, reopening it if needed.
   Future<bool> reassignTask({
     required TaskModel task,
     required String newAssigneeId,
-  }) async {
-    if (state.isBusy) return false;
-    final l10n = ref.read(appLocalizationsProvider);
-    state = state.copyWith(isBusy: true);
-    try {
-      await ref.read(taskRepositoryProvider).updateTask(task.id, {
-        'status': TaskStatus.assigned.value,
-        'assigneeId': newAssigneeId,
-        'workerId': newAssigneeId,
-        // Field-level meta updates: never replace the whole map.
-        'meta.rejectionReason': null,
-        'meta.reassignedAt': DateTime.now().toIso8601String(),
-      });
-      Toast.success(l10n.taskReassignedToast);
-      return true;
-    } catch (e) {
-      debugPrint('reassignTask error: $e');
-      Toast.error(
-        l10n.taskReassignErrorToast,
-        message: describeAuthError(e, l10n).message,
+  }) => _run((l10n) => l10n.taskReassignErrorToast, (l10n) async {
+    final repository = ref.read(taskRepositoryProvider);
+    await repository.reassignTask(
+      task: task,
+      newAssigneeId: newAssigneeId,
+      actor: await _actorFor(task),
+    );
+    _refreshDone(task);
+    Toast.success(l10n.taskReassignedToast);
+  });
+
+  /// Sets or, with null, removes the due date.
+  Future<bool> setDueDate(TaskModel task, DateTime? dueAt) => _run(
+    (l10n) => l10n.taskUpdateErrorToast,
+    (_) async {
+      final repository = ref.read(taskRepositoryProvider);
+      await repository.setDueDate(task.id, dueAt, actor: await _actorFor(task));
+    },
+    busy: false,
+  );
+
+  /// Replaces the checklist, to add, rename, reorder or remove items. Throws
+  /// an [InvalidChecklistException] when it breaks a limit.
+  Future<bool> setChecklist(TaskModel task, List<ChecklistItem> items) => _run(
+    (l10n) => l10n.taskUpdateErrorToast,
+    (_) => ref.read(taskRepositoryProvider).setChecklist(task.id, items),
+    busy: false,
+  );
+
+  Future<bool> toggleChecklistItem(TaskModel task, String itemId, bool done) =>
+      _run(
+        (l10n) => l10n.taskUpdateErrorToast,
+        (_) => ref
+            .read(taskRepositoryProvider)
+            .toggleChecklistItem(task.id, itemId, done),
+        busy: false,
       );
-      return false;
-    } finally {
-      if (ref.mounted) state = state.copyWith(isBusy: false);
-    }
-  }
+
+  /// Throws an [InvalidCommentException] for a blank or overlong [body].
+  Future<bool> addComment(TaskModel task, String body) =>
+      _run((l10n) => l10n.taskUpdateErrorToast, (_) async {
+        final repository = ref.read(activityRepositoryProvider);
+        await repository.addComment(task, body, actor: await _actorFor(task));
+      }, busy: false);
+
+  /// Deletes one of the user's own comments.
+  Future<bool> deleteComment(String activityId) => _run(
+    (l10n) => l10n.taskUpdateErrorToast,
+    (_) =>
+        ref.read(activityRepositoryProvider).deleteComment(taskId, activityId),
+    busy: false,
+  );
 }

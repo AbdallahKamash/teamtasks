@@ -1,9 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:teamtasks/data/converters/firestore_mappers.dart';
-import 'package:teamtasks/data/services/firestore_batch_helper.dart';
+import 'package:flutter/foundation.dart';
+import 'package:teamtasks/data/converters/firestore_converters.dart';
+import 'package:teamtasks/data/converters/notification_converter.dart';
+import 'package:teamtasks/data/repositories/activity_repository.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
+import 'package:teamtasks/data/services/firestore_write.dart';
+import 'package:teamtasks/domain/models/notification_model.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
-import 'package:teamtasks/models/notification_model.dart';
 
 /// Handles Firestore persistence and read-state tracking for in-app notifications.
 class NotificationRepository {
@@ -25,18 +28,21 @@ class NotificationRepository {
         .orderBy('createdAt', descending: true)
         .limit(limit)
         .snapshots()
-        .map((snap) {
-          final list = snap.docs.map((d) => d.toNotification()).toList();
-          list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-          return list;
-        });
+        .map(
+          (snap) =>
+              mapDocs(snap.docs, notificationFromFirestore)
+                ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+        );
   }
 
   Future<void> markAsRead(String notificationId) async {
     if (notificationId.isEmpty) return;
-    await _firestore.collection('notifications').doc(notificationId).update({
-      'isRead': true,
-    });
+    await awaitLocalCommit(
+      _firestore.collection('notifications').doc(notificationId).update({
+        'isRead': true,
+      }),
+      operation: 'notification.markRead',
+    );
   }
 
   Future<void> markAllAsRead(String userId) async {
@@ -47,37 +53,64 @@ class NotificationRepository {
         .get()
         .withReadTimeout();
     // Firestore caps a batch at 500 writes, so commit in chunks.
-    await FirestoreBatchHelper.runChunked(
-      _firestore,
-      unreadSnap.docs,
-      (batch, doc) => batch.update(doc.reference, {'isRead': true}),
-    );
+    await commitInChunks(_firestore, [
+      for (final doc in unreadSnap.docs)
+        (batch) => batch.update(doc.reference, {'isRead': true}),
+    ], operation: 'notification.markAllRead');
   }
 
-  /// Adds a task notification to [batch], so it is written together with the
-  /// task change it describes: both land or neither does.
-  void addTaskNotification(
-    WriteBatch batch, {
-    required String recipientId,
-    required String workspaceId,
+  /// Tells [recipients] about something [actor] did to a task.
+  ///
+  /// Best effort: it never throws, because by now the task change itself has
+  /// succeeded. A failure is only logged. The actor and anyone who is not
+  /// currently a member are skipped. Each notification is its own write, so
+  /// one refused recipient does not cost the others theirs.
+  Future<void> notifyAboutTask({
+    required TaskActor actor,
+    required Iterable<String?> recipients,
     required String title,
     required String body,
     required NotificationType type,
     required String taskId,
     Map<String, String>? params,
-  }) {
-    final docRef = _firestore.collection('notifications').doc();
-    final notification = AppNotificationModel(
-      id: docRef.id,
-      userId: recipientId,
-      workspaceId: workspaceId,
-      title: title,
-      body: body,
-      type: type.value,
-      relatedId: taskId,
-      createdAt: DateTime.now(),
-      params: params,
-    );
-    batch.set(docRef, notification.toJson());
+  }) async {
+    final uids = {
+      for (final uid in recipients)
+        if (uid != null && uid != actor.uid && actor.memberIds.contains(uid))
+          uid,
+    };
+    await Future.wait([
+      for (final uid in uids)
+        _send(
+          AppNotificationModel(
+            id: _firestore.collection('notifications').doc().id,
+            userId: uid,
+            workspaceId: actor.workspaceId,
+            title: title,
+            body: body,
+            type: type.value,
+            relatedId: taskId,
+            createdAt: DateTime.now(),
+            params: params,
+          ),
+        ),
+    ]);
+  }
+
+  Future<void> _send(AppNotificationModel notification) async {
+    void log(Object error, StackTrace _) =>
+        debugPrint('Notification ${notification.type} not sent: $error');
+    try {
+      await awaitLocalCommit(
+        _firestore
+            .collection('notifications')
+            .doc(notification.id)
+            .set(notificationToFirestore(notification)),
+        // Not the default handler, which may report the failure to the user.
+        onLateError: log,
+      );
+    } on Object catch (error, stackTrace) {
+      log(error, stackTrace);
+    }
   }
 }

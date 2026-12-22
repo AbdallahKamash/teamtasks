@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -45,23 +44,22 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = addTaskViewModelProvider(widget.task);
+    final provider = addTaskViewModelProvider(widget.task?.id);
     final ui = ref.watch(provider);
     final vm = ref.read(provider.notifier);
 
-    final workspace = ref.watch(selectedWorkspaceProvider);
-    final currentUser = ref.watch(authStateProvider).value;
-    final membersAsync = workspace != null
-        ? ref.watch(workspaceMembersProvider(workspace.id))
-        : const AsyncValue<List<WorkspaceMemberModel>>.data([]);
-
-    final eligibleAssignees = workspace != null && membersAsync.value != null
-        ? AddTaskViewModel.computeEligibleAssignees(
-            workspace: workspace,
-            members: membersAsync.value!,
-            currentUid: currentUser?.uid,
-          )
-        : const <WorkspaceMemberModel>[];
+    final workspaceId =
+        widget.task?.workspaceId ?? ref.watch(selectedWorkspaceProvider)?.id;
+    final contextAsync = workspaceId == null
+        ? const AsyncLoading<WorkspaceContext>()
+        : ref.watch(workspaceContextProvider(workspaceId));
+    final eligibleAssignees = switch (contextAsync.value) {
+      final workspaceContext? => AddTaskViewModel.assigneesFor(
+        workspaceContext,
+        widget.task,
+      ),
+      null => const <WorkspaceMemberModel>[],
+    };
 
     // Guard against DropdownButton assertion when editing a task whose
     // current assignee is no longer in eligibleAssignees.
@@ -163,9 +161,9 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         onChanged: ui.isSubmitting ? null : vm.setType,
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      if (workspace != null)
-                        membersAsync.when(
-                          data: (_) => DropdownButtonFormField<String>(
+                      if (workspaceId != null)
+                        contextAsync.when(
+                          data: (loaded) => DropdownButtonFormField<String>(
                             initialValue: safeAssigneeValue,
                             decoration: InputDecoration(
                               labelText: l10n.taskAssignToLabel,
@@ -175,7 +173,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                                 DropdownMenuItem(
                                   value: m.uid,
                                   child: Text(
-                                    m.uid == currentUser?.uid
+                                    m.uid == loaded.uid
                                         ? l10n.taskAssigneeSelfSuffix(
                                             m.displayName,
                                           )
@@ -193,7 +191,10 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                                   : l10n.taskSelectMemberHint,
                             ),
                             validator: (val) {
-                              if (eligibleAssignees.isNotEmpty && val == null) {
+                              // An edit may leave the assignee alone.
+                              if (!isEditing &&
+                                  eligibleAssignees.isNotEmpty &&
+                                  val == null) {
                                 return l10n.taskSelectMemberRequired;
                               }
                               return null;
@@ -216,9 +217,14 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                                 ),
                               ),
                               TextButton(
-                                onPressed: () => ref.invalidate(
-                                  workspaceMembersProvider(workspace.id),
-                                ),
+                                onPressed: () {
+                                  ref.invalidate(
+                                    workspaceMembersProvider(workspaceId),
+                                  );
+                                  ref.invalidate(
+                                    rolePermissionsProvider(workspaceId),
+                                  );
+                                },
                                 child: Text(l10n.retryLabel),
                               ),
                             ],
@@ -232,7 +238,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         isLoading: ui.isSubmitting,
                         // Without a loaded member list the assignee can't be
                         // validated, so saving would create an unassigned task.
-                        onPressed: !membersAsync.hasValue
+                        onPressed: !contextAsync.hasValue || ui.isLoading
                             ? null
                             : () async {
                                 FocusManager.instance.primaryFocus?.unfocus();
@@ -243,7 +249,6 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                                 final ok = await vm.submit(
                                   title: _titleController.text,
                                   description: _descriptionController.text,
-                                  eligibleAssignees: eligibleAssignees,
                                 );
                                 if (ok) {
                                   unawaited(AppHaptics.medium());

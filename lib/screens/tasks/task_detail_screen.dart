@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/app_dialog.dart';
 import 'package:teamtasks/components/app_toast.dart';
-import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/repositories/task_repository.dart';
+import 'package:teamtasks/domain/services/task_permissions.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/models/task_model.dart';
@@ -62,13 +63,12 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   Widget build(BuildContext context) {
     final task =
         ref.watch(taskByIdProvider(widget.task.id)).value ?? widget.task;
-    final currentUser = ref.watch(authStateProvider).value;
-    final workspace = ref.watch(selectedWorkspaceProvider);
-    final membersValue = workspace == null
-        ? const <WorkspaceMemberModel>[]
-        : ref.watch(workspaceMembersProvider(workspace.id)).value;
-    final membersLoaded = membersValue != null;
-    final members = membersValue ?? const <WorkspaceMemberModel>[];
+    final workspaceContext = ref
+        .watch(workspaceContextProvider(task.workspaceId))
+        .value;
+    final members = workspaceContext?.members ?? const <WorkspaceMemberModel>[];
+    final permissions =
+        workspaceContext?.permissionsFor(task) ?? TaskPermissions.none;
     final uiState = ref.watch(taskDetailViewModelProvider(task.id));
     final vm = ref.read(taskDetailViewModelProvider(task.id).notifier);
 
@@ -79,14 +79,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     final statusColor = task.taskStatus.color(context);
     final priorityColor = task.priority.color(context);
     final rejectionReason = TaskDetailViewModel.rejectionReasonOf(task);
-    final canSubmit = TaskDetailViewModel.canCurrentUserSubmit(
-      task,
-      currentUser?.uid,
-    );
-    final canReview = TaskDetailViewModel.canCurrentUserReview(
-      task,
-      currentUser?.uid,
-    );
+    final canSubmit = permissions.canSubmit;
+    final canReview = permissions.canReview;
 
     final submittedAt = _parseMetaDate(task.meta, 'lastSubmittedAt');
     final completedAt = _parseMetaDate(task.meta, 'completedAt');
@@ -100,7 +94,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        actions: [_buildActions(task, uiState.isBusy)],
+        actions: [_buildActions(task, permissions, uiState.isBusy)],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -267,20 +261,22 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       label: TaskDetailViewModel.submitLabel(
                         l10n,
                         task: task,
-                        reviewer: workspace == null
-                            ? null
-                            : TaskDetailViewModel.findReviewer(
-                                workspace: workspace,
-                                members: members,
-                                uid: currentUser?.uid,
-                              ),
-                        membersLoaded: membersLoaded,
+                        reviewer: workspaceContext?.reviewers.firstOrNull,
+                        membersLoaded: workspaceContext != null,
+                        completesDirectly:
+                            workspaceContext?.completesDirectly ?? false,
                       ),
                       icon: Icons.send_rounded,
                       isLoading: uiState.isBusy,
                       onPressed: () async {
                         FocusManager.instance.primaryFocus?.unfocus();
-                        final ok = await vm.submitForReviewOrComplete(task);
+                        final bool ok;
+                        try {
+                          ok = await vm.submit(task);
+                        } on NoReviewerAvailable {
+                          Toast.warning(l10n.taskDetailNoMembersTitle);
+                          return;
+                        }
                         if (ok) {
                           unawaited(AppHaptics.medium());
                           if (context.mounted) {
@@ -422,43 +418,36 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     );
   }
 
-  Widget _buildActions(TaskModel task, bool isBusy) {
+  Widget _buildActions(TaskModel task, TaskPermissions perms, bool isBusy) {
     final l10n = context.l10n;
-    final permsAsync = ref.watch(currentUserPermissionsProvider);
     final semantic = context.semanticColors;
 
-    return permsAsync.when(
-      data: (perms) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (perms.tasks.edit)
-              IconButton(
-                tooltip: l10n.taskDetailEditTooltip,
-                icon: Icon(Icons.edit_rounded, color: semantic.info),
-                onPressed: isBusy
-                    ? null
-                    : () => ref
-                          .read(routerProvider)
-                          .push(AppRoutes.editTask(task.id), extra: task),
-              ),
-            if (task.taskStatus.isCompleted && perms.tasks.add)
-              IconButton(
-                tooltip: l10n.taskDetailReassignTooltip,
-                icon: Icon(Icons.redo_rounded, color: semantic.success),
-                onPressed: isBusy ? null : () => _showReassignDialog(task),
-              ),
-            if (perms.tasks.delete)
-              IconButton(
-                tooltip: l10n.taskDetailDeleteTooltip,
-                icon: Icon(Icons.delete_rounded, color: semantic.danger),
-                onPressed: isBusy ? null : () => _confirmDelete(task),
-              ),
-          ],
-        );
-      },
-      loading: () => const SizedBox.shrink(),
-      error: (_, _) => const SizedBox.shrink(),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (perms.canEdit)
+          IconButton(
+            tooltip: l10n.taskDetailEditTooltip,
+            icon: Icon(Icons.edit_rounded, color: semantic.info),
+            onPressed: isBusy
+                ? null
+                : () => ref
+                      .read(routerProvider)
+                      .push(AppRoutes.editTask(task.id), extra: task),
+          ),
+        if (perms.canReassign)
+          IconButton(
+            tooltip: l10n.taskDetailReassignTooltip,
+            icon: Icon(Icons.redo_rounded, color: semantic.success),
+            onPressed: isBusy ? null : () => _showReassignDialog(task),
+          ),
+        if (perms.canDelete)
+          IconButton(
+            tooltip: l10n.taskDetailDeleteTooltip,
+            icon: Icon(Icons.delete_rounded, color: semantic.danger),
+            onPressed: isBusy ? null : () => _confirmDelete(task),
+          ),
+      ],
     );
   }
 
@@ -482,7 +471,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 Navigator.of(dialogContext).pop();
                 final ok = await ref
                     .read(taskDetailViewModelProvider(task.id).notifier)
-                    .deleteTask(task.id);
+                    .deleteTask(task);
                 if (ok) {
                   unawaited(AppHaptics.medium());
                   if (mounted) {
@@ -502,12 +491,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   Future<void> _showReassignDialog(TaskModel task) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = context.l10n;
-    final workspace = ref.read(selectedWorkspaceProvider);
-    if (workspace == null) return;
-
+    final vm = ref.read(taskDetailViewModelProvider(task.id).notifier);
     try {
-      final vm = ref.read(taskDetailViewModelProvider(task.id).notifier);
-      final eligibleMembers = await vm.loadEligibleReassignMembers(workspace);
+      final loaded = await ref.read(
+        workspaceContextProvider(task.workspaceId).future,
+      );
+      final workspace = loaded.workspace;
+      final eligibleMembers = loaded.assignees;
       if (!mounted) return;
 
       if (eligibleMembers.isEmpty) {
