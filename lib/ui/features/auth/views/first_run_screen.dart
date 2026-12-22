@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/domain/models/pending_assignment_model.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_transition.dart';
@@ -17,20 +18,38 @@ import 'package:teamtasks/ui/features/auth/views/widgets/auth_actions.dart';
 import 'package:teamtasks/ui/features/auth/views/widgets/auth_layout.dart';
 import 'package:teamtasks/ui/features/auth/views/widgets/auth_text.dart';
 import 'package:teamtasks/ui/features/auth/views/widgets/invitation_row.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/motion/live_rows.dart';
 
 /// Where a signed-in user without a workspace starts. The router leaves it as
 /// soon as there is one.
-class FirstRunScreen extends ConsumerWidget {
+class FirstRunScreen extends ConsumerStatefulWidget {
   const FirstRunScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FirstRunScreen> createState() => _FirstRunScreenState();
+}
+
+class _FirstRunScreenState extends ConsumerState<FirstRunScreen> {
+  late final _rows = LiveRows<PendingAssignmentModel>(
+    idOf: (invitation) => invitation.id,
+    onSettled: () => setState(() {}),
+  );
+
+  @override
+  void dispose() {
+    _rows.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final name =
         firstNameOf(ref.watch(currentUserDataProvider).value?.displayName) ??
         firstNameOf(ref.watch(authStateProvider).value?.displayName);
     final pending = ref.watch(pendingAssignmentsProvider);
     final invitations = pending.value ?? const [];
+    final rows = _rows.update(pending.value);
     final invited = invitations.isNotEmpty;
     // An automatic retry in the background is still a failure; one the user
     // asked for is loading.
@@ -56,14 +75,18 @@ class FirstRunScreen extends ConsumerWidget {
           const TTSkeletonList(rows: 1, margin: 0),
           const SizedBox(height: AppSpace.x6),
         ],
-        if (invited) ...[
+        if (rows.isNotEmpty) ...[
           TTSectionHeader(
             title: l10n.onbInvitations,
             count: invitations.length,
             margin: 0,
           ),
-          for (final invitation in invitations)
-            InvitationRow(key: ValueKey(invitation.id), invitation: invitation),
+          for (final invitation in rows)
+            LiveRow(
+              key: ValueKey(invitation.id),
+              phase: _rows.phaseOf(invitation.id),
+              child: InvitationRow(invitation: invitation),
+            ),
           const SizedBox(height: AppSpace.x8),
         ],
         TTButton(

@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart' show debugOnRebuildDirtyWidget;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_banner.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
+import 'package:teamtasks/ui/features/auth/views/verify_email_screen.dart';
+import 'package:teamtasks/ui/features/auth/views/widgets/auth_actions.dart';
 
 import '../../../helpers/pump_app.dart';
 import 'auth_fixture.dart';
@@ -98,6 +102,44 @@ void main() {
     expect(h.repository.verificationsSent, 1);
     expect(canResend(tester), isFalse);
     expect(find.text('Verification resent'), findsOneWidget);
+    await stop(tester);
+  });
+
+  testWidgets('the countdown moves nothing and draws only its own line', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 3, 4, 9);
+    await h.pump(
+      tester,
+      '/verify',
+      prefs: {
+        SharedPrefKeys.verifyLastSentFor('u1'): now
+            .subtract(const Duration(seconds: 55))
+            .millisecondsSinceEpoch,
+      },
+      overrides: [clockProvider.overrideWithValue(() => now)],
+    );
+    final line = find.textContaining('You can resend in');
+    final below = find.text('Use another account');
+    final width = tester.getSize(line).width;
+    final position = tester.getTopLeft(below);
+
+    final rebuilt = <Type>{};
+    debugOnRebuildDirtyWidget = (element, _) =>
+        rebuilt.add(element.widget.runtimeType);
+    await tester.pump(const Duration(seconds: 1));
+    debugOnRebuildDirtyWidget = null;
+    expect(rebuilt, contains(Consumer));
+    expect(rebuilt, isNot(contains(AuthResend)));
+    expect(rebuilt, isNot(contains(VerifyEmailScreen)));
+
+    for (var i = 0; i < 70; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getSize(line).width, moreOrLessEquals(width, epsilon: 0.1));
+      expect(tester.getTopLeft(below), position);
+    }
+    expect(canResend(tester), isTrue);
+    expect(line.hitTestable(), findsNothing);
     await stop(tester);
   });
 

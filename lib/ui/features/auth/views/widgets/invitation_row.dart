@@ -10,6 +10,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_dialog.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/workspace_plate.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/auth/views/widgets/auth_actions.dart';
@@ -46,6 +47,7 @@ class _InvitationRowState extends ConsumerState<InvitationRow> {
       ),
     );
     // The row, or the whole screen, may be gone by now.
+    if (result.ok && answer == _Answer.join) unawaited(AppHaptics.success());
     showFeedbackSnack(result.feedback);
     if (mounted && !result.ok) setState(() => _answer = null);
   }

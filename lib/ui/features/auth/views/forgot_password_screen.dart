@@ -62,8 +62,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ui = ref.watch(forgotPasswordViewModelProvider);
-    final sentTo = ui.sentTo;
+    final (sentTo, loading) = ref.watch(
+      forgotPasswordViewModelProvider.select((ui) => (ui.sentTo, ui.isLoading)),
+    );
     if (sentTo != null) {
       return AuthLayout(
         key: const ValueKey('sent'),
@@ -81,14 +82,16 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
           const SizedBox(height: AppSpace.x3),
           AuthResend(
             label: l10n.onbResendLink,
-            secondsLeft: ui.resendSeconds,
-            loading: ui.isLoading,
+            secondsLeft: forgotPasswordViewModelProvider.select(
+              (ui) => ui.resendSeconds,
+            ),
+            loading: loading,
             onPressed: _resend,
           ),
           const SizedBox(height: AppSpace.x4),
           AuthLink(
             label: l10n.onbUseOtherEmail,
-            onPressed: ui.isLoading ? null : _startOver,
+            onPressed: loading ? null : _startOver,
           ),
         ],
       );
@@ -106,7 +109,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
           controller: _email.controller,
           focusNode: _email.focus,
           errorText: _email.error(context),
-          enabled: !ui.isLoading,
+          enabled: !loading,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.email],
@@ -117,7 +120,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
           label: l10n.forgotPasswordSendButton,
           size: TTButtonSize.lg,
           expand: true,
-          loading: ui.isLoading,
+          loading: loading,
           onPressed: _submit,
         ),
       ],

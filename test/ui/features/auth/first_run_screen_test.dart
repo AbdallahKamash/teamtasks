@@ -7,7 +7,9 @@ import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/features/auth/views/widgets/auth_text.dart';
 import 'package:teamtasks/ui/features/auth/views/widgets/invitation_row.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/motion/live_rows.dart';
 
+import '../../../helpers/haptics.dart';
 import 'auth_fixture.dart';
 
 void main() {
@@ -100,6 +102,39 @@ void main() {
     expect(h.invitationRepository.rejected, ['i2']);
     await stop(tester);
   });
+
+  for (final reduced in [false, true]) {
+    testWidgets('an answered invitation leaves its place, reduced motion: '
+        '$reduced', (tester) async {
+      final list = StreamController<List<PendingAssignmentModel>>();
+      addTearDown(list.close);
+      h.invitations = () => list.stream;
+      final haptics = recordHaptics(tester);
+      await h.pump(tester, '/start', reducedMotion: reduced);
+      list.add(kInvitations);
+      await tester.pump();
+      await tester.pump();
+      final full = tester.getSize(find.byType(LiveRow).first).height;
+      expect(full, greaterThan(80), reason: 'the first ones do not grow in');
+      await h.settle(tester);
+
+      await tester.tap(inRow(0, 'Join'));
+      await h.settle(tester);
+      expect(haptics.where((h) => h != 'selectionClick'), [
+        'successNotification',
+      ]);
+      list.add([kInvitations.last]);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final going = tester.getSize(find.byType(LiveRow).first).height;
+      expect(going, reduced ? 0 : allOf(greaterThan(0), lessThan(full)));
+      await h.settle(tester);
+      expect(find.byType(InvitationRow), findsOneWidget);
+      expect(find.text('Harbour Logistics'), findsOneWidget);
+      await stop(tester);
+    });
+  }
 
   testWidgets('a deleted workspace can only be declined', (tester) async {
     invite();

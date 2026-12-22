@@ -38,7 +38,9 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ui = ref.watch(verifyEmailViewModelProvider);
+    final (email, checking) = ref.watch(
+      verifyEmailViewModelProvider.select((ui) => (ui.email, ui.isChecking)),
+    );
     ref.listen(
       verifyEmailViewModelProvider.select((ui) => ui.feedback),
       (_, feedback) => _onFeedback(feedback),
@@ -52,9 +54,9 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
       },
       child: AuthLayout(
         title: l10n.verifyEmailTitle,
-        message: ui.email.isEmpty
+        message: email.isEmpty
             ? l10n.verifyEmailInboxFallback
-            : l10n.onbVerifyMessage(ltrIsolate(ui.email)),
+            : l10n.onbVerifyMessage(ltrIsolate(email)),
         notice: noticeBanner,
         children: [
           Text(l10n.onbVerifyAuto, style: context.type.body),
@@ -63,13 +65,15 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
             label: l10n.onbVerifyContinue,
             size: TTButtonSize.lg,
             expand: true,
-            loading: ui.isChecking,
+            loading: checking,
             onPressed: () => unawaited(_viewModel.checkVerified()),
           ),
           const SizedBox(height: AppSpace.x3),
           AuthResend(
             label: l10n.verifyEmailResend,
-            secondsLeft: ui.canResend ? 0 : ui.timerSeconds,
+            secondsLeft: verifyEmailViewModelProvider.select(
+              (ui) => ui.canResend ? 0 : ui.timerSeconds,
+            ),
             onPressed: () => unawaited(_viewModel.resendEmail()),
           ),
           const SizedBox(height: AppSpace.x6),

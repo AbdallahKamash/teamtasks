@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
@@ -52,7 +54,10 @@ class AuthLink extends StatelessWidget {
 
 /// "Resend", and under it how long until it can be used again. The time is
 /// not in the label, which would not fit there in large text.
-class AuthResend extends StatelessWidget {
+///
+/// The line keeps its room once the wait is over, so that nothing below it
+/// moves, and only the line is drawn again every second.
+class AuthResend extends ConsumerWidget {
   const AuthResend({
     super.key,
     required this.label,
@@ -62,7 +67,7 @@ class AuthResend extends StatelessWidget {
   });
 
   final String label;
-  final int secondsLeft;
+  final ProviderListenable<int> secondsLeft;
 
   /// Used once [secondsLeft] is zero.
   final VoidCallback? onPressed;
@@ -73,8 +78,8 @@ class AuthResend extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final waiting = secondsLeft > 0;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final waiting = ref.watch(secondsLeft.select((left) => left > 0));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -86,13 +91,19 @@ class AuthResend extends StatelessWidget {
           size: TTButtonSize.lg,
           expand: true,
         ),
-        if (waiting) ...[
-          const SizedBox(height: AppSpace.x1),
-          Text(
-            context.l10n.onbResendIn(_clock(secondsLeft)),
-            style: context.type.caption.tabular,
+        const SizedBox(height: AppSpace.x1),
+        Visibility(
+          visible: waiting,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: Consumer(
+            builder: (context, ref, _) => Text(
+              context.l10n.onbResendIn(_clock(ref.watch(secondsLeft))),
+              style: context.type.caption.tabular,
+            ),
           ),
-        ],
+        ),
       ],
     );
   }

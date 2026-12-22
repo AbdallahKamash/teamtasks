@@ -57,7 +57,10 @@ void main() {
     for (var i = 0; i < 29; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
-    expect(find.textContaining('You can resend in'), findsNothing);
+    expect(
+      find.textContaining('You can resend in').hitTestable(),
+      findsNothing,
+    );
     expect(canResend(tester), isTrue);
 
     await h.tap(tester, 'Resend link');

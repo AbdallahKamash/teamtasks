@@ -39,6 +39,9 @@ class FakeTransition extends Fake implements AuthTransition {
   int entered = 0;
   int signedOut = 0;
 
+  /// Holds back the end of the way into the app, when set.
+  Completer<void>? arriving;
+
   /// Where the router goes when the credentials fail after the account was
   /// created.
   void Function()? onFailure;
@@ -52,6 +55,7 @@ class FakeTransition extends Fake implements AuthTransition {
       rethrow;
     }
     signedIn++;
+    await arriving?.future;
     return true;
   }
 
@@ -219,6 +223,7 @@ class AuthHarness {
     double textScale = 1,
     Size size = TestSizes.phone,
     double keyboard = 0,
+    bool reducedMotion = false,
     Map<String, WorkspaceModel?>? workspaces,
     Map<String, Object> prefs = const {},
     List<Override> overrides = const [],
@@ -296,9 +301,10 @@ class AuthHarness {
                   ? AppTheme.light(language)
                   : AppTheme.dark(language),
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(textScale)),
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(textScale),
+                  disableAnimations: reducedMotion,
+                ),
                 child: child!,
               ),
             );

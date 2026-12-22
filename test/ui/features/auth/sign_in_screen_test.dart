@@ -102,6 +102,40 @@ void main() {
     });
   }
 
+  testWidgets('a failure slides in once and keeps its room from the start', (
+    tester,
+  ) async {
+    h.repository.error = FirebaseAuthException(code: 'wrong-password');
+    await h.pump(tester, '/sign-in');
+    await fill(tester);
+    await tester.tap(h.button('Sign in'));
+    final banner = find.byType(TTBanner);
+    for (var i = 0; i < 10 && banner.evaluate().isEmpty; i++) {
+      await tester.pump();
+    }
+    final field = tester.getTopLeft(email).dy;
+    final from = tester.getTopLeft(banner).dy;
+    await h.settle(tester);
+    expect(tester.getTopLeft(banner).dy, greaterThan(from));
+    expect(tester.getTopLeft(email).dy, field);
+    expect(
+      tester.getSemantics(banner),
+      isSemantics(isLiveRegion: true),
+      reason: 'announced',
+    );
+  });
+
+  testWidgets('stays busy until the app has taken over', (tester) async {
+    final arriving = h.transition.arriving = Completer();
+    await h.pump(tester, '/sign-in');
+    await fill(tester);
+    await h.tap(tester, 'Sign in');
+    expect(h.transition.signedIn, 1);
+    expect(tester.widget<TTButton>(h.button('Sign in')).loading, isTrue);
+    arriving.complete();
+    await h.settle(tester);
+  });
+
   testWidgets('signs in through the transition, disabled meanwhile', (
     tester,
   ) async {

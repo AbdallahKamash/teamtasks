@@ -54,15 +54,47 @@ mixin AuthNotices<W extends StatefulWidget> on State<W> {
 
   Widget? get noticeBanner => switch (_notice) {
     null => null,
-    final notice => TTBanner(
+    final notice => _NoticeEntrance(
       key: _noticeKey,
-      message: _textOf(notice),
-      tone: switch (notice.tone) {
-        FeedbackTone.success => TTBannerTone.positive,
-        FeedbackTone.info => TTBannerTone.info,
-        FeedbackTone.warning => TTBannerTone.caution,
-        FeedbackTone.error => TTBannerTone.signal,
-      },
+      child: TTBanner(
+        message: _textOf(notice),
+        tone: switch (notice.tone) {
+          FeedbackTone.success => TTBannerTone.positive,
+          FeedbackTone.info => TTBannerTone.info,
+          FeedbackTone.warning => TTBannerTone.caution,
+          FeedbackTone.error => TTBannerTone.signal,
+        },
+      ),
     ),
   };
+}
+
+/// Slides a banner in once. It has its full height from the start, so that it
+/// can be scrolled to right away; it leaves without motion.
+class _NoticeEntrance extends StatelessWidget {
+  const _NoticeEntrance({super.key, required this.child});
+
+  static const double _distance = AppSpace.x2;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final distance = AppMotion.reduced(context) ? 0.0 : _distance;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppMotion.resolve(context, AppMotion.base),
+      curve: AppMotion.enter,
+      builder: (context, shown, child) => Transform.translate(
+        offset: Offset(0, (shown - 1) * distance),
+        child: Opacity(
+          opacity: shown,
+          // Announced when it appears, not when it has arrived.
+          alwaysIncludeSemantics: true,
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
 }
