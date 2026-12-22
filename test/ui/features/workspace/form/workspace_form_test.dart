@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_banner.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/workspace_plate.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
@@ -98,6 +99,25 @@ void main() {
       await h.settle(tester);
       expect(_plate(tester).name, 'Bookshop');
       expect(_plate(tester).color, WorkspaceColor.teal.color);
+    });
+
+    testWidgets('typing goes on after a failure, in large text', (
+      tester,
+    ) async {
+      final h = WorkspaceHarness();
+      h.workspaceRepository.error = const NeedsConnectionException('x');
+      await h.pump(tester, _create, size: TestSizes.smallPhone, textScale: 2);
+      await tester.enterText(_name, 'Bookshop');
+      await _submit(tester, h, 'Create');
+      expect(find.byType(TTBanner), findsOneWidget);
+
+      await tester.showKeyboard(_name);
+      final before = tester.state(find.byType(EditableText).first);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await h.settle(tester);
+      expect(tester.state(find.byType(EditableText).first), same(before));
+      expect(tester.testTextInput.hasAnyClients, isTrue);
     });
 
     testWidgets('says when it needs a connection, and keeps the text', (

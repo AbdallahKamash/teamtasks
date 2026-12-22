@@ -342,6 +342,8 @@ class _FormState extends ConsumerState<_Form> {
       children: [
         if (!isPinned) ?error,
         Expanded(
+          // The banner changes sides when the keyboard opens: the fields stay.
+          key: const ValueKey('fields'),
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: TTPage(
