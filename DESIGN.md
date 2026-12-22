@@ -48,8 +48,8 @@ string or a direct `DateTime.now()` in feature code.
 A workspace's own colour appears in one place only: its square plate.
 
 **Type** — read through `context.type`: `display`, `title`, `heading`, `body`,
-`bodyStrong`, `label`, `caption`, and `.tabular` for figures. Inter for Latin
-text, Alexandria for Arabic (set one point larger). Text scales with the system
+`bodyStrong`, `label`, `caption`, and `.tabular` for figures. Geist for Latin
+text, IBM Plex Sans Arabic for Arabic (set one point larger). Text scales with the system
 setting up to 200%.
 
 **Space** — `AppSpace.x1` to `x14`: 4, 8, 12, 16, 20, 24, 32, 40, 56.

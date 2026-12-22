@@ -1,12 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
-import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
+import '../../../helpers/fonts.dart';
 import '../../../helpers/pump_app.dart';
 
 void main() {
@@ -78,13 +76,7 @@ void main() {
   });
 
   testWidgets('initials stay clear of the edge of the circle', (tester) async {
-    for (final (family, path) in [
-      ('Inter', 'assets/fonts/Inter/Inter-Variable.ttf'),
-      ('Alexandria', 'assets/fonts/Alexandria.ttf'),
-    ]) {
-      final font = ByteData.sublistView(File(path).readAsBytesSync());
-      await (FontLoader(family)..addFont(Future.value(font))).load();
-    }
+    await loadAppFonts();
     for (final size in [24.0, 28.0, 32.0, 40.0, 56.0]) {
       for (final name in ['أحمد سالم', 'صالح شاهين', 'محمد', 'William Moore']) {
         await tester.pumpApp(

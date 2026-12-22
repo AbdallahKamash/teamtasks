@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/app_colors.dart';
 
 /// Font families per script. Each falls back to the other, so mixed-script
-/// strings render. Both are variable fonts whose weight axis follows
-/// `FontWeight`.
+/// strings render. Geist is one variable font whose weight axis follows
+/// `FontWeight`; IBM Plex Sans Arabic is bundled as one file for each of the
+/// four weights the type roles use (400, 500, 600 and 700).
 abstract final class AppFonts {
-  static const String latin = 'Inter';
-  static const String arabic = 'Alexandria';
+  static const String latin = 'Geist';
+  static const String arabic = 'IBM Plex Sans Arabic';
 }
 
 /// Mistara's seven type roles.

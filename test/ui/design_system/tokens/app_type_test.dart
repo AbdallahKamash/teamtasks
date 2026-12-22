@@ -1,10 +1,9 @@
-import 'dart:io';
-
-import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/app_colors.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/app_type.dart';
+
+import '../../../helpers/fonts.dart';
 
 List<TextStyle> _roles(AppType t) => [
   t.display,
@@ -53,23 +52,14 @@ void main() {
     }
   });
 
-  testWidgets('FontWeight alone drives the bundled variable fonts', (
+  testWidgets('FontWeight alone picks the weight in both bundled typefaces', (
     tester,
   ) async {
-    for (final (family, path, sample) in [
-      (
-        AppFonts.latin,
-        'assets/fonts/Inter/Inter-Variable.ttf',
-        'Overdue tasks',
-      ),
-      (AppFonts.arabic, 'assets/fonts/Alexandria.ttf', 'المهام المتأخرة'),
+    await tester.runAsync(loadAppFonts);
+    for (final (family, sample) in [
+      (AppFonts.latin, 'Overdue tasks'),
+      (AppFonts.arabic, 'المهام المتأخرة'),
     ]) {
-      final bytes = File(path).readAsBytesSync();
-      await tester.runAsync(
-        (FontLoader(
-          family,
-        )..addFont(Future.value(ByteData.sublistView(bytes)))).load,
-      );
       final widths = <double>[];
       for (final weight in const [
         FontWeight.w400,

@@ -40,7 +40,7 @@ iOS and the web, with Firebase Auth and Cloud Firestore behind it.
 | Backend | Firebase Auth, Cloud Firestore (offline persistence on) |
 | Models | freezed, json_serializable |
 | Languages | Arabic and English (`flutter gen-l10n`) |
-| Fonts | Inter (Latin), Alexandria (Arabic) — bundled |
+| Fonts | Geist (Latin), IBM Plex Sans Arabic (Arabic) — bundled |
 
 ## Run it locally
 

@@ -107,8 +107,8 @@ If a value above fails the test, darken (light theme) or lighten (dark theme) it
 
 | Script | Family | Notes |
 |---|---|---|
-| Latin | Inter (variable) | Bundled |
-| Arabic | Alexandria (variable) | Bundled |
+| Latin | Geist (variable) | Bundled |
+| Arabic | IBM Plex Sans Arabic (four weights) | Bundled |
 
 Seven roles. Arabic is set one point larger with a line height of 1.6, because Arabic letterforms need the room.
 
