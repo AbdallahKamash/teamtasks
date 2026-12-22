@@ -1,0 +1,13 @@
+{
+  "firestore": {},
+  "emulators": {
+    "singleProjectMode": true,
+    "firestore": {
+      "port": 8089,
+      "websocketPort": 9159
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}
