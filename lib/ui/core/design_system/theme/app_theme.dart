@@ -145,7 +145,14 @@ abstract final class AppTheme {
         shape: const RoundedRectangleBorder(
           borderRadius: AppShape.controlRadius,
         ),
-        labelStyle: type.label.copyWith(color: colors.textPrimary),
+        // Chips resolve the label's colour against their state.
+        labelStyle: type.label.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.canvas
+                : colors.textPrimary,
+          ),
+        ),
         secondaryLabelStyle: type.label.copyWith(color: colors.canvas),
         iconTheme: IconThemeData(
           color: colors.textPrimary,

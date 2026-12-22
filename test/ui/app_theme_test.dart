@@ -95,6 +95,32 @@ void main() {
       });
     }
 
+    testWidgets('a selected chip label is legible on its ink fill', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Column(
+              children: [
+                FilterChip(
+                  label: const Text('on'),
+                  selected: true,
+                  onSelected: (_) {},
+                ),
+                FilterChip(label: const Text('off'), onSelected: (_) {}),
+              ],
+            ),
+          ),
+        ),
+      );
+      Color? labelColor(String text) =>
+          DefaultTextStyle.of(tester.element(find.text(text))).style.color;
+      expect(labelColor('on'), AppColors.light.canvas);
+      expect(labelColor('off'), AppColors.light.textPrimary);
+    });
+
     test('each locale gets its own type metrics', () {
       final ar = AppTheme.lightFor(const Locale('ar')).textTheme;
       final en = AppTheme.lightFor(const Locale('en')).textTheme;
