@@ -3901,6 +3901,42 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get stgProfile;
 
+  /// No description provided for @stgAppIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get stgAppIcon;
+
+  /// No description provided for @stgAppIconNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The icon on your home screen.'**
+  String get stgAppIconNote;
+
+  /// No description provided for @stgAppIconConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the app icon?'**
+  String get stgAppIconConfirmTitle;
+
+  /// No description provided for @stgAppIconConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'TeamTasks closes to change its icon. Open it again from your home screen.'**
+  String get stgAppIconConfirmMessage;
+
+  /// No description provided for @stgAppIconConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Change icon'**
+  String get stgAppIconConfirm;
+
+  /// No description provided for @stgAppIconFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The icon could not be changed. Try again.'**
+  String get stgAppIconFailed;
+
   /// No description provided for @stgOffline.
   ///
   /// In en, this message translates to:

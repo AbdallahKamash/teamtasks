@@ -2224,6 +2224,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stgProfile => 'Profile';
 
   @override
+  String get stgAppIcon => 'App icon';
+
+  @override
+  String get stgAppIconNote => 'The icon on your home screen.';
+
+  @override
+  String get stgAppIconConfirmTitle => 'Change the app icon?';
+
+  @override
+  String get stgAppIconConfirmMessage =>
+      'TeamTasks closes to change its icon. Open it again from your home screen.';
+
+  @override
+  String get stgAppIconConfirm => 'Change icon';
+
+  @override
+  String get stgAppIconFailed => 'The icon could not be changed. Try again.';
+
+  @override
   String get stgOffline => 'Offline';
 
   @override

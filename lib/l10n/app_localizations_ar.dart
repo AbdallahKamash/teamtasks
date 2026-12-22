@@ -2247,6 +2247,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stgProfile => 'الملف الشخصي';
 
   @override
+  String get stgAppIcon => 'أيقونة التطبيق';
+
+  @override
+  String get stgAppIconNote => 'الأيقونة على الشاشة الرئيسية.';
+
+  @override
+  String get stgAppIconConfirmTitle => 'تغيير أيقونة التطبيق؟';
+
+  @override
+  String get stgAppIconConfirmMessage =>
+      'يُغلق TeamTasks لتغيير أيقونته. افتحه مجددًا من الشاشة الرئيسية.';
+
+  @override
+  String get stgAppIconConfirm => 'تغيير الأيقونة';
+
+  @override
+  String get stgAppIconFailed => 'تعذّر تغيير الأيقونة. حاول مرة أخرى.';
+
+  @override
   String get stgOffline => 'دون اتصال';
 
   @override
