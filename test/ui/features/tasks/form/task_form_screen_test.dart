@@ -6,6 +6,7 @@ import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
@@ -51,6 +52,19 @@ void main() {
   List<ChecklistItem> steps(int count) => [
     for (var i = 1; i <= count; i++) ChecklistItem(id: 'c$i', title: 'Step-$i'),
   ];
+
+  testWidgets('the bar lines up with the fields on a wide window', (
+    tester,
+  ) async {
+    final harness = FormHarness(tester);
+    await harness.pump(location: '/tasks/new', size: TestSizes.tablet);
+    final fields = tester.getRect(field('Title'));
+    expect(tester.getTopLeft(find.byIcon(AppIcons.back)).dx, fields.left);
+    expect(
+      tester.getTopRight(find.widgetWithText(TTButton, 'Save')).dx,
+      fields.right,
+    );
+  });
 
   group('a new task', () {
     testWidgets('an assignee who just left gets the focus and the error', (

@@ -37,7 +37,7 @@ class SettingsPage extends StatelessWidget {
         visibleHeight >=
             MediaQuery.textScalerOf(context).scale(_minPinnedHeight);
     return Scaffold(
-      appBar: TTTopBar.small(title: title),
+      appBar: TTTopBar.small(title: title, reading: true),
       body: SafeArea(
         top: false,
         child: Column(

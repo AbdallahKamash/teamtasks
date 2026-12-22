@@ -13,6 +13,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_checkbox.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_properties.dart';
 
 import '../../../../helpers/pump_app.dart';
 import 'detail_fixtures.dart';
@@ -556,6 +557,19 @@ void main() {
       await tester.tapText('Back to tasks');
       expect(closed, 1);
     });
+  });
+
+  testWidgets('the workspace is a quiet title in line with the document', (
+    tester,
+  ) async {
+    await tester.pumpDetail(size: TestSizes.tablet);
+    final bar = find.byType(TTTopBar);
+    expect(tester.widget<TTTopBar>(bar).quiet, isTrue);
+    final title = find.descendant(of: bar, matching: find.byType(Text));
+    expect(
+      tester.getTopLeft(title).dx,
+      tester.getTopLeft(find.byType(DetailProperties)).dx,
+    );
   });
 
   group('appearance', () {

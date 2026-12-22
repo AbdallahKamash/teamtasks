@@ -1,7 +1,9 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_page.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_tabs.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
@@ -185,4 +187,147 @@ void main() {
     await tester.pumpAndSettle();
     expect(rule(), AppColors.light.line);
   });
+
+  group('the collapsed title', () {
+    Future<RenderParagraph> collapsed(
+      WidgetTester tester,
+      String title, {
+      double textScale = 2,
+      int actions = 4,
+    }) async {
+      await tester.pumpApp(
+        CustomScrollView(
+          slivers: [
+            TTTopBar.large(
+              title: title,
+              actions: [
+                for (var i = 0; i < actions; i++)
+                  TTIconButton(
+                    icon: AppIcons.search,
+                    label: '$i',
+                    onPressed: () {},
+                  ),
+              ],
+            ),
+            SliverList.builder(
+              itemCount: 40,
+              itemBuilder: (_, i) => TTListRow(title: Text('$i')),
+            ),
+          ],
+        ),
+        locale: kArabic,
+        textScale: textScale,
+        size: TestSizes.smallPhone,
+        scaffold: false,
+      );
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expectNoLayoutErrors(tester);
+      return tester.renderObject<RenderParagraph>(
+        find
+            .descendant(
+              of: find.text(title).first,
+              matching: find.byType(RichText),
+            )
+            .first,
+      );
+    }
+
+    double sizeOf(RenderParagraph text) =>
+        text.textScaler.scale(text.text.style!.fontSize!);
+
+    for (final title in ['المهام', 'الإعدادات', 'مساحة العمل']) {
+      testWidgets('is whole in Arabic at 200% on 360 dp: $title', (
+        tester,
+      ) async {
+        final text = await collapsed(tester, title);
+        expect(text.didExceedMaxLines, isFalse);
+        expect(
+          sizeOf(text),
+          greaterThanOrEqualTo(
+            tester.element(find.text(title).first).type.heading.fontSize!,
+          ),
+        );
+      });
+    }
+
+    testWidgets('keeps its size where it fits', (tester) async {
+      for (final scale in [1.0, 2.0]) {
+        final text = await collapsed(
+          tester,
+          'المهام',
+          textScale: scale,
+          actions: 1,
+        );
+        final title = tester.element(find.text('المهام').first).type.title;
+        expect(sizeOf(text), title.fontSize! * scale);
+      }
+    });
+  });
+
+  testWidgets('a quiet small bar steps back', (tester) async {
+    await tester.pumpApp(
+      const Scaffold(appBar: TTTopBar.small(title: 'Studio', quiet: true)),
+      scaffold: false,
+    );
+    final style = tester.widget<Text>(find.text('Studio')).style!;
+    expect(
+      style.fontSize,
+      tester.element(find.text('Studio')).type.label.fontSize,
+    );
+    expect(style.color, AppColors.light.textSecondary);
+  });
+
+  for (final locale in [kEnglish, kArabic]) {
+    testWidgets('a reading bar lines up with the reading page: $locale', (
+      tester,
+    ) async {
+      for (final size in [
+        TestSizes.phone,
+        TestSizes.tablet,
+        TestSizes.desktop,
+      ]) {
+        for (final withIcons in [false, true]) {
+          final button = TTIconButton(
+            icon: AppIcons.close,
+            label: 'Close',
+            onPressed: () {},
+          );
+          await tester.pumpApp(
+            Scaffold(
+              appBar: TTTopBar.small(
+                title: 'T',
+                reading: true,
+                leading: withIcons ? button : null,
+                actions: [if (withIcons) button],
+              ),
+              body: const TTPage(
+                reading: true,
+                child: SizedBox(key: Key('column'), height: 10),
+              ),
+            ),
+            locale: locale,
+            size: size,
+            scaffold: false,
+          );
+          final column = tester.getRect(find.byKey(const Key('column')));
+          final start = locale == kArabic ? column.right : column.left;
+          final end = locale == kArabic ? column.left : column.right;
+          double startOf(Finder f) => locale == kArabic
+              ? tester.getTopRight(f).dx
+              : tester.getTopLeft(f).dx;
+          double endOf(Finder f) => locale == kArabic
+              ? tester.getTopLeft(f).dx
+              : tester.getTopRight(f).dx;
+          if (withIcons) {
+            final icons = find.byIcon(AppIcons.close);
+            expect(startOf(icons.first), start);
+            expect(endOf(icons.last), end);
+          } else {
+            expect(startOf(find.text('T')), start);
+          }
+        }
+      }
+    });
+  }
 }

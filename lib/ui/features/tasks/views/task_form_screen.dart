@@ -333,6 +333,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       child: Scaffold(
         appBar: TTTopBar.small(
           title: widget.taskId == null ? l10n.tfmNewTask : l10n.editTaskTitle,
+          reading: true,
           actions: [
             if (workspace != null && !compact)
               // The bar counts on the blank rim of an icon button.

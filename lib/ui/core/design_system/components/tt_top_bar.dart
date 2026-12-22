@@ -22,15 +22,22 @@ class TTTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions = const [],
     this.leading,
     this.bottom,
-  }) : _large = true;
+  }) : quiet = false,
+       reading = false,
+       _large = true;
 
   /// [leading] is a back button when the route can pop. Pass a
   /// `SizedBox.shrink()` to show none.
+  ///
+  /// Set [quiet] on a page whose own heading is its title, and [reading] above
+  /// a `TTPage(reading: true)`.
   const TTTopBar.small({
     super.key,
     required this.title,
     this.actions = const [],
     this.leading,
+    this.quiet = false,
+    this.reading = false,
   }) : subtitle = null,
        bottom = null,
        _large = false;
@@ -46,6 +53,14 @@ class TTTopBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget> actions;
   final Widget? leading;
   final Widget? bottom;
+
+  /// Sets the title small and in secondary text, like the running head of a
+  /// book.
+  final bool quiet;
+
+  /// Keeps the content of the bar in the reading column, which is centred on
+  /// wide windows, instead of on the margins of the page.
+  final bool reading;
   final bool _large;
 
   /// The most the small bar may take: two title lines in Arabic at 200% text.
@@ -63,7 +78,13 @@ class TTTopBar extends StatelessWidget implements PreferredSizeWidget {
           leading: leading,
           bottom: bottom,
         )
-      : _SmallTopBar(title: title, actions: actions, leading: leading);
+      : _SmallTopBar(
+          title: title,
+          actions: actions,
+          leading: leading,
+          quiet: quiet,
+          reading: reading,
+        );
 }
 
 SystemUiOverlayStyle _overlayStyle(BuildContext context) =>
@@ -121,11 +142,15 @@ class _SmallTopBar extends StatefulWidget {
     required this.title,
     required this.actions,
     required this.leading,
+    required this.quiet,
+    required this.reading,
   });
 
   final String title;
   final List<Widget> actions;
   final Widget? leading;
+  final bool quiet;
+  final bool reading;
 
   @override
   State<_SmallTopBar> createState() => _SmallTopBarState();
@@ -163,6 +188,7 @@ class _SmallTopBarState extends State<_SmallTopBar> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final type = context.type;
     final canPop = ModalRoute.canPopOf(context) ?? false;
     final leading =
         widget.leading ??
@@ -193,18 +219,27 @@ class _SmallTopBarState extends State<_SmallTopBar> {
             bottom: false,
             // As tall as its row; Scaffold allows up to preferredSize.
             child: Align(
-              alignment: AlignmentDirectional.topStart,
+              alignment: Alignment.topCenter,
               heightFactor: 1,
-              child: _Bar(
-                leading: leading,
-                actions: widget.actions,
-                title: Semantics(
-                  header: true,
-                  child: Text(
-                    widget.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.type.title,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: widget.reading
+                      ? AppBreakpoints.readingMaxWidth
+                      : double.infinity,
+                ),
+                child: _Bar(
+                  leading: leading,
+                  actions: widget.actions,
+                  title: Semantics(
+                    header: true,
+                    child: Text(
+                      widget.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: widget.quiet
+                          ? type.label.copyWith(color: colors.textSecondary)
+                          : type.title,
+                    ),
                   ),
                 ),
               ),
@@ -283,12 +318,7 @@ class _LargeTopBarState extends State<_LargeTopBar>
               opacity: _smallOpacity,
               child: Semantics(
                 header: true,
-                child: Text(
-                  widget.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.title,
-                ),
+                child: _FittingTitle(widget.title),
               ),
             ),
           ),
@@ -323,6 +353,59 @@ class _LargeTopBarState extends State<_LargeTopBar>
         ),
       ),
       bottom: widget.bottom,
+    );
+  }
+}
+
+/// The collapsed title on one line. Large text beside several actions leaves
+/// less room than even a short word needs, so it is set smaller to fit, down to
+/// the size of a heading at 100%.
+class _FittingTitle extends StatelessWidget {
+  const _FittingTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.type;
+    final scaler = MediaQuery.textScalerOf(context);
+    final style = DefaultTextStyle.of(context).style
+        .merge(type.title)
+        .merge(
+          MediaQuery.boldTextOf(context)
+              ? const TextStyle(fontWeight: FontWeight.bold)
+              : null,
+        );
+    final full = scaler.scale(style.fontSize!);
+    final smallest = math.min(full, type.heading.fontSize!);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: title,
+            style: style.copyWith(fontSize: full),
+          ),
+          textDirection: Directionality.of(context),
+          locale: Localizations.maybeLocaleOf(context),
+          maxLines: 1,
+        )..layout();
+        final width = painter.width;
+        painter.dispose();
+        final size = width <= constraints.maxWidth
+            ? full
+            // A little less: glyph widths are rounded.
+            : math.max(
+                smallest,
+                (full * constraints.maxWidth / width).floorToDouble(),
+              );
+        return Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textScaler: TextScaler.noScaling,
+          style: style.copyWith(fontSize: size),
+        );
+      },
     );
   }
 }

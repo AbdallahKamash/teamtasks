@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
+import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 import '../../../helpers/pump_app.dart';
 import 'settings_harness.dart';
@@ -69,6 +71,22 @@ void main() {
       );
       expect(column.width, lessThanOrEqualTo(720));
       expect(column.center.dx, 640);
+    });
+
+    testWidgets('$name lines its bar up with the column', (tester) async {
+      await harness().pump(tester, path, size: TestSizes.tablet);
+      final bar = find.byType(TTTopBar);
+      final back = find.descendant(
+        of: bar,
+        matching: find.byIcon(AppIcons.back),
+      );
+      // The settings themselves are the first page here: nothing to go back to.
+      final first = path == AppRoutes.settings
+          ? find.descendant(of: bar, matching: find.byType(Text))
+          : back;
+      const column = (840 - AppBreakpoints.readingMaxWidth) / 2;
+      final margin = AppBreakpoints.margin(tester.element(first));
+      expect(tester.getTopLeft(first).dx, column + margin);
     });
   }
 }

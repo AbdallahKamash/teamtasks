@@ -268,20 +268,12 @@ class _Frame extends StatelessWidget {
         ),
       );
     }
-    final bar = TTTopBar.small(title: title, actions: [?menu]);
-    final theme = Theme.of(context);
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: bar.preferredSize,
-        child: Theme(
-          data: theme.copyWith(
-            extensions: [
-              ...theme.extensions.values,
-              context.type.copyWith(title: context.type.label),
-            ],
-          ),
-          child: bar,
-        ),
+      appBar: TTTopBar.small(
+        title: title,
+        actions: [?menu],
+        quiet: true,
+        reading: true,
       ),
       body: child,
       bottomNavigationBar: bottomBar,

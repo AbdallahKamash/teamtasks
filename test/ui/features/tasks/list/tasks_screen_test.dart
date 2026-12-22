@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/shell/view_models/shell_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/task_detail_screen.dart';
@@ -666,6 +668,33 @@ void main() {
       h.router.go('/tasks?tab=done');
       await h.settle(tester);
       expectNoLayoutErrors(tester);
+    });
+
+    testWidgets('the collapsed title is whole in Arabic at 200%', (
+      tester,
+    ) async {
+      await h.pump(
+        tester,
+        mine: sampleTasks(arabic: true),
+        size: TestSizes.smallPhone,
+        locale: kArabic,
+        textScale: 2,
+      );
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(300);
+      await h.settle(tester);
+      // The bar's title comes first, the large one second.
+      final title = find.descendant(
+        of: find.byType(TTTopBar),
+        matching: find.text('المهام'),
+      );
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: title.first, matching: find.byType(RichText)).first,
+      );
+      expect(text.didExceedMaxLines, isFalse);
+      expect(tester.getSize(title.first).width, greaterThan(40));
     });
   });
 }
