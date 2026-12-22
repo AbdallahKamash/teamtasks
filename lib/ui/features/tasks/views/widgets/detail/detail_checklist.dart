@@ -53,7 +53,6 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
 
   /// Edits on their way, oldest first.
   final _edits = <_Edit>[];
-  Future<void>? _lastSave;
 
   /// Ticks the user set that the live task may not show yet.
   final _ticks = <String, bool>{};
@@ -108,22 +107,23 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
 
   // ----------------------------------------------------------------- saving
 
-  /// Ticks run one at a time per item, and only the last wish counts.
+  /// Ticks run one at a time per item, and only the last wish counts. It is
+  /// carried out even when the user leaves meanwhile.
   Future<void> _toggle(String id, bool done) async {
     setState(() => _ticks[id] = done);
     if (!_ticking.add(id)) return;
+    final task = widget.task;
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      while (mounted) {
+      while (true) {
         final wanted = _ticks[id];
         if (wanted == null) break;
-        final saved = await _actions.toggleChecklistItem(
-          widget.task,
-          id,
-          wanted,
-        );
-        if (!mounted) return;
+        final saved = await container
+            .read(taskDetailViewModelProvider(task.id).notifier)
+            .toggleChecklistItem(task, id, wanted);
         if (!saved) {
-          setState(() => _ticks.remove(id));
+          _ticks.remove(id);
+          if (mounted) _rebuild();
           break;
         }
         if (_ticks[id] == wanted) break;
@@ -133,35 +133,20 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
     }
   }
 
-  /// Shows [edit] at once and saves it after the ones before it. Returns
+  /// Shows [edit] and saves it at once, together with the ones still on their
+  /// way: writes arrive in order, so the last one holds them all. Returns
   /// whether it was saved.
   Future<bool> _save(_Edit edit) async {
     final l10n = context.l10n;
     setState(() => _edits.add(edit));
-    final previous = _lastSave;
-    final finished = Completer<void>();
-    _lastSave = finished.future;
     try {
-      if (previous != null) await previous;
-      if (!mounted) return false;
-      // This one and any before it that the live task does not show yet.
-      final count = _edits.indexOf(edit) + 1;
-      var items = widget.task.checklist;
-      for (final edit in _edits.take(count)) {
-        items = edit(items);
-      }
-      items = [
-        for (final item in items)
-          item.copyWith(done: _ticks[item.id] ?? item.done),
-      ];
-      return await _actions.setChecklist(widget.task, items);
+      return await _actions.setChecklist(widget.task, _items);
     } on InvalidChecklistException catch (e) {
       if (mounted) TTSnackbar.error(context, _problem(l10n, e.problem));
       return false;
     } finally {
-      finished.complete();
-      if (identical(_lastSave, finished.future)) _lastSave = null;
-      if (mounted) setState(() => _edits.remove(edit));
+      _edits.remove(edit);
+      if (mounted) _rebuild();
     }
   }
 

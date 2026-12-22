@@ -210,6 +210,40 @@ void main() {
       expect(log.calls, ['toggle:b:true', 'toggle:b:false']);
     });
 
+    testWidgets('the last wish is sent even after leaving', (tester) async {
+      final log = ActionLog()..gate = Completer<void>();
+      final shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      await tester.pumpDetail(log: log, shown: shown);
+      await tester.tap(find.text('Call the second supplier'));
+      await tester.pump();
+      await tester.tap(find.text('Call the second supplier'));
+      await tester.pump();
+      shown.value = false;
+      await tester.pump();
+      expect(find.byType(TTCheckbox), findsNothing);
+      log.gate!.complete();
+      await tester.pumpAndSettle();
+      expect(log.calls, ['toggle:b:true', 'toggle:b:false']);
+      expectNoLayoutErrors(tester);
+    });
+
+    testWidgets('a step is not held back by one still being saved', (
+      tester,
+    ) async {
+      final log = ActionLog()..gate = Completer<void>();
+      await tester.pumpDetail(log: log);
+      for (final title in ['One', 'Two']) {
+        await tester.enterText(field('Add a step'), title);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+      }
+      expect(log.checklists, hasLength(2));
+      expect(log.checklists.last.map((i) => i.title).skip(3), ['One', 'Two']);
+      log.gate!.complete();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('Enter adds a step and keeps the focus', (tester) async {
       final log = ActionLog();
       await tester.pumpDetail(log: log);
@@ -557,6 +591,58 @@ void main() {
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
         await tester.pumpAndSettle();
       }
+      expectNoLayoutErrors(tester);
+    });
+
+    testWidgets('large Arabic text with the keyboard open', (tester) async {
+      await tester.pumpDetail(
+        task: task,
+        context: team('omar', permissions: kEditor),
+        activity: _history,
+        locale: kArabic,
+        textScale: 2,
+        size: TestSizes.smallPhone,
+      );
+      final send = labelled('إرسال التعليق');
+      await tester.scrollUntilVisible(
+        send,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).last,
+        'نص طويل ' * (TaskActivity.maxBodyLength ~/ 8 + 5),
+      );
+      tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+      await tester.pumpAndSettle();
+      expectNoLayoutErrors(tester);
+      final bottom = TestSizes.smallPhone.height - 336;
+      expect(tester.getRect(send).bottom, lessThanOrEqualTo(bottom));
+      expect(tester.getRect(send).top, greaterThan(56));
+      // Some of the document stays in view.
+      expect(
+        tester.getSize(find.byType(CustomScrollView)).height,
+        greaterThan(40),
+      );
+    });
+
+    testWidgets('rejecting in large Arabic text with the keyboard open', (
+      tester,
+    ) async {
+      await tester.pumpDetail(
+        task: task,
+        context: team('omar'),
+        locale: kArabic,
+        textScale: 2,
+        size: TestSizes.smallPhone,
+      );
+      await tester.tapText('رفض');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+      await tester.pumpAndSettle();
+      expectNoLayoutErrors(tester);
+      await tester.enterText(find.byType(TextField).last, 'سبب ' * 60);
+      await tester.pumpAndSettle();
       expectNoLayoutErrors(tester);
     });
 

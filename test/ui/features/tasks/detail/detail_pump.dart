@@ -55,12 +55,20 @@ extension PumpDetail on WidgetTester {
     double textScale = 1,
     Size size = kLongPhone,
     bool settle = true,
+    ValueNotifier<bool>? shown,
   }) {
     Widget screen = TaskDetailScreen(
       taskId: 't1',
       embedded: embedded,
       onClose: onClose,
     );
+    if (shown != null) {
+      final detail = screen;
+      screen = ValueListenableBuilder(
+        valueListenable: shown,
+        builder: (_, visible, _) => visible ? detail : const Scaffold(),
+      );
+    }
     if (embedded) screen = Scaffold(body: screen);
     // As in the app: for messages that outlive the screen or its buttons.
     screen = ScaffoldMessenger(key: TTSnackbar.messengerKey, child: screen);

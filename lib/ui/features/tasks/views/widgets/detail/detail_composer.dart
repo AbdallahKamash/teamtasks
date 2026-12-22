@@ -80,41 +80,18 @@ class _DetailComposerState extends State<DetailComposer> {
         : _problem == CommentProblem.empty
         ? l10n.tdtCommentEmpty
         : null;
+    final largeText = MediaQuery.textScalerOf(context).scale(10) > 15;
     final canSend = _length > 0 && !tooLong && !_sending;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: TTTextField(
-                label: l10n.tdtCommentLabel,
-                showLabel: false,
-                hint: l10n.tdtCommentHint,
-                controller: widget.controller,
-                focusNode: widget.focusNode,
-                minLines: 1,
-                maxLines: 5,
-                keyboardType: TextInputType.multiline,
-                textInputAction: TextInputAction.newline,
-                textCapitalization: TextCapitalization.sentences,
-              ),
-            ),
-            const SizedBox(width: AppSpace.x2),
-            TTIconButton(
-              icon: AppIcons.send,
-              label: l10n.tdtSendComment,
-              variant: TTButtonVariant.primary,
-              onPressed: canSend ? () => unawaited(_send()) : null,
-            ),
-          ],
-        ),
+        // Above the field, so that it is in view when the keyboard leaves
+        // little room.
         if (note != null || _length >= _countFrom)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpace.x1),
+            padding: const EdgeInsets.only(bottom: AppSpace.x2),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpace.x3,
@@ -143,6 +120,32 @@ class _DetailComposerState extends State<DetailComposer> {
               ],
             ),
           ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: TTTextField(
+                label: l10n.tdtCommentLabel,
+                showLabel: false,
+                hint: l10n.tdtCommentHint,
+                controller: widget.controller,
+                focusNode: widget.focusNode,
+                minLines: 1,
+                maxLines: largeText ? 2 : 5,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                textCapitalization: TextCapitalization.sentences,
+              ),
+            ),
+            const SizedBox(width: AppSpace.x2),
+            TTIconButton(
+              icon: AppIcons.send,
+              label: l10n.tdtSendComment,
+              variant: TTButtonVariant.primary,
+              onPressed: canSend ? () => unawaited(_send()) : null,
+            ),
+          ],
+        ),
       ],
     );
   }

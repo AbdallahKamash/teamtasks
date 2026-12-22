@@ -384,6 +384,9 @@ class _Document extends ConsumerStatefulWidget {
 
 class _DocumentState extends ConsumerState<_Document>
     with WidgetsBindingObserver {
+  /// How much of the room above the keyboard the composer may take.
+  static const double _pinnedShare = 0.75;
+
   final _scroll = ScrollController();
   final _comment = TextEditingController();
   final _commentFocus = FocusNode();
@@ -460,90 +463,105 @@ class _DocumentState extends ConsumerState<_Document>
         : null;
     const gap = SliverToBoxAdapter(child: SizedBox(height: AppSpace.x8));
 
-    return Column(
-      children: [
-        Expanded(
-          child: CustomScrollView(
-            controller: _scroll,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              SliverToBoxAdapter(
-                child: DetailHeader(
-                  task: task,
-                  workspace: workspace,
-                  flow: flow,
-                  now: now,
-                  actions: widget.actions,
-                ),
-              ),
-              gap,
-              SliverToBoxAdapter(
-                child: TTPage(
-                  reading: true,
-                  child: DetailProperties(
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          Expanded(
+            child: CustomScrollView(
+              controller: _scroll,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: DetailHeader(
                     task: task,
                     workspace: workspace,
                     flow: flow,
                     now: now,
-                    busy: widget.busy,
+                    actions: widget.actions,
                   ),
                 ),
-              ),
-              SliverToBoxAdapter(
-                child: _Description(
-                  text: task.description,
-                  onAdd: permissions.canEdit
-                      ? () =>
-                            unawaited(context.push(AppRoutes.taskEdit(task.id)))
-                      : null,
-                ),
-              ),
-              if (task.checklist.isNotEmpty || permissions.canEditChecklist)
                 gap,
-              DetailChecklist(
-                task: task,
-                canEdit: permissions.canEditChecklist,
-                busy: widget.busy,
-              ),
-              gap,
-              DetailActivity(task: task, workspace: workspace),
-              if (composer != null && !_pinned)
                 SliverToBoxAdapter(
                   child: TTPage(
                     reading: true,
+                    child: DetailProperties(
+                      task: task,
+                      workspace: workspace,
+                      flow: flow,
+                      now: now,
+                      busy: widget.busy,
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: _Description(
+                    text: task.description,
+                    onAdd: permissions.canEdit
+                        ? () => unawaited(
+                            context.push(AppRoutes.taskEdit(task.id)),
+                          )
+                        : null,
+                  ),
+                ),
+                if (task.checklist.isNotEmpty || permissions.canEditChecklist)
+                  gap,
+                DetailChecklist(
+                  task: task,
+                  canEdit: permissions.canEditChecklist,
+                  busy: widget.busy,
+                ),
+                gap,
+                DetailActivity(task: task, workspace: workspace),
+                if (composer != null && !_pinned)
+                  SliverToBoxAdapter(
+                    child: TTPage(
+                      reading: true,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: AppSpace.x4),
+                        child: composer,
+                      ),
+                    ),
+                  ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height:
+                        AppSpace.x8 +
+                        (widget.hasBottomBar
+                            ? 0
+                            : MediaQuery.viewPaddingOf(context).bottom),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (composer != null && _pinned)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight * _pinnedShare,
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: context.colors.canvas,
+                  border: Border(top: BorderSide(color: context.colors.line)),
+                ),
+                child: SingleChildScrollView(
+                  // Starts at the field and its button, whatever is above them.
+                  reverse: true,
+                  primary: false,
+                  child: TTPage(
+                    reading: true,
                     child: Padding(
-                      padding: const EdgeInsets.only(top: AppSpace.x4),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpace.x2,
+                      ),
                       child: composer,
                     ),
                   ),
                 ),
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height:
-                      AppSpace.x8 +
-                      (widget.hasBottomBar
-                          ? 0
-                          : MediaQuery.viewPaddingOf(context).bottom),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (composer != null && _pinned)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: context.colors.canvas,
-              border: Border(top: BorderSide(color: context.colors.line)),
-            ),
-            child: TTPage(
-              reading: true,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.x2),
-                child: composer,
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
