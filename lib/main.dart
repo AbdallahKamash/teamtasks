@@ -1,15 +1,18 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/repositories/auth_repository.dart';
 import 'package:teamtasks/data/services/firebase_bootstrap.dart';
+import 'package:teamtasks/data/services/network_signals.dart';
+import 'package:teamtasks/data/services/provider_retry.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
@@ -21,18 +24,155 @@ import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/settings/view_models/theme_mode_provider.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  ErrorWidget.builder = buildFriendlyErrorWidget;
-  final prefs = await SharedPreferences.getInstance();
-  await FirebaseBootstrap.initialize();
-  runApp(
-    ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      retry: _retry,
-      child: const MyApp(),
-    ),
+void main() {
+  // The binding and runApp must share a zone, so both are inside.
+  runZonedGuarded(() {
+    WidgetsFlutterBinding.ensureInitialized();
+    installErrorHandlers();
+    unawaited(startApp());
+  }, _logUncaughtError);
+}
+
+/// Logs what would otherwise vanish in a release build. A crash reporter, if
+/// one is added, belongs here.
+@visibleForTesting
+void installErrorHandlers() {
+  FlutterError.onError = (details) {
+    // Prints in debug builds only.
+    FlutterError.presentError(details);
+    if (!kDebugMode) {
+      debugPrint('Flutter error: ${details.exceptionAsString()}');
+    }
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    _logUncaughtError(error, stack);
+    return true;
+  };
+  // Debug builds keep the red screen, which shows more.
+  if (!kDebugMode) ErrorWidget.builder = buildFriendlyErrorWidget;
+}
+
+void _logUncaughtError(Object error, StackTrace stack) =>
+    debugPrint('Uncaught error: $error\n$stack');
+
+/// Starts Firebase, then the app; or says that it cannot start and lets the
+/// user try again.
+@visibleForTesting
+Future<void> startApp({
+  Future<void> Function() initialize = FirebaseBootstrap.initialize,
+  Widget Function(SharedPreferences prefs) buildApp = _buildApp,
+}) async {
+  Widget root;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await initialize();
+    root = buildApp(prefs);
+  } catch (error, stack) {
+    _logUncaughtError(error, stack);
+    root = StartupFailureApp(
+      onRetry: () => startApp(initialize: initialize, buildApp: buildApp),
+    );
+  }
+  // The app has its ProviderScope from _buildApp; the failure screen has no
+  // providers.
+  // ignore: missing_provider_scope
+  runApp(root);
+}
+
+Widget _buildApp(SharedPreferences prefs) {
+  // Not from a provider: this decides about providers that failed.
+  final auth = AuthRepository(
+    FirebaseAuth.instance,
+    FirebaseFirestore.instance,
   );
+  return ProviderScope(
+    overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    retry: ProviderRetry(
+      isVerified: () => auth.isVerified,
+      refreshToken: auth.refreshToken,
+    ).call,
+    observers: const [_ConnectionObserver()],
+    child: const MyApp(),
+  );
+}
+
+/// Tells the connection status about failed reads, so the offline notice does
+/// not wait for the next check.
+final class _ConnectionObserver extends ProviderObserver {
+  const _ConnectionObserver();
+
+  @override
+  void providerDidFail(
+    ProviderObserverContext context,
+    Object error,
+    StackTrace stackTrace,
+  ) => NetworkSignals.reportError(error);
+}
+
+/// Shown instead of the app when it could not start. Nothing else is up yet:
+/// no providers, no saved language, so it follows the device's.
+class StartupFailureApp extends StatefulWidget {
+  const StartupFailureApp({required this.onRetry, super.key});
+
+  final Future<void> Function() onRetry;
+
+  @override
+  State<StartupFailureApp> createState() => _StartupFailureAppState();
+}
+
+class _StartupFailureAppState extends State<StartupFailureApp> {
+  bool _retrying = false;
+
+  Future<void> _retry() async {
+    setState(() => _retrying = true);
+    await widget.onRetry();
+    if (mounted) setState(() => _retrying = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = AppLocalePreference.system.resolve();
+    final l10n = lookupAppLocalizations(locale);
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: kAppLocalizationDelegates,
+      theme: AppTheme.lightFor(locale),
+      darkTheme: AppTheme.darkFor(locale),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.acctStartupFailedTitle,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.acctStartupFailedMessage,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    FilledButton(
+                      onPressed: _retrying ? null : _retry,
+                      child: Text(l10n.acctStartupRetryButton),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Branded localized fallback shown if a widget fails to build in release mode.
@@ -46,9 +186,7 @@ Widget buildFriendlyErrorWidget(FlutterErrorDetails details) {
           ? AppSemanticColors.dark.danger
           : AppSemanticColors.light.danger;
       final locale = Localizations.maybeLocaleOf(context);
-      final resolvedLocale = locale?.languageCode == 'en'
-          ? const Locale('en')
-          : const Locale('ar');
+      final resolvedLocale = AppLocalePreference.system.resolve(locale);
       final l10n = lookupAppLocalizations(resolvedLocale);
       final dir =
           Directionality.maybeOf(context) ??
@@ -118,25 +256,6 @@ class AppScrollBehavior extends MaterialScrollBehavior {
     if (controller == null) return child;
     return Scrollbar(controller: controller, child: child);
   }
-}
-
-/// Riverpod 3 retries failed providers automatically, showing them as
-/// "loading" in between. Errors that can never succeed on retry (permission
-/// rules, bad data) should surface immediately instead of looking like a
-/// slow spinner; transient ones (network) keep the default backoff.
-Duration? _retry(int retryCount, Object error) {
-  if (error is FirebaseException &&
-      const {
-        'permission-denied',
-        'unauthenticated',
-        'not-found',
-        'invalid-argument',
-        'failed-precondition',
-      }.contains(error.code)) {
-    return null;
-  }
-  if (error is TypeError || error is FormatException) return null;
-  return ProviderContainer.defaultRetry(retryCount, error);
 }
 
 class MyApp extends ConsumerWidget {
