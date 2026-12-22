@@ -10,6 +10,7 @@ import 'package:teamtasks/data/providers/session_providers.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/motion.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 /// Owns every auth-boundary navigation (login, sign-up, verify → home,
@@ -25,7 +26,7 @@ final authTransitionProvider = Provider<AuthTransition>(AuthTransition.new);
 /// The app-level ScaffoldMessenger (sits above the Navigator), so auth swaps
 /// can drop SnackBars queued by screens that no longer exist.
 final GlobalKey<ScaffoldMessengerState> rootMessengerKey =
-    GlobalKey<ScaffoldMessengerState>();
+    TTSnackbar.messengerKey;
 
 class AuthTransition {
   AuthTransition(this._ref);
