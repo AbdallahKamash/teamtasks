@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3323,4 +3324,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pplPermPeopleDeleteDesc =>
       'Can remove other members from the workspace.';
+
+  @override
+  String get tdtPriority => 'Priority';
+
+  @override
+  String tdtMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tdtHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count h ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tdtDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count d ago',
+    );
+    return '$_temp0';
+  }
 }

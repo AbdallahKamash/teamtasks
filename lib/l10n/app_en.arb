@@ -1520,5 +1520,24 @@
   "pplPermPeopleEdit": "Change people's roles",
   "pplPermPeopleEditDesc": "Can give other members a different role.",
   "pplPermPeopleDelete": "Remove people",
-  "pplPermPeopleDeleteDesc": "Can remove other members from the workspace."
+  "pplPermPeopleDeleteDesc": "Can remove other members from the workspace.",
+  "tdtPriority": "Priority",
+  "tdtMinutesAgo": "{count, plural, other{{count} min ago}}",
+  "@tdtMinutesAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "tdtHoursAgo": "{count, plural, other{{count} h ago}}",
+  "@tdtHoursAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "tdtDaysAgo": "{count, plural, other{{count} d ago}}",
+  "@tdtDaysAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }

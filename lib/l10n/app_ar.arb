@@ -953,5 +953,9 @@
   "pplPermPeopleEdit": "تغيير أدوار الأشخاص",
   "pplPermPeopleEditDesc": "يمكنه إعطاء الأعضاء الآخرين دورًا مختلفًا.",
   "pplPermPeopleDelete": "إزالة الأشخاص",
-  "pplPermPeopleDeleteDesc": "يمكنه إزالة الأعضاء الآخرين من مساحة العمل."
+  "pplPermPeopleDeleteDesc": "يمكنه إزالة الأعضاء الآخرين من مساحة العمل.",
+  "tdtPriority": "الأولوية",
+  "tdtMinutesAgo": "{count, plural, one{منذ دقيقة} two{منذ دقيقتين} few{منذ {count} دقائق} many{منذ {count} دقيقة} other{منذ {count} دقيقة}}",
+  "tdtHoursAgo": "{count, plural, one{منذ ساعة} two{منذ ساعتين} few{منذ {count} ساعات} many{منذ {count} ساعة} other{منذ {count} ساعة}}",
+  "tdtDaysAgo": "{count, plural, one{منذ يوم} two{منذ يومين} few{منذ {count} أيام} many{منذ {count} يومًا} other{منذ {count} يوم}}"
 }

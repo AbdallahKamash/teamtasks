@@ -5646,6 +5646,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Can remove other members from the workspace.'**
   String get pplPermPeopleDeleteDesc;
+
+  /// No description provided for @tdtPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get tdtPriority;
+
+  /// No description provided for @tdtMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} min ago}}'**
+  String tdtMinutesAgo(int count);
+
+  /// No description provided for @tdtHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} h ago}}'**
+  String tdtHoursAgo(int count);
+
+  /// No description provided for @tdtDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} d ago}}'**
+  String tdtDaysAgo(int count);
 }
 
 class _AppLocalizationsDelegate
