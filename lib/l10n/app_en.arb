@@ -620,5 +620,22 @@
       "title": { "type": "String" },
       "reason": { "type": "String" }
     }
+  },
+  "dsLayoutTryAgain": "Try again",
+  "dsLayoutLoading": "Loading",
+  "dsLayoutMore": "More",
+  "dsLayoutDismiss": "Dismiss",
+  "dsLayoutTypeToConfirm": "Type {text} to confirm",
+  "@dsLayoutTypeToConfirm": {
+    "placeholders": {
+      "text": { "type": "String" }
+    }
+  },
+  "dsLayoutNewItems": "{count, plural, one{1 new} other{{count} new}}",
+  "@dsLayoutNewItems": {
+    "description": "Read by screen readers after a navigation destination that shows a counter.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
   }
 }

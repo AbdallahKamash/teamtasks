@@ -2701,6 +2701,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Task submission rejected: {title}. Reason: {reason}'**
   String notifTaskRejectedBodyWithReason(String title, String reason);
+
+  /// No description provided for @dsLayoutTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get dsLayoutTryAgain;
+
+  /// No description provided for @dsLayoutLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get dsLayoutLoading;
+
+  /// No description provided for @dsLayoutMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get dsLayoutMore;
+
+  /// No description provided for @dsLayoutDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dsLayoutDismiss;
+
+  /// No description provided for @dsLayoutTypeToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {text} to confirm'**
+  String dsLayoutTypeToConfirm(String text);
+
+  /// Read by screen readers after a navigation destination that shows a counter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 new} other{{count} new}}'**
+  String dsLayoutNewItems(int count);
 }
 
 class _AppLocalizationsDelegate

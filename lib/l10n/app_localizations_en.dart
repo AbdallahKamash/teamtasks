@@ -1428,4 +1428,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifTaskRejectedBodyWithReason(String title, String reason) {
     return 'Task submission rejected: $title. Reason: $reason';
   }
+
+  @override
+  String get dsLayoutTryAgain => 'Try again';
+
+  @override
+  String get dsLayoutLoading => 'Loading';
+
+  @override
+  String get dsLayoutMore => 'More';
+
+  @override
+  String get dsLayoutDismiss => 'Dismiss';
+
+  @override
+  String dsLayoutTypeToConfirm(String text) {
+    return 'Type $text to confirm';
+  }
+
+  @override
+  String dsLayoutNewItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new',
+      one: '1 new',
+    );
+    return '$_temp0';
+  }
 }

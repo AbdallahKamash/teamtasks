@@ -1417,4 +1417,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifTaskRejectedBodyWithReason(String title, String reason) {
     return 'تم رفض تسليم المهمة: $title. السبب: $reason';
   }
+
+  @override
+  String get dsLayoutTryAgain => 'أعد المحاولة';
+
+  @override
+  String get dsLayoutLoading => 'جارٍ التحميل';
+
+  @override
+  String get dsLayoutMore => 'المزيد';
+
+  @override
+  String get dsLayoutDismiss => 'إخفاء';
+
+  @override
+  String dsLayoutTypeToConfirm(String text) {
+    return 'اكتب $text للتأكيد';
+  }
+
+  @override
+  String dsLayoutNewItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر جديد',
+      many: '$count عنصرًا جديدًا',
+      few: '$count عناصر جديدة',
+      two: 'عنصران جديدان',
+      one: 'عنصر جديد واحد',
+      zero: 'لا جديد',
+    );
+    return '$_temp0';
+  }
 }

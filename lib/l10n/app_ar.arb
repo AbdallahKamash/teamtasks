@@ -463,5 +463,11 @@
   "notifTaskApprovedBody": "تم الانتهاء من المهمة: {title}",
   "notifTaskRejectedTitle": "مهمة مرفوضة",
   "notifTaskRejectedBody": "تم رفض تسليم المهمة: {title}",
-  "notifTaskRejectedBodyWithReason": "تم رفض تسليم المهمة: {title}. السبب: {reason}"
+  "notifTaskRejectedBodyWithReason": "تم رفض تسليم المهمة: {title}. السبب: {reason}",
+  "dsLayoutTryAgain": "أعد المحاولة",
+  "dsLayoutLoading": "جارٍ التحميل",
+  "dsLayoutMore": "المزيد",
+  "dsLayoutDismiss": "إخفاء",
+  "dsLayoutTypeToConfirm": "اكتب {text} للتأكيد",
+  "dsLayoutNewItems": "{count, plural, zero{لا جديد} one{عنصر جديد واحد} two{عنصران جديدان} few{{count} عناصر جديدة} many{{count} عنصرًا جديدًا} other{{count} عنصر جديد}}"
 }
