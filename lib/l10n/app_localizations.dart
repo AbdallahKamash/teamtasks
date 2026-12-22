@@ -3150,6 +3150,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **', '**
   String get shellSemanticSeparator;
+
+  /// Today's date under the title: Tuesday, 22 December
+  ///
+  /// In en, this message translates to:
+  /// **'{weekday}, {day}'**
+  String tdyDate(String weekday, String day);
+
+  /// No description provided for @tdyOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get tdyOverdue;
+
+  /// No description provided for @tdyDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get tdyDueToday;
+
+  /// No description provided for @tdyToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'To review'**
+  String get tdyToReview;
+
+  /// No description provided for @tdyNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your review'**
+  String get tdyNeedsReview;
+
+  /// No description provided for @tdyReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned to you'**
+  String get tdyReturned;
+
+  /// No description provided for @tdyUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get tdyUpcoming;
+
+  /// No description provided for @tdyOverdueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None overdue} other{{count} overdue}}'**
+  String tdyOverdueCount(int count);
+
+  /// No description provided for @tdyDueTodayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None due today} other{{count} due today}}'**
+  String tdyDueTodayCount(int count);
+
+  /// No description provided for @tdyToReviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None to review} other{{count} to review}}'**
+  String tdyToReviewCount(int count);
+
+  /// No description provided for @tdySubmittedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted by {name}'**
+  String tdySubmittedBy(String name);
+
+  /// No description provided for @tdyAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'All clear'**
+  String get tdyAllClear;
+
+  /// No description provided for @tdyAllClearMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks that need you show up here.'**
+  String get tdyAllClearMessage;
 }
 
 class _AppLocalizationsDelegate

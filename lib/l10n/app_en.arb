@@ -779,5 +779,57 @@
       "name": { "type": "String" }
     }
   },
-  "shellSemanticSeparator": ", "
+  "shellSemanticSeparator": ", ",
+  "tdyDate": "{weekday}, {day}",
+  "@tdyDate": {
+    "description": "Today's date under the title: Tuesday, 22 December",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "tdyOverdue": "Overdue",
+  "tdyDueToday": "Due today",
+  "tdyToReview": "To review",
+  "tdyNeedsReview": "Needs your review",
+  "tdyReturned": "Returned to you",
+  "tdyUpcoming": "Upcoming",
+  "tdyOverdueCount": "{count, plural, =0{None overdue} other{{count} overdue}}",
+  "@tdyOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tdyDueTodayCount": "{count, plural, =0{None due today} other{{count} due today}}",
+  "@tdyDueTodayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tdyToReviewCount": "{count, plural, =0{None to review} other{{count} to review}}",
+  "@tdyToReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tdySubmittedBy": "Submitted by {name}",
+  "@tdySubmittedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tdyAllClear": "All clear",
+  "tdyAllClearMessage": "Tasks that need you show up here."
 }

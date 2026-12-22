@@ -1734,4 +1734,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellSemanticSeparator => ', ';
+
+  @override
+  String tdyDate(String weekday, String day) {
+    return '$weekday, $day';
+  }
+
+  @override
+  String get tdyOverdue => 'Overdue';
+
+  @override
+  String get tdyDueToday => 'Due today';
+
+  @override
+  String get tdyToReview => 'To review';
+
+  @override
+  String get tdyNeedsReview => 'Needs your review';
+
+  @override
+  String get tdyReturned => 'Returned to you';
+
+  @override
+  String get tdyUpcoming => 'Upcoming';
+
+  @override
+  String tdyOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overdue',
+      zero: 'None overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tdyDueTodayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count due today',
+      zero: 'None due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tdyToReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to review',
+      zero: 'None to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tdySubmittedBy(String name) {
+    return 'Submitted by $name';
+  }
+
+  @override
+  String get tdyAllClear => 'All clear';
+
+  @override
+  String get tdyAllClearMessage => 'Tasks that need you show up here.';
 }

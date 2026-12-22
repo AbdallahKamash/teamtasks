@@ -1733,4 +1733,83 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shellSemanticSeparator => '، ';
+
+  @override
+  String tdyDate(String weekday, String day) {
+    return '$weekday، $day';
+  }
+
+  @override
+  String get tdyOverdue => 'متأخرة';
+
+  @override
+  String get tdyDueToday => 'مستحقة اليوم';
+
+  @override
+  String get tdyToReview => 'للمراجعة';
+
+  @override
+  String get tdyNeedsReview => 'بانتظار مراجعتك';
+
+  @override
+  String get tdyReturned => 'أُعيدت إليك';
+
+  @override
+  String get tdyUpcoming => 'القادمة';
+
+  @override
+  String tdyOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة متأخرة',
+      many: '$count مهمة متأخرة',
+      few: '$count مهام متأخرة',
+      two: 'مهمتان متأخرتان',
+      one: 'مهمة واحدة متأخرة',
+      zero: 'لا مهام متأخرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tdyDueTodayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة مستحقة اليوم',
+      many: '$count مهمة مستحقة اليوم',
+      few: '$count مهام مستحقة اليوم',
+      two: 'مهمتان مستحقتان اليوم',
+      one: 'مهمة واحدة مستحقة اليوم',
+      zero: 'لا مهام مستحقة اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tdyToReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة للمراجعة',
+      many: '$count مهمة للمراجعة',
+      few: '$count مهام للمراجعة',
+      two: 'مهمتان للمراجعة',
+      one: 'مهمة واحدة للمراجعة',
+      zero: 'لا مهام للمراجعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tdySubmittedBy(String name) {
+    return 'مُرسلة من $name';
+  }
+
+  @override
+  String get tdyAllClear => 'لا شيء ينتظرك';
+
+  @override
+  String get tdyAllClearMessage => 'تظهر هنا المهام التي تحتاج إليك.';
 }
