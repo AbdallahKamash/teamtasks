@@ -7,7 +7,6 @@ import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_activity.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
-import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/status_glyph.dart';
@@ -22,24 +21,24 @@ import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/live_rows.dart';
 
 /// What happened to the task and what was said about it, oldest first, as a
 /// sliver.
 class DetailActivity extends ConsumerWidget {
   const DetailActivity({
     super.key,
-    required this.task,
+    required this.taskId,
     required this.workspace,
   });
 
-  final TaskModel task;
+  final String taskId;
   final WorkspaceContext workspace;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final activity = ref.watch(taskActivityProvider(task.id));
-    final now = ref.watch(nowProvider);
+    final activity = ref.watch(taskActivityProvider(taskId));
     final entries = activity.value
         // Written by a newer version of the app.
         ?.where((entry) => entry.type != TaskActivityType.unknown)
@@ -64,7 +63,7 @@ class DetailActivity extends ConsumerWidget {
               child: activity.hasError
                   ? _LoadError(
                       onRetry: () =>
-                          ref.invalidate(taskActivityProvider(task.id)),
+                          ref.invalidate(taskActivityProvider(taskId)),
                     )
                   : const TTSkeletonGroup(
                       child: Column(
@@ -89,42 +88,38 @@ class DetailActivity extends ConsumerWidget {
             ),
           )
         else
-          SliverList.builder(
-            itemCount: entries.length,
-            itemBuilder: (context, index) {
-              final entry = entries[index];
-              return TTPage(
-                key: ValueKey(entry.id),
-                reading: true,
-                child: entry.type == TaskActivityType.comment
-                    ? _Comment(
-                        entry: entry,
-                        author: _author(l10n, entry),
-                        imageUrl: workspace.memberById(entry.authorId)?.pfp,
-                        now: now,
-                        onDelete: entry.authorId == workspace.uid
-                            ? () => unawaited(
-                                ref
-                                    .read(
-                                      taskDetailViewModelProvider(
-                                        task.id,
-                                      ).notifier,
-                                    )
-                                    .deleteComment(entry.id),
-                              )
-                            : null,
-                      )
-                    : _Event(
-                        entry: entry,
-                        text: _sentence(
-                          l10n,
-                          entry,
-                          completed: direct.contains(entry.id),
-                        ),
-                        now: now,
+          LiveRows<TaskActivity>(
+            groups: [(key: 'activity', items: entries)],
+            idOf: (entry) => entry.id,
+            inputsOf: (entry) => (entry, workspace, direct.contains(entry.id)),
+            rowBuilder: (entry) => TTPage(
+              reading: true,
+              child: entry.type == TaskActivityType.comment
+                  ? _Comment(
+                      entry: entry,
+                      author: _author(l10n, entry),
+                      imageUrl: workspace.memberById(entry.authorId)?.pfp,
+                      onDelete: entry.authorId == workspace.uid
+                          ? () => unawaited(
+                              ref
+                                  .read(
+                                    taskDetailViewModelProvider(
+                                      taskId,
+                                    ).notifier,
+                                  )
+                                  .deleteComment(entry.id),
+                            )
+                          : null,
+                    )
+                  : _Event(
+                      entry: entry,
+                      text: _sentence(
+                        l10n,
+                        entry,
+                        completed: direct.contains(entry.id),
                       ),
-              );
-            },
+                    ),
+            ),
           ),
       ],
     );
@@ -159,15 +154,20 @@ class DetailActivity extends ConsumerWidget {
 /// line.
 const double _gutter = 24;
 
-class _Event extends StatelessWidget {
-  const _Event({required this.entry, required this.text, required this.now});
+/// How long ago [entry] was, rebuilding only when that reads differently.
+String _ago(AppLocalizations l10n, WidgetRef ref, TaskActivity entry) =>
+    ref.watch(
+      nowProvider.select((now) => relativeTime(l10n, entry.createdAt, now)),
+    );
+
+class _Event extends ConsumerWidget {
+  const _Event({required this.entry, required this.text});
 
   final TaskActivity entry;
   final String text;
-  final DateTime now;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colors = context.colors;
     final style = context.type.label;
@@ -218,7 +218,7 @@ class _Event extends StatelessWidget {
                     text: text,
                     children: [
                       TextSpan(
-                        text: ' · ${relativeTime(l10n, entry.createdAt, now)}',
+                        text: ' · ${_ago(l10n, ref, entry)}',
                         style: TextStyle(color: colors.textTertiary),
                       ),
                     ],
@@ -234,25 +234,23 @@ class _Event extends StatelessWidget {
   }
 }
 
-class _Comment extends StatelessWidget {
+class _Comment extends ConsumerWidget {
   const _Comment({
     required this.entry,
     required this.author,
     required this.imageUrl,
-    required this.now,
     required this.onDelete,
   });
 
   final TaskActivity entry;
   final String author;
   final String? imageUrl;
-  final DateTime now;
 
   /// Null for the comments of others.
   final VoidCallback? onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final type = context.type;
     const inset = EdgeInsets.symmetric(vertical: AppSpace.x3);
@@ -284,7 +282,7 @@ class _Comment extends StatelessWidget {
                         message: absoluteTime(l10n, entry.createdAt),
                         excludeFromSemantics: true,
                         child: Text(
-                          relativeTime(l10n, entry.createdAt, now),
+                          _ago(l10n, ref, entry),
                           semanticsLabel: absoluteTime(l10n, entry.createdAt),
                           style: type.caption.tabular,
                         ),

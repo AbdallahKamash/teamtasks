@@ -48,7 +48,9 @@ class _DetailComposerState extends State<DetailComposer> {
     super.dispose();
   }
 
-  void _onText() => setState(() => _problem = null);
+  void _onText() {
+    if (_problem != null) setState(() => _problem = null);
+  }
 
   /// Measured as it is stored: trimmed, in UTF-16 units.
   int get _length => widget.controller.text.trim().length;
@@ -71,55 +73,17 @@ class _DetailComposerState extends State<DetailComposer> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.colors;
-    const max = TaskActivity.maxBodyLength;
-    final over = _length - max;
-    final tooLong = over > 0 || _problem == CommentProblem.tooLong;
-    final note = tooLong
-        ? l10n.tdtCommentTooLong(over > 0 ? over : 1, max)
-        : _problem == CommentProblem.empty
-        ? l10n.tdtCommentEmpty
-        : null;
     final largeText = MediaQuery.textScalerOf(context).scale(10) > 15;
-    final canSend = _length > 0 && !tooLong && !_sending;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Above the field, so that it is in view when the keyboard leaves
         // little room.
-        if (note != null || _length >= _countFrom)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.x2),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpace.x3,
-              children: [
-                Expanded(
-                  child: note == null
-                      ? const SizedBox.shrink()
-                      : Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            note,
-                            style: context.type.caption.copyWith(
-                              color: colors.signalText,
-                            ),
-                          ),
-                        ),
-                ),
-                Text(
-                  '$_length/$max',
-                  // Right-to-left text would swap the two numbers.
-                  textDirection: TextDirection.ltr,
-                  style: context.type.caption.tabular.copyWith(
-                    color: tooLong ? colors.signalText : null,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        ListenableBuilder(
+          listenable: widget.controller,
+          builder: (context, _) => _note(context),
+        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -138,15 +102,68 @@ class _DetailComposerState extends State<DetailComposer> {
               ),
             ),
             const SizedBox(width: AppSpace.x2),
-            TTIconButton(
-              icon: AppIcons.send,
-              label: l10n.tdtSendComment,
-              variant: TTButtonVariant.primary,
-              onPressed: canSend ? () => unawaited(_send()) : null,
+            ListenableBuilder(
+              listenable: widget.controller,
+              builder: (_, _) => TTIconButton(
+                icon: AppIcons.send,
+                label: l10n.tdtSendComment,
+                variant: TTButtonVariant.primary,
+                onPressed: _length > 0 && !_tooLong && !_sending
+                    ? () => unawaited(_send())
+                    : null,
+              ),
             ),
           ],
         ),
       ],
+    );
+  }
+
+  bool get _tooLong =>
+      _length > TaskActivity.maxBodyLength ||
+      _problem == CommentProblem.tooLong;
+
+  /// What is wrong with the text, and near the limit its length.
+  Widget _note(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    const max = TaskActivity.maxBodyLength;
+    final over = _length - max;
+    final note = _tooLong
+        ? l10n.tdtCommentTooLong(over > 0 ? over : 1, max)
+        : _problem == CommentProblem.empty
+        ? l10n.tdtCommentEmpty
+        : null;
+    if (note == null && _length < _countFrom) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.x2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpace.x3,
+        children: [
+          Expanded(
+            child: note == null
+                ? const SizedBox.shrink()
+                : Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      note,
+                      style: context.type.caption.copyWith(
+                        color: colors.signalText,
+                      ),
+                    ),
+                  ),
+          ),
+          Text(
+            '$_length/$max',
+            // Right-to-left text would swap the two numbers.
+            textDirection: TextDirection.ltr,
+            style: context.type.caption.tabular.copyWith(
+              color: _tooLong ? colors.signalText : null,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

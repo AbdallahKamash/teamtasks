@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
@@ -14,29 +15,29 @@ import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/due_now.dart';
 
 /// The head of the document: title, one line about its state, and the chain
 /// of people it passes through.
-class DetailHeader extends StatelessWidget {
+class DetailHeader extends ConsumerWidget {
   const DetailHeader({
     super.key,
     required this.task,
     required this.workspace,
     required this.flow,
-    required this.now,
-    this.actions,
+    this.announceStatus = false,
   });
 
   final TaskModel task;
   final WorkspaceContext workspace;
   final TaskFlow flow;
-  final DateTime now;
 
-  /// Closes the head on wide layouts.
-  final Widget? actions;
+  /// Whether somebody else has just changed the status, for a screen reader
+  /// to say so.
+  final bool announceStatus;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final rejected = task.taskStatus == TaskStatus.rejected;
     return Column(
@@ -56,7 +57,11 @@ class DetailHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpace.x3),
-              _MetaLine(task: task, now: now),
+              _MetaLine(
+                task: task,
+                now: watchDueNow(ref, task),
+                announceStatus: announceStatus,
+              ),
               const SizedBox(height: AppSpace.x8),
               _Chain(flow: flow, workspace: workspace),
             ],
@@ -74,20 +79,21 @@ class DetailHeader extends StatelessWidget {
             ),
           ),
         ],
-        if (actions case final actions?) ...[
-          const SizedBox(height: AppSpace.x6),
-          TTPage(reading: true, child: actions),
-        ],
       ],
     );
   }
 }
 
 class _MetaLine extends StatelessWidget {
-  const _MetaLine({required this.task, required this.now});
+  const _MetaLine({
+    required this.task,
+    required this.now,
+    required this.announceStatus,
+  });
 
   final TaskModel task;
   final DateTime now;
+  final bool announceStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +108,11 @@ class _MetaLine extends StatelessWidget {
       children: [
         InInk(
           when: overdue,
-          child: StatusLabel(status: task.taskStatus),
+          child: Semantics(
+            container: true,
+            liveRegion: announceStatus,
+            child: StatusLabel(status: task.taskStatus),
+          ),
         ),
         InInk(
           when: overdue || rejected,
@@ -171,16 +181,18 @@ class _Chain extends StatelessWidget {
           },
       ],
     );
-    if (!rejected) return chain;
-    // The chain would say that it waits for the reviewer.
+    // The chain would say that it waits for the reviewer. Always around it, so
+    // that the glyphs live on and turn into the new status.
     return Semantics(
-      container: true,
-      label: l10n.tdtChainRejectedSemantics(
-        flow.currentIndex + 1,
-        flow.stops.length,
-        worker,
-      ),
-      excludeSemantics: true,
+      container: rejected,
+      label: rejected
+          ? l10n.tdtChainRejectedSemantics(
+              flow.currentIndex + 1,
+              flow.stops.length,
+              worker,
+            )
+          : null,
+      excludeSemantics: rejected,
       child: chain,
     );
   }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/domain/services/due_date.dart';
@@ -21,6 +22,7 @@ import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.d
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_rules.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_header.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_text.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/due_now.dart';
 
 /// The facts about a task, one per ruled line; two columns where there is
 /// room. What the user may change opens a list of choices.
@@ -30,7 +32,6 @@ class DetailProperties extends ConsumerWidget {
     required this.task,
     required this.workspace,
     required this.flow,
-    required this.now,
     required this.busy,
   });
 
@@ -39,7 +40,6 @@ class DetailProperties extends ConsumerWidget {
   final TaskModel task;
   final WorkspaceContext workspace;
   final TaskFlow flow;
-  final DateTime now;
   final bool busy;
 
   @override
@@ -88,7 +88,7 @@ class DetailProperties extends ConsumerWidget {
         onTap: permissions.canEdit && !busy
             ? (context) => unawaited(_pickDueDate(context, ref))
             : null,
-        value: _Due(task: task, now: now),
+        value: _Due(task: task, now: watchDueNow(ref, task)),
       ),
       _Property(
         label: l10n.tdtPriority,
@@ -204,7 +204,7 @@ class DetailProperties extends ConsumerWidget {
       title: context.l10n.tdtDue,
       value: task.dueAt?.toLocal(),
       firstDate: DateTime(2000),
-      clock: now.toLocal,
+      clock: ref.read(nowProvider).toLocal,
     );
     if (picked == null || !context.mounted) return;
     final day = picked.date;

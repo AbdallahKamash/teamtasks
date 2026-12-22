@@ -58,7 +58,7 @@ class _DetailActionsState extends ConsumerState<DetailActions> {
     setState(() => _running = action);
     try {
       final done = await call();
-      if (done) unawaited(AppHaptics.selection());
+      if (done) unawaited(AppHaptics.medium());
       return done;
     } finally {
       if (mounted) setState(() => _running = null);
@@ -168,7 +168,7 @@ class _DetailActionsState extends ConsumerState<DetailActions> {
           .rejectTask(task, reason),
     );
     if (!rejected) return;
-    unawaited(AppHaptics.selection());
+    unawaited(AppHaptics.medium());
     _tell(message);
   }
 

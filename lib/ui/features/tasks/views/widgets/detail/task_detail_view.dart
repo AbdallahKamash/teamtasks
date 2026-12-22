@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/activity_providers.dart';
-import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_activity.dart';
@@ -23,6 +22,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/local_task_changes.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_access.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
@@ -389,6 +389,30 @@ class _DocumentState extends ConsumerState<_Document>
   bool _keyboardOpen = false;
   bool _pinned = false;
 
+  /// Whether the status shown is news from somebody else.
+  bool _statusIsNews = false;
+
+  /// The parts of the document, each with what it was built from.
+  final _parts = <String, ({Object inputs, Widget part})>{};
+
+  /// The part [name] as it is, unless one of its [inputs] has changed: a tick
+  /// in the checklist is a new task, but no reason to build the timeline.
+  Widget _part(String name, Object inputs, Widget Function() build) {
+    final last = _parts[name];
+    if (last != null && last.inputs == inputs) return last.part;
+    final part = build();
+    _parts[name] = (inputs: inputs, part: part);
+    return part;
+  }
+
+  @override
+  void didUpdateWidget(_Document old) {
+    super.didUpdateWidget(old);
+    if (old.task.taskStatus != widget.task.taskStatus) {
+      _statusIsNews = !ref.read(localTaskChangesProvider).active;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -438,20 +462,26 @@ class _DocumentState extends ConsumerState<_Document>
     final task = widget.task;
     final workspace = widget.workspace;
     final permissions = workspace.accessTo(task);
-    final now = ref.watch(nowProvider);
-    final flow = TaskFlow.of(
-      task,
-      workspace,
-      activity:
-          ref.watch(taskActivityProvider(task.id)).value ??
-          const <TaskActivity>[],
+    // All the flow needs of the timeline.
+    final rejection = ref.watch(
+      taskActivityProvider(task.id).select(
+        (activity) => activity.value
+            ?.where((entry) => entry.type == TaskActivityType.rejected)
+            .lastOrNull,
+      ),
     );
+    final head = task.copyWith(checklist: const [], updatedAt: null);
+    TaskFlow flow() => TaskFlow.of(task, workspace, activity: [?rejection]);
     final composer = permissions.canComment
-        ? DetailComposer(
-            key: _composerKey,
-            controller: _comment,
-            focusNode: _commentFocus,
-            onSend: _send,
+        ? _part(
+            'composer',
+            task.id,
+            () => DetailComposer(
+              key: _composerKey,
+              controller: _comment,
+              focusNode: _commentFocus,
+              onSend: _send,
+            ),
           )
         : null;
     const gap = SliverToBoxAdapter(child: SizedBox(height: AppSpace.x8));
@@ -465,24 +495,40 @@ class _DocumentState extends ConsumerState<_Document>
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 SliverToBoxAdapter(
-                  child: DetailHeader(
-                    task: task,
-                    workspace: workspace,
-                    flow: flow,
-                    now: now,
-                    actions: widget.actions,
+                  child: _part(
+                    'header',
+                    (head, workspace, rejection, _statusIsNews),
+                    () => DetailHeader(
+                      task: task,
+                      workspace: workspace,
+                      flow: flow(),
+                      announceStatus: _statusIsNews,
+                    ),
                   ),
                 ),
+                if (widget.actions case final actions?)
+                  SliverToBoxAdapter(
+                    child: TTPage(
+                      reading: true,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: AppSpace.x6),
+                        child: actions,
+                      ),
+                    ),
+                  ),
                 gap,
                 SliverToBoxAdapter(
                   child: TTPage(
                     reading: true,
-                    child: DetailProperties(
-                      task: task,
-                      workspace: workspace,
-                      flow: flow,
-                      now: now,
-                      busy: widget.busy,
+                    child: _part(
+                      'properties',
+                      (head, workspace, rejection, widget.busy),
+                      () => DetailProperties(
+                        task: task,
+                        workspace: workspace,
+                        flow: flow(),
+                        busy: widget.busy,
+                      ),
                     ),
                   ),
                 ),
@@ -504,7 +550,10 @@ class _DocumentState extends ConsumerState<_Document>
                   busy: widget.busy,
                 ),
                 gap,
-                DetailActivity(task: task, workspace: workspace),
+                _part('activity', (
+                  task.id,
+                  workspace,
+                ), () => DetailActivity(taskId: task.id, workspace: workspace)),
                 if (composer != null && !_pinned)
                   SliverToBoxAdapter(
                     child: TTPage(
