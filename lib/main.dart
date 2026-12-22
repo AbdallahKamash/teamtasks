@@ -62,22 +62,25 @@ Future<void> startApp({
   Future<void> Function() initialize = FirebaseBootstrap.initialize,
   Widget Function(SharedPreferences prefs) buildApp = _buildApp,
 }) async {
-  Widget root;
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    await initialize();
-    root = buildApp(prefs);
-  } catch (error, stack) {
-    _logUncaughtError(error, stack);
-    root = StartupFailureApp(
-      onRetry: () => startApp(initialize: initialize, buildApp: buildApp),
-    );
+  /// Null when it failed.
+  Future<Widget?> start() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await initialize();
+      return buildApp(prefs);
+    } catch (error, stack) {
+      _logUncaughtError(error, stack);
+      return null;
+    }
   }
-  // The app has its ProviderScope from _buildApp; the failure screen has no
-  // providers.
-  // ignore: missing_provider_scope
-  runApp(root);
+
+  _run(await start() ?? StartupFailureApp(start: start));
 }
+
+// The app has its ProviderScope from _buildApp; the failure screen has no
+// providers.
+// ignore: missing_provider_scope
+void _run(Widget root) => runApp(root);
 
 Widget _buildApp(SharedPreferences prefs) {
   // Not from a provider: this decides about providers that failed.
@@ -112,9 +115,10 @@ final class _ConnectionObserver extends ProviderObserver {
 /// Shown instead of the app when it could not start. Nothing else is up yet:
 /// no providers, no saved language, so it follows the device's.
 class StartupFailureApp extends StatefulWidget {
-  const StartupFailureApp({required this.onRetry, super.key});
+  const StartupFailureApp({required this.start, super.key});
 
-  final Future<void> Function() onRetry;
+  /// Returns the app, or null if it could not start.
+  final Future<Widget?> Function() start;
 
   @override
   State<StartupFailureApp> createState() => _StartupFailureAppState();
@@ -125,7 +129,8 @@ class _StartupFailureAppState extends State<StartupFailureApp> {
 
   Future<void> _retry() async {
     setState(() => _retrying = true);
-    await widget.onRetry();
+    final app = await widget.start();
+    if (app != null) return _run(app);
     if (mounted) setState(() => _retrying = false);
   }
 
