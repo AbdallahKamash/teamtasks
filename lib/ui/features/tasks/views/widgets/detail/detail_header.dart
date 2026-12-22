@@ -105,8 +105,12 @@ class _MetaLine extends StatelessWidget {
           child: StatusLabel(status: task.taskStatus),
         ),
         InInk(
-          when: overdue || rejected || task.taskStatus.isCompleted,
-          child: PriorityMark(priority: task.priority, showLabel: true),
+          when: overdue || rejected,
+          child: PriorityMark(
+            priority: task.priority,
+            showLabel: true,
+            muted: task.taskStatus.isCompleted,
+          ),
         ),
         if (task.dueAt != null)
           DueChip(

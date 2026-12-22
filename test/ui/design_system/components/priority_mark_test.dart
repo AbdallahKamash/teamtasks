@@ -56,6 +56,33 @@ void main() {
     }
   });
 
+  testWidgets('muted never draws the signal and reads the same', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    const colors = AppColors.light;
+    await tester.pumpApp(
+      const Center(
+        child: PriorityMark(
+          priority: TaskPriority.veryUrgent,
+          showLabel: true,
+          muted: true,
+        ),
+      ),
+    );
+    final pattern = paints;
+    for (var i = 0; i < PriorityMark.tickCount; i++) {
+      pattern.rect(color: colors.textTertiary);
+    }
+    expect(ticks, pattern);
+    expect(
+      tester.widget<Text>(find.text('Very urgent')).style!.color,
+      isNot(colors.signalText),
+    );
+    expect(find.bySemanticsLabel('Very urgent'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('the tallest tick is at the reading end', (tester) async {
     const mark = Center(child: PriorityMark(priority: TaskPriority.normal));
     await tester.pumpApp(mark);

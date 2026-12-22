@@ -92,9 +92,10 @@ class DetailProperties extends ConsumerWidget {
       ),
       _Property(
         label: l10n.tdtPriority,
-        value: InInk(
-          when: task.taskStatus.isCompleted,
-          child: PriorityMark(priority: task.priority, showLabel: true),
+        value: PriorityMark(
+          priority: task.priority,
+          showLabel: true,
+          muted: task.taskStatus.isCompleted,
         ),
       ),
       _Property(

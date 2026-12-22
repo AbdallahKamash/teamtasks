@@ -155,6 +155,32 @@ void main() {
     expect(_signalOf(tester, PriorityMark), signal);
   });
 
+  testWidgets('a completed task shows no signal, however urgent it was', (
+    tester,
+  ) async {
+    await tester.pumpApp(
+      TaskRow(
+        task: _task(
+          priority: TaskPriority.veryUrgent,
+          status: TaskStatus.completed,
+          dueAt: _now.subtract(const Duration(days: 3)),
+        ),
+        now: _now,
+      ),
+    );
+    final mark = find.byType(PriorityMark);
+    expect(tester.widget<PriorityMark>(mark).muted, isTrue);
+    expect(
+      find.byType(TaskRow),
+      isNot(
+        paints..something((_, args) {
+          final paint = args.whereType<Paint>().firstOrNull;
+          return paint?.color == AppColors.light.signal;
+        }),
+      ),
+    );
+  });
+
   testWidgets('tap, long press and a custom trailing work', (tester) async {
     final calls = <String>[];
     await tester.pumpApp(

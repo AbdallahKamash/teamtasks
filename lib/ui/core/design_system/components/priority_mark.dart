@@ -6,7 +6,7 @@ import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 /// A task's priority as one to four ruler ticks of rising height.
 ///
 /// Unfilled ticks keep their place, so the mark has the same width at every
-/// level. Only [TaskPriority.veryUrgent] is drawn in signal.
+/// level. Only [TaskPriority.veryUrgent] is drawn in signal, unless [muted].
 ///
 /// The ticks rise in the reading direction: to the right in left-to-right
 /// layouts, to the left in right-to-left ones. The mark is a small bar chart
@@ -18,6 +18,7 @@ class PriorityMark extends StatelessWidget {
     required this.priority,
     this.showLabel = false,
     this.height = 14,
+    this.muted = false,
   });
 
   final TaskPriority priority;
@@ -28,6 +29,10 @@ class PriorityMark extends StatelessWidget {
   /// Height of the tallest tick. The mark is as wide as it is high.
   /// With a label it follows the text size.
   final double height;
+
+  /// Draws the filled ticks in tertiary text colour and never in signal, for a
+  /// task that needs nobody any more.
+  final bool muted;
 
   static const int tickCount = 4;
 
@@ -42,7 +47,7 @@ class PriorityMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final urgent = priority == TaskPriority.veryUrgent;
+    final signal = priority == TaskPriority.veryUrgent && !muted;
     final name = priority.localizedLabel(context.l10n);
     final side = showLabel
         ? MediaQuery.textScalerOf(context).scale(height)
@@ -51,7 +56,11 @@ class PriorityMark extends StatelessWidget {
       size: Size.square(side),
       painter: _TicksPainter(
         filled: ticksOf(priority),
-        fill: urgent ? colors.signal : colors.textPrimary,
+        fill: muted
+            ? colors.textTertiary
+            : signal
+            ? colors.signal
+            : colors.textPrimary,
         rest: colors.lineStrong,
         direction: Directionality.of(context),
       ),
@@ -68,7 +77,7 @@ class PriorityMark extends StatelessWidget {
         Flexible(
           child: Text(
             name,
-            style: urgent ? style.copyWith(color: colors.signalText) : style,
+            style: signal ? style.copyWith(color: colors.signalText) : style,
           ),
         ),
       ],

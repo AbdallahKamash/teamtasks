@@ -16,7 +16,8 @@ import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 /// progress, with the assignee at the end.
 ///
 /// A row shows at most one thing in signal: an overdue date before a rejected
-/// status before a very urgent priority. The others keep their shape in ink.
+/// status before a very urgent priority. The others keep their shape in ink. A
+/// completed task shows none.
 class TaskRow extends StatelessWidget {
   const TaskRow({
     super.key,
@@ -62,7 +63,7 @@ class TaskRow extends StatelessWidget {
         _inInk(
           context,
           when: overdue || rejected,
-          child: PriorityMark(priority: task.priority),
+          child: PriorityMark(priority: task.priority, muted: completed),
         ),
       if (task.dueAt != null)
         DueChip(dueAt: task.dueAt, now: now, completed: completed),
