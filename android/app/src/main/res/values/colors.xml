@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Match the app's canvas, ink and signal, so the splash screen and the
+         first Flutter frame look the same. Dark values are in values-night. -->
+    <color name="brand_canvas">#FBFBF9</color>
+    <color name="brand_ink">#111110</color>
+    <color name="brand_signal">#D7331A</color>
+
+    <!-- The launcher icon is always on paper, so this has no dark value. -->
+    <color name="ic_launcher_background">#FBFBF9</color>
+</resources>
