@@ -18,6 +18,7 @@ class AuthUiState {
     this.isLoading = false,
     this.fieldErrors = const {},
     this.errorTick = 0,
+    this.email = '',
   });
 
   final bool isSignup;
@@ -25,17 +26,22 @@ class AuthUiState {
   final Set<AuthField> fieldErrors;
   final int errorTick;
 
+  /// The email typed so far, for the next screen of the flow to start with.
+  final String email;
+
   AuthUiState copyWith({
     bool? isSignup,
     bool? isLoading,
     Set<AuthField>? fieldErrors,
     int? errorTick,
+    String? email,
   }) {
     return AuthUiState(
       isSignup: isSignup ?? this.isSignup,
       isLoading: isLoading ?? this.isLoading,
       fieldErrors: fieldErrors ?? this.fieldErrors,
       errorTick: errorTick ?? this.errorTick,
+      email: email ?? this.email,
     );
   }
 }
@@ -49,6 +55,9 @@ class AuthViewModel extends _$AuthViewModel {
     if (state.isLoading) return;
     state = state.copyWith(isSignup: !state.isSignup, fieldErrors: const {});
   }
+
+  void rememberEmail(String email) =>
+      state = state.copyWith(email: email.trim());
 
   void clearFieldError(AuthField field) {
     if (!state.fieldErrors.contains(field)) return;
@@ -120,11 +129,12 @@ class AuthViewModel extends _$AuthViewModel {
     );
   }
 
+  /// Without [confirmPassword] the form had only one password field.
   Future<ActionResult<AuthField>> submitSignUp({
     required String displayName,
     required String email,
     required String password,
-    required String confirmPassword,
+    String? confirmPassword,
   }) async {
     if (state.isLoading) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
@@ -132,7 +142,7 @@ class AuthViewModel extends _$AuthViewModel {
       displayName: displayName,
       email: email,
       password: password,
-      confirmPassword: confirmPassword,
+      confirmPassword: confirmPassword ?? password,
       l10n: l10n,
     );
     if (validation != null) {

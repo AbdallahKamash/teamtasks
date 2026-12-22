@@ -92,27 +92,19 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
     final key = SharedPrefKeys.verifyLastSentFor(user.uid);
     final lastSentMillis = prefs.getInt(key);
 
-    int remaining;
-    if (lastSentMillis == null) {
-      await _sendVerification(silent: true);
-      remaining = _verifyCooldownSeconds;
-    } else {
-      final lastSent = DateTime.fromMillisecondsSinceEpoch(lastSentMillis);
-      final elapsed = DateTime.now().difference(lastSent).inSeconds;
-      if (elapsed >= _verifyCooldownSeconds) {
-        await _sendVerification(silent: true);
-        remaining = _verifyCooldownSeconds;
-      } else {
-        remaining = _verifyCooldownSeconds - elapsed;
-      }
+    final elapsed = lastSentMillis == null
+        ? _verifyCooldownSeconds
+        : DateTime.now()
+              .difference(DateTime.fromMillisecondsSinceEpoch(lastSentMillis))
+              .inSeconds;
+    if (elapsed < _verifyCooldownSeconds) {
+      _startCooldownTimer(_verifyCooldownSeconds - elapsed);
+      return;
     }
-
+    final feedback = await _sendVerification();
     if (!ref.mounted) return;
-    if (remaining > 0) {
-      _startCooldownTimer(remaining);
-    } else {
-      state = state.copyWith(timerSeconds: 0, canResend: true);
-    }
+    // A first email that went out needs no message: the screen says so.
+    _afterSending(feedback, announce: feedback.tone != FeedbackTone.success);
   }
 
   void _startCooldownTimer(int seconds) {
@@ -129,8 +121,18 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
     });
   }
 
-  /// Returns null when [silent].
-  Future<ActionFeedback?> _sendVerification({bool silent = false}) async {
+  /// Only an email that went out has to be waited for.
+  void _afterSending(ActionFeedback feedback, {bool announce = true}) {
+    if (announce) state = state.copyWith(feedback: feedback);
+    if (feedback.tone == FeedbackTone.success) {
+      _startCooldownTimer(_verifyCooldownSeconds);
+    } else {
+      _cooldownTimer?.cancel();
+      state = state.copyWith(timerSeconds: 0, canResend: true);
+    }
+  }
+
+  Future<ActionFeedback> _sendVerification() async {
     final repo = ref.read(authRepositoryProvider);
     final prefs = ref.read(sharedPreferencesProvider);
     final l10n = ref.read(appLocalizationsProvider);
@@ -143,15 +145,13 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
           DateTime.now().millisecondsSinceEpoch,
         );
       }
-      return silent
-          ? null
-          : ActionFeedback(
-              FeedbackTone.success,
-              l10n.verifyEmailResentTitle,
-              l10n.verifyEmailResentMessage,
-            );
+      return ActionFeedback(
+        FeedbackTone.success,
+        l10n.verifyEmailResentTitle,
+        l10n.verifyEmailResentMessage,
+      );
     } catch (e) {
-      return silent ? null : ActionFeedback.failure(describeAuthError(e, l10n));
+      return ActionFeedback.failure(describeAuthError(e, l10n));
     }
   }
 
@@ -161,8 +161,7 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
     state = state.copyWith(canResend: false);
     final feedback = await _sendVerification();
     if (!ref.mounted) return;
-    state = state.copyWith(feedback: feedback);
-    _startCooldownTimer(_verifyCooldownSeconds);
+    _afterSending(feedback);
   }
 
   /// Enters the app once the email is verified. Says so through
