@@ -10,6 +10,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_tag.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/members_directory.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/roles/role_text.dart';
 
 enum _MemberAction { changeRole, remove }
 
@@ -80,6 +81,12 @@ class MemberRow extends StatelessWidget {
     final hasMenu = !actions.isEmpty && !busy;
     return Builder(
       builder: (rowContext) => TTListRow(
+        semanticLabel: joinNames(l10n, [
+          name,
+          if (isMe) l10n.pplYou,
+          roleName,
+          if (member.email.isNotEmpty) member.email,
+        ]),
         leading: ExcludeSemantics(
           child: TTAvatar(name: name, imageUrl: member.pfp, size: _avatarSize),
         ),
@@ -87,7 +94,7 @@ class MemberRow extends StatelessWidget {
           spacing: AppSpace.x2,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(name),
+            NameText(name),
             if (isMe) TTTag(label: l10n.pplYou),
           ],
         ),
@@ -98,7 +105,7 @@ class MemberRow extends StatelessWidget {
                 ? _roleWidth
                 : _wideRoleWidth,
           ),
-          child: Text(roleName),
+          child: NameText(roleName),
         ),
         trailing: busy
             ? SizedBox.square(

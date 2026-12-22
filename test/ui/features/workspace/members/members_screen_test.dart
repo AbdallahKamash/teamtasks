@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
@@ -9,11 +10,13 @@ import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_menu.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/workspace/views/members_screen.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/members/member_row.dart';
 
 import '../../../../helpers/pump_app.dart';
+import '../../tasks/rebuilds.dart';
 import 'people_fixture.dart';
 
 void main() {
@@ -268,6 +271,81 @@ void main() {
     });
   });
 
+  group('live', () {
+    testWidgets('people others add and remove grow in and shrink away', (
+      tester,
+    ) async {
+      final fixture = PeopleFixture();
+      await pump(tester, fixture);
+      final before = fixture.members.value;
+      final full = tester.getSize(rowOf('Omar Nabil')).height;
+      double height(String uid) =>
+          tester.getSize(find.byKey(ValueKey(uid))).height;
+
+      fixture.members.add([
+        ...before.where((m) => m.uid != 'omar'),
+        before.last.copyWith(uid: 'zed', displayName: 'Zed New'),
+      ]);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      for (final uid in ['zed', 'omar']) {
+        expect(height(uid), inExclusiveRange(0, full), reason: uid);
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Omar Nabil'), findsNothing);
+      expect(height('zed'), full);
+    });
+
+    testWidgets('whoever the user removes is gone at once', (tester) async {
+      final fixture = PeopleFixture();
+      await pump(tester, fixture);
+      await openMenu(tester, 'Omar Nabil');
+      await tester.tap(find.text('Remove from workspace'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(fixture.membership.removed, ['omar']);
+      fixture.members.add([
+        ...fixture.members.value.where((m) => m.uid != 'omar'),
+      ]);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Omar Nabil'), findsNothing);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('searching moves nobody and spares what stays', (tester) async {
+      await pump(tester, PeopleFixture());
+      await tester.enterText(find.byType(TextField), 'a');
+      await tester.pumpAndSettle();
+      final counter = await countRebuilds(tester, () async {
+        await tester.enterText(find.byType(TextField), 'ah');
+        await tester.pump();
+      });
+      expect(find.byType(MemberRow), findsOneWidget);
+      expect(counter.of(MemberRow), 0);
+      expect(counter.of(TTTopBar), 0);
+      expect(counter.of(TTChip), 0);
+    });
+  });
+
+  testWidgets('a row reads as one sentence, its menu apart', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, PeopleFixture());
+    String label(String name) => tester
+        .getSemantics(rowOf(name))
+        .label
+        .replaceAll(RegExp('[\u2066-\u2069]'), '');
+    expect(label('Sara Ali'), 'Sara Ali, You, Admin, sara@example.com');
+    expect(label('Yusuf Karam'), 'Yusuf Karam, No role, yusuf@example.com');
+    expect(
+      find.bySemanticsLabel('Actions for \u2068Omar Nabil\u2069'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
   group('invite', () {
     Future<void> open(WidgetTester tester, PeopleFixture fixture) async {
       await pump(tester, fixture);
@@ -298,6 +376,56 @@ void main() {
       expect(find.text('Enter an email address.'), findsOneWidget);
       expect(find.text('Choose a role.'), findsOneWidget);
       expect(fixture.inviting.sent, isEmpty);
+    });
+
+    testWidgets('Enter sends, and stops at the role when it is missing', (
+      tester,
+    ) async {
+      final fixture = PeopleFixture();
+      await open(tester, fixture);
+      await tester.enterText(email(), 'new@example.com');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a role.'), findsOneWidget);
+      final select = find.byWidgetPredicate((w) => w is TTSelect);
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      expect(
+        find.descendant(
+          of: select,
+          matching: find.byElementPredicate((e) => e == focused),
+        ),
+        findsOneWidget,
+      );
+      expect(fixture.inviting.sent, isEmpty);
+    });
+
+    testWidgets('Escape closes it, and asks once something was typed', (
+      tester,
+    ) async {
+      await open(tester, PeopleFixture());
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+
+      await tester.tap(find.widgetWithIcon(TTIconButton, AppIcons.invite));
+      await tester.pumpAndSettle();
+      await tester.enterText(email(), 'new@');
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Discard changes?'), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(find.text('new@'), findsOneWidget);
+
+      await tester.drag(
+        find.text('Invite someone').first,
+        const Offset(0, 600),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
     });
 
     for (final (name, address, message) in [

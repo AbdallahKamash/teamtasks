@@ -7,6 +7,7 @@ import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_dialog.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
@@ -36,6 +37,7 @@ class InviteForm extends ConsumerStatefulWidget {
 class _InviteFormState extends ConsumerState<InviteForm> {
   final _email = TextEditingController();
   final _emailFocus = FocusNode();
+  final _roleFocus = FocusNode();
   String? _roleId;
   String? _emailError;
   String? _roleError;
@@ -47,6 +49,7 @@ class _InviteFormState extends ConsumerState<InviteForm> {
   void dispose() {
     _email.dispose();
     _emailFocus.dispose();
+    _roleFocus.dispose();
     super.dispose();
   }
 
@@ -77,8 +80,33 @@ class _InviteFormState extends ConsumerState<InviteForm> {
       _emailError = emailIssue == null ? null : _describe(emailIssue);
       _roleError = roleId == null ? _describe(InviteIssue.roleMissing) : null;
     });
-    if (emailIssue != null) _emailFocus.requestFocus();
+    if (emailIssue != null) {
+      _emailFocus.requestFocus();
+    } else if (roleId == null) {
+      _roleFocus.requestFocus();
+    }
     return emailIssue == null && roleId != null;
+  }
+
+  /// Once the field takes input again after sending.
+  void _refocus(FocusNode field) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) field.requestFocus();
+      });
+
+  bool get _isDirty => _email.text.trim().isNotEmpty || _roleId != null;
+
+  Future<void> _confirmLeave() async {
+    final l10n = context.l10n;
+    final discard = await showTTConfirm(
+      context,
+      title: l10n.unsavedChangesTitle,
+      message: l10n.wspDiscardMessage,
+      confirmLabel: l10n.wspDiscard,
+      cancelLabel: l10n.wspKeepEditing,
+      destructive: true,
+    );
+    if (discard && mounted) Navigator.pop(context);
   }
 
   Future<void> _send(String? roleId) async {
@@ -107,8 +135,10 @@ class _InviteFormState extends ConsumerState<InviteForm> {
       switch (result.value) {
         case final InviteIssue issue when issue.isAboutRole:
           _roleError = _describe(issue);
+          _refocus(_roleFocus);
         case final InviteIssue issue:
           _emailError = _describe(issue);
+          _refocus(_emailFocus);
         default:
           _problem = feedback.message ?? feedback.title;
       }
@@ -137,7 +167,10 @@ class _InviteFormState extends ConsumerState<InviteForm> {
         : null;
 
     return PopScope(
-      canPop: !sending,
+      canPop: !sending && !_isDirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !sending) unawaited(_confirmLeave());
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -151,15 +184,14 @@ class _InviteFormState extends ConsumerState<InviteForm> {
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.email],
-            onChanged: (_) {
-              if (_emailError == null && _problem == null) return;
-              setState(() => _emailError = _problem = null);
-            },
+            onChanged: (_) => setState(() => _emailError = _problem = null),
+            onSubmitted: (_) => unawaited(_send(roleId)),
           ),
           const SizedBox(height: AppSpace.x5),
           TTSelect<String>(
             label: l10n.pplRole,
             placeholder: l10n.pplRoleHint,
+            focusNode: _roleFocus,
             value: roleId,
             errorText: _roleError,
             helper: roles.length < allRoles ? l10n.pplRolesLimited : null,

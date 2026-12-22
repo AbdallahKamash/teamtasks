@@ -40,59 +40,53 @@ class MemberActions {
   final bool remove;
 
   bool get isEmpty => !changeRole && !remove;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MemberActions &&
+      other.changeRole == changeRole &&
+      other.remove == remove;
+
+  @override
+  int get hashCode => Object.hash(changeRole, remove);
 }
 
-/// Everyone in a workspace, arranged for the members screen.
+/// Everyone in a workspace, arranged for the members screen. Made once for each
+/// version of the workspace: searching only picks from it.
 @immutable
 class MembersDirectory {
-  const MembersDirectory._({
-    required this.visible,
-    required this.total,
-    required this.filters,
-    required this.filterRoleId,
-  });
+  const MembersDirectory._({required this.everyone, required this.filters});
 
-  factory MembersDirectory({
-    required WorkspaceContext workspace,
-    required String query,
-    required String? filterRoleId,
-  }) {
+  factory MembersDirectory(WorkspaceContext workspace) {
     final roles = workspace.workspace.roles ?? const <String, String>{};
     // A role that no longer exists counts as having none.
-    final members = [
+    final everyone = [
       for (final member in workspace.members)
         roles.containsKey(member.roleId)
             ? member
             : member.copyWith(roleId: null),
     ]..sort((a, b) => _compare(a, b, workspace.uid));
 
-    int count(String? role) => members.where((m) => m.roleId == role).length;
-    final filters = {
-      for (final role in roles.keys)
-        if (count(role) case final n when n > 0) role: n,
-      if (count(null) case final n when n > 0) unassignedRoleFilter: n,
-    };
-    // The last person with the chosen role may have moved on.
-    final active = filters.containsKey(filterRoleId) ? filterRoleId : null;
+    int count(String? role) => everyone.where((m) => m.roleId == role).length;
     return MembersDirectory._(
-      visible: WorkspaceUsersViewModel.filterMembers(
-        members,
-        query: query,
-        filterRoleId: active,
-      ),
-      total: members.length,
-      filters: filters,
-      filterRoleId: active,
+      everyone: everyone,
+      filters: {
+        for (final role in roles.keys)
+          if (count(role) case final n when n > 0) role: n,
+        if (count(null) case final n when n > 0) unassignedRoleFilter: n,
+      },
     );
   }
 
-  /// The members to show, the current user first and then by name.
-  final List<WorkspaceMemberModel> visible;
-  final int total;
+  /// The current user first and then by name.
+  final List<WorkspaceMemberModel> everyone;
 
   /// Role id, or [unassignedRoleFilter], to how many people have it.
   final Map<String, int> filters;
-  final String? filterRoleId;
+
+  /// [roleId], or null when the last person with that role has moved on.
+  String? activeFilter(String? roleId) =>
+      filters.containsKey(roleId) ? roleId : null;
 
   static int _compare(
     WorkspaceMemberModel a,
