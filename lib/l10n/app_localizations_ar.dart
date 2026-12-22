@@ -3447,4 +3447,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get polBCompletedReadOnly =>
       'المهمة مكتملة، والمهمة المكتملة متاحة للقراءة والتعليق فقط.';
+
+  @override
+  String polCInvitation(String workspace, String person, String role) {
+    return 'دعوة إلى $workspace من $person بدور $role';
+  }
+
+  @override
+  String polCInvitationPlain(String workspace, String person) {
+    return 'دعوة إلى $workspace من $person';
+  }
+
+  @override
+  String polCDeleteNeeds(String word) {
+    return 'لحذف الحساب، أدخل كلمة مرورك واكتب $word.';
+  }
+
+  @override
+  String get polCDeleteBlocked => 'غير متاح ما دمت مديرًا في مساحة عمل.';
+
+  @override
+  String polCCellLocked(String cell, String reason) {
+    return '$cell، مقفل. $reason';
+  }
 }

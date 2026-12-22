@@ -5688,6 +5688,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It is completed. A completed task can only be read and discussed.'**
   String get polBCompletedReadOnly;
+
+  /// Read aloud for an invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation to {workspace} from {person} as {role}'**
+  String polCInvitation(String workspace, String person, String role);
+
+  /// Read aloud for an invitation without a role.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation to {workspace} from {person}'**
+  String polCInvitationPlain(String workspace, String person);
+
+  /// Why the button that deletes the account is off.
+  ///
+  /// In en, this message translates to:
+  /// **'To delete the account, enter your password and type {word}.'**
+  String polCDeleteNeeds(String word);
+
+  /// Why the button that deletes the account is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available while you are an admin of a workspace.'**
+  String get polCDeleteBlocked;
+
+  /// Read aloud for a permission that cannot be changed. The cell says role, permission and state.
+  ///
+  /// In en, this message translates to:
+  /// **'{cell}, locked. {reason}'**
+  String polCCellLocked(String cell, String reason);
 }
 
 class _AppLocalizationsDelegate

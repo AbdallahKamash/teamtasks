@@ -1547,5 +1547,57 @@
       "word": { "type": "String" }
     }
   },
-  "polBCompletedReadOnly": "It is completed. A completed task can only be read and discussed."
+  "polBCompletedReadOnly": "It is completed. A completed task can only be read and discussed.",
+  "polCInvitation": "Invitation to {workspace} from {person} as {role}",
+  "@polCInvitation": {
+    "description": "Read aloud for an invitation.",
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "polCInvitationPlain": "Invitation to {workspace} from {person}",
+  "@polCInvitationPlain": {
+    "description": "Read aloud for an invitation without a role.",
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "polCDeleteNeeds": "To delete the account, enter your password and type {word}.",
+  "@polCDeleteNeeds": {
+    "description": "Why the button that deletes the account is off.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "polCDeleteBlocked": "Not available while you are an admin of a workspace.",
+  "@polCDeleteBlocked": {
+    "description": "Why the button that deletes the account is off."
+  },
+  "polCCellLocked": "{cell}, locked. {reason}",
+  "@polCCellLocked": {
+    "description": "Read aloud for a permission that cannot be changed. The cell says role, permission and state.",
+    "placeholders": {
+      "cell": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -3368,4 +3368,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get polBCompletedReadOnly =>
       'It is completed. A completed task can only be read and discussed.';
+
+  @override
+  String polCInvitation(String workspace, String person, String role) {
+    return 'Invitation to $workspace from $person as $role';
+  }
+
+  @override
+  String polCInvitationPlain(String workspace, String person) {
+    return 'Invitation to $workspace from $person';
+  }
+
+  @override
+  String polCDeleteNeeds(String word) {
+    return 'To delete the account, enter your password and type $word.';
+  }
+
+  @override
+  String get polCDeleteBlocked =>
+      'Not available while you are an admin of a workspace.';
+
+  @override
+  String polCCellLocked(String cell, String reason) {
+    return '$cell, locked. $reason';
+  }
 }

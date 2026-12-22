@@ -960,5 +960,10 @@
   "tdtHoursAgo": "{count, plural, one{منذ ساعة} two{منذ ساعتين} few{منذ {count} ساعات} many{منذ {count} ساعة} other{منذ {count} ساعة}}",
   "tdtDaysAgo": "{count, plural, one{منذ يوم} two{منذ يومين} few{منذ {count} أيام} many{منذ {count} يومًا} other{منذ {count} يوم}}",
   "stgDeleteTypeWord": "اكتب «{word}» للتأكيد",
-  "polBCompletedReadOnly": "المهمة مكتملة، والمهمة المكتملة متاحة للقراءة والتعليق فقط."
+  "polBCompletedReadOnly": "المهمة مكتملة، والمهمة المكتملة متاحة للقراءة والتعليق فقط.",
+  "polCInvitation": "دعوة إلى {workspace} من {person} بدور {role}",
+  "polCInvitationPlain": "دعوة إلى {workspace} من {person}",
+  "polCDeleteNeeds": "لحذف الحساب، أدخل كلمة مرورك واكتب {word}.",
+  "polCDeleteBlocked": "غير متاح ما دمت مديرًا في مساحة عمل.",
+  "polCCellLocked": "{cell}، مقفل. {reason}"
 }
