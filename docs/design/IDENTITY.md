@@ -54,7 +54,7 @@ Primary actions are **ink on paper** (a solid ink button with paper text), and p
 | `surface` | `#FFFFFF` | Sheets, dialogs, menus, the rare card |
 | `surfaceSunken` | `#F2F2EE` | Fields, chips, skeleton base, pressed rows |
 | `line` | `#E3E3DE` | Hairline rules and resting borders |
-| `lineStrong` | `#C4C4BC` | Control borders, unfilled ticks |
+| `lineStrong` | `#92928A` | Control borders, unfilled ticks |
 | `textPrimary` (ink) | `#111110` | Titles, body, icons that act |
 | `textSecondary` | `#55554F` | Supporting text |
 | `textTertiary` | `#6F6F68` | Metadata, placeholders |
@@ -79,7 +79,7 @@ Designed on its own, not inverted: depth comes from lighter surfaces, never from
 | `surface` | `#181817` |
 | `surfaceSunken` | `#212120` |
 | `line` | `#2B2B28` |
-| `lineStrong` | `#45453F` |
+| `lineStrong` | `#5F5F59` |
 | `textPrimary` | `#F4F4F0` |
 | `textSecondary` | `#B8B8B0` |
 | `textTertiary` | `#93938B` |
