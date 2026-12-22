@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WorkspaceMemberModel {
 
- String get uid; String get email; String get displayName; String? get roleId; String? get pfp; DateTime get joinedAt;
+@TolerantString() String get uid;@TolerantString() String get email;@TolerantString() String get displayName;@TolerantNullableString() String? get roleId;@TolerantNullableString() String? get pfp;@TolerantDate() DateTime get joinedAt;
 /// Create a copy of WorkspaceMemberModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $WorkspaceMemberModelCopyWith<$Res>  {
   factory $WorkspaceMemberModelCopyWith(WorkspaceMemberModel value, $Res Function(WorkspaceMemberModel) _then) = _$WorkspaceMemberModelCopyWithImpl;
 @useResult
 $Res call({
- String uid, String email, String displayName, String? roleId, String? pfp, DateTime joinedAt
+@TolerantString() String uid,@TolerantString() String email,@TolerantString() String displayName,@TolerantNullableString() String? roleId,@TolerantNullableString() String? pfp,@TolerantDate() DateTime joinedAt
 });
 
 
@@ -164,7 +164,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String email,  String displayName,  String? roleId,  String? pfp,  DateTime joinedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@TolerantString()  String uid, @TolerantString()  String email, @TolerantString()  String displayName, @TolerantNullableString()  String? roleId, @TolerantNullableString()  String? pfp, @TolerantDate()  DateTime joinedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkspaceMemberModel() when $default != null:
 return $default(_that.uid,_that.email,_that.displayName,_that.roleId,_that.pfp,_that.joinedAt);case _:
@@ -185,7 +185,7 @@ return $default(_that.uid,_that.email,_that.displayName,_that.roleId,_that.pfp,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String email,  String displayName,  String? roleId,  String? pfp,  DateTime joinedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@TolerantString()  String uid, @TolerantString()  String email, @TolerantString()  String displayName, @TolerantNullableString()  String? roleId, @TolerantNullableString()  String? pfp, @TolerantDate()  DateTime joinedAt)  $default,) {final _that = this;
 switch (_that) {
 case _WorkspaceMemberModel():
 return $default(_that.uid,_that.email,_that.displayName,_that.roleId,_that.pfp,_that.joinedAt);case _:
@@ -205,7 +205,7 @@ return $default(_that.uid,_that.email,_that.displayName,_that.roleId,_that.pfp,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String email,  String displayName,  String? roleId,  String? pfp,  DateTime joinedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@TolerantString()  String uid, @TolerantString()  String email, @TolerantString()  String displayName, @TolerantNullableString()  String? roleId, @TolerantNullableString()  String? pfp, @TolerantDate()  DateTime joinedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkspaceMemberModel() when $default != null:
 return $default(_that.uid,_that.email,_that.displayName,_that.roleId,_that.pfp,_that.joinedAt);case _:
@@ -220,15 +220,15 @@ return $default(_that.uid,_that.email,_that.displayName,_that.roleId,_that.pfp,_
 @JsonSerializable()
 
 class _WorkspaceMemberModel implements WorkspaceMemberModel {
-  const _WorkspaceMemberModel({required this.uid, required this.email, required this.displayName, this.roleId, this.pfp, required this.joinedAt});
+  const _WorkspaceMemberModel({@TolerantString() required this.uid, @TolerantString() required this.email, @TolerantString() required this.displayName, @TolerantNullableString() this.roleId, @TolerantNullableString() this.pfp, @TolerantDate() required this.joinedAt});
   factory _WorkspaceMemberModel.fromJson(Map<String, dynamic> json) => _$WorkspaceMemberModelFromJson(json);
 
-@override final  String uid;
-@override final  String email;
-@override final  String displayName;
-@override final  String? roleId;
-@override final  String? pfp;
-@override final  DateTime joinedAt;
+@override@TolerantString() final  String uid;
+@override@TolerantString() final  String email;
+@override@TolerantString() final  String displayName;
+@override@TolerantNullableString() final  String? roleId;
+@override@TolerantNullableString() final  String? pfp;
+@override@TolerantDate() final  DateTime joinedAt;
 
 /// Create a copy of WorkspaceMemberModel
 /// with the given fields replaced by the non-null parameter values.
@@ -265,7 +265,7 @@ abstract mixin class _$WorkspaceMemberModelCopyWith<$Res> implements $WorkspaceM
   factory _$WorkspaceMemberModelCopyWith(_WorkspaceMemberModel value, $Res Function(_WorkspaceMemberModel) _then) = __$WorkspaceMemberModelCopyWithImpl;
 @override @useResult
 $Res call({
- String uid, String email, String displayName, String? roleId, String? pfp, DateTime joinedAt
+@TolerantString() String uid,@TolerantString() String email,@TolerantString() String displayName,@TolerantNullableString() String? roleId,@TolerantNullableString() String? pfp,@TolerantDate() DateTime joinedAt
 });
 
 

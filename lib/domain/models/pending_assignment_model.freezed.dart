@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PendingAssignmentModel {
 
- String get id; String get workspaceId; String get inviterName; String get inviterId; String get roleId; String get email; DateTime get createdAt; String? get inviteeId;
+@TolerantString() String get id;@TolerantString() String get workspaceId;@TolerantString() String get inviterName;@TolerantString() String get inviterId;@TolerantString() String get roleId;@TolerantString() String get email;@TolerantDate() DateTime get createdAt;@TolerantNullableString() String? get inviteeId;
 /// Create a copy of PendingAssignmentModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $PendingAssignmentModelCopyWith<$Res>  {
   factory $PendingAssignmentModelCopyWith(PendingAssignmentModel value, $Res Function(PendingAssignmentModel) _then) = _$PendingAssignmentModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String workspaceId, String inviterName, String inviterId, String roleId, String email, DateTime createdAt, String? inviteeId
+@TolerantString() String id,@TolerantString() String workspaceId,@TolerantString() String inviterName,@TolerantString() String inviterId,@TolerantString() String roleId,@TolerantString() String email,@TolerantDate() DateTime createdAt,@TolerantNullableString() String? inviteeId
 });
 
 
@@ -166,7 +166,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String workspaceId,  String inviterName,  String inviterId,  String roleId,  String email,  DateTime createdAt,  String? inviteeId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@TolerantString()  String id, @TolerantString()  String workspaceId, @TolerantString()  String inviterName, @TolerantString()  String inviterId, @TolerantString()  String roleId, @TolerantString()  String email, @TolerantDate()  DateTime createdAt, @TolerantNullableString()  String? inviteeId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PendingAssignmentModel() when $default != null:
 return $default(_that.id,_that.workspaceId,_that.inviterName,_that.inviterId,_that.roleId,_that.email,_that.createdAt,_that.inviteeId);case _:
@@ -187,7 +187,7 @@ return $default(_that.id,_that.workspaceId,_that.inviterName,_that.inviterId,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String workspaceId,  String inviterName,  String inviterId,  String roleId,  String email,  DateTime createdAt,  String? inviteeId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@TolerantString()  String id, @TolerantString()  String workspaceId, @TolerantString()  String inviterName, @TolerantString()  String inviterId, @TolerantString()  String roleId, @TolerantString()  String email, @TolerantDate()  DateTime createdAt, @TolerantNullableString()  String? inviteeId)  $default,) {final _that = this;
 switch (_that) {
 case _PendingAssignmentModel():
 return $default(_that.id,_that.workspaceId,_that.inviterName,_that.inviterId,_that.roleId,_that.email,_that.createdAt,_that.inviteeId);case _:
@@ -207,7 +207,7 @@ return $default(_that.id,_that.workspaceId,_that.inviterName,_that.inviterId,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String workspaceId,  String inviterName,  String inviterId,  String roleId,  String email,  DateTime createdAt,  String? inviteeId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@TolerantString()  String id, @TolerantString()  String workspaceId, @TolerantString()  String inviterName, @TolerantString()  String inviterId, @TolerantString()  String roleId, @TolerantString()  String email, @TolerantDate()  DateTime createdAt, @TolerantNullableString()  String? inviteeId)?  $default,) {final _that = this;
 switch (_that) {
 case _PendingAssignmentModel() when $default != null:
 return $default(_that.id,_that.workspaceId,_that.inviterName,_that.inviterId,_that.roleId,_that.email,_that.createdAt,_that.inviteeId);case _:
@@ -222,17 +222,17 @@ return $default(_that.id,_that.workspaceId,_that.inviterName,_that.inviterId,_th
 @JsonSerializable()
 
 class _PendingAssignmentModel implements PendingAssignmentModel {
-  const _PendingAssignmentModel({required this.id, required this.workspaceId, required this.inviterName, required this.inviterId, required this.roleId, required this.email, required this.createdAt, this.inviteeId});
+  const _PendingAssignmentModel({@TolerantString() required this.id, @TolerantString() required this.workspaceId, @TolerantString() required this.inviterName, @TolerantString() required this.inviterId, @TolerantString() required this.roleId, @TolerantString() required this.email, @TolerantDate() required this.createdAt, @TolerantNullableString() this.inviteeId});
   factory _PendingAssignmentModel.fromJson(Map<String, dynamic> json) => _$PendingAssignmentModelFromJson(json);
 
-@override final  String id;
-@override final  String workspaceId;
-@override final  String inviterName;
-@override final  String inviterId;
-@override final  String roleId;
-@override final  String email;
-@override final  DateTime createdAt;
-@override final  String? inviteeId;
+@override@TolerantString() final  String id;
+@override@TolerantString() final  String workspaceId;
+@override@TolerantString() final  String inviterName;
+@override@TolerantString() final  String inviterId;
+@override@TolerantString() final  String roleId;
+@override@TolerantString() final  String email;
+@override@TolerantDate() final  DateTime createdAt;
+@override@TolerantNullableString() final  String? inviteeId;
 
 /// Create a copy of PendingAssignmentModel
 /// with the given fields replaced by the non-null parameter values.
@@ -269,7 +269,7 @@ abstract mixin class _$PendingAssignmentModelCopyWith<$Res> implements $PendingA
   factory _$PendingAssignmentModelCopyWith(_PendingAssignmentModel value, $Res Function(_PendingAssignmentModel) _then) = __$PendingAssignmentModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String workspaceId, String inviterName, String inviterId, String roleId, String email, DateTime createdAt, String? inviteeId
+@TolerantString() String id,@TolerantString() String workspaceId,@TolerantString() String inviterName,@TolerantString() String inviterId,@TolerantString() String roleId,@TolerantString() String email,@TolerantDate() DateTime createdAt,@TolerantNullableString() String? inviteeId
 });
 
 

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserModel {
 
- String get uid; String get email; String get displayName; String? get pfp;@TimestampConverter() DateTime? get dob;@TimestampConverter() DateTime? get createdAt;
+@TolerantString() String get uid;@TolerantString() String get email;@TolerantString() String get displayName;@TolerantNullableString() String? get pfp;@TolerantNullableDate() DateTime? get dob;@TolerantNullableDate() DateTime? get createdAt;
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $UserModelCopyWith<$Res>  {
   factory $UserModelCopyWith(UserModel value, $Res Function(UserModel) _then) = _$UserModelCopyWithImpl;
 @useResult
 $Res call({
- String uid, String email, String displayName, String? pfp,@TimestampConverter() DateTime? dob,@TimestampConverter() DateTime? createdAt
+@TolerantString() String uid,@TolerantString() String email,@TolerantString() String displayName,@TolerantNullableString() String? pfp,@TolerantNullableDate() DateTime? dob,@TolerantNullableDate() DateTime? createdAt
 });
 
 
@@ -164,7 +164,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String email,  String displayName,  String? pfp, @TimestampConverter()  DateTime? dob, @TimestampConverter()  DateTime? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@TolerantString()  String uid, @TolerantString()  String email, @TolerantString()  String displayName, @TolerantNullableString()  String? pfp, @TolerantNullableDate()  DateTime? dob, @TolerantNullableDate()  DateTime? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserModel() when $default != null:
 return $default(_that.uid,_that.email,_that.displayName,_that.pfp,_that.dob,_that.createdAt);case _:
@@ -185,7 +185,7 @@ return $default(_that.uid,_that.email,_that.displayName,_that.pfp,_that.dob,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String email,  String displayName,  String? pfp, @TimestampConverter()  DateTime? dob, @TimestampConverter()  DateTime? createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@TolerantString()  String uid, @TolerantString()  String email, @TolerantString()  String displayName, @TolerantNullableString()  String? pfp, @TolerantNullableDate()  DateTime? dob, @TolerantNullableDate()  DateTime? createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _UserModel():
 return $default(_that.uid,_that.email,_that.displayName,_that.pfp,_that.dob,_that.createdAt);case _:
@@ -205,7 +205,7 @@ return $default(_that.uid,_that.email,_that.displayName,_that.pfp,_that.dob,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String email,  String displayName,  String? pfp, @TimestampConverter()  DateTime? dob, @TimestampConverter()  DateTime? createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@TolerantString()  String uid, @TolerantString()  String email, @TolerantString()  String displayName, @TolerantNullableString()  String? pfp, @TolerantNullableDate()  DateTime? dob, @TolerantNullableDate()  DateTime? createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _UserModel() when $default != null:
 return $default(_that.uid,_that.email,_that.displayName,_that.pfp,_that.dob,_that.createdAt);case _:
@@ -220,15 +220,15 @@ return $default(_that.uid,_that.email,_that.displayName,_that.pfp,_that.dob,_tha
 @JsonSerializable()
 
 class _UserModel implements UserModel {
-  const _UserModel({required this.uid, required this.email, required this.displayName, this.pfp, @TimestampConverter() this.dob, @TimestampConverter() this.createdAt});
+  const _UserModel({@TolerantString() required this.uid, @TolerantString() required this.email, @TolerantString() required this.displayName, @TolerantNullableString() this.pfp, @TolerantNullableDate() this.dob, @TolerantNullableDate() this.createdAt});
   factory _UserModel.fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
 
-@override final  String uid;
-@override final  String email;
-@override final  String displayName;
-@override final  String? pfp;
-@override@TimestampConverter() final  DateTime? dob;
-@override@TimestampConverter() final  DateTime? createdAt;
+@override@TolerantString() final  String uid;
+@override@TolerantString() final  String email;
+@override@TolerantString() final  String displayName;
+@override@TolerantNullableString() final  String? pfp;
+@override@TolerantNullableDate() final  DateTime? dob;
+@override@TolerantNullableDate() final  DateTime? createdAt;
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
@@ -265,7 +265,7 @@ abstract mixin class _$UserModelCopyWith<$Res> implements $UserModelCopyWith<$Re
   factory _$UserModelCopyWith(_UserModel value, $Res Function(_UserModel) _then) = __$UserModelCopyWithImpl;
 @override @useResult
 $Res call({
- String uid, String email, String displayName, String? pfp,@TimestampConverter() DateTime? dob,@TimestampConverter() DateTime? createdAt
+@TolerantString() String uid,@TolerantString() String email,@TolerantString() String displayName,@TolerantNullableString() String? pfp,@TolerantNullableDate() DateTime? dob,@TolerantNullableDate() DateTime? createdAt
 });
 
 

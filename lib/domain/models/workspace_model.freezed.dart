@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WorkspaceModel {
 
- String get id; String get name; String get color; DateTime get createdAt; String? get description; String? get logoUrl; Map<String, String>? get roles; Map<String, String>? get scheme;
+@TolerantString() String get id;@TolerantString() String get name;@TolerantString() String get color;@TolerantDate() DateTime get createdAt;@TolerantNullableString() String? get description;@TolerantNullableString() String? get logoUrl;@TolerantNullableStringMap() Map<String, String>? get roles;@TolerantNullableStringMap() Map<String, String>? get scheme;
 /// Create a copy of WorkspaceModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $WorkspaceModelCopyWith<$Res>  {
   factory $WorkspaceModelCopyWith(WorkspaceModel value, $Res Function(WorkspaceModel) _then) = _$WorkspaceModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String color, DateTime createdAt, String? description, String? logoUrl, Map<String, String>? roles, Map<String, String>? scheme
+@TolerantString() String id,@TolerantString() String name,@TolerantString() String color,@TolerantDate() DateTime createdAt,@TolerantNullableString() String? description,@TolerantNullableString() String? logoUrl,@TolerantNullableStringMap() Map<String, String>? roles,@TolerantNullableStringMap() Map<String, String>? scheme
 });
 
 
@@ -166,7 +166,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String color,  DateTime createdAt,  String? description,  String? logoUrl,  Map<String, String>? roles,  Map<String, String>? scheme)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@TolerantString()  String id, @TolerantString()  String name, @TolerantString()  String color, @TolerantDate()  DateTime createdAt, @TolerantNullableString()  String? description, @TolerantNullableString()  String? logoUrl, @TolerantNullableStringMap()  Map<String, String>? roles, @TolerantNullableStringMap()  Map<String, String>? scheme)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkspaceModel() when $default != null:
 return $default(_that.id,_that.name,_that.color,_that.createdAt,_that.description,_that.logoUrl,_that.roles,_that.scheme);case _:
@@ -187,7 +187,7 @@ return $default(_that.id,_that.name,_that.color,_that.createdAt,_that.descriptio
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String color,  DateTime createdAt,  String? description,  String? logoUrl,  Map<String, String>? roles,  Map<String, String>? scheme)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@TolerantString()  String id, @TolerantString()  String name, @TolerantString()  String color, @TolerantDate()  DateTime createdAt, @TolerantNullableString()  String? description, @TolerantNullableString()  String? logoUrl, @TolerantNullableStringMap()  Map<String, String>? roles, @TolerantNullableStringMap()  Map<String, String>? scheme)  $default,) {final _that = this;
 switch (_that) {
 case _WorkspaceModel():
 return $default(_that.id,_that.name,_that.color,_that.createdAt,_that.description,_that.logoUrl,_that.roles,_that.scheme);case _:
@@ -207,7 +207,7 @@ return $default(_that.id,_that.name,_that.color,_that.createdAt,_that.descriptio
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String color,  DateTime createdAt,  String? description,  String? logoUrl,  Map<String, String>? roles,  Map<String, String>? scheme)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@TolerantString()  String id, @TolerantString()  String name, @TolerantString()  String color, @TolerantDate()  DateTime createdAt, @TolerantNullableString()  String? description, @TolerantNullableString()  String? logoUrl, @TolerantNullableStringMap()  Map<String, String>? roles, @TolerantNullableStringMap()  Map<String, String>? scheme)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkspaceModel() when $default != null:
 return $default(_that.id,_that.name,_that.color,_that.createdAt,_that.description,_that.logoUrl,_that.roles,_that.scheme);case _:
@@ -222,17 +222,17 @@ return $default(_that.id,_that.name,_that.color,_that.createdAt,_that.descriptio
 @JsonSerializable()
 
 class _WorkspaceModel implements WorkspaceModel {
-  const _WorkspaceModel({required this.id, required this.name, required this.color, required this.createdAt, this.description, this.logoUrl,  Map<String, String>? roles,  Map<String, String>? scheme}): _roles = roles,_scheme = scheme;
+  const _WorkspaceModel({@TolerantString() required this.id, @TolerantString() required this.name, @TolerantString() required this.color, @TolerantDate() required this.createdAt, @TolerantNullableString() this.description, @TolerantNullableString() this.logoUrl, @TolerantNullableStringMap()  Map<String, String>? roles, @TolerantNullableStringMap()  Map<String, String>? scheme}): _roles = roles,_scheme = scheme;
   factory _WorkspaceModel.fromJson(Map<String, dynamic> json) => _$WorkspaceModelFromJson(json);
 
-@override final  String id;
-@override final  String name;
-@override final  String color;
-@override final  DateTime createdAt;
-@override final  String? description;
-@override final  String? logoUrl;
+@override@TolerantString() final  String id;
+@override@TolerantString() final  String name;
+@override@TolerantString() final  String color;
+@override@TolerantDate() final  DateTime createdAt;
+@override@TolerantNullableString() final  String? description;
+@override@TolerantNullableString() final  String? logoUrl;
  final  Map<String, String>? _roles;
-@override Map<String, String>? get roles {
+@override@TolerantNullableStringMap() Map<String, String>? get roles {
   final value = _roles;
   if (value == null) return null;
   if (_roles is EqualUnmodifiableMapView) return _roles;
@@ -241,7 +241,7 @@ class _WorkspaceModel implements WorkspaceModel {
 }
 
  final  Map<String, String>? _scheme;
-@override Map<String, String>? get scheme {
+@override@TolerantNullableStringMap() Map<String, String>? get scheme {
   final value = _scheme;
   if (value == null) return null;
   if (_scheme is EqualUnmodifiableMapView) return _scheme;
@@ -285,7 +285,7 @@ abstract mixin class _$WorkspaceModelCopyWith<$Res> implements $WorkspaceModelCo
   factory _$WorkspaceModelCopyWith(_WorkspaceModel value, $Res Function(_WorkspaceModel) _then) = __$WorkspaceModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String color, DateTime createdAt, String? description, String? logoUrl, Map<String, String>? roles, Map<String, String>? scheme
+@TolerantString() String id,@TolerantString() String name,@TolerantString() String color,@TolerantDate() DateTime createdAt,@TolerantNullableString() String? description,@TolerantNullableString() String? logoUrl,@TolerantNullableStringMap() Map<String, String>? roles,@TolerantNullableStringMap() Map<String, String>? scheme
 });
 
 
