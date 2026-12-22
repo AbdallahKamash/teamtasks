@@ -147,11 +147,14 @@ abstract final class AppTheme {
         ),
         // Chips resolve the label's colour against their state.
         labelStyle: type.label.copyWith(
-          color: WidgetStateColor.resolveWith(
-            (states) => states.contains(WidgetState.selected)
+          color: WidgetStateColor.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return colors.textTertiary;
+            }
+            return states.contains(WidgetState.selected)
                 ? colors.canvas
-                : colors.textPrimary,
-          ),
+                : colors.textPrimary;
+          }),
         ),
         secondaryLabelStyle: type.label.copyWith(color: colors.canvas),
         iconTheme: IconThemeData(
