@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/app_colors.dart';
 
-/// Font families per script.
+/// Font families per script. Each falls back to the other, so mixed-script
+/// strings render. Both are variable fonts whose weight axis follows
+/// `FontWeight`.
 abstract final class AppFonts {
-  /// Becomes `'Inter'` once that font is bundled in `pubspec.yaml`.
-  static const String latin = 'Alexandria';
+  static const String latin = 'Inter';
   static const String arabic = 'Alexandria';
 }
 

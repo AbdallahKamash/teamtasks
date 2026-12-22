@@ -107,8 +107,8 @@ If a value above fails the test, darken (light theme) or lighten (dark theme) it
 
 | Script | Family | Notes |
 |---|---|---|
-| Latin | Inter (variable) | Falls back to Alexandria's Latin until Inter is bundled |
-| Arabic | Alexandria (variable) | Already bundled |
+| Latin | Inter (variable) | Bundled |
+| Arabic | Alexandria (variable) | Bundled |
 
 Seven roles. Arabic is set one point larger with a line height of 1.6, because Arabic letterforms need the room.
 
