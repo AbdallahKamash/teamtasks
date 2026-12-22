@@ -147,7 +147,8 @@ class AppDriver {
 
   static Finder button(String label) => find.widgetWithText(TTButton, label);
 
-  /// `find.byTooltip` does not know the tooltips of `material_ui`.
+  /// `find.byTooltip` misses these: it asks for the semantics of a tooltip,
+  /// which this button leaves out because its label says the same.
   static Finder iconButton(String label) => find.byWidgetPredicate(
     (widget) => widget is TTIconButton && widget.label == label,
     description: 'the icon button "$label"',

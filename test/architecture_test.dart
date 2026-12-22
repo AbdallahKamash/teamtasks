@@ -51,6 +51,8 @@ const knownLegacyImports = <String, int>{
 const knownColors = <String, int>{
   // The colours a user can give a workspace. They are data, not theme.
   '$_features/workspace/views/widgets/color_picker/workspace_palette.dart': 10,
+  // Sample workspaces, whose colours are data too. Debug builds only.
+  '${_gallery}views/widgets/gallery_data.dart': 3,
   // Transparent, which is the same in every theme.
   '$_features/tasks/views/widgets/form/checklist_editor.dart': 1,
   '$_features/workspace/views/widgets/switcher/workspace_popover.dart': 1,
@@ -61,6 +63,8 @@ const knownFonts = <String, int>{};
 
 /// How often a file asks the system for the time.
 const knownClocks = <String, int>{
+  // Sample tasks, due around today. Debug builds only.
+  '${_gallery}views/widgets/gallery_data.dart': 1,
   // TODO(lead): the wait before another email can be sent.
   '$_features/auth/view_models/verify_email_view_model.dart': 2,
   // TODO(lead): the creation dates of a workspace and of an invitation.
@@ -348,12 +352,11 @@ List<_Violation> _imports(List<String> directories, RegExp forbidden) => [
       if (forbidden.hasMatch(match[1]!)) file.violation(match.start, match[1]!),
 ];
 
-/// Where feature code, apart from the gallery, matches [forbidden].
+/// Where feature code matches [forbidden].
 List<_Violation> _matches(RegExp forbidden) => [
   for (final file in _sources([_features]))
-    if (!file.path.startsWith(_gallery))
-      for (final match in forbidden.allMatches(file.code))
-        file.violation(match.start, file.lineAt(match.start)),
+    for (final match in forbidden.allMatches(file.code))
+      file.violation(match.start, file.lineAt(match.start)),
 ];
 
 typedef _Literal = ({int start, String text});
