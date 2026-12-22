@@ -1,7 +1,7 @@
 // Shared setup for Firestore rules tests.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 
 const rulesPath = fileURLToPath(new URL('../../firestore.rules', import.meta.url));
 
@@ -31,4 +31,15 @@ export function anonymous(env) {
 /** Writes fixture data with rules bypassed. */
 export async function seed(env, write) {
   await env.withSecurityRulesDisabled((ctx) => write(ctx.firestore()));
+}
+
+/**
+ * Expects a refusal by an actual rule. Running out of the 1,000 expressions a
+ * request may evaluate also refuses it, which would hide a missing check.
+ */
+export async function assertDenied(operation) {
+  const error = await assertFails(operation);
+  if (/maximum of 1000/.test(error?.message ?? '')) {
+    throw new Error(`Refused only by the expression limit: ${error.message}`);
+  }
 }
