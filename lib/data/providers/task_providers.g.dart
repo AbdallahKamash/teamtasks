@@ -363,7 +363,7 @@ final class TodayGroupsProvider
   }
 }
 
-String _$todayGroupsHash() => r'4f51a2b40f6c65364b5fb44d71e16c1f9fe7ebfd';
+String _$todayGroupsHash() => r'5756e194d1dbd587cee7b6fa6dc7292b064dbf5a';
 
 /// The sections of the Today screen. Follows [myOpenTasksProvider], and
 /// regroups by itself when a task becomes overdue and at midnight.
