@@ -3054,6 +3054,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get acctStartupRetryButton;
+
+  /// No description provided for @shellToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get shellToday;
+
+  /// No description provided for @shellTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get shellTasks;
+
+  /// No description provided for @shellInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get shellInbox;
+
+  /// No description provided for @shellWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get shellWorkspace;
+
+  /// No description provided for @shellRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get shellRoles;
+
+  /// No description provided for @shellGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get shellGetStarted;
+
+  /// No description provided for @shellChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get shellChangePassword;
+
+  /// No description provided for @shellDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get shellDeleteAccount;
+
+  /// No description provided for @shellWorkspacesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workspaces did not load. Check your connection and try again.'**
+  String get shellWorkspacesError;
+
+  /// No description provided for @shellLateWriteError.
+  ///
+  /// In en, this message translates to:
+  /// **'A recent change was not saved. Check it and try again.'**
+  String get shellLateWriteError;
+
+  /// No description provided for @shellAccountSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, account and settings'**
+  String shellAccountSemantics(String name);
+
+  /// No description provided for @shellNotFoundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the start page'**
+  String get shellNotFoundAction;
+
+  /// No description provided for @shellTaskPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority: {priority}'**
+  String shellTaskPriority(String priority);
+
+  /// No description provided for @shellTaskChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} steps done'**
+  String shellTaskChecklist(int done, int total);
+
+  /// No description provided for @shellTaskAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to {name}'**
+  String shellTaskAssignee(String name);
+
+  /// No description provided for @shellSemanticSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get shellSemanticSeparator;
 }
 
 class _AppLocalizationsDelegate

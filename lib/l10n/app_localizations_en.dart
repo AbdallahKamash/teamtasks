@@ -1676,4 +1676,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acctStartupRetryButton => 'Try again';
+
+  @override
+  String get shellToday => 'Today';
+
+  @override
+  String get shellTasks => 'Tasks';
+
+  @override
+  String get shellInbox => 'Inbox';
+
+  @override
+  String get shellWorkspace => 'Workspace';
+
+  @override
+  String get shellRoles => 'Roles';
+
+  @override
+  String get shellGetStarted => 'Get started';
+
+  @override
+  String get shellChangePassword => 'Change password';
+
+  @override
+  String get shellDeleteAccount => 'Delete account';
+
+  @override
+  String get shellWorkspacesError =>
+      'Your workspaces did not load. Check your connection and try again.';
+
+  @override
+  String get shellLateWriteError =>
+      'A recent change was not saved. Check it and try again.';
+
+  @override
+  String shellAccountSemantics(String name) {
+    return '$name, account and settings';
+  }
+
+  @override
+  String get shellNotFoundAction => 'Go to the start page';
+
+  @override
+  String shellTaskPriority(String priority) {
+    return 'Priority: $priority';
+  }
+
+  @override
+  String shellTaskChecklist(int done, int total) {
+    return '$done of $total steps done';
+  }
+
+  @override
+  String shellTaskAssignee(String name) {
+    return 'Assigned to $name';
+  }
+
+  @override
+  String get shellSemanticSeparator => ', ';
 }

@@ -742,5 +742,42 @@
   "acctUnsyncedDiscardedMessage": "Some changes made offline were not saved before you signed out.",
   "acctStartupFailedTitle": "Can't start TeamTasks",
   "acctStartupFailedMessage": "Something went wrong while starting. Check your connection and try again.",
-  "acctStartupRetryButton": "Try again"
+  "acctStartupRetryButton": "Try again",
+  "shellToday": "Today",
+  "shellTasks": "Tasks",
+  "shellInbox": "Inbox",
+  "shellWorkspace": "Workspace",
+  "shellRoles": "Roles",
+  "shellGetStarted": "Get started",
+  "shellChangePassword": "Change password",
+  "shellDeleteAccount": "Delete account",
+  "shellWorkspacesError": "Your workspaces did not load. Check your connection and try again.",
+  "shellLateWriteError": "A recent change was not saved. Check it and try again.",
+  "shellAccountSemantics": "{name}, account and settings",
+  "@shellAccountSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "shellNotFoundAction": "Go to the start page",
+  "shellTaskPriority": "Priority: {priority}",
+  "@shellTaskPriority": {
+    "placeholders": {
+      "priority": { "type": "String" }
+    }
+  },
+  "shellTaskChecklist": "{done} of {total} steps done",
+  "@shellTaskChecklist": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "shellTaskAssignee": "Assigned to {name}",
+  "@shellTaskAssignee": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "shellSemanticSeparator": ", "
 }

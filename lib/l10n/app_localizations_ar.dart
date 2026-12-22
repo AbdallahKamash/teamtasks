@@ -1675,4 +1675,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get acctStartupRetryButton => 'إعادة المحاولة';
+
+  @override
+  String get shellToday => 'اليوم';
+
+  @override
+  String get shellTasks => 'المهام';
+
+  @override
+  String get shellInbox => 'الوارد';
+
+  @override
+  String get shellWorkspace => 'مساحة العمل';
+
+  @override
+  String get shellRoles => 'الأدوار';
+
+  @override
+  String get shellGetStarted => 'ابدأ من هنا';
+
+  @override
+  String get shellChangePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get shellDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get shellWorkspacesError =>
+      'لم تُحمَّل مساحات العمل. تحقق من اتصالك ثم أعد المحاولة.';
+
+  @override
+  String get shellLateWriteError =>
+      'لم يُحفظ تغيير أجريته قبل قليل. راجعه ثم أعد المحاولة.';
+
+  @override
+  String shellAccountSemantics(String name) {
+    return '$name، الحساب والإعدادات';
+  }
+
+  @override
+  String get shellNotFoundAction => 'الانتقال إلى الصفحة الرئيسية';
+
+  @override
+  String shellTaskPriority(String priority) {
+    return 'الأولوية: $priority';
+  }
+
+  @override
+  String shellTaskChecklist(int done, int total) {
+    return 'أُنجز $done من $total من الخطوات';
+  }
+
+  @override
+  String shellTaskAssignee(String name) {
+    return 'مُسندة إلى $name';
+  }
+
+  @override
+  String get shellSemanticSeparator => '، ';
 }

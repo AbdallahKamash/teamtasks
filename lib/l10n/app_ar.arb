@@ -521,5 +521,21 @@
   "acctUnsyncedDiscardedMessage": "لم تُحفظ بعض التغييرات التي أجريتها دون اتصال قبل تسجيل الخروج.",
   "acctStartupFailedTitle": "تعذّر تشغيل TeamTasks",
   "acctStartupFailedMessage": "حدث خطأ أثناء التشغيل. تحقق من اتصالك ثم أعد المحاولة.",
-  "acctStartupRetryButton": "إعادة المحاولة"
+  "acctStartupRetryButton": "إعادة المحاولة",
+  "shellToday": "اليوم",
+  "shellTasks": "المهام",
+  "shellInbox": "الوارد",
+  "shellWorkspace": "مساحة العمل",
+  "shellRoles": "الأدوار",
+  "shellGetStarted": "ابدأ من هنا",
+  "shellChangePassword": "تغيير كلمة المرور",
+  "shellDeleteAccount": "حذف الحساب",
+  "shellWorkspacesError": "لم تُحمَّل مساحات العمل. تحقق من اتصالك ثم أعد المحاولة.",
+  "shellLateWriteError": "لم يُحفظ تغيير أجريته قبل قليل. راجعه ثم أعد المحاولة.",
+  "shellAccountSemantics": "{name}، الحساب والإعدادات",
+  "shellNotFoundAction": "الانتقال إلى الصفحة الرئيسية",
+  "shellTaskPriority": "الأولوية: {priority}",
+  "shellTaskChecklist": "أُنجز {done} من {total} من الخطوات",
+  "shellTaskAssignee": "مُسندة إلى {name}",
+  "shellSemanticSeparator": "، "
 }
