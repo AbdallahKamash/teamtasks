@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Durations and curves. Exits run at [fast].
 abstract final class AppMotion {
-  /// Press, toggle, glyph change, and every exit.
+  /// Press, toggle, and every exit.
   static const Duration fast = Duration(milliseconds: 120);
 
-  /// Enter, list insert, sheet.
+  /// Enter, list insert, sheet, and a status glyph changing.
   static const Duration base = Duration(milliseconds: 200);
 
   /// Screen-level transition.
