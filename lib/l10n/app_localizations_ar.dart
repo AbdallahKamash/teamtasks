@@ -1812,4 +1812,162 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tdyAllClearMessage => 'تظهر هنا المهام التي تحتاج إليك.';
+
+  @override
+  String tslOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة مفتوحة',
+      many: '$count مهمة مفتوحة',
+      few: '$count مهام مفتوحة',
+      two: 'مهمتان مفتوحتان',
+      one: 'مهمة مفتوحة واحدة',
+      zero: 'لا مهام مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tslTabMine => 'مهامي';
+
+  @override
+  String get tslTabAssigned => 'أسندتُها';
+
+  @override
+  String get tslTabDone => 'المنجزة';
+
+  @override
+  String get tslThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get tslLater => 'لاحقًا';
+
+  @override
+  String get tslNoDate => 'بلا موعد';
+
+  @override
+  String get tslSortTitle => 'الترتيب حسب';
+
+  @override
+  String tslSortButton(String order) {
+    return 'الترتيب: $order';
+  }
+
+  @override
+  String get tslSortDue => 'موعد الاستحقاق';
+
+  @override
+  String get tslSortNewest => 'الأحدث';
+
+  @override
+  String get tslSortByTitle => 'العنوان';
+
+  @override
+  String get tslStatus => 'الحالة';
+
+  @override
+  String get tslPriority => 'الأولوية';
+
+  @override
+  String get tslDue => 'الاستحقاق';
+
+  @override
+  String get tslAssignee => 'المكلَّف';
+
+  @override
+  String get tslAnyone => 'أي شخص';
+
+  @override
+  String get tslApply => 'تطبيق';
+
+  @override
+  String get tslReset => 'إعادة ضبط';
+
+  @override
+  String get tslFilterTitle => 'تصفية المهام';
+
+  @override
+  String tslRemoveFilter(String name) {
+    return 'إزالة التصفية: $name';
+  }
+
+  @override
+  String tslSearchChip(String text) {
+    return '«$text»';
+  }
+
+  @override
+  String tslResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة مطابقة',
+      many: '$count مهمة مطابقة',
+      few: '$count مهام مطابقة',
+      two: 'مهمتان مطابقتان',
+      one: 'مهمة مطابقة واحدة',
+      zero: 'لا مهام مطابقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tslCloseSearch => 'إغلاق البحث';
+
+  @override
+  String get tslEmptyMine => 'لا مهام مُسندة إليك';
+
+  @override
+  String get tslEmptyAssigned => 'لم تُسند أي مهمة بعد';
+
+  @override
+  String get tslEmptyDone => 'لم تُنجز أي مهمة بعد';
+
+  @override
+  String get tslNoMatch => 'لا توجد مهام مطابقة';
+
+  @override
+  String get tslClearFilters => 'مسح التصفية';
+
+  @override
+  String get tslOpen => 'فتح';
+
+  @override
+  String get tslSubmitReview => 'إرسال للمراجعة';
+
+  @override
+  String get tslSwipeSubmit => 'إرسال';
+
+  @override
+  String get tslSwipeComplete => 'إنهاء';
+
+  @override
+  String tslActionsFor(String title) {
+    return 'إجراءات $title';
+  }
+
+  @override
+  String get tslNoReviewer =>
+      'لم تُرسَل المهمة: لا أحد يشغل الدور الذي يراجع عملك. اطلب من مدير مساحة العمل تعيين شخص له.';
+
+  @override
+  String get tslDeleteTitle => 'حذف هذه المهمة؟';
+
+  @override
+  String tslDeleteMessage(String title) {
+    return 'ستُحذف «$title» لدى الجميع، ولا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String get tslSelectTask => 'اختر مهمة';
+
+  @override
+  String get tslSelectTaskHint => 'ستُفتح هنا بجانب القائمة.';
+
+  @override
+  String get tslLoadingMore => 'جارٍ تحميل المهام الأقدم';
+
+  @override
+  String get tslLoadMoreError => 'لم تُحمَّل المهام الأقدم';
 }

@@ -3228,6 +3228,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tasks that need you show up here.'**
   String get tdyAllClearMessage;
+
+  /// No description provided for @tslOpenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No open tasks} =1{1 open task} other{{count} open tasks}}'**
+  String tslOpenCount(int count);
+
+  /// No description provided for @tslTabMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get tslTabMine;
+
+  /// No description provided for @tslTabAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned by me'**
+  String get tslTabAssigned;
+
+  /// No description provided for @tslTabDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tslTabDone;
+
+  /// No description provided for @tslThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get tslThisWeek;
+
+  /// No description provided for @tslLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get tslLater;
+
+  /// No description provided for @tslNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get tslNoDate;
+
+  /// No description provided for @tslSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get tslSortTitle;
+
+  /// No description provided for @tslSortButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {order}'**
+  String tslSortButton(String order);
+
+  /// No description provided for @tslSortDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get tslSortDue;
+
+  /// No description provided for @tslSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get tslSortNewest;
+
+  /// No description provided for @tslSortByTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tslSortByTitle;
+
+  /// No description provided for @tslStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get tslStatus;
+
+  /// No description provided for @tslPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get tslPriority;
+
+  /// No description provided for @tslDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get tslDue;
+
+  /// No description provided for @tslAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get tslAssignee;
+
+  /// No description provided for @tslAnyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get tslAnyone;
+
+  /// No description provided for @tslApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get tslApply;
+
+  /// No description provided for @tslReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get tslReset;
+
+  /// No description provided for @tslFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter tasks'**
+  String get tslFilterTitle;
+
+  /// No description provided for @tslRemoveFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter: {name}'**
+  String tslRemoveFilter(String name);
+
+  /// No description provided for @tslSearchChip.
+  ///
+  /// In en, this message translates to:
+  /// **'“{text}”'**
+  String tslSearchChip(String text);
+
+  /// No description provided for @tslResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No matching tasks} =1{1 matching task} other{{count} matching tasks}}'**
+  String tslResults(int count);
+
+  /// No description provided for @tslCloseSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get tslCloseSearch;
+
+  /// No description provided for @tslEmptyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing assigned to you'**
+  String get tslEmptyMine;
+
+  /// No description provided for @tslEmptyAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not assigned any tasks'**
+  String get tslEmptyAssigned;
+
+  /// No description provided for @tslEmptyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing finished yet'**
+  String get tslEmptyDone;
+
+  /// No description provided for @tslNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks match'**
+  String get tslNoMatch;
+
+  /// No description provided for @tslClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get tslClearFilters;
+
+  /// No description provided for @tslOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get tslOpen;
+
+  /// No description provided for @tslSubmitReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for review'**
+  String get tslSubmitReview;
+
+  /// No description provided for @tslSwipeSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get tslSwipeSubmit;
+
+  /// No description provided for @tslSwipeComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get tslSwipeComplete;
+
+  /// No description provided for @tslActionsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {title}'**
+  String tslActionsFor(String title);
+
+  /// No description provided for @tslNoReviewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted: nobody holds the role that reviews your work. Ask an admin to fill it.'**
+  String get tslNoReviewer;
+
+  /// No description provided for @tslDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this task?'**
+  String get tslDeleteTitle;
+
+  /// No description provided for @tslDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” will be deleted for everyone. This cannot be undone.'**
+  String tslDeleteMessage(String title);
+
+  /// No description provided for @tslSelectTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a task'**
+  String get tslSelectTask;
+
+  /// No description provided for @tslSelectTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It opens here, beside the list.'**
+  String get tslSelectTaskHint;
+
+  /// No description provided for @tslLoadingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading older tasks'**
+  String get tslLoadingMore;
+
+  /// No description provided for @tslLoadMoreError.
+  ///
+  /// In en, this message translates to:
+  /// **'Older tasks did not load'**
+  String get tslLoadMoreError;
 }
 
 class _AppLocalizationsDelegate

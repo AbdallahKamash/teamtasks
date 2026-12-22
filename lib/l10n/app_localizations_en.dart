@@ -1801,4 +1801,156 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tdyAllClearMessage => 'Tasks that need you show up here.';
+
+  @override
+  String tslOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open tasks',
+      one: '1 open task',
+      zero: 'No open tasks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tslTabMine => 'Mine';
+
+  @override
+  String get tslTabAssigned => 'Assigned by me';
+
+  @override
+  String get tslTabDone => 'Done';
+
+  @override
+  String get tslThisWeek => 'This week';
+
+  @override
+  String get tslLater => 'Later';
+
+  @override
+  String get tslNoDate => 'No date';
+
+  @override
+  String get tslSortTitle => 'Sort by';
+
+  @override
+  String tslSortButton(String order) {
+    return 'Sort: $order';
+  }
+
+  @override
+  String get tslSortDue => 'Due date';
+
+  @override
+  String get tslSortNewest => 'Newest';
+
+  @override
+  String get tslSortByTitle => 'Title';
+
+  @override
+  String get tslStatus => 'Status';
+
+  @override
+  String get tslPriority => 'Priority';
+
+  @override
+  String get tslDue => 'Due';
+
+  @override
+  String get tslAssignee => 'Assignee';
+
+  @override
+  String get tslAnyone => 'Anyone';
+
+  @override
+  String get tslApply => 'Apply';
+
+  @override
+  String get tslReset => 'Reset';
+
+  @override
+  String get tslFilterTitle => 'Filter tasks';
+
+  @override
+  String tslRemoveFilter(String name) {
+    return 'Remove filter: $name';
+  }
+
+  @override
+  String tslSearchChip(String text) {
+    return '“$text”';
+  }
+
+  @override
+  String tslResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matching tasks',
+      one: '1 matching task',
+      zero: 'No matching tasks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tslCloseSearch => 'Close search';
+
+  @override
+  String get tslEmptyMine => 'Nothing assigned to you';
+
+  @override
+  String get tslEmptyAssigned => 'You have not assigned any tasks';
+
+  @override
+  String get tslEmptyDone => 'Nothing finished yet';
+
+  @override
+  String get tslNoMatch => 'No tasks match';
+
+  @override
+  String get tslClearFilters => 'Clear filters';
+
+  @override
+  String get tslOpen => 'Open';
+
+  @override
+  String get tslSubmitReview => 'Submit for review';
+
+  @override
+  String get tslSwipeSubmit => 'Submit';
+
+  @override
+  String get tslSwipeComplete => 'Complete';
+
+  @override
+  String tslActionsFor(String title) {
+    return 'Actions for $title';
+  }
+
+  @override
+  String get tslNoReviewer =>
+      'Not submitted: nobody holds the role that reviews your work. Ask an admin to fill it.';
+
+  @override
+  String get tslDeleteTitle => 'Delete this task?';
+
+  @override
+  String tslDeleteMessage(String title) {
+    return '“$title” will be deleted for everyone. This cannot be undone.';
+  }
+
+  @override
+  String get tslSelectTask => 'Select a task';
+
+  @override
+  String get tslSelectTaskHint => 'It opens here, beside the list.';
+
+  @override
+  String get tslLoadingMore => 'Loading older tasks';
+
+  @override
+  String get tslLoadMoreError => 'Older tasks did not load';
 }
