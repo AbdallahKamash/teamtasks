@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:teamtasks/router/motion.dart';
+import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 enum CurtainReveal { enterApp, exitApp }
 
@@ -39,7 +40,7 @@ class _AuthCurtainHostState extends State<AuthCurtainHost>
   double _scaleFrom = 1.0;
   Timer? _spinnerTimer;
 
-  bool get _reduce => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  bool get _reduce => AppMotion.reduced(context);
 
   @override
   void initState() {

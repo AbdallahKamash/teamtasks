@@ -6,7 +6,8 @@ import 'package:teamtasks/router/motion.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 /// The shell's destinations, built when first opened and kept afterwards, with a
-/// fade-through between them. Switches at once under reduced motion.
+/// fade-through between them: the old one fades out, then the new one fades in
+/// and grows into place. Under reduced motion the new one only fades in, fast.
 class FadeThroughStack extends StatefulWidget {
   const FadeThroughStack({
     super.key,
@@ -31,6 +32,9 @@ class _FadeThroughStackState extends State<FadeThroughStack>
   late int _current = _clamp(widget.index);
   int? _previous;
   int _generation = 0;
+
+  /// Whether the running transition is the one for reduced motion.
+  bool _reduced = false;
   late final Set<int> _visited = {_current};
 
   late final Animation<double> _fadeIn = _c.drive(
@@ -62,11 +66,17 @@ class _FadeThroughStackState extends State<FadeThroughStack>
     _visited.add(next);
 
     if (AppMotion.reduced(context)) {
+      _reduced = true;
       _previous = null;
       _current = next;
-      _c.value = 1.0;
+      _generation++;
+      _c
+        ..duration = RouteMotion.reducedFade
+        ..forward(from: 0).ignore();
       return;
     }
+    _reduced = false;
+    _c.duration = RouteMotion.tabSwitch;
 
     final bool interrupted = _c.isAnimating;
     final double t = _c.value;
@@ -132,12 +142,12 @@ class _FadeThroughStackState extends State<FadeThroughStack>
                       excluding: i != _current,
                       child: FadeTransition(
                         opacity: i == _current
-                            ? _fadeIn
+                            ? (_reduced ? _c.view : _fadeIn)
                             : (i == _previous
                                   ? _fadeOut
                                   : kAlwaysCompleteAnimation),
                         child: ScaleTransition(
-                          scale: i == _current
+                          scale: i == _current && !_reduced
                               ? _scaleIn
                               : kAlwaysCompleteAnimation,
                           child: widget.children[i],
