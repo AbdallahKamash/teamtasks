@@ -3003,4 +3003,391 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onbWorkspaceUnknown => 'مساحة عمل';
+
+  @override
+  String get pplMembersTitle => 'الأعضاء';
+
+  @override
+  String pplPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      many: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
+      zero: 'لا أحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pplPeopleIn(String workspace, String people) {
+    return '$people في $workspace';
+  }
+
+  @override
+  String get pplSearch => 'ابحث بالاسم أو البريد الإلكتروني';
+
+  @override
+  String get pplYou => 'أنت';
+
+  @override
+  String get pplNoMatch => 'لا أحد يطابق البحث';
+
+  @override
+  String get pplNoMatchHint => 'جرّب اسمًا آخر، أو اعرض الجميع.';
+
+  @override
+  String get pplShowEveryone => 'عرض الجميع';
+
+  @override
+  String pplActionsFor(String name) {
+    return 'إجراءات $name';
+  }
+
+  @override
+  String get pplChangeRole => 'تغيير الدور';
+
+  @override
+  String pplRoleFor(String name) {
+    return 'دور $name';
+  }
+
+  @override
+  String get pplRemove => 'إزالة من مساحة العمل';
+
+  @override
+  String pplRemoveTitle(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String pplRemoveMessage(String workspace) {
+    return 'لن يتمكن هذا العضو من الوصول إلى $workspace بعد الآن. تبقى المهام التي عمل عليها.';
+  }
+
+  @override
+  String get pplRemoveConfirm => 'إزالة';
+
+  @override
+  String get pplInvite => 'دعوة';
+
+  @override
+  String get pplInviteTitle => 'دعوة شخص';
+
+  @override
+  String get pplRole => 'الدور';
+
+  @override
+  String get pplRoleHint => 'اختر دورًا';
+
+  @override
+  String get pplRolesLimited => 'تظهر هنا فقط الأدوار التي تملك كل أذوناتها.';
+
+  @override
+  String pplInviteSent(String email) {
+    return 'أُرسلت الدعوة إلى $email';
+  }
+
+  @override
+  String get pplErrEmailEmpty => 'أدخل بريدًا إلكترونيًا.';
+
+  @override
+  String get pplErrEmailInvalid => 'هذا البريد الإلكتروني غير مكتمل.';
+
+  @override
+  String get pplErrSelf => 'هذا بريدك أنت.';
+
+  @override
+  String get pplErrMember => 'هذا الشخص عضو بالفعل.';
+
+  @override
+  String get pplErrInvited => 'لدى هذا الشخص دعوة لم يرد عليها بعد.';
+
+  @override
+  String get pplErrNoAccount =>
+      'لا يوجد حساب في TeamTasks بهذا البريد. اطلب من صاحبه إنشاء حساب ثم ادعه.';
+
+  @override
+  String get pplErrRole => 'اختر دورًا.';
+
+  @override
+  String get pplPendingTitle => 'دعوات بانتظار الرد';
+
+  @override
+  String get pplPendingError => 'تعذّر تحميل الدعوات';
+
+  @override
+  String pplPendingLine(String role, String when) {
+    return '$role · $when';
+  }
+
+  @override
+  String get pplRevoke => 'سحب';
+
+  @override
+  String pplRevokeFor(String email) {
+    return 'سحب دعوة $email';
+  }
+
+  @override
+  String get pplRevokeTitle => 'سحب هذه الدعوة؟';
+
+  @override
+  String pplRevokeMessage(String email) {
+    return 'لن يتمكن $email من الانضمام بها. يمكنك إرسال دعوة جديدة لاحقًا.';
+  }
+
+  @override
+  String get pplLoadError => 'تعذّر تحميل مساحة العمل';
+
+  @override
+  String get pplRolesTitle => 'الأدوار والأذونات';
+
+  @override
+  String get pplRolesSection => 'الأدوار';
+
+  @override
+  String get pplNoRoles => 'لا توجد أدوار بعد';
+
+  @override
+  String get pplNoRolesHint => 'يحدد الدور ما يمكن للشخص فعله ومن يراجع عمله.';
+
+  @override
+  String get pplChainTitle => 'من يراجع عمل من';
+
+  @override
+  String pplChainLink(String role, String manager) {
+    return '$role يتبع $manager';
+  }
+
+  @override
+  String pplChainTop(String role) {
+    return '$role ينهي العمل مباشرة';
+  }
+
+  @override
+  String pplReportsTo(String role) {
+    return 'يتبع $role';
+  }
+
+  @override
+  String get pplCompletesDirectly => 'ينهي العمل مباشرة';
+
+  @override
+  String pplRoleSummary(String people, String line) {
+    return '$people · $line';
+  }
+
+  @override
+  String get pplYourRole => 'دورك';
+
+  @override
+  String get pplReportsToLabel => 'يتبع';
+
+  @override
+  String get pplReportsToNone => 'لا أحد: ينهي العمل مباشرة';
+
+  @override
+  String get pplReportsToHelp => 'هذا الدور يراجع أعمالهم المنجزة.';
+
+  @override
+  String get pplRoleName => 'اسم الدور';
+
+  @override
+  String get pplNameEmpty => 'أدخل اسمًا.';
+
+  @override
+  String get pplNameTaken => 'يوجد دور آخر بهذا الاسم.';
+
+  @override
+  String pplCycle(String role, String manager) {
+    return '$manager يتبع $role بالفعل، لذلك لا يمكن أن يتبع $role دور $manager.';
+  }
+
+  @override
+  String get pplCycleSave =>
+      'بعض الأدوار يتبع بعضها بعضًا في حلقة. غيّر الجهة التي يتبعها أحدها ثم احفظ.';
+
+  @override
+  String get pplAddRole => 'إضافة دور';
+
+  @override
+  String get pplAddRoleHint => 'مثال: مصمم';
+
+  @override
+  String get pplDeleteRole => 'حذف الدور';
+
+  @override
+  String pplDeleteTitle(String role) {
+    return 'حذف $role؟';
+  }
+
+  @override
+  String get pplDeleteMessage =>
+      'الأدوار التي تتبعه ستنهي العمل مباشرة. يُحذف الدور عند الحفظ.';
+
+  @override
+  String pplDeleteMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص لديهم هذا الدور. أعطهم دورًا آخر أولًا.',
+      many: '$count شخصًا لديهم هذا الدور. أعطهم دورًا آخر أولًا.',
+      few: '$count أشخاص لديهم هذا الدور. أعطهم دورًا آخر أولًا.',
+      two: 'شخصان لديهما هذا الدور. أعطهما دورًا آخر أولًا.',
+      one: 'شخص واحد لديه هذا الدور. أعطه دورًا آخر أولًا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pplDeleteInvites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دعوة معلقة بهذا الدور. اسحبها أولًا.',
+      many: '$count دعوة معلقة بهذا الدور. اسحبها أولًا.',
+      few: '$count دعوات معلقة بهذا الدور. اسحبها أولًا.',
+      two: 'دعوتان معلقتان بهذا الدور. اسحبهما أولًا.',
+      one: 'دعوة واحدة معلقة بهذا الدور. اسحبها أولًا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pplUnsaved => 'تغييرات غير محفوظة';
+
+  @override
+  String get pplSave => 'حفظ';
+
+  @override
+  String get pplDiscard => 'تجاهل';
+
+  @override
+  String get pplDiscardMessage => 'تعود كل الأدوار إلى آخر ما حُفظ.';
+
+  @override
+  String get pplKeepEditing => 'متابعة التعديل';
+
+  @override
+  String pplConflict(String roles) {
+    return 'غيّر شخص آخر أيضًا: $roles. تبقى نسختك حتى تحفظ أو تتجاهل.';
+  }
+
+  @override
+  String pplConflictDeleted(String roles) {
+    return 'حذف شخص آخر: $roles، فلم تعد تعديلاتك عليه قائمة.';
+  }
+
+  @override
+  String get pplLockOwn => 'هذا دورك أنت. تغيير أذوناته متاح لشخص آخر فقط.';
+
+  @override
+  String get pplLockNotHeld => 'لا تملك هذا الإذن، لذلك لا يمكنك تغييره لغيرك.';
+
+  @override
+  String get pplLockAdmin =>
+      'لدور المدير هذا أذونات لا تملكها، لذلك لا يمكنك تقييده.';
+
+  @override
+  String get pplReadOnly => 'يمكنك الاطلاع على الأدوار دون تغييرها.';
+
+  @override
+  String get pplAllowed => 'مسموح';
+
+  @override
+  String get pplNotAllowed => 'غير مسموح';
+
+  @override
+  String get pplPermissions => 'الأذونات';
+
+  @override
+  String get pplMatrixNote =>
+      'المربعات الرمادية مقفلة: دورك أنت، والأذونات التي لا تملكها.';
+
+  @override
+  String pplCellOn(String role, String permission) {
+    return '$role: $permission، مفعّل';
+  }
+
+  @override
+  String pplCellOff(String role, String permission) {
+    return '$role: $permission، غير مفعّل';
+  }
+
+  @override
+  String get pplPermWorkspaceEdit => 'تعديل بيانات مساحة العمل';
+
+  @override
+  String get pplPermWorkspaceEditDesc =>
+      'يمكنه تغيير الاسم والوصف واللون والشعار.';
+
+  @override
+  String get pplPermWorkspaceDelete => 'حذف مساحة العمل';
+
+  @override
+  String get pplPermWorkspaceDeleteDesc =>
+      'يمكنه حذف مساحة العمل بكل ما فيها. هذا الإذن يجعل الدور دور مدير.';
+
+  @override
+  String get pplPermTasksAdd => 'إنشاء المهام';
+
+  @override
+  String get pplPermTasksAddDesc =>
+      'يمكنه إنشاء المهام وإسنادها إلى من يتبعونه، وإعادة فتح المكتملة منها.';
+
+  @override
+  String get pplPermTasksEdit => 'تعديل المهام';
+
+  @override
+  String get pplPermTasksEditDesc =>
+      'يمكنه تغيير أي مهمة: عنوانها وتفاصيلها وموعدها والمسؤول عنها.';
+
+  @override
+  String get pplPermTasksDelete => 'حذف المهام';
+
+  @override
+  String get pplPermTasksDeleteDesc => 'يمكنه حذف أي مهمة لدى الجميع.';
+
+  @override
+  String get pplPermRolesAdd => 'إضافة أدوار';
+
+  @override
+  String get pplPermRolesAddDesc => 'يمكنه إنشاء أدوار بأذونات يملكها هو.';
+
+  @override
+  String get pplPermRolesEdit => 'تعديل الأدوار';
+
+  @override
+  String get pplPermRolesEditDesc =>
+      'يمكنه إعادة تسمية الأدوار وتغيير أذوناتها وتحديد من يتبع من.';
+
+  @override
+  String get pplPermRolesDelete => 'حذف الأدوار';
+
+  @override
+  String get pplPermRolesDeleteDesc => 'يمكنه حذف الأدوار التي لا يحملها أحد.';
+
+  @override
+  String get pplPermPeopleAdd => 'دعوة الأشخاص';
+
+  @override
+  String get pplPermPeopleAddDesc => 'يمكنه دعوة الأشخاص وسحب الدعوات.';
+
+  @override
+  String get pplPermPeopleEdit => 'تغيير أدوار الأشخاص';
+
+  @override
+  String get pplPermPeopleEditDesc =>
+      'يمكنه إعطاء الأعضاء الآخرين دورًا مختلفًا.';
+
+  @override
+  String get pplPermPeopleDelete => 'إزالة الأشخاص';
+
+  @override
+  String get pplPermPeopleDeleteDesc =>
+      'يمكنه إزالة الأعضاء الآخرين من مساحة العمل.';
 }

@@ -2939,4 +2939,388 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbWorkspaceUnknown => 'A workspace';
+
+  @override
+  String get pplMembersTitle => 'Members';
+
+  @override
+  String pplPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+      zero: 'No one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pplPeopleIn(String workspace, String people) {
+    return '$people in $workspace';
+  }
+
+  @override
+  String get pplSearch => 'Search by name or email';
+
+  @override
+  String get pplYou => 'You';
+
+  @override
+  String get pplNoMatch => 'No one matches';
+
+  @override
+  String get pplNoMatchHint => 'Try another name, or show everyone.';
+
+  @override
+  String get pplShowEveryone => 'Show everyone';
+
+  @override
+  String pplActionsFor(String name) {
+    return 'Actions for $name';
+  }
+
+  @override
+  String get pplChangeRole => 'Change role';
+
+  @override
+  String pplRoleFor(String name) {
+    return 'Role for $name';
+  }
+
+  @override
+  String get pplRemove => 'Remove from workspace';
+
+  @override
+  String pplRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String pplRemoveMessage(String workspace) {
+    return 'They lose access to $workspace right away. Tasks they worked on stay.';
+  }
+
+  @override
+  String get pplRemoveConfirm => 'Remove';
+
+  @override
+  String get pplInvite => 'Invite';
+
+  @override
+  String get pplInviteTitle => 'Invite someone';
+
+  @override
+  String get pplRole => 'Role';
+
+  @override
+  String get pplRoleHint => 'Choose a role';
+
+  @override
+  String get pplRolesLimited =>
+      'Only roles whose permissions you all have yourself are listed.';
+
+  @override
+  String pplInviteSent(String email) {
+    return 'Invitation sent to $email';
+  }
+
+  @override
+  String get pplErrEmailEmpty => 'Enter an email address.';
+
+  @override
+  String get pplErrEmailInvalid => 'This email address is not complete.';
+
+  @override
+  String get pplErrSelf => 'This is your own address.';
+
+  @override
+  String get pplErrMember => 'This person is already a member.';
+
+  @override
+  String get pplErrInvited => 'This person already has an open invitation.';
+
+  @override
+  String get pplErrNoAccount =>
+      'No TeamTasks account uses this email. Ask them to sign up, then invite them.';
+
+  @override
+  String get pplErrRole => 'Choose a role.';
+
+  @override
+  String get pplPendingTitle => 'Pending invitations';
+
+  @override
+  String get pplPendingError => 'Invitations did not load';
+
+  @override
+  String pplPendingLine(String role, String when) {
+    return '$role · $when';
+  }
+
+  @override
+  String get pplRevoke => 'Revoke';
+
+  @override
+  String pplRevokeFor(String email) {
+    return 'Revoke the invitation for $email';
+  }
+
+  @override
+  String get pplRevokeTitle => 'Revoke this invitation?';
+
+  @override
+  String pplRevokeMessage(String email) {
+    return '$email can no longer join with it. You can send a new one later.';
+  }
+
+  @override
+  String get pplLoadError => 'This workspace did not load';
+
+  @override
+  String get pplRolesTitle => 'Roles and permissions';
+
+  @override
+  String get pplRolesSection => 'Roles';
+
+  @override
+  String get pplNoRoles => 'No roles yet';
+
+  @override
+  String get pplNoRolesHint =>
+      'A role decides what someone may do and who reviews their work.';
+
+  @override
+  String get pplChainTitle => 'Who reviews whom';
+
+  @override
+  String pplChainLink(String role, String manager) {
+    return '$role reports to $manager';
+  }
+
+  @override
+  String pplChainTop(String role) {
+    return '$role completes work directly';
+  }
+
+  @override
+  String pplReportsTo(String role) {
+    return 'Reports to $role';
+  }
+
+  @override
+  String get pplCompletesDirectly => 'Completes work directly';
+
+  @override
+  String pplRoleSummary(String people, String line) {
+    return '$people · $line';
+  }
+
+  @override
+  String get pplYourRole => 'Your role';
+
+  @override
+  String get pplReportsToLabel => 'Reports to';
+
+  @override
+  String get pplReportsToNone => 'No one: completes work directly';
+
+  @override
+  String get pplReportsToHelp => 'This role reviews their finished work.';
+
+  @override
+  String get pplRoleName => 'Role name';
+
+  @override
+  String get pplNameEmpty => 'Enter a name.';
+
+  @override
+  String get pplNameTaken => 'Another role has this name.';
+
+  @override
+  String pplCycle(String role, String manager) {
+    return '$manager already reports to $role, so $role cannot report to $manager.';
+  }
+
+  @override
+  String get pplCycleSave =>
+      'Some roles report to each other in a circle. Change who one of them reports to, then save.';
+
+  @override
+  String get pplAddRole => 'Add role';
+
+  @override
+  String get pplAddRoleHint => 'For example, Designer';
+
+  @override
+  String get pplDeleteRole => 'Delete role';
+
+  @override
+  String pplDeleteTitle(String role) {
+    return 'Delete $role?';
+  }
+
+  @override
+  String get pplDeleteMessage =>
+      'Roles that report to it will complete work directly. It is deleted when you save.';
+
+  @override
+  String pplDeleteMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people have this role. Give them another role first.',
+      one: '1 person has this role. Give them another role first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pplDeleteInvites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending invitations use this role. Revoke them first.',
+      one: '1 pending invitation uses this role. Revoke it first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pplUnsaved => 'Unsaved changes';
+
+  @override
+  String get pplSave => 'Save';
+
+  @override
+  String get pplDiscard => 'Discard';
+
+  @override
+  String get pplDiscardMessage => 'Every role goes back to what is saved.';
+
+  @override
+  String get pplKeepEditing => 'Keep editing';
+
+  @override
+  String pplConflict(String roles) {
+    return 'Someone else also changed $roles. Your version stays until you save or discard.';
+  }
+
+  @override
+  String pplConflictDeleted(String roles) {
+    return 'Someone else deleted $roles, so your edits to it are gone.';
+  }
+
+  @override
+  String get pplLockOwn =>
+      'This is your own role. Someone else has to change its permissions.';
+
+  @override
+  String get pplLockNotHeld =>
+      'You do not have this permission, so you cannot change it for others.';
+
+  @override
+  String get pplLockAdmin =>
+      'This admin role has permissions you do not have, so you cannot limit it.';
+
+  @override
+  String get pplReadOnly => 'You can view roles, but not change them.';
+
+  @override
+  String get pplAllowed => 'Allowed';
+
+  @override
+  String get pplNotAllowed => 'Not allowed';
+
+  @override
+  String get pplPermissions => 'Permissions';
+
+  @override
+  String get pplMatrixNote =>
+      'Grey boxes are locked: your own role, and permissions you do not have yourself.';
+
+  @override
+  String pplCellOn(String role, String permission) {
+    return '$role: $permission, on';
+  }
+
+  @override
+  String pplCellOff(String role, String permission) {
+    return '$role: $permission, off';
+  }
+
+  @override
+  String get pplPermWorkspaceEdit => 'Edit workspace details';
+
+  @override
+  String get pplPermWorkspaceEditDesc =>
+      'Can change the name, description, color and logo.';
+
+  @override
+  String get pplPermWorkspaceDelete => 'Delete the workspace';
+
+  @override
+  String get pplPermWorkspaceDeleteDesc =>
+      'Can delete the workspace with everything in it. This makes the role an admin role.';
+
+  @override
+  String get pplPermTasksAdd => 'Create tasks';
+
+  @override
+  String get pplPermTasksAddDesc =>
+      'Can create tasks, assign them to people who report to them, and reopen completed ones.';
+
+  @override
+  String get pplPermTasksEdit => 'Edit tasks';
+
+  @override
+  String get pplPermTasksEditDesc =>
+      'Can change any task: its title, details, due date and assignee.';
+
+  @override
+  String get pplPermTasksDelete => 'Delete tasks';
+
+  @override
+  String get pplPermTasksDeleteDesc => 'Can delete any task for everyone.';
+
+  @override
+  String get pplPermRolesAdd => 'Add roles';
+
+  @override
+  String get pplPermRolesAddDesc =>
+      'Can create roles with permissions they have themselves.';
+
+  @override
+  String get pplPermRolesEdit => 'Edit roles';
+
+  @override
+  String get pplPermRolesEditDesc =>
+      'Can rename roles, change their permissions and choose who reports to whom.';
+
+  @override
+  String get pplPermRolesDelete => 'Delete roles';
+
+  @override
+  String get pplPermRolesDeleteDesc => 'Can delete roles that nobody has.';
+
+  @override
+  String get pplPermPeopleAdd => 'Invite people';
+
+  @override
+  String get pplPermPeopleAddDesc =>
+      'Can invite people and revoke invitations.';
+
+  @override
+  String get pplPermPeopleEdit => 'Change people\'s roles';
+
+  @override
+  String get pplPermPeopleEditDesc =>
+      'Can give other members a different role.';
+
+  @override
+  String get pplPermPeopleDelete => 'Remove people';
+
+  @override
+  String get pplPermPeopleDeleteDesc =>
+      'Can remove other members from the workspace.';
 }

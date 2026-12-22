@@ -5040,6 +5040,612 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A workspace'**
   String get onbWorkspaceUnknown;
+
+  /// No description provided for @pplMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get pplMembersTitle;
+
+  /// No description provided for @pplPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No one} =1{1 person} other{{count} people}}'**
+  String pplPeople(int count);
+
+  /// No description provided for @pplPeopleIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{people} in {workspace}'**
+  String pplPeopleIn(String workspace, String people);
+
+  /// No description provided for @pplSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or email'**
+  String get pplSearch;
+
+  /// No description provided for @pplYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get pplYou;
+
+  /// No description provided for @pplNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No one matches'**
+  String get pplNoMatch;
+
+  /// No description provided for @pplNoMatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name, or show everyone.'**
+  String get pplNoMatchHint;
+
+  /// No description provided for @pplShowEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everyone'**
+  String get pplShowEveryone;
+
+  /// No description provided for @pplActionsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {name}'**
+  String pplActionsFor(String name);
+
+  /// No description provided for @pplChangeRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get pplChangeRole;
+
+  /// No description provided for @pplRoleFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Role for {name}'**
+  String pplRoleFor(String name);
+
+  /// No description provided for @pplRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from workspace'**
+  String get pplRemove;
+
+  /// No description provided for @pplRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String pplRemoveTitle(String name);
+
+  /// No description provided for @pplRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They lose access to {workspace} right away. Tasks they worked on stay.'**
+  String pplRemoveMessage(String workspace);
+
+  /// No description provided for @pplRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get pplRemoveConfirm;
+
+  /// No description provided for @pplInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get pplInvite;
+
+  /// No description provided for @pplInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get pplInviteTitle;
+
+  /// No description provided for @pplRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get pplRole;
+
+  /// No description provided for @pplRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a role'**
+  String get pplRoleHint;
+
+  /// No description provided for @pplRolesLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Only roles whose permissions you all have yourself are listed.'**
+  String get pplRolesLimited;
+
+  /// No description provided for @pplInviteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent to {email}'**
+  String pplInviteSent(String email);
+
+  /// No description provided for @pplErrEmailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an email address.'**
+  String get pplErrEmailEmpty;
+
+  /// No description provided for @pplErrEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address is not complete.'**
+  String get pplErrEmailInvalid;
+
+  /// No description provided for @pplErrSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own address.'**
+  String get pplErrSelf;
+
+  /// No description provided for @pplErrMember.
+  ///
+  /// In en, this message translates to:
+  /// **'This person is already a member.'**
+  String get pplErrMember;
+
+  /// No description provided for @pplErrInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'This person already has an open invitation.'**
+  String get pplErrInvited;
+
+  /// No description provided for @pplErrNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No TeamTasks account uses this email. Ask them to sign up, then invite them.'**
+  String get pplErrNoAccount;
+
+  /// No description provided for @pplErrRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a role.'**
+  String get pplErrRole;
+
+  /// No description provided for @pplPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending invitations'**
+  String get pplPendingTitle;
+
+  /// No description provided for @pplPendingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations did not load'**
+  String get pplPendingError;
+
+  /// No description provided for @pplPendingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} · {when}'**
+  String pplPendingLine(String role, String when);
+
+  /// No description provided for @pplRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get pplRevoke;
+
+  /// No description provided for @pplRevokeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke the invitation for {email}'**
+  String pplRevokeFor(String email);
+
+  /// No description provided for @pplRevokeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke this invitation?'**
+  String get pplRevokeTitle;
+
+  /// No description provided for @pplRevokeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} can no longer join with it. You can send a new one later.'**
+  String pplRevokeMessage(String email);
+
+  /// No description provided for @pplLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace did not load'**
+  String get pplLoadError;
+
+  /// No description provided for @pplRolesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles and permissions'**
+  String get pplRolesTitle;
+
+  /// No description provided for @pplRolesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get pplRolesSection;
+
+  /// No description provided for @pplNoRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles yet'**
+  String get pplNoRoles;
+
+  /// No description provided for @pplNoRolesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A role decides what someone may do and who reviews their work.'**
+  String get pplNoRolesHint;
+
+  /// No description provided for @pplChainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who reviews whom'**
+  String get pplChainTitle;
+
+  /// No description provided for @pplChainLink.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} reports to {manager}'**
+  String pplChainLink(String role, String manager);
+
+  /// No description provided for @pplChainTop.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} completes work directly'**
+  String pplChainTop(String role);
+
+  /// No description provided for @pplReportsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports to {role}'**
+  String pplReportsTo(String role);
+
+  /// No description provided for @pplCompletesDirectly.
+  ///
+  /// In en, this message translates to:
+  /// **'Completes work directly'**
+  String get pplCompletesDirectly;
+
+  /// No description provided for @pplRoleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{people} · {line}'**
+  String pplRoleSummary(String people, String line);
+
+  /// No description provided for @pplYourRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role'**
+  String get pplYourRole;
+
+  /// No description provided for @pplReportsToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports to'**
+  String get pplReportsToLabel;
+
+  /// No description provided for @pplReportsToNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No one: completes work directly'**
+  String get pplReportsToNone;
+
+  /// No description provided for @pplReportsToHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This role reviews their finished work.'**
+  String get pplReportsToHelp;
+
+  /// No description provided for @pplRoleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Role name'**
+  String get pplRoleName;
+
+  /// No description provided for @pplNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get pplNameEmpty;
+
+  /// No description provided for @pplNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another role has this name.'**
+  String get pplNameTaken;
+
+  /// No description provided for @pplCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'{manager} already reports to {role}, so {role} cannot report to {manager}.'**
+  String pplCycle(String role, String manager);
+
+  /// No description provided for @pplCycleSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Some roles report to each other in a circle. Change who one of them reports to, then save.'**
+  String get pplCycleSave;
+
+  /// No description provided for @pplAddRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role'**
+  String get pplAddRole;
+
+  /// No description provided for @pplAddRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Designer'**
+  String get pplAddRoleHint;
+
+  /// No description provided for @pplDeleteRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete role'**
+  String get pplDeleteRole;
+
+  /// No description provided for @pplDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {role}?'**
+  String pplDeleteTitle(String role);
+
+  /// No description provided for @pplDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles that report to it will complete work directly. It is deleted when you save.'**
+  String get pplDeleteMessage;
+
+  /// No description provided for @pplDeleteMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person has this role. Give them another role first.} other{{count} people have this role. Give them another role first.}}'**
+  String pplDeleteMembers(int count);
+
+  /// No description provided for @pplDeleteInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pending invitation uses this role. Revoke it first.} other{{count} pending invitations use this role. Revoke them first.}}'**
+  String pplDeleteInvites(int count);
+
+  /// No description provided for @pplUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get pplUnsaved;
+
+  /// No description provided for @pplSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get pplSave;
+
+  /// No description provided for @pplDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get pplDiscard;
+
+  /// No description provided for @pplDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every role goes back to what is saved.'**
+  String get pplDiscardMessage;
+
+  /// No description provided for @pplKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get pplKeepEditing;
+
+  /// No description provided for @pplConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else also changed {roles}. Your version stays until you save or discard.'**
+  String pplConflict(String roles);
+
+  /// No description provided for @pplConflictDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else deleted {roles}, so your edits to it are gone.'**
+  String pplConflictDeleted(String roles);
+
+  /// No description provided for @pplLockOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own role. Someone else has to change its permissions.'**
+  String get pplLockOwn;
+
+  /// No description provided for @pplLockNotHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have this permission, so you cannot change it for others.'**
+  String get pplLockNotHeld;
+
+  /// No description provided for @pplLockAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'This admin role has permissions you do not have, so you cannot limit it.'**
+  String get pplLockAdmin;
+
+  /// No description provided for @pplReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can view roles, but not change them.'**
+  String get pplReadOnly;
+
+  /// No description provided for @pplAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get pplAllowed;
+
+  /// No description provided for @pplNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get pplNotAllowed;
+
+  /// No description provided for @pplPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get pplPermissions;
+
+  /// No description provided for @pplMatrixNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey boxes are locked: your own role, and permissions you do not have yourself.'**
+  String get pplMatrixNote;
+
+  /// No description provided for @pplCellOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{role}: {permission}, on'**
+  String pplCellOn(String role, String permission);
+
+  /// No description provided for @pplCellOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{role}: {permission}, off'**
+  String pplCellOff(String role, String permission);
+
+  /// No description provided for @pplPermWorkspaceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit workspace details'**
+  String get pplPermWorkspaceEdit;
+
+  /// No description provided for @pplPermWorkspaceEditDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can change the name, description, color and logo.'**
+  String get pplPermWorkspaceEditDesc;
+
+  /// No description provided for @pplPermWorkspaceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the workspace'**
+  String get pplPermWorkspaceDelete;
+
+  /// No description provided for @pplPermWorkspaceDeleteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can delete the workspace with everything in it. This makes the role an admin role.'**
+  String get pplPermWorkspaceDeleteDesc;
+
+  /// No description provided for @pplPermTasksAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Create tasks'**
+  String get pplPermTasksAdd;
+
+  /// No description provided for @pplPermTasksAddDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can create tasks, assign them to people who report to them, and reopen completed ones.'**
+  String get pplPermTasksAddDesc;
+
+  /// No description provided for @pplPermTasksEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tasks'**
+  String get pplPermTasksEdit;
+
+  /// No description provided for @pplPermTasksEditDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can change any task: its title, details, due date and assignee.'**
+  String get pplPermTasksEditDesc;
+
+  /// No description provided for @pplPermTasksDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tasks'**
+  String get pplPermTasksDelete;
+
+  /// No description provided for @pplPermTasksDeleteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can delete any task for everyone.'**
+  String get pplPermTasksDeleteDesc;
+
+  /// No description provided for @pplPermRolesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add roles'**
+  String get pplPermRolesAdd;
+
+  /// No description provided for @pplPermRolesAddDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can create roles with permissions they have themselves.'**
+  String get pplPermRolesAddDesc;
+
+  /// No description provided for @pplPermRolesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit roles'**
+  String get pplPermRolesEdit;
+
+  /// No description provided for @pplPermRolesEditDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can rename roles, change their permissions and choose who reports to whom.'**
+  String get pplPermRolesEditDesc;
+
+  /// No description provided for @pplPermRolesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete roles'**
+  String get pplPermRolesDelete;
+
+  /// No description provided for @pplPermRolesDeleteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can delete roles that nobody has.'**
+  String get pplPermRolesDeleteDesc;
+
+  /// No description provided for @pplPermPeopleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite people'**
+  String get pplPermPeopleAdd;
+
+  /// No description provided for @pplPermPeopleAddDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can invite people and revoke invitations.'**
+  String get pplPermPeopleAddDesc;
+
+  /// No description provided for @pplPermPeopleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change people\'s roles'**
+  String get pplPermPeopleEdit;
+
+  /// No description provided for @pplPermPeopleEditDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can give other members a different role.'**
+  String get pplPermPeopleEditDesc;
+
+  /// No description provided for @pplPermPeopleDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove people'**
+  String get pplPermPeopleDelete;
+
+  /// No description provided for @pplPermPeopleDeleteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Can remove other members from the workspace.'**
+  String get pplPermPeopleDeleteDesc;
 }
 
 class _AppLocalizationsDelegate
