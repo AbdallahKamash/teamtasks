@@ -293,13 +293,15 @@ abstract class _$DoneTasks extends $StreamNotifier<DoneTasksState> {
 }
 
 /// The sections of the Today screen. Follows [myOpenTasksProvider], and
-/// regroups by itself when a task becomes overdue and at midnight.
+/// regroups by itself when a task becomes overdue and at midnight. Has data as
+/// long as there are tasks to show, also when loading them again fails.
 
 @ProviderFor(todayGroups)
 final todayGroupsProvider = TodayGroupsFamily._();
 
 /// The sections of the Today screen. Follows [myOpenTasksProvider], and
-/// regroups by itself when a task becomes overdue and at midnight.
+/// regroups by itself when a task becomes overdue and at midnight. Has data as
+/// long as there are tasks to show, also when loading them again fails.
 
 final class TodayGroupsProvider
     extends
@@ -310,7 +312,8 @@ final class TodayGroupsProvider
         >
     with $Provider<AsyncValue<TodayGroups>> {
   /// The sections of the Today screen. Follows [myOpenTasksProvider], and
-  /// regroups by itself when a task becomes overdue and at midnight.
+  /// regroups by itself when a task becomes overdue and at midnight. Has data as
+  /// long as there are tasks to show, also when loading them again fails.
   TodayGroupsProvider._({
     required TodayGroupsFamily super.from,
     required String super.argument,
@@ -363,10 +366,11 @@ final class TodayGroupsProvider
   }
 }
 
-String _$todayGroupsHash() => r'5756e194d1dbd587cee7b6fa6dc7292b064dbf5a';
+String _$todayGroupsHash() => r'e1126a1c6936fac1c2ed0264f5b7ef946a5fc5e2';
 
 /// The sections of the Today screen. Follows [myOpenTasksProvider], and
-/// regroups by itself when a task becomes overdue and at midnight.
+/// regroups by itself when a task becomes overdue and at midnight. Has data as
+/// long as there are tasks to show, also when loading them again fails.
 
 final class TodayGroupsFamily extends $Family
     with $FunctionalFamilyOverride<AsyncValue<TodayGroups>, String> {
@@ -380,7 +384,8 @@ final class TodayGroupsFamily extends $Family
       );
 
   /// The sections of the Today screen. Follows [myOpenTasksProvider], and
-  /// regroups by itself when a task becomes overdue and at midnight.
+  /// regroups by itself when a task becomes overdue and at midnight. Has data as
+  /// long as there are tasks to show, also when loading them again fails.
 
   TodayGroupsProvider call(String workspaceId) =>
       TodayGroupsProvider._(argument: workspaceId, from: this);
