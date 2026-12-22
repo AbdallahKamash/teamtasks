@@ -113,8 +113,13 @@ abstract final class AppTheme {
         hoverElevation: 0,
         highlightElevation: 0,
         disabledElevation: 0,
+        // The corners of every other button.
         shape: const RoundedRectangleBorder(
-          borderRadius: AppShape.containerRadius,
+          borderRadius: AppShape.controlRadius,
+        ),
+        sizeConstraints: const BoxConstraints.tightFor(
+          width: AppSpace.x14,
+          height: AppSpace.x14,
         ),
         extendedTextStyle: type.bodyStrong,
       ),
