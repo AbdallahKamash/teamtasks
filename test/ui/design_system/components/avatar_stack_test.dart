@@ -68,4 +68,30 @@ void main() {
     }
     handle.dispose();
   });
+
+  testWidgets('the next avatar covers no initials', (tester) async {
+    for (final locale in [kEnglish, kArabic]) {
+      for (final size in [24.0, 28.0, 32.0]) {
+        await tester.pumpApp(
+          Center(
+            child: AvatarStack(
+              size: size,
+              people: const [
+                (name: 'William Moore', imageUrl: null),
+                (name: 'صالح شاهين', imageUrl: null),
+                (name: 'Lina', imageUrl: null),
+              ],
+            ),
+          ),
+          locale: locale,
+        );
+        Rect rect(Finder all, int i) => tester.getRect(all.at(i));
+        for (final i in [0, 1]) {
+          final letters = rect(find.byType(Text), i);
+          final next = rect(find.byType(TTAvatar), i + 1).inflate(2);
+          expect(letters.overlaps(next.deflate(0.01)), isFalse);
+        }
+      }
+    }
+  });
 }

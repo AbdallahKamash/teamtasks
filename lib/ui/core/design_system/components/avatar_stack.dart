@@ -65,6 +65,7 @@ class AvatarStack extends StatelessWidget {
                           name: people[i].name,
                           imageUrl: people[i].imageUrl,
                           size: size,
+                          initialsWidth: 1 - 2 * (_overlap + _ring / size),
                         ),
                       ),
                     ),

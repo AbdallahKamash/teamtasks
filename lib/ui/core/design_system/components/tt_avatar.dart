@@ -13,6 +13,7 @@ class TTAvatar extends StatelessWidget {
     required this.name,
     this.imageUrl,
     this.size = 32,
+    this.initialsWidth = _initialsWidth,
   });
 
   final String name;
@@ -24,7 +25,15 @@ class TTAvatar extends StatelessWidget {
   /// Diameter of the circle.
   final double size;
 
+  /// The part of [size] that the initials stay within. Lower it where
+  /// something covers the edge of the circle.
+  final double initialsWidth;
+
   static const double _initialsScale = 0.38;
+
+  /// The most the initials may take of the diameter: at this width the corners
+  /// of the line still lie inside the circle. Wider ones are drawn smaller.
+  static const double _initialsWidth = 0.66;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +55,7 @@ class TTAvatar extends StatelessWidget {
             imageUrl: imageUrl,
             size: size,
             fontSize: size * _initialsScale,
+            lettersWidth: size * initialsWidth,
             color: colors.textPrimary,
           ),
         ),
@@ -67,6 +77,7 @@ class Monogram extends StatelessWidget {
     required this.size,
     required this.fontSize,
     required this.color,
+    this.lettersWidth,
   });
 
   final String text;
@@ -75,36 +86,53 @@ class Monogram extends StatelessWidget {
   final double fontSize;
   final Color color;
 
+  /// Wider letters are drawn smaller. Defaults to [size].
+  final double? lettersWidth;
+
   /// Invisible direction marks, which would otherwise count as a letter.
   static final _bidiMarks = RegExp(
     '[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]',
   );
   static final _whitespace = RegExp(r'\s+');
 
-  /// Keeps two Arabic initials from joining into what looks like a word.
+  static final _arabic = RegExp(r'\p{Script=Arabic}', unicode: true);
+
+  /// Keeps two initials from joining into what looks like a word.
   static const _nonJoiner = '\u200C';
 
-  /// The first letters of the first [words] words of [name].
-  static String initials(String name, {int words = 2}) => name
-      .replaceAll(_bidiMarks, '')
-      .split(_whitespace)
-      .where((word) => word.isNotEmpty)
-      .take(words)
-      .map((word) => word.characters.first.toUpperCase())
-      .join(_nonJoiner);
+  /// The first letters of the first [words] words of [name]. One letter for a
+  /// name in Arabic: its letters are wide and not made to stand side by side,
+  /// so two would have to be too small to read.
+  static String initials(String name, {int words = 2}) {
+    final letters = name
+        .replaceAll(_bidiMarks, '')
+        .split(_whitespace)
+        .where((word) => word.isNotEmpty)
+        .take(words)
+        .map((word) => word.characters.first.toUpperCase());
+    if (letters.isEmpty) return '';
+    if (_arabic.hasMatch(letters.first)) return letters.first;
+    return letters.join(_nonJoiner);
+  }
 
   @override
   Widget build(BuildContext context) {
     final letters = Center(
-      child: Text(
-        text,
-        maxLines: 1,
-        softWrap: false,
-        textScaler: TextScaler.noScaling,
-        style: context.type.bodyStrong.copyWith(
-          color: color,
-          fontSize: fontSize,
-          height: 1,
+      child: SizedBox(
+        width: lettersWidth ?? size,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            text,
+            maxLines: 1,
+            softWrap: false,
+            textScaler: TextScaler.noScaling,
+            style: context.type.bodyStrong.copyWith(
+              color: color,
+              fontSize: fontSize,
+              height: 1,
+            ),
+          ),
         ),
       ),
     );

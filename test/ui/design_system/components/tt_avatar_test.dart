@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
@@ -27,7 +31,7 @@ void main() {
   test('initials take the first letter of up to two words', () {
     expect(Monogram.initials('omar'), 'O');
     expect(Monogram.initials('  lina   al haddad '), 'L\u200CA');
-    expect(Monogram.initials('محمد العلي'), 'م\u200Cا');
+    expect(Monogram.initials('محمد العلي'), 'م');
     expect(Monogram.initials('\u200Fسارة'), 'س');
     expect(Monogram.initials('👩‍🚀 Nour'), '👩‍🚀\u200CN');
     expect(Monogram.initials('Lina Haddad', words: 1), 'L');
@@ -71,5 +75,54 @@ void main() {
     await tester.pumpApp(const TTAvatar(name: ' '));
     expect(find.bySemanticsLabel('Avatar'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('initials stay clear of the edge of the circle', (tester) async {
+    for (final (family, path) in [
+      ('Inter', 'assets/fonts/Inter/Inter-Variable.ttf'),
+      ('Alexandria', 'assets/fonts/Alexandria.ttf'),
+    ]) {
+      final font = ByteData.sublistView(File(path).readAsBytesSync());
+      await (FontLoader(family)..addFont(Future.value(font))).load();
+    }
+    for (final size in [24.0, 28.0, 32.0, 40.0, 56.0]) {
+      for (final name in ['أحمد سالم', 'صالح شاهين', 'محمد', 'William Moore']) {
+        await tester.pumpApp(
+          Center(
+            child: RepaintBoundary(
+              key: const Key('picture'),
+              child: TTAvatar(name: name, size: size),
+            ),
+          ),
+          locale: kArabic,
+        );
+        const ratio = 4.0;
+        final pixels = await tester.runAsync(() async {
+          final image = await tester
+              .renderObject<RenderRepaintBoundary>(
+                find.byKey(const Key('picture')),
+              )
+              .toImage(pixelRatio: ratio);
+          return image.toByteData();
+        });
+        final side = (size * ratio).round();
+        final middle = Offset(side / 2, side / 2);
+        var inked = 0;
+        var nearEdge = 0;
+        for (var y = 0; y < side; y++) {
+          for (var x = 0; x < side; x++) {
+            final at = (y * side + x) * 4;
+            // Opaque and dark: a letter, not the circle or its soft edge.
+            if (pixels!.getUint8(at + 3) < 255) continue;
+            if (pixels.getUint8(at) > 128) continue;
+            inked++;
+            final reach = (Offset(x + 0.5, y + 0.5) - middle).distance;
+            if (reach > side / 2 * 0.9) nearEdge++;
+          }
+        }
+        expect(inked, greaterThan(0), reason: '$name at $size');
+        expect(nearEdge, 0, reason: '$name at $size');
+      }
+    }
   });
 }
