@@ -17,12 +17,14 @@ import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
-import 'package:teamtasks/router/auth_transition.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
+import 'package:teamtasks/ui/core/design_system/theme/app_theme.dart' as ds;
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/settings/view_models/theme_mode_provider.dart';
+import 'package:teamtasks/ui/features/shell/views/widgets/late_write_listener.dart';
 
 void main() {
   // The binding and runApp must share a zone, so both are inside.
@@ -276,7 +278,9 @@ class MyApp extends ConsumerWidget {
     // Clear toasts when the session ends outside AuthTransition (e.g. token
     // revoked remotely); AuthTransition clears them itself on logout.
     ref.listen(authStateProvider, (prev, next) {
-      if (prev?.value != null && next.value == null) Toast.dismissAll();
+      if (prev?.value == null || next.value != null) return;
+      Toast.dismissAll();
+      TTSnackbar.messengerKey.currentState?.clearSnackBars();
     });
     // Keep the signed-in user's email_lookup entry current so teammates can
     // invite them. Fires when the restored session loads at startup, so it
@@ -294,7 +298,7 @@ class MyApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: kAppLocalizationDelegates,
       scrollBehavior: const AppScrollBehavior(),
-      scaffoldMessengerKey: rootMessengerKey,
+      scaffoldMessengerKey: TTSnackbar.messengerKey,
       // Layering, outermost first: TextScaler clamp -> Title -> toasts -> curtain -> Navigator.
       // RTL / LTR Directionality is driven automatically by MaterialApp.router's locale.
       builder: (context, child) {
@@ -317,13 +321,15 @@ class MyApp extends ConsumerWidget {
                 child: inner!,
               );
             },
-            child: AppToastHost(child: AuthCurtainHost(child: child!)),
+            child: LateWriteListener(
+              child: AppToastHost(child: AuthCurtainHost(child: child!)),
+            ),
           ),
         );
       },
       title: 'TeamTasks',
-      theme: AppTheme.lightFor(locale),
-      darkTheme: AppTheme.darkFor(locale),
+      theme: ds.AppTheme.light(locale),
+      darkTheme: ds.AppTheme.dark(locale),
       themeMode: themeMode,
     );
   }
