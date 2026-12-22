@@ -100,6 +100,7 @@ class TTSegmented<T> extends StatelessWidget {
                   if (!isSelected) onChanged!(segment.value);
                 }
               : null,
+          haptic: !isSelected,
           color: fill,
           overlayInk: ink,
           focusColor: ink,

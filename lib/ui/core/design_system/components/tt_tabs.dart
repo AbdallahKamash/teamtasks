@@ -145,6 +145,7 @@ class _Tab extends StatelessWidget {
       selected: selected,
       child: TTTappable(
         onTap: onTap,
+        haptic: !selected,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: _minTarget,

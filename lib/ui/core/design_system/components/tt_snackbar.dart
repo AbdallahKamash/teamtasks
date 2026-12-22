@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 
 enum TTSnackTone { neutral, success, error }
 
@@ -38,21 +41,29 @@ abstract final class TTSnackbar {
     duration: duration,
   );
 
-  static void success(BuildContext context, String message) =>
-      show(context, message, tone: TTSnackTone.success);
+  /// The outcome of what the user just did, with the success haptic. [show]
+  /// and [showGlobal] give none: they also serve messages nobody asked for.
+  static void success(BuildContext context, String message) {
+    unawaited(AppHaptics.success());
+    show(context, message, tone: TTSnackTone.success);
+  }
 
+  /// What the user just did failed. Gives the error haptic.
   static void error(
     BuildContext context,
     String message, {
     String? actionLabel,
     VoidCallback? onAction,
-  }) => show(
-    context,
-    message,
-    tone: TTSnackTone.error,
-    actionLabel: actionLabel,
-    onAction: onAction,
-  );
+  }) {
+    unawaited(AppHaptics.error());
+    show(
+      context,
+      message,
+      tone: TTSnackTone.error,
+      actionLabel: actionLabel,
+      onAction: onAction,
+    );
+  }
 
   /// Offers to take back what was just done.
   static void undo(

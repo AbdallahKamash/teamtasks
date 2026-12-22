@@ -36,6 +36,7 @@ class TTRadio<T> extends StatelessWidget {
     return TTControlRow(
       checked: selected,
       exclusive: true,
+      haptic: !selected,
       label: label,
       subtitle: subtitle,
       padding: padding,

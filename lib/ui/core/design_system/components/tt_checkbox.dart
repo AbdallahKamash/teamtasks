@@ -66,6 +66,7 @@ class TTControlRow extends StatelessWidget {
     this.checked,
     this.toggled,
     this.exclusive,
+    this.haptic = true,
     this.padding = defaultPadding,
   });
 
@@ -85,6 +86,9 @@ class TTControlRow extends StatelessWidget {
 
   /// Whether the row is one choice of a group.
   final bool? exclusive;
+
+  /// See [TTTappable.haptic].
+  final bool haptic;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -100,6 +104,7 @@ class TTControlRow extends StatelessWidget {
         inMutuallyExclusiveGroup: exclusive,
         child: TTTappable(
           onTap: onTap,
+          haptic: haptic,
           borderRadius: AppShape.controlRadius,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: _minHeight),

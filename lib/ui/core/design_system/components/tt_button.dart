@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
@@ -127,14 +125,11 @@ class TTButton extends StatelessWidget {
   }
 }
 
-/// Adds the light selection haptic to [callback]; null stays null, so a
-/// disabled control stays disabled.
+/// Adds the selection haptic to [callback], unless it gives another one right
+/// away. Null stays null, so a disabled control stays disabled.
 VoidCallback? withSelectionHaptic(VoidCallback? callback) {
   if (callback == null) return null;
-  return () {
-    unawaited(AppHaptics.selection());
-    callback();
-  };
+  return () => AppHaptics.around(callback);
 }
 
 /// Press and hover feedback: a wash of [ink] and nothing else.
@@ -327,6 +322,7 @@ class TTTappable extends StatefulWidget {
     this.focusColor,
     this.onFocusChange,
     this.focusNode,
+    this.haptic = true,
   });
 
   final VoidCallback? onTap;
@@ -342,6 +338,10 @@ class TTTappable extends StatefulWidget {
   final Color? focusColor;
   final ValueChanged<bool>? onFocusChange;
   final FocusNode? focusNode;
+
+  /// Whether a tap gives the selection haptic. Turn it off while a tap changes
+  /// nothing, as on the choice that is already made.
+  final bool haptic;
   final Widget child;
 
   @override
@@ -368,7 +368,9 @@ class _TTTappableState extends State<TTTappable> {
           type: MaterialType.transparency,
           child: InkWell(
             focusNode: widget.focusNode,
-            onTap: withSelectionHaptic(widget.onTap),
+            onTap: widget.haptic
+                ? withSelectionHaptic(widget.onTap)
+                : widget.onTap,
             onFocusChange: (focused) {
               setState(() => _focused = focused);
               widget.onFocusChange?.call(focused);

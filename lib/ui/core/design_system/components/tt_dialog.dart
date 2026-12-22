@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 
 /// The widest a dialog gets.
 const double kTTDialogMaxWidth = 440;
@@ -205,7 +208,10 @@ class _ConfirmBodyState extends State<_ConfirmBody> {
       widget.typeToConfirm == null ||
       _typed.text.trim() == widget.typeToConfirm!.trim();
 
-  void _confirm() => Navigator.pop(context, true);
+  void _confirm() {
+    if (widget.destructive) unawaited(AppHaptics.warning());
+    Navigator.pop(context, true);
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 
 @immutable
 class TTMenuItem<T> {
@@ -94,6 +97,7 @@ Future<T?> showTTMenu<T>(
         PopupMenuItem<T>(
           value: item.value,
           enabled: item.enabled,
+          onTap: () => unawaited(AppHaptics.selection()),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpace.x4,
             vertical: AppSpace.x2,
