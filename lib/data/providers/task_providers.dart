@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
@@ -192,7 +193,7 @@ class DoneTasks extends _$DoneTasks {
 AsyncValue<TodayGroups> todayGroups(Ref ref, String workspaceId) {
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
   final tasks = ref.watch(myOpenTasksProvider(workspaceId));
-  final now = DateTime.now();
+  final now = ref.watch(clockProvider)();
 
   var next = DateTime(now.year, now.month, now.day + 1);
   for (final task in tasks.value ?? const <TaskModel>[]) {
