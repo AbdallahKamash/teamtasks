@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_empty_state.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -61,5 +62,34 @@ void main() {
     await tester.pumpApp(empty(kEnglish, onAction: () => tapped++));
     await tester.tap(find.text('New task'));
     expect(tapped, 1);
+  });
+
+  testWidgets('fill works in the space left under a large top bar', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 2.0]) {
+      await tester.pumpApp(
+        const CustomScrollView(
+          slivers: [
+            TTTopBar.large(title: 'Today'),
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: TTEmptyState(
+                icon: AppIcons.inbox,
+                title: 'Nothing needs you today',
+                fill: true,
+              ),
+            ),
+          ],
+        ),
+        textScale: scale,
+        size: TestSizes.phone,
+      );
+      expectNoLayoutErrors(tester);
+      expect(
+        tester.getCenter(find.text('Nothing needs you today')).dx,
+        TestSizes.phone.width / 2,
+      );
+    }
   });
 }

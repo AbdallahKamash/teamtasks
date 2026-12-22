@@ -12,6 +12,7 @@ class TTErrorState extends StatelessWidget {
     required this.message,
     this.onRetry,
     this.details,
+    this.fill,
   });
 
   final String message;
@@ -19,6 +20,9 @@ class TTErrorState extends StatelessWidget {
 
   /// Small print, such as an error code to quote to support.
   final String? details;
+
+  /// See [TTStateLayout.fill].
+  final bool? fill;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +35,7 @@ class TTErrorState extends StatelessWidget {
         iconColor: context.colors.signal,
         title: message,
         details: details,
+        fill: fill,
         action: onRetry == null
             ? null
             : TTButton(

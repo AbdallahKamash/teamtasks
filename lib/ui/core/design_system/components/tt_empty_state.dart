@@ -12,6 +12,7 @@ class TTEmptyState extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.fill,
   }) : assert((actionLabel == null) == (onAction == null));
 
   final IconData icon;
@@ -20,6 +21,9 @@ class TTEmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// See [TTStateLayout.fill].
+  final bool? fill;
+
   @override
   Widget build(BuildContext context) {
     return TTStateLayout(
@@ -27,6 +31,7 @@ class TTEmptyState extends StatelessWidget {
       iconColor: context.colors.textSecondary,
       title: title,
       message: message,
+      fill: fill,
       action: actionLabel == null
           ? null
           : TTButton(label: actionLabel!, onPressed: onAction),
@@ -48,6 +53,7 @@ class TTStateLayout extends StatelessWidget {
     this.message,
     this.details,
     this.action,
+    this.fill,
   });
 
   /// Longer lines are hard to read, most of all centred ones.
@@ -60,46 +66,58 @@ class TTStateLayout extends StatelessWidget {
   final String? details;
   final Widget? action;
 
+  /// Whether this is all the screen has to show. Null decides by whether the
+  /// height is bounded.
+  ///
+  /// Set it to true inside `SliverFillRemaining(hasScrollBody: false)`, which
+  /// asks for the natural height, something the automatic choice cannot give.
+  final bool? fill;
+
   @override
   Widget build(BuildContext context) {
-    final compact = context.windowClass == WindowClass.compact;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final centred = compact && constraints.hasBoundedHeight;
-        final content = Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppBreakpoints.margin(context),
-            vertical: AppSpace.x8,
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxWidth),
-            child: _content(context, centred: centred),
-          ),
-        );
-        if (!constraints.hasBoundedHeight) {
-          return Align(
-            alignment: AlignmentDirectional.topStart,
-            heightFactor: 1,
-            child: content,
-          );
-        }
-        // Scrolls when large text needs more than the screen.
-        return SingleChildScrollView(
-          primary: false,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Align(
-              alignment: centred
-                  ? Alignment.center
-                  : AlignmentDirectional.topStart,
-              heightFactor: 1,
-              child: content,
-            ),
-          ),
-        );
-      },
+    return switch (fill) {
+      true => _filling(context),
+      false => _inline(context),
+      null => LayoutBuilder(
+        builder: (context, constraints) => constraints.hasBoundedHeight
+            // Scrolls when large text needs more than the screen.
+            ? SingleChildScrollView(
+                primary: false,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: _filling(context),
+                ),
+              )
+            : _inline(context),
+      ),
+    };
+  }
+
+  Widget _filling(BuildContext context) {
+    final centred = context.windowClass == WindowClass.compact;
+    return Align(
+      alignment: centred ? Alignment.center : AlignmentDirectional.topStart,
+      heightFactor: 1,
+      child: _padded(context, centred: centred),
     );
   }
+
+  Widget _inline(BuildContext context) => Align(
+    alignment: AlignmentDirectional.topStart,
+    heightFactor: 1,
+    child: _padded(context, centred: false),
+  );
+
+  Widget _padded(BuildContext context, {required bool centred}) => Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: AppBreakpoints.margin(context),
+      vertical: AppSpace.x8,
+    ),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxWidth),
+      child: _content(context, centred: centred),
+    ),
+  );
 
   Widget _content(BuildContext context, {required bool centred}) {
     final colors = context.colors;
