@@ -48,7 +48,15 @@ class WelcomeScreen extends StatelessWidget {
           child: ExcludeSemantics(child: BrandMark(size: _markSize)),
         ),
         const SizedBox(height: AppSpace.x8),
-        Semantics(header: true, child: Text(l10n.appName, style: type.display)),
+        Semantics(
+          header: true,
+          // One word: in large text it would otherwise break in the middle.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(l10n.appName, style: type.display),
+          ),
+        ),
         const SizedBox(height: AppSpace.x3),
         Text(
           l10n.onbPromise,
