@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_checkbox.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
+import '../../../helpers/motion.dart';
 import '../../../helpers/pump_app.dart';
 
 Widget _control({
@@ -116,5 +117,33 @@ void main() {
       ),
     );
     handle.dispose();
+  });
+
+  testWidgets('the check mark is drawn in, except on the first build', (
+    tester,
+  ) async {
+    Widget box(bool on) => TTCheckbox(value: on, onChanged: (_) {}, label: 'A');
+    double drawn() {
+      final clip = tester.widget<ClipRect>(
+        find.ancestor(
+          of: find.byIcon(AppIcons.check),
+          matching: find.byType(ClipRect),
+        ),
+      );
+      return clip.clipper!.getClip(const Size.square(1)).width;
+    }
+
+    final change = await pumpChanging(tester, true, box);
+    expect(drawn(), 1);
+    change(false);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(AppIcons.check), findsNothing);
+    change(true);
+    await tester.pump();
+    expect(drawn(), 0);
+    await tester.pump(AppMotion.fast ~/ 2);
+    expect(drawn(), inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(drawn(), 1);
   });
 }

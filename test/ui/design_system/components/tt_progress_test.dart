@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_progress.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
+import '../../../helpers/motion.dart';
 import '../../../helpers/pump_app.dart';
 
 void main() {
@@ -68,19 +69,44 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('animates changes, and not with reduced motion', (tester) async {
-    await tester.pumpApp(const TTProgress.bar(value: 0), settle: false);
-    await tester.pumpApp(const TTProgress.bar(value: 1), settle: false);
-    await tester.pump(AppMotion.base ~/ 4);
-    expect(barFill(tester), allOf(greaterThan(0), lessThan(1)));
-    await tester.pumpAndSettle();
-    expect(barFill(tester), 1);
-
-    await tester.pumpApp(
-      const TTProgress.bar(value: 0.5),
-      reducedMotion: true,
-      settle: false,
+  testWidgets('moves to a new value, but not to the first', (tester) async {
+    final change = await pumpChanging(
+      tester,
+      0.8,
+      (value) => TTProgress.bar(value: value),
     );
-    expect(barFill(tester), 0.5);
+    change(0.2);
+    await tester.pump();
+    expect(barFill(tester), 0.8);
+    await tester.pump(AppMotion.base ~/ 2);
+    expect(barFill(tester), inExclusiveRange(0.2, 0.8));
+    await tester.pumpAndSettle();
+    expect(barFill(tester), 0.2);
+
+    await tester.pumpWidget(testApp(const TTProgress.bar(value: 0.6)));
+    await tester.pumpWidget(
+      testApp(const TTProgress.bar(key: Key('new'), value: 0.6)),
+    );
+    expect(barFill(tester), 0.6);
+  });
+
+  testWidgets('reduced motion fades without moving', (tester) async {
+    final change = await pumpChanging(
+      tester,
+      0.8,
+      (value) => TTProgress.bar(value: value),
+      reducedMotion: true,
+    );
+    change(0.2);
+    await tester.pump();
+    await tester.pump(AppMotion.fast ~/ 2);
+    expect(
+      tester
+          .widgetList<FractionallySizedBox>(find.byType(FractionallySizedBox))
+          .map((bar) => bar.widthFactor),
+      [0.8, 0.2],
+    );
+    await tester.pumpAndSettle();
+    expect(barFill(tester), 0.2);
   });
 }

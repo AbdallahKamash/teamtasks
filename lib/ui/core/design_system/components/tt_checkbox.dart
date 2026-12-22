@@ -3,7 +3,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 /// A labelled checkbox. The whole row is the target.
-class TTCheckbox extends StatelessWidget {
+class TTCheckbox extends StatefulWidget {
   const TTCheckbox({
     super.key,
     required this.value,
@@ -21,23 +21,55 @@ class TTCheckbox extends StatelessWidget {
   final String? subtitle;
   final EdgeInsetsGeometry padding;
 
+  @override
+  State<TTCheckbox> createState() => _TTCheckboxState();
+}
+
+class _TTCheckboxState extends State<TTCheckbox>
+    with SingleTickerProviderStateMixin {
   static const BorderRadius _radius = BorderRadius.all(
     Radius.circular(AppSpace.x1),
   );
 
+  /// How much of the check mark is drawn.
+  late final AnimationController _check = AnimationController(
+    vsync: this,
+    duration: AppMotion.fast,
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(TTCheckbox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value && !oldWidget.value) _check.forward(from: 0).ignore();
+  }
+
+  @override
+  void dispose() {
+    _check.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final value = widget.value;
+    final onChanged = widget.onChanged;
     final enabled = onChanged != null;
     final ink = enabled ? colors.textPrimary : colors.lineStrong;
+    final mark = Icon(
+      AppIcons.check,
+      size: AppIconSizes.sm,
+      color: colors.canvas,
+    );
     return TTControlRow(
       checked: value,
-      label: label,
-      subtitle: subtitle,
-      padding: padding,
-      onTap: enabled ? () => onChanged!(!value) : null,
+      label: widget.label,
+      subtitle: widget.subtitle,
+      padding: widget.padding,
+      onTap: enabled ? () => onChanged(!value) : null,
       leading: AnimatedContainer(
-        duration: AppMotion.resolve(context, AppMotion.fast),
+        duration: AppMotion.fast,
         width: AppIconSizes.md,
         height: AppIconSizes.md,
         decoration: BoxDecoration(
@@ -45,12 +77,33 @@ class TTCheckbox extends StatelessWidget {
           borderRadius: _radius,
           border: Border.all(color: value ? ink : colors.lineStrong, width: 2),
         ),
-        child: value
-            ? Icon(AppIcons.check, size: AppIconSizes.sm, color: colors.canvas)
-            : null,
+        child: !value
+            ? null
+            : AppMotion.reduced(context)
+            ? FadeTransition(opacity: _check, child: mark)
+            : ClipRect(clipper: _Drawn(_check), child: mark),
       ),
     );
   }
+}
+
+/// Uncovers the check mark the way a hand writes it: from its left end, in
+/// Arabic too.
+class _Drawn extends CustomClipper<Rect> {
+  _Drawn(this.progress) : super(reclip: progress);
+
+  final Animation<double> progress;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(
+    0,
+    0,
+    size.width * AppMotion.standard.transform(progress.value),
+    size.height,
+  );
+
+  @override
+  bool shouldReclip(_Drawn oldClipper) => oldClipper.progress != progress;
 }
 
 /// The full-width row behind the checkbox, switch and radio: one tap target

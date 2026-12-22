@@ -4,7 +4,9 @@ import 'dart:ui' show lerpDouble;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
+import 'package:teamtasks/ui/core/design_system/components/value_morph.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 
 /// What the dial shows, independent of colour.
 ///
@@ -55,6 +57,7 @@ class StatusGlyph extends StatelessWidget {
     required this.status,
     this.size = 16,
     this.animate = true,
+    this.hapticOnChange = false,
     this.semanticLabel,
   });
 
@@ -63,9 +66,13 @@ class StatusGlyph extends StatelessWidget {
   /// Diameter of the dial.
   final double size;
 
-  /// Whether a change of [status] is animated. It never is when the system
-  /// asks for reduced motion.
+  /// Whether the dial sweeps to a new [status]. When the system asks for
+  /// reduced motion it fades instead.
   final bool animate;
+
+  /// Whether a change is felt as well, once the dial has arrived. Leave it off
+  /// where the action itself already gives a haptic.
+  final bool hapticOnChange;
 
   /// Replaces the localised status name for screen readers. Pass an empty
   /// string when a visible label beside the glyph already says it.
@@ -83,13 +90,12 @@ class StatusGlyph extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final dial = TweenAnimationBuilder<DialShape>(
-      tween: _DialShapeTween(shapeOf(status)),
-      duration: animate && !AppMotion.reduced(context)
-          ? AppMotion.fast
-          : Duration.zero,
-      curve: AppMotion.enter,
-      builder: (context, shape, _) => CustomPaint(
+    final dial = ValueMorph<DialShape>(
+      value: shapeOf(status),
+      lerp: DialShape.lerp,
+      animate: animate,
+      onChangeEnd: hapticOnChange ? AppHaptics.selection : null,
+      builder: (context, shape) => CustomPaint(
         size: Size.square(size),
         painter: DialPainter(
           shape: shape,
@@ -104,15 +110,6 @@ class StatusGlyph extends StatelessWidget {
     if (label.isEmpty) return ExcludeSemantics(child: dial);
     return Semantics(label: label, image: true, child: dial);
   }
-}
-
-/// [TweenAnimationBuilder] fills in `begin`: the shape on screen when the
-/// target changes, or the target itself on the first build.
-class _DialShapeTween extends Tween<DialShape> {
-  _DialShapeTween(DialShape end) : super(end: end);
-
-  @override
-  DialShape lerp(double t) => DialShape.lerp(begin!, end!, t);
 }
 
 /// Paints a [DialShape] in the shortest side of the canvas, centred.

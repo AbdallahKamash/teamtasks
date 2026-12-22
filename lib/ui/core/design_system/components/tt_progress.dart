@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/ui/core/design_system/components/value_morph.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 /// Determinate progress, from 0 to 1, in ink on a line-coloured track.
@@ -40,11 +41,10 @@ class TTProgress extends StatelessWidget {
       label: semanticLabel,
       // Rounded down, so 100% means finished.
       value: '${(target * 100 + 1e-9).floor()}%',
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: target),
-        duration: AppMotion.reduced(context) ? Duration.zero : AppMotion.base,
-        curve: AppMotion.enter,
-        builder: (context, shown, _) => ringSize == null
+      child: ValueMorph<double>(
+        value: target,
+        lerp: (a, b, t) => a + (b - a) * t,
+        builder: (context, shown) => ringSize == null
             ? SizedBox(
                 height: _barHeight,
                 width: double.infinity,

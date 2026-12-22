@@ -24,12 +24,16 @@ abstract final class TestSizes {
 /// delegates, a [ProviderScope], and a [Scaffold] unless [scaffold] is false.
 ///
 /// Use it for anything that is not a full routed screen.
+///
+/// [reducedMotion] is Android's "remove animations", [iosReducedMotion] the
+/// "reduce motion" of iOS. `AppMotion.reduced` is true for either.
 Widget testApp(
   Widget child, {
   Locale locale = kEnglish,
   Brightness brightness = Brightness.light,
   double textScale = 1,
   bool reducedMotion = false,
+  bool iosReducedMotion = false,
   bool scaffold = true,
   List<Override> overrides = const [],
 }) {
@@ -47,6 +51,7 @@ Widget testApp(
         data: MediaQuery.of(context).copyWith(
           textScaler: TextScaler.linear(textScale),
           disableAnimations: reducedMotion,
+          reduceMotion: iosReducedMotion,
         ),
         child: inner!,
       ),
@@ -71,6 +76,7 @@ extension PumpApp on WidgetTester {
     Brightness brightness = Brightness.light,
     double textScale = 1,
     bool reducedMotion = false,
+    bool iosReducedMotion = false,
     bool scaffold = true,
     Size? size,
     List<Override> overrides = const [],
@@ -84,6 +90,7 @@ extension PumpApp on WidgetTester {
         brightness: brightness,
         textScale: textScale,
         reducedMotion: reducedMotion,
+        iosReducedMotion: iosReducedMotion,
         scaffold: scaffold,
         overrides: overrides,
       ),

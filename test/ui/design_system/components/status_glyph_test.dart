@@ -6,6 +6,8 @@ import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/ui/core/design_system/components/status_glyph.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
+import '../../../helpers/haptics.dart';
+import '../../../helpers/motion.dart';
 import '../../../helpers/pump_app.dart';
 
 void main() {
@@ -109,25 +111,118 @@ void main() {
     expect(alphaAt(16, 16), 0);
   });
 
-  testWidgets('a status change sweeps, and is instant with reduced motion', (
+  Finder dials() => find.descendant(
+    of: find.byType(StatusGlyph),
+    matching: find.byType(CustomPaint),
+  );
+
+  testWidgets('a status change sweeps, but the first status does not', (
     tester,
   ) async {
-    Widget glyph(TaskStatus status) => StatusGlyph(status: status);
-
-    await tester.pumpApp(glyph(TaskStatus.assigned), settle: false);
-    expect(painter(tester).shape.sweep, 0);
-    await tester.pumpApp(glyph(TaskStatus.underReview), settle: false);
-    await tester.pump(AppMotion.fast ~/ 2);
-    expect(painter(tester).shape.sweep, allOf(greaterThan(0), lessThan(0.5)));
-    await tester.pumpAndSettle();
+    final change = await pumpChanging(
+      tester,
+      TaskStatus.underReview,
+      (status) => StatusGlyph(status: status),
+    );
     expect(painter(tester).shape.sweep, 0.5);
 
-    await tester.pumpApp(
-      glyph(TaskStatus.completed),
-      reducedMotion: true,
-      settle: false,
+    change(TaskStatus.assigned);
+    await tester.pump();
+    await tester.pump(AppMotion.base ~/ 4);
+    final early = painter(tester).shape.sweep;
+    expect(early, inExclusiveRange(0, 0.5));
+    await tester.pump(AppMotion.base ~/ 4);
+    expect(painter(tester).shape.sweep, inExclusiveRange(0, early));
+    await tester.pumpAndSettle();
+    expect(painter(tester).shape.sweep, 0);
+  });
+
+  testWidgets('the first frame shows the status at rest', (tester) async {
+    await tester.pumpWidget(
+      testApp(const StatusGlyph(status: TaskStatus.completed)),
     );
     expect(painter(tester).shape, StatusGlyph.shapeOf(TaskStatus.completed));
+  });
+
+  testWidgets('another change on the way goes on from there', (tester) async {
+    final change = await pumpChanging(
+      tester,
+      TaskStatus.assigned,
+      (status) => StatusGlyph(status: status),
+    );
+    change(TaskStatus.completed);
+    await tester.pump();
+    await tester.pump(AppMotion.base ~/ 2);
+    final reached = painter(tester).shape.sweep;
+    change(TaskStatus.underReview);
+    await tester.pump();
+    expect(painter(tester).shape.sweep, reached);
+    await tester.pumpAndSettle();
+    expect(painter(tester).shape, StatusGlyph.shapeOf(TaskStatus.underReview));
+  });
+
+  testWidgets('reduced motion fades to the new status without sweeping', (
+    tester,
+  ) async {
+    final change = await pumpChanging(
+      tester,
+      TaskStatus.assigned,
+      (status) => StatusGlyph(status: status),
+      reducedMotion: true,
+    );
+    change(TaskStatus.underReview);
+    await tester.pump();
+    await tester.pump(AppMotion.fast ~/ 2);
+    expect(
+      [
+        for (final paint in tester.widgetList<CustomPaint>(dials()))
+          (paint.painter! as DialPainter).shape,
+      ],
+      [
+        StatusGlyph.shapeOf(TaskStatus.assigned),
+        StatusGlyph.shapeOf(TaskStatus.underReview),
+      ],
+    );
+    await tester.pumpAndSettle();
+    expect(painter(tester).shape.sweep, 0.5);
+  });
+
+  testWidgets('hapticOnChange is felt once, when the dial has arrived', (
+    tester,
+  ) async {
+    final haptics = recordHaptics(tester);
+    for (final reduced in [false, true]) {
+      haptics.clear();
+      final change = await pumpChanging(
+        tester,
+        TaskStatus.assigned,
+        (status) => StatusGlyph(
+          key: ValueKey(reduced),
+          status: status,
+          hapticOnChange: true,
+        ),
+        reducedMotion: reduced,
+      );
+      expect(haptics, isEmpty);
+      change(TaskStatus.completed);
+      await tester.pump();
+      await tester.pump(AppMotion.fast ~/ 2);
+      expect(haptics, isEmpty);
+      await tester.pumpAndSettle();
+      expect(haptics, ['selectionClick']);
+    }
+  });
+
+  testWidgets('a change is not felt by default', (tester) async {
+    final haptics = recordHaptics(tester);
+    final change = await pumpChanging(
+      tester,
+      TaskStatus.assigned,
+      (status) => StatusGlyph(status: status),
+    );
+    change(TaskStatus.completed);
+    await tester.pumpAndSettle();
+    expect(haptics, isEmpty);
   });
 
   testWidgets('says the status once', (tester) async {
