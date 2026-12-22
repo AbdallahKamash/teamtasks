@@ -73,7 +73,8 @@ class ActivityRepository {
           // the comment somebody just wrote.
           .limitToLast(limit)
           .snapshots()
-          .map((snap) => mapDocs(snap.docs, taskActivityFromFirestore));
+          .map((snap) => mapDocs(snap.docs, taskActivityFromFirestore))
+          .distinctByValue();
 
   /// Adds [body] as a comment. Throws an [InvalidCommentException] when it is
   /// blank or longer than [TaskActivity.maxBodyLength].

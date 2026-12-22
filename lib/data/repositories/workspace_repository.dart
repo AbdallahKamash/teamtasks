@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/data/services/firestore_reads.dart';
@@ -31,13 +32,13 @@ class WorkspaceRepository {
         all.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     if (workspaceIds.length <= _whereInLimit) {
-      return query(workspaceIds).map(newestFirst);
+      return query(workspaceIds).map(newestFirst).distinctByValue();
     }
 
     final chunks = FirestoreBatchHelper.chunk(workspaceIds, _whereInLimit);
     return Rx.combineLatestList(
       chunks.map(query),
-    ).map((lists) => newestFirst(lists.expand((l) => l)));
+    ).map((lists) => newestFirst(lists.expand((l) => l))).distinctByValue();
   }
 
   /// Extracts rolePermissions cleanly regardless of map type or legacy keys.
@@ -150,8 +151,11 @@ class WorkspaceRepository {
         .doc(workspaceId)
         .snapshots()
         .map(
-          (doc) => doc.exists ? rolePermissionsFromDoc(doc.data()) : const {},
-        );
+          (doc) => doc.exists
+              ? rolePermissionsFromDoc(doc.data())
+              : const <String, dynamic>{},
+        )
+        .distinctByValue();
   }
 
   /// Deletes [workspaceId] with everything in it that [callerUid], the

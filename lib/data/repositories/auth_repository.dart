@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/repositories/membership_repository.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
@@ -60,7 +61,7 @@ class AuthRepository {
       final data = snapshot.data();
       if (!snapshot.exists || data == null) return null;
       return snapshot.toUser();
-    });
+    }).distinctByValue();
   }
 
   Future<void> signIn({required String email, required String password}) async {

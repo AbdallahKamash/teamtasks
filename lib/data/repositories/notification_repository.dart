@@ -32,7 +32,8 @@ class NotificationRepository {
           (snap) =>
               mapDocs(snap.docs, notificationFromFirestore)
                 ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
-        );
+        )
+        .distinctByValue();
   }
 
   Future<void> markAsRead(String notificationId) async {

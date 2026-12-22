@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/services/firestore_reads.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
@@ -87,7 +88,8 @@ class InvitationRepository {
         (snapshot) =>
             snapshot.docs.map((doc) => doc.toInvite()).toList()
               ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
-      );
+      )
+      .distinctByValue();
 
   CollectionReference<Map<String, dynamic>> get _invites =>
       _firestore.collection('pending_assignments');
@@ -113,7 +115,8 @@ class InvitationRepository {
         .collection('pending_assignments')
         .where('email', isEqualTo: normalized)
         .snapshots()
-        .map((snapshot) => snapshot.docs.map((doc) => doc.toInvite()).toList());
+        .map((snapshot) => snapshot.docs.map((doc) => doc.toInvite()).toList())
+        .distinctByValue();
   }
 
   Future<PendingAssignmentModel?> getPendingAssignmentById(String id) async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
@@ -165,7 +166,8 @@ class MembershipRepository {
         .doc(workspaceId)
         .collection('members')
         .snapshots()
-        .map((snapshot) => snapshot.docs.map((doc) => doc.toMember()).toList());
+        .map((snapshot) => snapshot.docs.map((doc) => doc.toMember()).toList())
+        .distinctByValue();
   }
 
   Future<List<WorkspaceMemberModel>> getWorkspaceMembers(

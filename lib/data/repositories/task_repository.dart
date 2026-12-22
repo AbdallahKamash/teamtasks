@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/data/converters/firestore_dates.dart';
 import 'package:teamtasks/data/converters/task_converter.dart';
 import 'package:teamtasks/data/repositories/activity_repository.dart';
@@ -62,6 +63,21 @@ class DoneTasksPage {
   /// Whether older tasks may follow this page.
   final bool hasMore;
   final DocumentSnapshot<Map<String, dynamic>>? _cursor;
+
+  /// The cursor's document may be one that [tasks] leaves out as malformed.
+  (String?, Object?) get _cursorPosition =>
+      (_cursor?.id, _cursor?.data()?['createdAt']);
+
+  @override
+  bool operator ==(Object other) =>
+      other is DoneTasksPage &&
+      listEquals(other.tasks, tasks) &&
+      other.hasMore == hasMore &&
+      other._cursorPosition == _cursorPosition;
+
+  @override
+  int get hashCode =>
+      Object.hash(Object.hashAll(tasks), hasMore, _cursorPosition);
 }
 
 /// Handles task CRUD, real-time queries, and review lifecycle transitions.
@@ -142,7 +158,7 @@ class TaskRepository {
           );
           return _parseAll(snap.docs);
         })
-        .distinct(listEquals);
+        .distinctByValue();
   }
 
   /// Open tasks [userId] created, whoever is working on them. Unordered, like
@@ -156,7 +172,8 @@ class TaskRepository {
       .where('status', whereIn: _openStatuses)
       .limit(openTasksLimit)
       .snapshots()
-      .map((snap) => _parseAll(snap.docs));
+      .map((snap) => _parseAll(snap.docs))
+      .distinctByValue();
 
   /// Completed tasks [userId] worked on, reviewed or created, newest first.
   /// One OR query, so no task appears twice and pages have no gaps. Each
@@ -190,10 +207,11 @@ class TaskRepository {
     String workspaceId,
     String userId, {
     int limit = donePageSize,
-  }) => _doneTasks(
-    workspaceId,
-    userId,
-  ).limit(limit).snapshots().map((snap) => _page(snap, limit));
+  }) => _doneTasks(workspaceId, userId)
+      .limit(limit)
+      .snapshots()
+      .map((snap) => _page(snap, limit))
+      .distinctByValue();
 
   /// The page of completed tasks that follows [after].
   Future<DoneTasksPage> fetchDoneTasksAfter(
@@ -223,7 +241,8 @@ class TaskRepository {
             error is FirebaseException && error.code == 'permission-denied'
             ? Stream.value(null)
             : Stream.error(error, stackTrace),
-      );
+      )
+      .distinctByValue();
 
   // ----------------------------------------------------------------- writing
 

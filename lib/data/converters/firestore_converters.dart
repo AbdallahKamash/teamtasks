@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart'
+    show DeepCollectionEquality;
 
 /// Called for a document that cannot be turned into a model. [reason] names
 /// the field at fault and never contains stored values.
@@ -33,6 +35,17 @@ List<T> mapDocs<T extends Object>(
     if (doc.data() case final data?)
       ?parse(doc.id, data, onMalformed: onMalformed),
 ];
+
+extension DistinctSnapshots<T> on Stream<T> {
+  /// Leaves out a value equal to the one before it, comparing lists and maps
+  /// by content.
+  ///
+  /// Firestore sends a snapshot whenever a document is written, also when
+  /// nothing the models hold has changed. Every stream of models ends with
+  /// this, so that such a snapshot rebuilds nothing and is not cached again.
+  Stream<T> distinctByValue() =>
+      distinct(const DeepCollectionEquality().equals);
+}
 
 /// Whether every one of [fields] holds a non-blank string. Reports the first
 /// that does not.
