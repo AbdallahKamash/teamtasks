@@ -7,6 +7,7 @@ import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/data/services/role_rules.dart';
+import 'package:teamtasks/domain/services/search_folding.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/models/pending_assignment_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
@@ -18,6 +19,22 @@ import 'package:teamtasks/ui/features/workspace/view_models/workspace_scheme_vie
 part 'workspace_users_view_model.g.dart';
 
 const String unassignedRoleFilter = '__unassigned__';
+
+/// Why an invitation was not sent: the `value` of a failed
+/// [WorkspaceUsersViewModel.inviteUser], so that the form can show it at the
+/// right field. Null when sending itself failed.
+enum InviteIssue {
+  emailEmpty,
+  emailInvalid,
+  roleMissing,
+  roleNotAllowed,
+  self,
+  alreadyMember,
+  alreadyInvited,
+  noAccount;
+
+  bool get isAboutRole => this == roleMissing || this == roleNotAllowed;
+}
 
 @immutable
 class WorkspaceUsersUiState {
@@ -71,7 +88,10 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       const WorkspaceUsersUiState();
 
   void setInviteRole(String? roleId) {
-    state = state.copyWith(selectedInviteRoleId: roleId);
+    state = state.copyWith(
+      selectedInviteRoleId: roleId,
+      clearInviteRole: roleId == null,
+    );
   }
 
   void setSearchQuery(String query) {
@@ -95,17 +115,14 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     required String query,
     required String? filterRoleId,
   }) {
-    final normalizedQuery = query.trim().toLowerCase();
     return members.where((m) {
       final matchesRole = switch (filterRoleId) {
         null => true,
         unassignedRoleFilter => m.roleId == null,
         _ => m.roleId == filterRoleId,
       };
-      if (!matchesRole) return false;
-      if (normalizedQuery.isEmpty) return true;
-      return m.displayName.toLowerCase().contains(normalizedQuery) ||
-          m.email.toLowerCase().contains(normalizedQuery);
+      return matchesRole &&
+          matchesSearch('${m.displayName}\n${m.email}', query);
     }).toList();
   }
 
@@ -136,13 +153,23 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     return adminCount <= 1;
   }
 
-  static ActionResult _warning(String title, String message) =>
-      ActionResult.failure(
-        ActionFeedback(FeedbackTone.warning, title, message),
-      );
+  static ActionResult _warning(
+    String title,
+    String message, [
+    InviteIssue? issue,
+  ]) => ActionResult.failure(
+    ActionFeedback(FeedbackTone.warning, title, message),
+    issue,
+  );
 
-  static ActionResult _error(String title, String message) =>
-      ActionResult.failure(ActionFeedback(FeedbackTone.error, title, message));
+  static ActionResult _error(
+    String title,
+    String message, [
+    InviteIssue? issue,
+  ]) => ActionResult.failure(
+    ActionFeedback(FeedbackTone.error, title, message),
+    issue,
+  );
 
   static ActionResult _success(String title, [String? message]) =>
       ActionResult.success(
@@ -161,20 +188,30 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       return _warning(
         l10n.authRequiredFieldTitle,
         l10n.inviteEnterEmailMessage,
+        InviteIssue.emailEmpty,
       );
     }
     if (!ValidationService.isValidEmail(email)) {
-      return _warning(l10n.authInvalidEmailTitle, l10n.inviteValidEmailMessage);
+      return _warning(
+        l10n.authInvalidEmailTitle,
+        l10n.inviteValidEmailMessage,
+        InviteIssue.emailInvalid,
+      );
     }
     final roleId = state.selectedInviteRoleId;
     if (roleId == null || !(workspace.roles?.containsKey(roleId) ?? false)) {
       return _warning(
         l10n.authRequiredFieldTitle,
         l10n.inviteSelectRoleMessage,
+        InviteIssue.roleMissing,
       );
     }
     if (!ref.read(assignableRolesProvider(workspace.id)).containsKey(roleId)) {
-      return _warning(l10n.inviteErrorTitle, l10n.acctRoleExceedsYoursMessage);
+      return _warning(
+        l10n.inviteErrorTitle,
+        l10n.acctRoleExceedsYoursMessage,
+        InviteIssue.roleNotAllowed,
+      );
     }
 
     final currentUser = ref.read(authStateProvider).value;
@@ -183,6 +220,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       return _warning(
         l10n.inviteSelfWarningTitle,
         l10n.inviteSelfWarningMessage,
+        InviteIssue.self,
       );
     }
 
@@ -193,6 +231,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       return _warning(
         l10n.inviteAlreadyMemberTitle,
         l10n.inviteAlreadyMemberMessage,
+        InviteIssue.alreadyMember,
       );
     }
 
@@ -207,6 +246,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
         return _warning(
           l10n.inviteAlreadySentTitle,
           l10n.inviteAlreadySentMessage,
+          InviteIssue.alreadyInvited,
         );
       }
 
@@ -215,6 +255,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
         return _error(
           l10n.inviteUserNotFoundTitle,
           l10n.inviteUserNotFoundMessage,
+          InviteIssue.noAccount,
         );
       }
 
