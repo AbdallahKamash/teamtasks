@@ -19,7 +19,6 @@ import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
-import 'package:teamtasks/ui/core/design_system/theme/app_theme.dart' as ds;
 import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/core/theme/app_tokens.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
@@ -313,8 +312,8 @@ class MyApp extends ConsumerWidget {
           child: ListenableBuilder(
             listenable: router.routerDelegate,
             builder: (titleCtx, inner) {
-              final location =
-                  router.routerDelegate.currentConfiguration.uri.path;
+              final location = router.routerDelegate.currentConfiguration.uri
+                  .toString();
               return Title(
                 title: AppRoutes.titleForLocation(location, l10n),
                 color: Theme.of(titleCtx).colorScheme.primary,
@@ -328,8 +327,9 @@ class MyApp extends ConsumerWidget {
         );
       },
       title: 'TeamTasks',
-      theme: ds.AppTheme.light(locale),
-      darkTheme: ds.AppTheme.dark(locale),
+      // The design system theme plus the colours that legacy toasts read.
+      theme: AppTheme.lightFor(locale),
+      darkTheme: AppTheme.darkFor(locale),
       themeMode: themeMode,
     );
   }
