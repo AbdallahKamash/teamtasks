@@ -2523,4 +2523,155 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tfmKeepEditing => 'متابعة التعديل';
+
+  @override
+  String inbUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر غير مقروء',
+      many: '$count عنصرًا غير مقروء',
+      few: '$count عناصر غير مقروءة',
+      two: 'عنصران غير مقروءين',
+      one: 'عنصر واحد غير مقروء',
+      zero: 'اطّلعت على كل شيء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inbInvitations => 'الدعوات';
+
+  @override
+  String get inbEarlier => 'سابقًا';
+
+  @override
+  String inbInvitedAs(String name, String role) {
+    return 'دعوة من $name بدور $role';
+  }
+
+  @override
+  String inbInvitedBy(String name) {
+    return 'دعوة من $name';
+  }
+
+  @override
+  String get inbJoin => 'انضمام';
+
+  @override
+  String inbJoinSpoken(String workspace) {
+    return 'الانضمام إلى $workspace';
+  }
+
+  @override
+  String inbDeclineSpoken(String workspace) {
+    return 'رفض الدعوة إلى $workspace';
+  }
+
+  @override
+  String inbJoined(String workspace) {
+    return 'انضممت إلى $workspace';
+  }
+
+  @override
+  String get inbOpen => 'فتح';
+
+  @override
+  String get inbInvalid => 'هذه الدعوة لم تعد صالحة';
+
+  @override
+  String get inbRemove => 'إزالة';
+
+  @override
+  String inbRemoveSpoken(String name) {
+    return 'إزالة الدعوة المرسلة من $name';
+  }
+
+  @override
+  String get inbRemoved => 'أُزيلت الدعوة';
+
+  @override
+  String get inbRemoveError => 'لم تُزَل الدعوة';
+
+  @override
+  String get inbWorkspaceError => 'لم تُحمَّل مساحة العمل';
+
+  @override
+  String get inbUnread => 'غير مقروء';
+
+  @override
+  String get inbMarkRead => 'تحديد كمقروء';
+
+  @override
+  String get inbNow => 'الآن';
+
+  @override
+  String inbMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inbHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      many: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتان',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inbDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inbError =>
+      'لم تُحمَّل الدعوات والتنبيهات. تحقّق من اتصالك ثم أعد المحاولة.';
+
+  @override
+  String get inbInvitationsError => 'لم تُحمَّل الدعوات';
+
+  @override
+  String get inbNotificationsError => 'لم تُحمَّل التنبيهات';
+
+  @override
+  String get inbEmpty => 'لا جديد';
+
+  @override
+  String get inbEmptyMessage => 'تظهر هنا الدعوات ومستجدات مهامك.';
+
+  @override
+  String inbLatest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يُعرض أحدث $count تنبيه',
+      many: 'يُعرض أحدث $count تنبيهًا',
+      few: 'تُعرض أحدث $count تنبيهات',
+    );
+    return '$_temp0';
+  }
 }

@@ -4392,6 +4392,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep editing'**
   String get tfmKeepEditing;
+
+  /// No description provided for @inbUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All caught up} other{{count} unread}}'**
+  String inbUnreadCount(int count);
+
+  /// No description provided for @inbInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get inbInvitations;
+
+  /// No description provided for @inbEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get inbEarlier;
+
+  /// No description provided for @inbInvitedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you as {role}'**
+  String inbInvitedAs(String name, String role);
+
+  /// No description provided for @inbInvitedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you'**
+  String inbInvitedBy(String name);
+
+  /// No description provided for @inbJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get inbJoin;
+
+  /// No description provided for @inbJoinSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Join {workspace}'**
+  String inbJoinSpoken(String workspace);
+
+  /// No description provided for @inbDeclineSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline the invitation to {workspace}'**
+  String inbDeclineSpoken(String workspace);
+
+  /// No description provided for @inbJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined {workspace}'**
+  String inbJoined(String workspace);
+
+  /// No description provided for @inbOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get inbOpen;
+
+  /// No description provided for @inbInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation is no longer valid'**
+  String get inbInvalid;
+
+  /// No description provided for @inbRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get inbRemove;
+
+  /// No description provided for @inbRemoveSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the invitation from {name}'**
+  String inbRemoveSpoken(String name);
+
+  /// No description provided for @inbRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation removed'**
+  String get inbRemoved;
+
+  /// No description provided for @inbRemoveError.
+  ///
+  /// In en, this message translates to:
+  /// **'The invitation was not removed'**
+  String get inbRemoveError;
+
+  /// No description provided for @inbWorkspaceError.
+  ///
+  /// In en, this message translates to:
+  /// **'The workspace did not load'**
+  String get inbWorkspaceError;
+
+  /// No description provided for @inbUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get inbUnread;
+
+  /// No description provided for @inbMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get inbMarkRead;
+
+  /// No description provided for @inbNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get inbNow;
+
+  /// No description provided for @inbMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String inbMinutes(int count);
+
+  /// No description provided for @inbHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String inbHours(int count);
+
+  /// No description provided for @inbDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} d'**
+  String inbDays(int count);
+
+  /// No description provided for @inbError.
+  ///
+  /// In en, this message translates to:
+  /// **'The inbox did not load. Check your connection and try again.'**
+  String get inbError;
+
+  /// No description provided for @inbInvitationsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations did not load'**
+  String get inbInvitationsError;
+
+  /// No description provided for @inbNotificationsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications did not load'**
+  String get inbNotificationsError;
+
+  /// No description provided for @inbEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new'**
+  String get inbEmpty;
+
+  /// No description provided for @inbEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations and updates on your tasks appear here.'**
+  String get inbEmptyMessage;
+
+  /// No description provided for @inbLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Showing the latest {count}}}'**
+  String inbLatest(int count);
 }
 
 class _AppLocalizationsDelegate

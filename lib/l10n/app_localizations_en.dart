@@ -2505,4 +2505,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tfmKeepEditing => 'Keep editing';
+
+  @override
+  String inbUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread',
+      zero: 'All caught up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inbInvitations => 'Invitations';
+
+  @override
+  String get inbEarlier => 'Earlier';
+
+  @override
+  String inbInvitedAs(String name, String role) {
+    return '$name invited you as $role';
+  }
+
+  @override
+  String inbInvitedBy(String name) {
+    return '$name invited you';
+  }
+
+  @override
+  String get inbJoin => 'Join';
+
+  @override
+  String inbJoinSpoken(String workspace) {
+    return 'Join $workspace';
+  }
+
+  @override
+  String inbDeclineSpoken(String workspace) {
+    return 'Decline the invitation to $workspace';
+  }
+
+  @override
+  String inbJoined(String workspace) {
+    return 'You joined $workspace';
+  }
+
+  @override
+  String get inbOpen => 'Open';
+
+  @override
+  String get inbInvalid => 'This invitation is no longer valid';
+
+  @override
+  String get inbRemove => 'Remove';
+
+  @override
+  String inbRemoveSpoken(String name) {
+    return 'Remove the invitation from $name';
+  }
+
+  @override
+  String get inbRemoved => 'Invitation removed';
+
+  @override
+  String get inbRemoveError => 'The invitation was not removed';
+
+  @override
+  String get inbWorkspaceError => 'The workspace did not load';
+
+  @override
+  String get inbUnread => 'Unread';
+
+  @override
+  String get inbMarkRead => 'Mark as read';
+
+  @override
+  String get inbNow => 'Now';
+
+  @override
+  String inbMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String inbHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String inbDays(int count) {
+    return '$count d';
+  }
+
+  @override
+  String get inbError =>
+      'The inbox did not load. Check your connection and try again.';
+
+  @override
+  String get inbInvitationsError => 'Invitations did not load';
+
+  @override
+  String get inbNotificationsError => 'Notifications did not load';
+
+  @override
+  String get inbEmpty => 'Nothing new';
+
+  @override
+  String get inbEmptyMessage =>
+      'Invitations and updates on your tasks appear here.';
+
+  @override
+  String inbLatest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Showing the latest $count',
+    );
+    return '$_temp0';
+  }
 }

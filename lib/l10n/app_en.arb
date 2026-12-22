@@ -1137,5 +1137,113 @@
   "tfmUpdatedElsewhere": "This task was updated by someone else",
   "tfmDiscardMessage": "What you changed will not be saved.",
   "tfmDiscard": "Discard",
-  "tfmKeepEditing": "Keep editing"
+  "tfmKeepEditing": "Keep editing",
+  "inbUnreadCount": "{count, plural, =0{All caught up} other{{count} unread}}",
+  "@inbUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inbInvitations": "Invitations",
+  "inbEarlier": "Earlier",
+  "inbInvitedAs": "{name} invited you as {role}",
+  "@inbInvitedAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "inbInvitedBy": "{name} invited you",
+  "@inbInvitedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbJoin": "Join",
+  "inbJoinSpoken": "Join {workspace}",
+  "@inbJoinSpoken": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "inbDeclineSpoken": "Decline the invitation to {workspace}",
+  "@inbDeclineSpoken": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "inbJoined": "You joined {workspace}",
+  "@inbJoined": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "inbOpen": "Open",
+  "inbInvalid": "This invitation is no longer valid",
+  "inbRemove": "Remove",
+  "inbRemoveSpoken": "Remove the invitation from {name}",
+  "@inbRemoveSpoken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbRemoved": "Invitation removed",
+  "inbRemoveError": "The invitation was not removed",
+  "inbWorkspaceError": "The workspace did not load",
+  "inbUnread": "Unread",
+  "inbMarkRead": "Mark as read",
+  "inbNow": "Now",
+  "inbMinutes": "{count} min",
+  "@inbMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inbHours": "{count} h",
+  "@inbHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inbDays": "{count} d",
+  "@inbDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inbError": "The inbox did not load. Check your connection and try again.",
+  "inbInvitationsError": "Invitations did not load",
+  "inbNotificationsError": "Notifications did not load",
+  "inbEmpty": "Nothing new",
+  "inbEmptyMessage": "Invitations and updates on your tasks appear here.",
+  "inbLatest": "{count, plural, other{Showing the latest {count}}}",
+  "@inbLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
