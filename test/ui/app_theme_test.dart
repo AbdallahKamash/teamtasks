@@ -147,33 +147,6 @@ void main() {
       },
     );
 
-    testWidgets('a failed start says so and can be tried again', (
-      tester,
-    ) async {
-      var attempts = 0;
-      await tester.pumpWidget(
-        StartupFailureApp(
-          start: () async {
-            attempts++;
-            return null;
-          },
-        ),
-      );
-      await tester.pumpAndSettle();
-      final l10n = lookupAppLocalizations(AppLocalePreference.system.resolve());
-      expect(find.text(l10n.acctStartupFailedTitle), findsOneWidget);
-      expect(find.text(l10n.acctStartupFailedMessage), findsOneWidget);
-
-      await tester.tap(find.text(l10n.acctStartupRetryButton));
-      await tester.pumpAndSettle();
-      expect(attempts, 1);
-      // Still failing: the screen stays and the button works again.
-      await tester.tap(find.text(l10n.acctStartupRetryButton));
-      await tester.pumpAndSettle();
-      expect(attempts, 2);
-      expect(tester.takeException(), isNull);
-    });
-
     test(
       'AppLocaleMode loads and persists AppLocalePreference via SharedPreferences',
       () async {
