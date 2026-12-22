@@ -97,6 +97,7 @@ void main() {
     await h.pump(tester, AppRoutes.settingsProfile);
     await tester.tap(find.textContaining('1998'));
     await tester.pumpAndSettle();
+    expect(find.text('Tomorrow'), findsNothing);
     await tester.tap(find.text('No date'));
     await tester.pumpAndSettle();
     expect(find.text('Not set'), findsOneWidget);

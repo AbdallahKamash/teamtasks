@@ -17,6 +17,7 @@ Widget _field({
   String label = 'Due date',
   String? errorText,
   bool enabled = true,
+  bool showShortcuts = true,
 }) => Padding(
   padding: const EdgeInsets.all(AppSpace.x5),
   child: TTDateField(
@@ -27,6 +28,7 @@ Widget _field({
     lastDate: lastDate,
     errorText: errorText,
     clock: () => _now,
+    showShortcuts: showShortcuts,
   ),
 );
 
@@ -203,5 +205,92 @@ void main() {
     await _open(tester);
     expect(find.byType(TTOptionRow), findsNothing);
     handle.dispose();
+  });
+
+  testWidgets('without shortcuts it offers only a date and no date', (
+    tester,
+  ) async {
+    final changes = <DateTime?>[];
+    await tester.pumpApp(
+      _field(
+        value: DateTime(1990, 5, 6),
+        lastDate: _now,
+        showShortcuts: false,
+        onChanged: changes.add,
+      ),
+      size: TestSizes.phone,
+    );
+    await _open(tester);
+    expect(find.byType(TTOptionRow), findsNWidgets(2));
+    expect(_row('Pick a date…'), findsOneWidget);
+    await tester.tap(_row('No date'));
+    await tester.pumpAndSettle();
+    expect(changes, [null]);
+  });
+
+  group('showTTDateChoices', () {
+    Future<List<TTDateChoice?>> open(
+      WidgetTester tester, {
+      bool showShortcuts = true,
+      bool allowNone = true,
+    }) async {
+      final answers = <TTDateChoice?>[];
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => answers.add(
+              await showTTDateChoices(
+                context,
+                title: 'Due',
+                showShortcuts: showShortcuts,
+                allowNone: allowNone,
+                clock: () => _now,
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+        size: TestSizes.phone,
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return answers;
+    }
+
+    testWidgets('tells "No date" from dismissing', (tester) async {
+      final answers = await open(tester);
+      expect(find.text('Due'), findsOneWidget);
+      await tester.tap(_row('No date'));
+      await tester.pumpAndSettle();
+      expect(answers.single, isNotNull);
+      expect(answers.single!.date, isNull);
+
+      answers.clear();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(200, 5));
+      await tester.pumpAndSettle();
+      expect(answers, [null]);
+    });
+
+    testWidgets('can insist on a day', (tester) async {
+      await open(tester, allowNone: false);
+      expect(_row('No date'), findsNothing);
+      expect(find.byType(TTOptionRow), findsNWidgets(4));
+    });
+
+    testWidgets('goes straight to the calendar with nothing else to offer', (
+      tester,
+    ) async {
+      final answers = await open(
+        tester,
+        showShortcuts: false,
+        allowNone: false,
+      );
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(answers.single!.date, DateTime(2026, 3, 27));
+    });
   });
 }

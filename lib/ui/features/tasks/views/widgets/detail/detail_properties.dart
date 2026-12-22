@@ -12,6 +12,7 @@ import 'package:teamtasks/ui/core/design_system/components/due_chip.dart';
 import 'package:teamtasks/ui/core/design_system/components/priority_mark.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_date_field.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_flow.dart';
@@ -201,13 +202,15 @@ class DetailProperties extends ConsumerWidget {
   }
 
   Future<void> _pickDueDate(BuildContext context, WidgetRef ref) async {
-    final picked = await _showDueDatePicker(
+    final picked = await showTTDateChoices(
       context,
+      title: context.l10n.tdtDue,
       value: task.dueAt?.toLocal(),
-      now: now,
+      firstDate: DateTime(2000),
+      clock: now.toLocal,
     );
     if (picked == null || !context.mounted) return;
-    final day = picked.day;
+    final day = picked.date;
     final current = task.dueAt;
     if (day == null ? current == null : _isSameDay(current, day)) return;
     await ref
@@ -218,70 +221,6 @@ class DetailProperties extends ConsumerWidget {
 
 bool _isSameDay(DateTime? a, DateTime b) =>
     a != null && calendarDaysBetween(a, b) == 0;
-
-/// The choices of `TTDateField`, opened from a line of the document instead of
-/// a form field. Null when dismissed.
-Future<({DateTime? day})?> _showDueDatePicker(
-  BuildContext context, {
-  required DateTime? value,
-  required DateTime now,
-}) async {
-  final l10n = context.l10n;
-  final local = now.toLocal();
-  DateTime day(int offset) =>
-      DateTime(local.year, local.month, local.day + offset);
-
-  final picked = await showTTPicker<({DateTime? day, bool calendar})>(
-    context: context,
-    title: l10n.tdtDue,
-    builder: (context, title) {
-      Widget quick(String label, int offset) => TTOptionRow(
-        label: label,
-        trailingText: formatDate(
-          day(offset),
-          DateFormat.MMMEd(l10n.localeName),
-        ),
-        selected: _isSameDay(value, day(offset)),
-        onTap: () =>
-            Navigator.pop(context, (day: day(offset), calendar: false)),
-      );
-      final rows = [
-        quick(l10n.dsInputToday, 0),
-        quick(l10n.dsInputTomorrow, 1),
-        quick(l10n.dsInputNextWeek, 7),
-        TTOptionRow(
-          label: l10n.dsInputNoDate,
-          selected: value == null,
-          onTap: () => Navigator.pop(context, (day: null, calendar: false)),
-        ),
-        TTOptionRow(
-          label: l10n.dsInputPickDate,
-          leading: Icon(
-            AppIcons.calendar,
-            size: AppIconSizes.md,
-            color: context.colors.textPrimary,
-          ),
-          onTap: () => Navigator.pop(context, (day: null, calendar: true)),
-        ),
-      ];
-      return TTPickerBody(
-        title: title,
-        itemCount: rows.length,
-        itemBuilder: (_, index) => rows[index],
-      );
-    },
-  );
-  if (picked == null || !context.mounted) return null;
-  if (!picked.calendar) return (day: picked.day);
-  final date = await showDatePicker(
-    context: context,
-    initialDate: value ?? day(0),
-    firstDate: DateTime(2000),
-    lastDate: DateTime(2100, 12, 31),
-    currentDate: day(0),
-  );
-  return date == null ? null : (day: date);
-}
 
 /// One ruled line: what it is, then its value. Under each other when the text
 /// is large.

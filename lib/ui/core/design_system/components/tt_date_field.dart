@@ -8,9 +8,7 @@ import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 /// A field that picks a day.
 ///
-/// It opens a short list — today, tomorrow, next week (seven days from now),
-/// no date — whose last entry opens the platform date picker. Dates are
-/// reported at local midnight.
+/// It opens [showTTDateChoices]. Dates are reported at local midnight.
 class TTDateField extends StatelessWidget {
   const TTDateField({
     super.key,
@@ -23,6 +21,7 @@ class TTDateField extends StatelessWidget {
     this.helper,
     this.errorText,
     this.clock = DateTime.now,
+    this.showShortcuts = true,
   });
 
   final String label;
@@ -43,94 +42,22 @@ class TTDateField extends StatelessWidget {
   /// Tells what day it is. Replaced in tests.
   final DateTime Function() clock;
 
-  static final DateTime _earliest = DateTime(1900);
-  static final DateTime _latest = DateTime(2100, 12, 31);
-
-  static DateTime _day(DateTime date, [int offset = 0]) =>
-      DateTime(date.year, date.month, date.day + offset);
-
-  DateTime get _first => _day(firstDate ?? _earliest);
-  DateTime get _last => _day(lastDate ?? _latest);
-
-  bool _allowed(DateTime day) => !day.isBefore(_first) && !day.isAfter(_last);
+  /// Whether today, tomorrow and next week are offered. They make no sense for
+  /// a day in the past, such as a birth date.
+  final bool showShortcuts;
 
   Future<void> _open(BuildContext context) async {
-    final today = _day(clock());
-    final picked = await showTTPicker<_Choice>(
-      context: context,
+    final choice = await showTTDateChoices(
+      context,
       title: label,
-      builder: (context, title) => _choices(context, title, today),
+      value: value,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      showShortcuts: showShortcuts,
+      clock: clock,
     );
-    if (picked == null || !context.mounted) return;
-    if (!picked.openPicker) {
-      onChanged?.call(picked.date);
-      return;
-    }
-
-    final initial = _day(value ?? today);
-    final date = await showDatePicker(
-      context: context,
-      initialDate: initial.isBefore(_first)
-          ? _first
-          : (initial.isAfter(_last) ? _last : initial),
-      firstDate: _first,
-      lastDate: _last,
-      currentDate: today,
-    );
-    if (date != null && context.mounted) onChanged?.call(_day(date));
+    if (choice != null && context.mounted) onChanged?.call(choice.date);
   }
-
-  Widget _choices(BuildContext context, String? title, DateTime today) {
-    final l10n = context.l10n;
-    final format = _format(context, DateFormat.MMMEd);
-    final current = value == null ? null : _day(value!);
-
-    Widget quick(String label, int days) {
-      final day = _day(today, days);
-      return TTOptionRow(
-        label: label,
-        trailingText: format.format(day),
-        selected: day == current,
-        onTap: _allowed(day)
-            ? () => Navigator.pop(context, _Choice.date(day))
-            : null,
-      );
-    }
-
-    final rows = [
-      quick(l10n.dsInputToday, 0),
-      quick(l10n.dsInputTomorrow, 1),
-      quick(l10n.dsInputNextWeek, 7),
-      TTOptionRow(
-        label: l10n.dsInputNoDate,
-        selected: current == null,
-        onTap: () => Navigator.pop(context, const _Choice.date(null)),
-      ),
-      TTOptionRow(
-        label: l10n.dsInputPickDate,
-        leading: Icon(
-          AppIcons.calendar,
-          size: AppIconSizes.md,
-          color: context.colors.textPrimary,
-        ),
-        onTap: () => Navigator.pop(context, const _Choice.picker()),
-      ),
-    ];
-    return TTPickerBody(
-      title: title,
-      itemCount: rows.length,
-      itemBuilder: (_, index) => rows[index],
-    );
-  }
-
-  /// Month and day names follow the locale; digits are Western in both
-  /// languages, like every other number in the app.
-  static DateFormat _format(
-    BuildContext context,
-    DateFormat Function(String locale) skeleton,
-  ) =>
-      skeleton(Localizations.localeOf(context).toString())
-        ..useNativeDigits = false;
 
   @override
   Widget build(BuildContext context) {
@@ -148,11 +75,119 @@ class TTDateField extends StatelessWidget {
   }
 }
 
-/// What was chosen in the short list: a day, no day, or the full picker.
-class _Choice {
-  const _Choice.date(this.date) : openPicker = false;
-  const _Choice.picker() : date = null, openPicker = true;
+/// What [showTTDateChoices] was answered with: a day, or null for "No date".
+@immutable
+class TTDateChoice {
+  const TTDateChoice(this.date);
 
+  /// At local midnight.
   final DateTime? date;
-  final bool openPicker;
+}
+
+final DateTime _earliest = DateTime(1900);
+final DateTime _latest = DateTime(2100, 12, 31);
+
+DateTime _day(DateTime date, [int offset = 0]) =>
+    DateTime(date.year, date.month, date.day + offset);
+
+/// Month and day names follow the locale; digits are Western in both
+/// languages, like every other number in the app.
+DateFormat _format(
+  BuildContext context,
+  DateFormat Function(String locale) skeleton,
+) =>
+    skeleton(Localizations.localeOf(context).toString())
+      ..useNativeDigits = false;
+
+/// Asks for a day. Null when dismissed.
+///
+/// It opens a short list — today, tomorrow, next week (seven days from now),
+/// no date — whose last entry opens the platform date picker. The first three
+/// are left out without [showShortcuts], "No date" without [allowNone]; without
+/// both, the date picker opens at once.
+///
+/// The list hangs from the widget that [context] belongs to where there is room
+/// for a popover. [title] names it; "Pick a date" when null. [firstDate] and
+/// [lastDate] are included. [clock] tells what day it is.
+Future<TTDateChoice?> showTTDateChoices(
+  BuildContext context, {
+  String? title,
+  DateTime? value,
+  DateTime? firstDate,
+  DateTime? lastDate,
+  bool showShortcuts = true,
+  bool allowNone = true,
+  DateTime Function()? clock,
+}) async {
+  final today = _day((clock ?? DateTime.now)());
+  final first = _day(firstDate ?? _earliest);
+  final last = _day(lastDate ?? _latest);
+  final current = value == null ? null : _day(value);
+
+  if (showShortcuts || allowNone) {
+    final picked = await showTTPicker<({TTDateChoice? choice})>(
+      context: context,
+      title: title ?? context.l10n.dsInputPickDate,
+      builder: (context, title) {
+        final l10n = context.l10n;
+        final format = _format(context, DateFormat.MMMEd);
+        void choose(DateTime? day) =>
+            Navigator.pop(context, (choice: TTDateChoice(day)));
+
+        Widget quick(String label, int days) {
+          final day = _day(today, days);
+          return TTOptionRow(
+            label: label,
+            trailingText: format.format(day),
+            selected: day == current,
+            onTap: day.isBefore(first) || day.isAfter(last)
+                ? null
+                : () => choose(day),
+          );
+        }
+
+        final rows = [
+          if (showShortcuts) ...[
+            quick(l10n.dsInputToday, 0),
+            quick(l10n.dsInputTomorrow, 1),
+            quick(l10n.dsInputNextWeek, 7),
+          ],
+          if (allowNone)
+            TTOptionRow(
+              label: l10n.dsInputNoDate,
+              selected: current == null,
+              onTap: () => choose(null),
+            ),
+          TTOptionRow(
+            label: l10n.dsInputPickDate,
+            leading: Icon(
+              AppIcons.calendar,
+              size: AppIconSizes.md,
+              color: context.colors.textPrimary,
+            ),
+            onTap: () => Navigator.pop(context, (choice: null)),
+          ),
+        ];
+        return TTPickerBody(
+          title: title,
+          itemCount: rows.length,
+          itemBuilder: (_, index) => rows[index],
+        );
+      },
+    );
+    if (picked == null || picked.choice != null) return picked?.choice;
+    if (!context.mounted) return null;
+  }
+
+  final initial = current ?? today;
+  final date = await showDatePicker(
+    context: context,
+    initialDate: initial.isBefore(first)
+        ? first
+        : (initial.isAfter(last) ? last : initial),
+    firstDate: first,
+    lastDate: last,
+    currentDate: today,
+  );
+  return date == null ? null : TTDateChoice(_day(date));
 }

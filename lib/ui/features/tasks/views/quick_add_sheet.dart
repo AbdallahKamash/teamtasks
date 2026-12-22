@@ -14,6 +14,7 @@ import 'package:teamtasks/ui/core/design_system/components/priority_mark.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_banner.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_chip.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_date_field.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_empty_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
@@ -351,13 +352,15 @@ class _QuickAddState extends ConsumerState<_QuickAdd> {
             ? null
             : (chip) => unawaited(
                 _pick(() async {
-                  final picked = await showDuePicker(
+                  final picked = await showTTDateChoices(
                     chip,
-                    value: _dueAt,
-                    now: now,
+                    title: l10n.tfmDueLabel,
+                    value: _dueAt?.toLocal(),
+                    firstDate: now,
+                    clock: () => now,
                   );
                   if (picked != null && mounted) {
-                    setState(() => _dueAt = dueAtForDay(picked.day));
+                    setState(() => _dueAt = dueAtForDay(picked.date));
                   }
                 }),
               ),

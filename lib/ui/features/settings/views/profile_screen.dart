@@ -245,6 +245,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               label: l10n.profileDobLabel,
               value: birthDate,
               placeholder: l10n.stgDobPlaceholder,
+              showShortcuts: false,
               clock: ref.watch(clockProvider),
               firstDate: _earliestBirth,
               lastDate: ref.watch(clockProvider)(),
