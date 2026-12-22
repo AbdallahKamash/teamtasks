@@ -4,6 +4,7 @@ import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/workspace_plate.dart';
+import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/workspace/views/widgets/color_picker/workspace_palette.dart';
 import 'package:teamtasks/ui/features/workspace/views/workspace_form_screen.dart';
 
@@ -184,6 +185,16 @@ void main() {
       expect(find.text('Workspace updated'), findsOneWidget);
     });
 
+    testWidgets('can clear the description', (tester) async {
+      final h = WorkspaceHarness(
+        workspaces: [fakeWorkspace('w1', 'Studio', description: 'Old')],
+      );
+      await h.pump(tester, _edit, pushed: true);
+      await tester.enterText(_description, '');
+      await _submit(tester, h, 'Save');
+      expect(h.workspaceRepository.updated.single.description ?? '', isEmpty);
+    });
+
     testWidgets('an untouched form follows a live update', (tester) async {
       final h = WorkspaceHarness();
       await h.pump(tester, _edit, pushed: true);
@@ -241,6 +252,16 @@ void main() {
       await h.settle(tester);
       await _back(tester, h);
       expect(find.text('below'), findsOneWidget);
+    });
+
+    testWidgets('asks from the arrow in the bar, too', (tester) async {
+      final h = WorkspaceHarness();
+      await h.pump(tester, _create, pushed: true);
+      await tester.enterText(_name, 'Bookshop');
+      await h.settle(tester);
+      await tester.tap(find.byIcon(AppIcons.back));
+      await h.settle(tester);
+      expect(find.text('Discard changes?'), findsOneWidget);
     });
 
     testWidgets('asks before it discards', (tester) async {
