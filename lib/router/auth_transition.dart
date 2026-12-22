@@ -7,6 +7,7 @@ import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/session_providers.dart';
+import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/motion.dart';
 import 'package:teamtasks/router/router.dart';
@@ -70,8 +71,8 @@ class AuthTransition {
       await AuthCurtain.cover();
       _clearTransientUi();
       _hold = false;
-      _router.refresh(); // redirect → /home or /verify, instant under curtain
-      await _settle((p) => p == '/home' || p == '/verify');
+      _router.refresh(); // redirect → the app or /verify, under the curtain
+      await _settle((p) => isInsideApp(p) || p == AppRoutes.verify);
     } finally {
       _hold = false;
       await AuthCurtain.reveal(CurtainReveal.enterApp);
@@ -80,9 +81,9 @@ class AuthTransition {
     return true;
   }
 
-  /// /verify → /home after `refreshVerification()` reports the email as verified.
+  /// /verify → the app after `refreshVerification()` reports the email as verified.
   ///
-  /// Returns true only if the app actually arrived at /home; on false the
+  /// Returns true only if the app actually arrived inside; on false the
   /// caller is still on /verify and should resume what it was doing.
   Future<bool> enterApp() async {
     if (_busy) return false;
@@ -92,7 +93,7 @@ class AuthTransition {
       await AuthCurtain.cover();
       _clearTransientUi();
       _router.refresh(); // reload() emits no authStateChanges event
-      arrived = await _settle((p) => p == '/home');
+      arrived = await _settle(isInsideApp);
     } finally {
       await AuthCurtain.reveal(CurtainReveal.enterApp);
       _busy = false;
