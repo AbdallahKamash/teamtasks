@@ -29,15 +29,6 @@ class InvalidChecklistException implements Exception {
   String toString() => 'InvalidChecklistException(${problem.name})';
 }
 
-/// The worker's role has a manager role, but no member holds it. The work can
-/// be neither completed directly nor sent to anyone until somebody does.
-class NoReviewerAvailable implements Exception {
-  const NoReviewerAvailable();
-
-  @override
-  String toString() => 'NoReviewerAvailable';
-}
-
 /// An approval that was just made: what is needed to recognise it again.
 @immutable
 class TaskApproval {
