@@ -132,6 +132,16 @@ void main() {
     }
   });
 
+  testWidgets('shows five roles without listening to any members', (
+    tester,
+  ) async {
+    final h = WorkspaceHarness(workspaces: _many(5));
+    await h.pump(tester, _compact);
+    await _openCompact(tester, h, 'Workspace 1');
+    expect(find.text('Admin'), findsNWidgets(5));
+    expect(h.membersOpened, isEmpty);
+  });
+
   group('search', () {
     testWidgets('is not offered for seven', (tester) async {
       final h = WorkspaceHarness(workspaces: _many(7));

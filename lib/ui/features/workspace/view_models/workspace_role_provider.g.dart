@@ -10,24 +10,24 @@ part of 'workspace_role_provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// The user's role in [workspace], null while it is not known.
 ///
-/// Listens to the members of [workspace], so watch it only for workspaces that
-/// are on screen.
+/// Comes from the user's own membership records, so it costs no listener per
+/// workspace. Only one those do not tell about has its members read.
 
 @ProviderFor(workspaceRole)
 final workspaceRoleProvider = WorkspaceRoleFamily._();
 
 /// The user's role in [workspace], null while it is not known.
 ///
-/// Listens to the members of [workspace], so watch it only for workspaces that
-/// are on screen.
+/// Comes from the user's own membership records, so it costs no listener per
+/// workspace. Only one those do not tell about has its members read.
 
 final class WorkspaceRoleProvider
     extends $FunctionalProvider<WorkspaceRole?, WorkspaceRole?, WorkspaceRole?>
     with $Provider<WorkspaceRole?> {
   /// The user's role in [workspace], null while it is not known.
   ///
-  /// Listens to the members of [workspace], so watch it only for workspaces that
-  /// are on screen.
+  /// Comes from the user's own membership records, so it costs no listener per
+  /// workspace. Only one those do not tell about has its members read.
   WorkspaceRoleProvider._({
     required WorkspaceRoleFamily super.from,
     required WorkspaceModel super.argument,
@@ -79,12 +79,12 @@ final class WorkspaceRoleProvider
   }
 }
 
-String _$workspaceRoleHash() => r'93b5cdf0c832b191a6fb098e3ce5ca2e93ee297d';
+String _$workspaceRoleHash() => r'2b9cc437cb8a14053ca42a1cec027e8acb146fb0';
 
 /// The user's role in [workspace], null while it is not known.
 ///
-/// Listens to the members of [workspace], so watch it only for workspaces that
-/// are on screen.
+/// Comes from the user's own membership records, so it costs no listener per
+/// workspace. Only one those do not tell about has its members read.
 
 final class WorkspaceRoleFamily extends $Family
     with $FunctionalFamilyOverride<WorkspaceRole?, WorkspaceModel> {
@@ -99,8 +99,8 @@ final class WorkspaceRoleFamily extends $Family
 
   /// The user's role in [workspace], null while it is not known.
   ///
-  /// Listens to the members of [workspace], so watch it only for workspaces that
-  /// are on screen.
+  /// Comes from the user's own membership records, so it costs no listener per
+  /// workspace. Only one those do not tell about has its members read.
 
   WorkspaceRoleProvider call(WorkspaceModel workspace) =>
       WorkspaceRoleProvider._(argument: workspace, from: this);

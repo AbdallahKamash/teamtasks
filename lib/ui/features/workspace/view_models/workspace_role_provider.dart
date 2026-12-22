@@ -11,15 +11,12 @@ typedef WorkspaceRole = ({String? title});
 
 /// The user's role in [workspace], null while it is not known.
 ///
-/// Listens to the members of [workspace], so watch it only for workspaces that
-/// are on screen.
+/// Comes from the user's own membership records, so it costs no listener per
+/// workspace. Only one those do not tell about has its members read.
 @riverpod
 WorkspaceRole? workspaceRole(Ref ref, WorkspaceModel workspace) {
   final uid = ref.watch(authStateProvider.select((a) => a.value?.uid));
-  final me = ref.watch(
-    workspaceMembersProvider(
-      workspace.id,
-    ).select((a) => a.value?.where((m) => m.uid == uid).firstOrNull),
-  );
-  return me == null ? null : (title: workspace.roles?[me.roleId]);
+  if (uid == null) return null;
+  final role = watchOwnRole(ref, uid, workspace.id);
+  return role.hasValue ? (title: workspace.roles?[role.value]) : null;
 }

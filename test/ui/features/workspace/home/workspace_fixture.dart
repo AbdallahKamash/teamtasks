@@ -171,6 +171,9 @@ class WorkspaceHarness {
 
   /// Replaces the members for loading and failures.
   final Stream<List<WorkspaceMemberModel>> Function()? membersSource;
+
+  /// The workspaces whose members were listened to.
+  final membersOpened = <String>[];
   final DoneTasksState done;
   final int openTasks;
 
@@ -215,12 +218,17 @@ class WorkspaceHarness {
         workspaceIdsProvider.overrideWith((_) => Stream.value(const [])),
         workspacesProvider.overrideWith((_) => source?.call() ?? list.stream),
         workspaceMembersProvider.overrideWith(
-          (_, _) =>
-              membersSource?.call() ??
-              Stream.value([
-                kPeople.first.copyWith(roleId: role),
-                ...kPeople.skip(1),
-              ]),
+          (_, id) {
+            membersOpened.add(id);
+            return membersSource?.call() ??
+                Stream.value([
+                  kPeople.first.copyWith(roleId: role),
+                  ...kPeople.skip(1),
+                ]);
+          },
+        ),
+        myRoleIdsProvider.overrideWith(
+          (_) => list.stream.map((all) => {for (final w in all) w.id: role}),
         ),
         rolePermissionsProvider.overrideWith(
           (_, _) => Stream.value({'admin': (permissions ?? kAdmin).toMap()}),
