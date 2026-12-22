@@ -2,9 +2,9 @@
 // member whose role holds exactly that permission, and fail for every other
 // single-permission role, for unverified accounts and for non-members.
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
-import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, setDoc, updateDoc } from 'firebase/firestore';
-import { as, createEnv, seed } from './helpers.js';
+import { assertSucceeds } from '@firebase/rules-unit-testing';
+import { deleteDoc, deleteField, doc, setDoc, updateDoc } from 'firebase/firestore';
+import { as, assertDenied, createEnv, seed } from './helpers.js';
 import { memberDoc, PERMISSIONS, W, workspaceDoc } from './fixtures.js';
 
 let env;
@@ -12,6 +12,7 @@ beforeAll(async () => { env = await createEnv(); });
 afterAll(async () => { await env.cleanup(); });
 
 // One role and one member per permission: role `r_<perm>`, member `<perm>`.
+// `r_plain` grants nothing, so anyone may hand it out.
 const roleOf = (perm) => `r_${perm}`;
 
 beforeEach(async () => {
@@ -19,7 +20,7 @@ beforeEach(async () => {
   await seed(env, async (db) => {
     await setDoc(doc(db, `workspaces/${W}`), {
       ...workspaceDoc,
-      roles: Object.fromEntries(PERMISSIONS.map((p) => [roleOf(p), p])),
+      roles: { ...Object.fromEntries(PERMISSIONS.map((p) => [roleOf(p), p])), r_plain: 'Plain' },
       rolePermissions: Object.fromEntries(PERMISSIONS.map((p) => [roleOf(p), { [p]: true }])),
     });
     for (const p of PERMISSIONS) {
@@ -47,23 +48,20 @@ const actions = {
   tasks_delete: (db) => deleteDoc(doc(db, 'tasks/t1')),
   roles_add: (db) => updateDoc(doc(db, `workspaces/${W}`), { 'roles.r_new': 'New role' }),
   roles_edit: (db) => updateDoc(doc(db, `workspaces/${W}`), { 'roles.r_tasks_add': 'Renamed role' }),
-  roles_delete: (db) => updateDoc(doc(db, `workspaces/${W}`), { 'scheme.r_tasks_add': 'r_people_add' }),
+  roles_delete: (db) => updateDoc(doc(db, `workspaces/${W}`), { 'roles.r_plain': deleteField() }),
   people_add: (db, uid) => setDoc(doc(db, `pending_assignments/${W}_new@example.test`), {
     id: `${W}_new@example.test`, workspaceId: W, inviterName: uid, inviterId: uid,
-    roleId: roleOf('tasks_add'), email: 'new@example.test',
+    roleId: 'r_plain', email: 'new@example.test',
     createdAt: '2026-01-04T00:00:00.000', inviteeId: null,
   }),
-  people_edit: (db) => updateDoc(doc(db, `workspaces/${W}/members/target`), { roleId: roleOf('tasks_add') }),
+  people_edit: (db) => updateDoc(doc(db, `workspaces/${W}/members/target`), { roleId: 'r_plain' }),
   people_delete: (db) => deleteDoc(doc(db, `workspaces/${W}/members/target`)),
 };
 
 // Permissions that are allowed to perform an action besides its own.
-// Roles permissions are interchangeable for role edits, and deleting a whole
-// workspace may delete its tasks and members as part of the cascade.
+// Deleting a whole workspace may delete its tasks and members as part of the
+// cascade.
 const alsoAllowed = {
-  roles_add: ['roles_edit', 'roles_delete'],
-  roles_edit: ['roles_add', 'roles_delete'],
-  roles_delete: ['roles_add', 'roles_edit'],
   tasks_delete: ['workspace_delete'],
   people_delete: ['workspace_delete'],
 };
@@ -80,13 +78,13 @@ describe.each(Object.keys(actions))('%s', (perm) => {
       (p) => p !== perm && !(alsoAllowed[perm] ?? []).includes(p),
     );
     for (const other of others) {
-      await assertFails(act(as(env, other), other));
+      await assertDenied(act(as(env, other), other));
     }
   });
 
   it('is refused without a verified email, or for a non-member', async () => {
-    await assertFails(act(as(env, perm, { verified: false }), perm));
-    await assertFails(act(as(env, 'outsider'), 'outsider'));
+    await assertDenied(act(as(env, perm, { verified: false }), perm));
+    await assertDenied(act(as(env, 'outsider'), 'outsider'));
   });
 });
 

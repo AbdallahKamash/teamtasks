@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
@@ -33,4 +34,29 @@ void main() {
     );
     expect((await db.doc('users/sam').get()).toUser().uid, 'sam');
   });
+
+  test(
+    'dates may be timestamps or ISO strings, and bad fields do not throw',
+    () async {
+      final date = DateTime(2026, 3);
+      await db.doc('workspaces/new').set({
+        'name': 'New',
+        'createdAt': Timestamp.fromDate(date),
+      });
+      await db.doc('workspaces/old').set({
+        'name': 'Old',
+        'createdAt': date.toIso8601String(),
+      });
+      await db.doc('workspaces/bad').set({'name': 1, 'roles': 'x'});
+      expect(
+        (await db.doc('workspaces/new').get()).toWorkspace().createdAt,
+        date,
+      );
+      expect(
+        (await db.doc('workspaces/old').get()).toWorkspace().createdAt,
+        date,
+      );
+      expect((await db.doc('workspaces/bad').get()).toWorkspace().id, 'bad');
+    },
+  );
 }

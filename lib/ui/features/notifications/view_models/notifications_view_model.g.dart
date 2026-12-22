@@ -8,12 +8,18 @@ part of 'notifications_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Read state of notifications. Answering an invitation is
+/// `InvitationDetailViewModel`'s job.
 
 @ProviderFor(NotificationsViewModel)
 final notificationsViewModelProvider = NotificationsViewModelProvider._();
 
+/// Read state of notifications. Answering an invitation is
+/// `InvitationDetailViewModel`'s job.
 final class NotificationsViewModelProvider
     extends $NotifierProvider<NotificationsViewModel, NotificationsUiState> {
+  /// Read state of notifications. Answering an invitation is
+  /// `InvitationDetailViewModel`'s job.
   NotificationsViewModelProvider._()
     : super(
         from: null,
@@ -42,7 +48,10 @@ final class NotificationsViewModelProvider
 }
 
 String _$notificationsViewModelHash() =>
-    r'aa13baf841d8f02e7d9b31e73ab8986ad64abff1';
+    r'118c8e5051ee50ac5e32c4b534fe2e13fe4e01c6';
+
+/// Read state of notifications. Answering an invitation is
+/// `InvitationDetailViewModel`'s job.
 
 abstract class _$NotificationsViewModel
     extends $Notifier<NotificationsUiState> {

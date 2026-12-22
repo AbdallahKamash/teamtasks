@@ -4,9 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
-import 'package:teamtasks/models/task_model.dart';
-import 'package:teamtasks/models/user_model.dart';
-import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/domain/models/user_model.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
 
 void main() {
   group('LocalCacheService', () {
@@ -101,6 +101,57 @@ void main() {
       },
     );
 
+    test('writes only what differs from what is stored', () async {
+      final counting = _CountingPrefs(prefs);
+      cache = LocalCacheService(counting);
+      TaskModel task(String title) => TaskModel(
+        id: 't1',
+        workspaceId: 'w1',
+        title: title,
+        description: '',
+        type: 'normal',
+        creatorId: 'u1',
+        assigneeId: 'u1',
+        workerId: 'u1',
+        status: 'assigned',
+        createdAt: DateTime(2026),
+      );
+      final workspace = WorkspaceModel(
+        id: 'w1',
+        name: 'Team',
+        color: '#000000',
+        createdAt: DateTime(2026),
+      );
+      const user = UserModel(uid: 'u1', email: 'a@b.com', displayName: 'Ann');
+      for (var i = 0; i < 2; i++) {
+        await cache.saveTasks('u1', 'open', [task('Report')]);
+        await cache.saveWorkspaces('u1', [workspace]);
+        await cache.saveUser('u1', user);
+      }
+      expect(counting.writes, 3);
+
+      await cache.saveTasks('u1', 'open', [task('Renamed')]);
+      expect(counting.writes, 4);
+      expect(cache.readTasks('u1', 'open')?.single.title, 'Renamed');
+    });
+
+    test('live data equal to the cached value is given once', () async {
+      final written = <List<int>>[];
+      final values = await LocalCacheService.staleWhileRevalidate<List<int>>(
+        readCached: () => [1],
+        writeCache: (data) async => written.add(data),
+        live: Stream.fromIterable([
+          [1],
+          [2],
+        ]),
+      ).toList();
+      expect(values, [
+        [1],
+        [2],
+      ]);
+      expect(written, hasLength(2));
+    });
+
     test(
       'staleWhileRevalidate emits warm cache before live stream and writes updates',
       () async {
@@ -142,4 +193,20 @@ void main() {
       },
     );
   });
+}
+
+class _CountingPrefs extends Fake implements SharedPreferences {
+  _CountingPrefs(this._prefs);
+
+  final SharedPreferences _prefs;
+  int writes = 0;
+
+  @override
+  String? getString(String key) => _prefs.getString(key);
+
+  @override
+  Future<bool> setString(String key, String value) {
+    writes++;
+    return _prefs.setString(key, value);
+  }
 }

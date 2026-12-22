@@ -587,38 +587,1025 @@
   "avatarFallbackInitial": "?",
 
   "notifTaskAssignedTitle": "New task",
-  "notifTaskAssignedBody": "You were assigned a new task: {title}",
+  "notifTaskAssignedBody": "{title}",
   "@notifTaskAssignedBody": {
     "placeholders": {
       "title": { "type": "String" }
     }
   },
-  "notifTaskSubmittedTitle": "Task review",
-  "notifTaskSubmittedBody": "Someone submitted a task for review: {title}",
+  "notifTaskSubmittedTitle": "Ready for review",
+  "notifTaskSubmittedBody": "{title}",
   "@notifTaskSubmittedBody": {
     "placeholders": {
       "title": { "type": "String" }
     }
   },
-  "notifTaskApprovedTitle": "Task completed",
-  "notifTaskApprovedBody": "Task completed: {title}",
+  "notifTaskApprovedTitle": "Task approved",
+  "notifTaskApprovedBody": "{title}",
   "@notifTaskApprovedBody": {
     "placeholders": {
       "title": { "type": "String" }
     }
   },
   "notifTaskRejectedTitle": "Task rejected",
-  "notifTaskRejectedBody": "Task submission rejected: {title}",
+  "notifTaskRejectedBody": "{title}",
   "@notifTaskRejectedBody": {
     "placeholders": {
       "title": { "type": "String" }
     }
   },
-  "notifTaskRejectedBodyWithReason": "Task submission rejected: {title}. Reason: {reason}",
+  "notifTaskRejectedBodyWithReason": "{title}. Reason: {reason}",
   "@notifTaskRejectedBodyWithReason": {
     "placeholders": {
       "title": { "type": "String" },
       "reason": { "type": "String" }
     }
-  }
+  },
+  "dsLayoutTryAgain": "Try again",
+  "dsLayoutLoading": "Loading",
+  "dsLayoutMore": "More",
+  "dsLayoutDismiss": "Dismiss",
+  "dsLayoutTypeToConfirm": "Type {text} to confirm",
+  "@dsLayoutTypeToConfirm": {
+    "placeholders": {
+      "text": { "type": "String" }
+    }
+  },
+  "dsLayoutNewItems": "{count, plural, one{1 new} other{{count} new}}",
+  "@dsLayoutNewItems": {
+    "description": "Read by screen readers after a navigation destination that shows a counter.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dsDataDueToday": "Today",
+  "dsDataDueTomorrow": "Tomorrow",
+  "dsDataOverdueToday": "Overdue",
+  "dsDataOverdueDays": "{days, plural, other{{days} d overdue}}",
+  "@dsDataOverdueDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "dsDataOverdueDaysSpoken": "{days, plural, =1{1 day overdue} other{{days} days overdue}}",
+  "@dsDataOverdueDaysSpoken": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "dsDataDueSpoken": "Due {when}",
+  "@dsDataDueSpoken": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "dsDataChainStep": "Step {step} of {total}: {label}",
+  "@dsDataChainStep": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" },
+      "label": { "type": "String" }
+    }
+  },
+  "dsDataChainStepWaiting": "Step {step} of {total}: {label}, waiting for {person}",
+  "@dsDataChainStepWaiting": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" },
+      "label": { "type": "String" },
+      "person": { "type": "String" }
+    }
+  },
+  "dsDataChainStepDone": "Step {step} of {total}: {label}, {person}",
+  "@dsDataChainStepDone": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" },
+      "label": { "type": "String" },
+      "person": { "type": "String" }
+    }
+  },
+  "dsDataPeopleCount": "{count, plural, =0{No people} =1{1 person} other{{count} people}}",
+  "@dsDataPeopleCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dsDataUnreadCount": "{count, plural, other{{count} unread}}",
+  "@dsDataUnreadCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dsInputSearch": "Search",
+  "dsInputNoResults": "No results",
+  "dsInputNone": "None",
+  "dsInputToday": "Today",
+  "dsInputTomorrow": "Tomorrow",
+  "dsInputNextWeek": "Next week",
+  "dsInputNoDate": "No date",
+  "dsInputPickDate": "Pick a date…",
+  "acctNeedsConnectionMessage": "This needs an internet connection. Connect and try again.",
+  "acctWrongPasswordTitle": "Wrong password",
+  "acctWrongPasswordMessage": "Your current password is not correct.",
+  "acctPasswordRequiredMessage": "Enter your current password.",
+  "acctSamePasswordMessage": "Choose a password that differs from your current one.",
+  "acctSignInAgainTitle": "Sign in again",
+  "acctSignInAgainMessage": "For your security, sign out, sign in again, then retry.",
+  "acctPasswordChangedToast": "Password changed",
+  "acctDeletedToast": "Account deleted",
+  "acctDeleteErrorTitle": "Could not delete account",
+  "acctPasswordErrorTitle": "Could not change password",
+  "acctDeleteBlockedMessage": "You are an admin in: {workspaces}. Ask another admin to remove you, or delete these workspaces first.",
+  "@acctDeleteBlockedMessage": {
+    "placeholders": {
+      "workspaces": { "type": "String" }
+    }
+  },
+  "acctLeftWorkspaceToast": "You left the workspace",
+  "acctLeaveErrorTitle": "Could not leave the workspace",
+  "acctLeaveLastAdminMessage": "You are the only admin. Make someone else an admin and ask them to remove you, or delete the workspace.",
+  "acctLeaveAdminMessage": "Admins cannot leave on their own. Ask another admin to remove you, or delete the workspace.",
+  "acctInviteRevokedToast": "Invitation withdrawn",
+  "acctInviteRevokeErrorTitle": "Could not withdraw the invitation",
+  "acctOwnRoleMessage": "You cannot change your own role.",
+  "acctRoleExceedsYoursMessage": "This role has permissions you do not have.",
+  "acctMemberProtectedMessage": "This member is an admin with permissions you do not have.",
+  "acctRolesNeedAddMessage": "You do not have permission to add roles.",
+  "acctRolesNeedEditMessage": "You do not have permission to edit roles.",
+  "acctRolesNeedDeleteMessage": "You do not have permission to delete roles.",
+  "acctRolesGrantMessage": "You can only grant permissions you have yourself.",
+  "acctRolesOwnRoleMessage": "You cannot change or delete your own role.",
+  "acctRolesWeakensAdminMessage": "You cannot limit an admin role that has permissions you do not have.",
+  "acctRolesTooManyMessage": "Only a full admin can change permissions when there are more than 12 roles.",
+  "acctRolesTooManyChangesMessage": "Change the permissions of at most 4 roles at a time, then save.",
+  "acctUnsyncedDiscardedMessage": "Some changes made offline were not saved before you signed out.",
+  "acctStartupFailedTitle": "Can't start TeamTasks",
+  "acctStartupFailedMessage": "Something went wrong while starting. Check your connection and try again.",
+  "acctStartupRetryButton": "Try again",
+  "shellToday": "Today",
+  "shellTasks": "Tasks",
+  "shellInbox": "Inbox",
+  "shellWorkspace": "Workspace",
+  "shellRoles": "Roles",
+  "shellGetStarted": "Get started",
+  "shellChangePassword": "Change password",
+  "shellDeleteAccount": "Delete account",
+  "shellWorkspacesError": "Your workspaces did not load. Check your connection and try again.",
+  "shellLateWriteError": "A recent change was not saved. Check it and try again.",
+  "shellAccountSemantics": "{name}, account and settings",
+  "@shellAccountSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "shellNotFoundAction": "Go to the start page",
+  "shellTaskPriority": "Priority: {priority}",
+  "@shellTaskPriority": {
+    "placeholders": {
+      "priority": { "type": "String" }
+    }
+  },
+  "shellTaskChecklist": "{done} of {total} steps done",
+  "@shellTaskChecklist": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "shellTaskAssignee": "Assigned to {name}",
+  "@shellTaskAssignee": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "shellSemanticSeparator": ", ",
+  "tdyDate": "{weekday}, {day}",
+  "@tdyDate": {
+    "description": "Today's date under the title: Tuesday, 22 December",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "tdyOverdue": "Overdue",
+  "tdyDueToday": "Due today",
+  "tdyToReview": "To review",
+  "tdyNeedsReview": "Needs your review",
+  "tdyReturned": "Returned to you",
+  "tdyUpcoming": "Upcoming",
+  "tdyOverdueCount": "{count, plural, =0{None overdue} other{{count} overdue}}",
+  "@tdyOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tdyDueTodayCount": "{count, plural, =0{None due today} other{{count} due today}}",
+  "@tdyDueTodayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tdyToReviewCount": "{count, plural, =0{None to review} other{{count} to review}}",
+  "@tdyToReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tdySubmittedBy": "Submitted by {name}",
+  "@tdySubmittedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tdyAllClear": "All clear",
+  "tdyAllClearMessage": "Tasks that need you show up here.",
+  "tslOpenCount": "{count, plural, =0{No open tasks} =1{1 open task} other{{count} open tasks}}",
+  "@tslOpenCount": {"placeholders": {"count": {"type": "int"}}},
+  "tslTabMine": "Mine",
+  "tslTabAssigned": "Assigned by me",
+  "tslTabDone": "Done",
+  "tslThisWeek": "This week",
+  "tslLater": "Later",
+  "tslNoDate": "No date",
+  "tslSortTitle": "Sort by",
+  "tslSortButton": "Sort: {order}",
+  "@tslSortButton": {"placeholders": {"order": {"type": "String"}}},
+  "tslSortDue": "Due date",
+  "tslSortNewest": "Newest",
+  "tslSortByTitle": "Title",
+  "tslStatus": "Status",
+  "tslPriority": "Priority",
+  "tslDue": "Due",
+  "tslAssignee": "Assignee",
+  "tslAnyone": "Anyone",
+  "tslApply": "Apply",
+  "tslReset": "Reset",
+  "tslFilterTitle": "Filter tasks",
+  "tslRemoveFilter": "Remove filter: {name}",
+  "@tslRemoveFilter": {"placeholders": {"name": {"type": "String"}}},
+  "tslSearchChip": "“{text}”",
+  "@tslSearchChip": {"placeholders": {"text": {"type": "String"}}},
+  "tslResults": "{count, plural, =0{No matching tasks} =1{1 matching task} other{{count} matching tasks}}",
+  "@tslResults": {"placeholders": {"count": {"type": "int"}}},
+  "tslCloseSearch": "Close search",
+  "tslEmptyMine": "Nothing assigned to you",
+  "tslEmptyAssigned": "You have not assigned any tasks",
+  "tslEmptyDone": "Nothing finished yet",
+  "tslNoMatch": "No tasks match",
+  "tslClearFilters": "Clear filters",
+  "tslOpen": "Open",
+  "tslSubmitReview": "Submit for review",
+  "tslSwipeSubmit": "Submit",
+  "tslSwipeComplete": "Complete",
+  "tslActionsFor": "Actions for {title}",
+  "@tslActionsFor": {"placeholders": {"title": {"type": "String"}}},
+  "tslNoReviewer": "Not submitted: nobody holds the role that reviews your work. Ask an admin to fill it.",
+  "tslDeleteTitle": "Delete this task?",
+  "tslDeleteMessage": "“{title}” will be deleted for everyone. This cannot be undone.",
+  "@tslDeleteMessage": {"placeholders": {"title": {"type": "String"}}},
+  "tslSelectTask": "Select a task",
+  "tslSelectTaskHint": "It opens here, beside the list.",
+  "tslLoadingMore": "Loading older tasks",
+  "tslLoadMoreError": "Older tasks did not load",
+  "tdtTaskOptions": "Task options",
+  "tdtFormerMember": "Former member",
+  "tdtUnassigned": "No one",
+  "tdtUnknownPerson": "Unknown",
+  "tdtNoReview": "No review needed",
+  "tdtRoleVacant": "{role} (no one yet)",
+  "@tdtRoleVacant": {
+    "placeholders": {
+      "role": { "type": "String" }
+    }
+  },
+  "tdtChainAssigned": "Assigned",
+  "tdtChainSubmitted": "Submitted",
+  "tdtChainReview": "Review",
+  "tdtChainReviewed": "Reviewed",
+  "tdtChainRejected": "Rejected",
+  "tdtChainDone": "Done",
+  "tdtChainRejectedSemantics": "Step {step} of {total}: rejected, back with {name}",
+  "@tdtChainRejectedSemantics": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" },
+      "name": { "type": "String" }
+    }
+  },
+  "tdtAssignee": "Assignee",
+  "tdtReviewer": "Reviewer",
+  "tdtDue": "Due",
+  "tdtCreatedBy": "Created by",
+  "tdtCreatedOn": "Created on",
+  "tdtDescription": "Description",
+  "tdtAddDescription": "Add a description",
+  "tdtRejectedByBecause": "{name} rejected this: {reason}",
+  "@tdtRejectedByBecause": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "reason": { "type": "String" }
+    }
+  },
+  "tdtRejectedBecause": "Rejected: {reason}",
+  "@tdtRejectedBecause": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "tdtRejectedBy": "{name} rejected this without giving a reason.",
+  "@tdtRejectedBy": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tdtRejectedNoReason": "This was rejected without a reason.",
+  "tdtChecklist": "Checklist",
+  "tdtChecklistCount": "{done} of {total}",
+  "@tdtChecklistCount": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "tdtAddStep": "Add a step",
+  "tdtStepLabel": "Step",
+  "tdtSaveStep": "Save step",
+  "tdtStepOptions": "Options for {title}",
+  "@tdtStepOptions": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "tdtEditStep": "Edit",
+  "tdtMoveUp": "Move up",
+  "tdtMoveDown": "Move down",
+  "tdtStepEmpty": "Write what the step is.",
+  "tdtStepTooLong": "{count, plural, one{1 character} other{{count} characters}} too long. A step holds up to {max}.",
+  "@tdtStepTooLong": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "tdtStepsFull": "{max, plural, other{A checklist holds up to {max} steps. Delete one to add another.}}",
+  "@tdtStepsFull": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "tdtActivity": "Activity",
+  "tdtActivityEmpty": "No comments yet.",
+  "tdtActivityError": "The activity did not load.",
+  "tdtEventCreated": "{name} created this task",
+  "@tdtEventCreated": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tdtEventSubmitted": "{name} submitted it for review",
+  "@tdtEventSubmitted": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tdtEventApproved": "{name} approved it",
+  "@tdtEventApproved": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tdtEventCompleted": "{name} marked it as done",
+  "@tdtEventCompleted": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tdtEventRejected": "{name} rejected it",
+  "@tdtEventRejected": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tdtEventReassigned": "{name} reassigned it",
+  "@tdtEventReassigned": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tdtEventEdited": "{name} edited it",
+  "@tdtEventEdited": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tdtCommentLabel": "Comment",
+  "tdtCommentHint": "Write a comment",
+  "tdtSendComment": "Send comment",
+  "tdtCommentOptions": "Comment options",
+  "tdtDeleteComment": "Delete comment",
+  "tdtCommentEmpty": "Write something first.",
+  "tdtCommentTooLong": "{count, plural, one{1 character} other{{count} characters}} too long. A comment holds up to {max}.",
+  "@tdtCommentTooLong": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "tdtSubmit": "Submit for review",
+  "tdtMarkDone": "Mark as done",
+  "tdtPickReviewer": "Who should review this?",
+  "tdtNoReviewerTitle": "No one can review this yet",
+  "tdtNoReviewerMessage": "No one holds the reviewing role. Ask an admin to assign it.",
+  "tdtRejectTitle": "Reject this task",
+  "tdtRejectReasonLabel": "What needs to change?",
+  "tdtRejectFailed": "The task was not rejected. Check your connection and try again.",
+  "tdtUndoExpired": "It is too late to undo this approval.",
+  "tdtDeletedTitle": "This task was deleted",
+  "tdtDeletedMessage": "It is no longer in the workspace.",
+  "tdtDeletedUnseenMessage": "If you expected to see it, ask an admin whether you still have access.",
+  "tdtBackToTasks": "Back to tasks",
+  "tdtNoAccessTitle": "You no longer have access",
+  "tdtNoAccessMessage": "You are not a member of this task's workspace.",
+  "tdtLoadError": "The task did not load. Check your connection and try again.",
+  "stgAccount": "Account",
+  "stgProfile": "Profile",
+  "stgOffline": "Offline",
+  "stgOfflineNote": "What you have opened stays on this device, so you can read and change it offline. Changes are sent when you reconnect.",
+  "stgAbout": "About",
+  "stgVersion": "Version",
+  "stgLicences": "Open-source licences",
+  "stgGallery": "Design gallery",
+  "stgUnsyncedTitle": "Some changes are not synced",
+  "stgUnsyncedMessage": "They have not reached the server. If you sign out now, they are lost. Reconnect first to keep them.",
+  "stgSignOutAnyway": "Sign out anyway",
+  "stgNameLabel": "Display name",
+  "stgTooLong": "Use {max} characters or fewer.",
+  "@stgTooLong": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "stgPictureLabel": "Picture link",
+  "stgPictureHelper": "The web address of an image. Without a picture, your initials are shown.",
+  "stgDobPlaceholder": "Not set",
+  "stgEmailNote": "Your email cannot be changed here.",
+  "stgSave": "Save",
+  "stgProfileLoadError": "Your profile did not load. Check your connection and try again.",
+  "stgCurrentPassword": "Current password",
+  "stgNewPassword": "New password",
+  "stgPasswordRule": "At least 6 characters. Mixing letters and numbers makes it stronger.",
+  "stgNoPasswordTitle": "This account has no password",
+  "stgNoPasswordMessage": "You sign in another way, so there is nothing to change here.",
+  "stgNoPasswordDelete": "Deleting an account is confirmed with its password. This account signs in another way, so it cannot be deleted here.",
+  "stgDeleteIntro": "This is permanent. Nobody can bring the account back.",
+  "stgDeleteGoneTitle": "What is deleted",
+  "stgDeleteGoneProfile": "Your name, picture, birth date and sign-in",
+  "stgDeleteGoneMemberships": "Your place in every workspace",
+  "stgDeleteGoneInbox": "Your notifications and the invitations sent to you",
+  "stgDeleteStaysTitle": "What stays",
+  "stgDeleteStaysTasks": "Your tasks stay in their workspaces, under “Former member”",
+  "stgDeleteStaysComments": "Your comments stay, with the name you wrote them under",
+  "stgBlockedTitle": "Hand these over first",
+  "stgBlockedMessage": "Your account can be deleted once you are no longer an admin here. Make someone else an admin and ask them to remove you, or delete the workspace.",
+  "stgBlockedOnlyAdmin": "You are the only admin",
+  "stgBlockedAdmin": "You are an admin",
+  "stgCheckAgain": "Check again",
+  "stgDeleteConfirmTitle": "Confirm it is you",
+  "stgDeleteWord": "DELETE",
+  "tfmNewTask": "New task",
+  "tfmTitleLabel": "Title",
+  "tfmTitleHint": "What needs doing?",
+  "tfmTitleEmpty": "Give the task a title",
+  "tfmTitleTooLong": "Keep the title to {max} characters",
+  "@tfmTitleTooLong": {"placeholders": {"max": {"type": "int"}}},
+  "tfmDescriptionLabel": "Description",
+  "tfmDescriptionTooLong": "Keep the description to {max} characters",
+  "@tfmDescriptionTooLong": {"placeholders": {"max": {"type": "int"}}},
+  "tfmAssigneeLabel": "Assignee",
+  "tfmAssigneeMissing": "Choose who does this task",
+  "tfmAssigneeReviewHelper": "This task is in review, so this is the reviewer.",
+  "tfmMe": "Me",
+  "tfmDueLabel": "Due date",
+  "tfmPriorityLabel": "Priority",
+  "tfmFieldValue": "{field}: {value}",
+  "@tfmFieldValue": {"placeholders": {"field": {"type": "String"}, "value": {"type": "String"}}},
+  "tfmCreate": "Create",
+  "tfmMoreOptions": "More options",
+  "tfmOpen": "Open",
+  "tfmSave": "Save",
+  "tfmSavedOffline": "Saved. It will sync when you are back online",
+  "tfmChecklistLabel": "Checklist",
+  "tfmStepAdd": "Add a step",
+  "tfmStepAddAction": "Add step",
+  "tfmStepLabel": "Step {number}",
+  "@tfmStepLabel": {"placeholders": {"number": {"type": "int"}}},
+  "tfmStepDone": "Done",
+  "tfmStepEmpty": "Describe this step or delete it",
+  "tfmStepTooLong": "Keep the step to {max} characters",
+  "@tfmStepTooLong": {"placeholders": {"max": {"type": "int"}}},
+  "tfmStepCount": "{count} of {max} steps",
+  "@tfmStepCount": {"placeholders": {"count": {"type": "int"}, "max": {"type": "int"}}},
+  "tfmStepLimit": "A checklist holds up to {max} steps. Delete one to add another.",
+  "@tfmStepLimit": {"placeholders": {"max": {"type": "int"}}},
+  "tfmStepOptions": "Options for step {number}",
+  "@tfmStepOptions": {"placeholders": {"number": {"type": "int"}}},
+  "tfmStepReorder": "Drag to reorder step {number}",
+  "@tfmStepReorder": {"placeholders": {"number": {"type": "int"}}},
+  "tfmStepMoveUp": "Move up",
+  "tfmStepMoveDown": "Move down",
+  "tfmStepDelete": "Delete step",
+  "tfmGoBack": "Go back",
+  "tfmGoneMessage": "It was deleted, or you no longer have access to it.",
+  "tfmReadOnlyTitle": "You cannot edit this task",
+  "tfmReadOnlyMessage": "Your role in this workspace does not allow it. A workspace admin can change that.",
+  "tfmCannotAddTitle": "You cannot add tasks here",
+  "tfmNoWorkspaceTitle": "No workspace yet",
+  "tfmNoWorkspaceMessage": "Tasks live in a workspace. Create or join one first.",
+  "tfmLoadError": "Could not load this form",
+  "tfmUpdatedElsewhere": "This task was updated by someone else",
+  "tfmDiscardMessage": "What you changed will not be saved.",
+  "tfmDiscard": "Discard",
+  "tfmKeepEditing": "Keep editing",
+  "inbUnreadCount": "{count, plural, =0{All caught up} other{{count} unread}}",
+  "@inbUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inbInvitations": "Invitations",
+  "inbEarlier": "Earlier",
+  "inbInvitedAs": "{name} invited you as {role}",
+  "@inbInvitedAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "inbInvitedBy": "{name} invited you",
+  "@inbInvitedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbJoin": "Join",
+  "inbJoinSpoken": "Join {workspace}",
+  "@inbJoinSpoken": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "inbDeclineSpoken": "Decline the invitation to {workspace}",
+  "@inbDeclineSpoken": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "inbJoined": "You joined {workspace}",
+  "@inbJoined": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "inbOpen": "Open",
+  "inbInvalid": "This invitation is no longer valid",
+  "inbRemove": "Remove",
+  "inbRemoveSpoken": "Remove the invitation from {name}",
+  "@inbRemoveSpoken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbRemoved": "Invitation removed",
+  "inbRemoveError": "The invitation was not removed",
+  "inbWorkspaceError": "The workspace did not load",
+  "inbUnread": "Unread",
+  "inbMarkRead": "Mark as read",
+  "inbNow": "Now",
+  "inbMinutes": "{count} min",
+  "@inbMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inbHours": "{count} h",
+  "@inbHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inbDays": "{count} d",
+  "@inbDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inbError": "The inbox did not load. Check your connection and try again.",
+  "inbInvitationsError": "Invitations did not load",
+  "inbNotificationsError": "Notifications did not load",
+  "inbEmpty": "Nothing new",
+  "inbEmptyMessage": "Invitations and updates on your tasks appear here.",
+  "inbLatest": "{count, plural, other{Showing the latest {count}}}",
+  "@inbLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wspSwitchSemantics": "Workspace: {name}. Switch workspace",
+  "@wspSwitchSemantics": {"placeholders": {"name": {"type": "String"}}},
+  "wspSwitchedTo": "Switched to {name}",
+  "@wspSwitchedTo": {"placeholders": {"name": {"type": "String"}}},
+  "wspCreateRow": "Create a workspace",
+  "wspMembers": "Members",
+  "wspMyOpenTasks": "My open tasks",
+  "wspDone": "Done",
+  "wspMembersCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@wspMembersCount": {"placeholders": {"count": {"type": "int"}}},
+  "wspOpenTasksCount": "{count, plural, =0{No open tasks for you} =1{1 open task for you} other{{count} open tasks for you}}",
+  "@wspOpenTasksCount": {"placeholders": {"count": {"type": "int"}}},
+  "wspDoneCount": "{count, plural, =0{No tasks done} =1{1 task done} other{{count} tasks done}}",
+  "@wspDoneCount": {"placeholders": {"count": {"type": "int"}}},
+  "wspDoneCountMore": "{count, plural, other{More than {count} tasks done}}",
+  "@wspDoneCountMore": {"placeholders": {"count": {"type": "int"}}},
+  "wspNoRole": "No role",
+  "wspShowMore": "Show more",
+  "wspShowLess": "Show less",
+  "wspRolesPermissions": "Roles and permissions",
+  "wspDetailsError": "Members and permissions did not load.",
+  "wspRefreshError": "Could not refresh. Check your connection and try again.",
+  "wspLeave": "Leave workspace",
+  "wspLeaveTitle": "Leave “{name}”?",
+  "@wspLeaveTitle": {"placeholders": {"name": {"type": "String"}}},
+  "wspLeaveMessage": "You lose access to its tasks and members. To come back you need a new invitation.",
+  "wspLeaveConfirm": "Leave",
+  "wspDeleteTitle": "Delete “{name}”?",
+  "@wspDeleteTitle": {"placeholders": {"name": {"type": "String"}}},
+  "wspDeleteMessage": "Its tasks are deleted and all members removed, for everyone. This cannot be undone.",
+  "wspDeleteConfirm": "Delete",
+  "wspNewTitle": "New workspace",
+  "wspCreate": "Create",
+  "wspSave": "Save",
+  "wspNameRequired": "Enter a name",
+  "wspTooLong": "{max, plural, other{Use {max} characters or fewer}}",
+  "@wspTooLong": {"placeholders": {"max": {"type": "int"}}},
+  "wspDiscardMessage": "What you changed will not be saved.",
+  "wspDiscard": "Discard",
+  "wspKeepEditing": "Keep editing",
+  "wspGoneTitle": "This workspace no longer exists",
+  "wspGoneMessage": "It was deleted, or you are no longer a member of it.",
+  "wspGoToWorkspace": "Go to my workspace",
+  "wspReadOnlyTitle": "You cannot edit this workspace",
+  "wspReadOnlyMessage": "Your role does not allow it. An admin can change that.",
+  "wspLoadError": "The workspace did not load. Check your connection and try again.",
+  "wspColorCurrent": "Current color",
+  "wspColorBlue": "Blue",
+  "wspColorIndigo": "Indigo",
+  "wspColorPurple": "Purple",
+  "wspColorRose": "Rose",
+  "wspColorBrown": "Brown",
+  "wspColorAmber": "Amber",
+  "wspColorOlive": "Olive",
+  "wspColorGreen": "Green",
+  "wspColorTeal": "Teal",
+  "wspColorSlate": "Slate",
+  "onbPromise": "Give your team clear tasks, follow them through review, and see what needs you.",
+  "onbSwitchLanguage": "Switch language to {language}",
+  "@onbSwitchLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "onbNameRequired": "Enter your name.",
+  "onbEmailRequired": "Enter your email.",
+  "onbPasswordRequired": "Enter your password.",
+  "onbNewPasswordRequired": "Choose a password.",
+  "onbPasswordRule": "At least 6 characters. Longer is safer.",
+  "onbResetSentMessage": "If {email} has an account, a link to reset its password is on the way.",
+  "@onbResetSentMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "onbResendLink": "Resend link",
+  "onbResendIn": "You can resend in {time}.",
+  "@onbResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onbResentNotice": "Request sent again.",
+  "onbUseOtherEmail": "Use another email",
+  "onbVerifyMessage": "We sent a link to {email}. Open it to confirm this address.",
+  "@onbVerifyMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "onbVerifyAuto": "This page continues on its own once you do.",
+  "onbVerifyContinue": "I've verified — continue",
+  "onbVerifySpam": "Nothing yet? Look in your spam or junk folder.",
+  "onbUseOtherAccount": "Use another account",
+  "onbWelcomeName": "Welcome, {name}",
+  "@onbWelcomeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onbWelcome": "Welcome",
+  "onbStartMessage": "Create a workspace for your team, or join one when you are invited.",
+  "onbStartInvitedMessage": "Join a workspace you were invited to, or create your own.",
+  "onbInvitations": "Invitations",
+  "onbInvitationsError": "Your invitations did not load.",
+  "onbInvitedBy": "Invited by {name}",
+  "@onbInvitedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onbInvitedRole": "Role: {role}",
+  "@onbInvitedRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "onbJoin": "Join",
+  "onbJoinNamed": "Join {workspace}",
+  "@onbJoinNamed": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "onbDecline": "Decline",
+  "onbDeclineNamed": "Decline the invitation to {workspace}",
+  "@onbDeclineNamed": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "onbCreateWorkspace": "Create a workspace",
+  "onbWorkspaceGone": "This workspace no longer exists.",
+  "onbWorkspaceUnknown": "A workspace",
+  "pplMembersTitle": "Members",
+  "pplPeople": "{count, plural, =0{No one} =1{1 person} other{{count} people}}",
+  "@pplPeople": {"placeholders": {"count": {"type": "int"}}},
+  "pplPeopleIn": "{people} in {workspace}",
+  "@pplPeopleIn": {"placeholders": {"workspace": {"type": "String"}, "people": {"type": "String"}}},
+  "pplSearch": "Search by name or email",
+  "pplYou": "You",
+  "pplNoMatch": "No one matches",
+  "pplNoMatchHint": "Try another name, or show everyone.",
+  "pplShowEveryone": "Show everyone",
+  "pplActionsFor": "Actions for {name}",
+  "@pplActionsFor": {"placeholders": {"name": {"type": "String"}}},
+  "pplChangeRole": "Change role",
+  "pplRoleFor": "Role for {name}",
+  "@pplRoleFor": {"placeholders": {"name": {"type": "String"}}},
+  "pplRemove": "Remove from workspace",
+  "pplRemoveTitle": "Remove {name}?",
+  "@pplRemoveTitle": {"placeholders": {"name": {"type": "String"}}},
+  "pplRemoveMessage": "They lose access to {workspace} right away. Tasks they worked on stay.",
+  "@pplRemoveMessage": {"placeholders": {"workspace": {"type": "String"}}},
+  "pplRemoveConfirm": "Remove",
+  "pplInvite": "Invite",
+  "pplInviteTitle": "Invite someone",
+  "pplRole": "Role",
+  "pplRoleHint": "Choose a role",
+  "pplRolesLimited": "Only roles whose permissions you all have yourself are listed.",
+  "pplInviteSent": "Invitation sent to {email}",
+  "@pplInviteSent": {"placeholders": {"email": {"type": "String"}}},
+  "pplErrEmailEmpty": "Enter an email address.",
+  "pplErrEmailInvalid": "This email address is not complete.",
+  "pplErrSelf": "This is your own address.",
+  "pplErrMember": "This person is already a member.",
+  "pplErrInvited": "This person already has an open invitation.",
+  "pplErrNoAccount": "No TeamTasks account uses this email. Ask them to sign up, then invite them.",
+  "pplErrRole": "Choose a role.",
+  "pplPendingTitle": "Pending invitations",
+  "pplPendingError": "Invitations did not load",
+  "pplPendingLine": "{role} · {when}",
+  "@pplPendingLine": {"placeholders": {"role": {"type": "String"}, "when": {"type": "String"}}},
+  "pplRevoke": "Revoke",
+  "pplRevokeFor": "Revoke the invitation for {email}",
+  "@pplRevokeFor": {"placeholders": {"email": {"type": "String"}}},
+  "pplRevokeTitle": "Revoke this invitation?",
+  "pplRevokeMessage": "{email} can no longer join with it. You can send a new one later.",
+  "@pplRevokeMessage": {"placeholders": {"email": {"type": "String"}}},
+  "pplLoadError": "This workspace did not load",
+  "pplRolesTitle": "Roles and permissions",
+  "pplRolesSection": "Roles",
+  "pplNoRoles": "No roles yet",
+  "pplNoRolesHint": "A role decides what someone may do and who reviews their work.",
+  "pplChainTitle": "Who reviews whom",
+  "pplChainLink": "{role} reports to {manager}",
+  "@pplChainLink": {"placeholders": {"role": {"type": "String"}, "manager": {"type": "String"}}},
+  "pplChainTop": "{role} completes work directly",
+  "@pplChainTop": {"placeholders": {"role": {"type": "String"}}},
+  "pplReportsTo": "Reports to {role}",
+  "@pplReportsTo": {"placeholders": {"role": {"type": "String"}}},
+  "pplCompletesDirectly": "Completes work directly",
+  "pplRoleSummary": "{people} · {line}",
+  "@pplRoleSummary": {"placeholders": {"people": {"type": "String"}, "line": {"type": "String"}}},
+  "pplYourRole": "Your role",
+  "pplReportsToLabel": "Reports to",
+  "pplReportsToNone": "No one: completes work directly",
+  "pplReportsToHelp": "This role reviews their finished work.",
+  "pplRoleName": "Role name",
+  "pplNameEmpty": "Enter a name.",
+  "pplNameTaken": "Another role has this name.",
+  "pplCycle": "{manager} already reports to {role}, so {role} cannot report to {manager}.",
+  "@pplCycle": {"placeholders": {"role": {"type": "String"}, "manager": {"type": "String"}}},
+  "pplCycleSave": "Some roles report to each other in a circle. Change who one of them reports to, then save.",
+  "pplAddRole": "Add role",
+  "pplAddRoleHint": "For example, Designer",
+  "pplDeleteRole": "Delete role",
+  "pplDeleteTitle": "Delete {role}?",
+  "@pplDeleteTitle": {"placeholders": {"role": {"type": "String"}}},
+  "pplDeleteMessage": "Roles that report to it will complete work directly. It is deleted when you save.",
+  "pplDeleteMembers": "{count, plural, =1{1 person has this role. Give them another role first.} other{{count} people have this role. Give them another role first.}}",
+  "@pplDeleteMembers": {"placeholders": {"count": {"type": "int"}}},
+  "pplDeleteInvites": "{count, plural, =1{1 pending invitation uses this role. Revoke it first.} other{{count} pending invitations use this role. Revoke them first.}}",
+  "@pplDeleteInvites": {"placeholders": {"count": {"type": "int"}}},
+  "pplUnsaved": "Unsaved changes",
+  "pplSave": "Save",
+  "pplDiscard": "Discard",
+  "pplDiscardMessage": "Every role goes back to what is saved.",
+  "pplKeepEditing": "Keep editing",
+  "pplConflict": "Someone else also changed {roles}. Your version stays until you save or discard.",
+  "@pplConflict": {"placeholders": {"roles": {"type": "String"}}},
+  "pplConflictDeleted": "Someone else deleted {roles}, so your edits to it are gone.",
+  "@pplConflictDeleted": {"placeholders": {"roles": {"type": "String"}}},
+  "pplLockOwn": "This is your own role. Someone else has to change its permissions.",
+  "pplLockNotHeld": "You do not have this permission, so you cannot change it for others.",
+  "pplLockAdmin": "This admin role has permissions you do not have, so you cannot limit it.",
+  "pplReadOnly": "You can view roles, but not change them.",
+  "pplAllowed": "Allowed",
+  "pplNotAllowed": "Not allowed",
+  "pplPermissions": "Permissions",
+  "pplMatrixNote": "A lock marks what you cannot change: your own role, and permissions you do not have yourself.",
+  "pplCellOn": "{role}: {permission}, on",
+  "@pplCellOn": {"placeholders": {"role": {"type": "String"}, "permission": {"type": "String"}}},
+  "pplCellOff": "{role}: {permission}, off",
+  "@pplCellOff": {"placeholders": {"role": {"type": "String"}, "permission": {"type": "String"}}},
+  "pplPermWorkspaceEdit": "Edit workspace details",
+  "pplPermWorkspaceEditDesc": "Can change the name, description, color and logo.",
+  "pplPermWorkspaceDelete": "Delete the workspace",
+  "pplPermWorkspaceDeleteDesc": "Can delete the workspace with everything in it. This makes the role an admin role.",
+  "pplPermTasksAdd": "Create tasks",
+  "pplPermTasksAddDesc": "Can create tasks, assign them to people who report to them, and reopen completed ones.",
+  "pplPermTasksEdit": "Edit tasks",
+  "pplPermTasksEditDesc": "Can change any task: its title, details, due date and assignee.",
+  "pplPermTasksDelete": "Delete tasks",
+  "pplPermTasksDeleteDesc": "Can delete any task for everyone.",
+  "pplPermRolesAdd": "Add roles",
+  "pplPermRolesAddDesc": "Can create roles with permissions they have themselves.",
+  "pplPermRolesEdit": "Edit roles",
+  "pplPermRolesEditDesc": "Can rename roles, change their permissions and choose who reports to whom.",
+  "pplPermRolesDelete": "Delete roles",
+  "pplPermRolesDeleteDesc": "Can delete roles that nobody has.",
+  "pplPermPeopleAdd": "Invite people",
+  "pplPermPeopleAddDesc": "Can invite people and revoke invitations.",
+  "pplPermPeopleEdit": "Change people's roles",
+  "pplPermPeopleEditDesc": "Can give other members a different role.",
+  "pplPermPeopleDelete": "Remove people",
+  "pplPermPeopleDeleteDesc": "Can remove other members from the workspace.",
+  "tdtPriority": "Priority",
+  "tdtMinutesAgo": "{count, plural, other{{count} min ago}}",
+  "@tdtMinutesAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "tdtHoursAgo": "{count, plural, other{{count} h ago}}",
+  "@tdtHoursAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "tdtDaysAgo": "{count, plural, other{{count} d ago}}",
+  "@tdtDaysAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "stgDeleteTypeWord": "Type “{word}” to confirm",
+  "@stgDeleteTypeWord": {
+    "placeholders": {
+      "word": { "type": "String" }
+    }
+  },
+  "polBCompletedReadOnly": "It is completed. A completed task can only be read and discussed.",
+  "polCInvitation": "Invitation to {workspace} from {person} as {role}",
+  "@polCInvitation": {
+    "description": "Read aloud for an invitation.",
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "polCInvitationPlain": "Invitation to {workspace} from {person}",
+  "@polCInvitationPlain": {
+    "description": "Read aloud for an invitation without a role.",
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "polCDeleteNeeds": "To delete the account, enter your password and type {word}.",
+  "@polCDeleteNeeds": {
+    "description": "Why the button that deletes the account is off.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "polCDeleteBlocked": "Not available while you are an admin of a workspace.",
+  "@polCDeleteBlocked": {
+    "description": "Why the button that deletes the account is off."
+  },
+  "polCCellLocked": "{cell}, locked. {reason}",
+  "@polCCellLocked": {
+    "description": "Read aloud for a permission that cannot be changed. The cell says role, permission and state.",
+    "placeholders": {
+      "cell": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "polBStep": "{title}, item {index} of {total}",
+  "@polBStep": {"placeholders": {"title": {"type": "String"}, "index": {"type": "int"}, "total": {"type": "int"}}},
+  "polBStepDone": "{title}, item {index} of {total}, done",
+  "@polBStepDone": {"placeholders": {"title": {"type": "String"}, "index": {"type": "int"}, "total": {"type": "int"}}},
+  "polBSection": "{title}, {count, plural, =0{no tasks} one{1 task} other{{count} tasks}}",
+  "@polBSection": {"placeholders": {"title": {"type": "String"}, "count": {"type": "int"}}},
+  "polDCountAtLeast": "{count} or more",
+  "@polDCountAtLeast": {"placeholders": {"count": {"type": "int"}}}
 }

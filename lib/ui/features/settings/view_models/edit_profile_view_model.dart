@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
+import 'package:teamtasks/domain/models/user_model.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
-import 'package:teamtasks/models/user_model.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'edit_profile_view_model.g.dart';
@@ -18,7 +19,7 @@ class EditProfileUiState {
     this.displayNamePreview = '',
     this.initialized = false,
     this.isSaving = false,
-    this.dirty = false,
+    this.saved,
   });
 
   final DateTime? selectedDob;
@@ -27,7 +28,19 @@ class EditProfileUiState {
   final String displayNamePreview;
   final bool initialized;
   final bool isSaving;
-  final bool dirty;
+
+  /// The profile the form was filled from.
+  final UserModel? saved;
+
+  /// Whether the form differs from [saved]: typing a letter and deleting it
+  /// again leaves nothing to save.
+  bool get hasChanges {
+    final saved = this.saved;
+    return saved != null &&
+        (displayNamePreview.trim() != saved.displayName.trim() ||
+            pfpPreviewUrl.trim() != (saved.pfp ?? '').trim() ||
+            selectedDob != saved.dob);
+  }
 
   EditProfileUiState copyWith({
     DateTime? selectedDob,
@@ -37,7 +50,7 @@ class EditProfileUiState {
     String? displayNamePreview,
     bool? initialized,
     bool? isSaving,
-    bool? dirty,
+    UserModel? saved,
   }) {
     return EditProfileUiState(
       selectedDob: nullifyDob ? null : (selectedDob ?? this.selectedDob),
@@ -46,7 +59,7 @@ class EditProfileUiState {
       displayNamePreview: displayNamePreview ?? this.displayNamePreview,
       initialized: initialized ?? this.initialized,
       isSaving: isSaving ?? this.isSaving,
-      dirty: dirty ?? this.dirty,
+      saved: saved ?? this.saved,
     );
   }
 }
@@ -55,6 +68,21 @@ class EditProfileUiState {
 class EditProfileViewModel extends _$EditProfileViewModel {
   @override
   EditProfileUiState build() => const EditProfileUiState();
+
+  /// The longest name and picture address the security rules accept.
+  static const int maxNameLength = 80;
+  static const int maxPictureLength = 2048;
+
+  static String? validateName(String? value, AppLocalizations l10n) =>
+      ValidationService.validateDisplayName(value, l10n) ??
+      _tooLong(value, maxNameLength, l10n);
+
+  static String? validatePicture(String? value, AppLocalizations l10n) =>
+      ValidationService.validateOptionalHttpUrl(value, l10n) ??
+      _tooLong(value, maxPictureLength, l10n);
+
+  static String? _tooLong(String? value, int max, AppLocalizations l10n) =>
+      (value?.trim().length ?? 0) > max ? l10n.stgTooLong(max) : null;
 
   /// Seeds profile form fields once so subsequent stream emissions never
   /// overwrite edits the user has already made.
@@ -65,42 +93,49 @@ class EditProfileViewModel extends _$EditProfileViewModel {
       pfpPreviewUrl: user.pfp ?? '',
       displayNamePreview: user.displayName,
       initialized: true,
+      saved: user,
     );
   }
 
   void onDisplayNameChanged(String value) {
-    state = state.copyWith(displayNamePreview: value, dirty: true);
+    state = state.copyWith(displayNamePreview: value);
   }
 
   void onPfpChanged(String value) {
-    state = state.copyWith(pfpPreviewUrl: value, dirty: true);
+    state = state.copyWith(pfpPreviewUrl: value);
   }
 
   void setDob(DateTime dob) {
-    state = state.copyWith(selectedDob: dob, clearDob: false, dirty: true);
+    state = state.copyWith(selectedDob: dob, clearDob: false);
   }
 
   void clearSelectedDob() {
-    state = state.copyWith(nullifyDob: true, clearDob: true, dirty: true);
+    state = state.copyWith(nullifyDob: true, clearDob: true);
   }
 
-  Future<bool> save({
+  Future<ActionResult> save({
     required String displayName,
     required String pfpUrl,
   }) async {
-    if (state.isSaving) return false;
+    if (state.isSaving) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
 
-    final nameError = ValidationService.validateDisplayName(displayName, l10n);
+    final nameError = validateName(displayName, l10n);
     if (nameError != null) {
-      Toast.warning(l10n.invalidDataTitle, message: nameError);
-      return false;
+      return ActionResult.failure(
+        ActionFeedback(FeedbackTone.warning, l10n.invalidDataTitle, nameError),
+      );
     }
 
-    final urlError = ValidationService.validateOptionalHttpUrl(pfpUrl, l10n);
+    final urlError = validatePicture(pfpUrl, l10n);
     if (urlError != null) {
-      Toast.warning(l10n.invalidUrlToastTitle, message: urlError);
-      return false;
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.warning,
+          l10n.invalidUrlToastTitle,
+          urlError,
+        ),
+      );
     }
 
     state = state.copyWith(isSaving: true);
@@ -114,18 +149,31 @@ class EditProfileViewModel extends _$EditProfileViewModel {
             clearDob: state.clearDob,
           );
       if (ref.mounted) {
-        state = state.copyWith(isSaving: false, dirty: false);
+        state = state.copyWith(
+          isSaving: false,
+          saved: state.saved?.copyWith(
+            displayName: displayName.trim(),
+            pfp: pfpUrl.trim(),
+            dob: state.selectedDob,
+          ),
+        );
       }
-      Toast.success(l10n.profileUpdatedToast);
-      return true;
+      return ActionResult.success(
+        feedback: ActionFeedback(
+          FeedbackTone.success,
+          l10n.profileUpdatedToast,
+        ),
+      );
     } catch (e) {
       debugPrint('updateProfile error: $e');
       if (ref.mounted) state = state.copyWith(isSaving: false);
-      Toast.error(
-        l10n.profileUpdateErrorToast,
-        message: describeAuthError(e, l10n).message,
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.error,
+          l10n.profileUpdateErrorToast,
+          describeAuthError(e, l10n).message,
+        ),
       );
-      return false;
     }
   }
 }

@@ -1,20 +1,40 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
+import 'package:teamtasks/data/providers/invitation_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/services/data_errors.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
+import 'package:teamtasks/data/services/role_rules.dart';
+import 'package:teamtasks/domain/models/pending_assignment_model.dart';
+import 'package:teamtasks/domain/models/workspace_member_model.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
+import 'package:teamtasks/domain/services/search_folding.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
-import 'package:teamtasks/models/pending_assignment_model.dart';
-import 'package:teamtasks/models/workspace_member_model.dart';
-import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
-import 'package:teamtasks/ui/features/workspace/view_models/workspace_scheme_view_model.dart';
 
 part 'workspace_users_view_model.g.dart';
 
 const String unassignedRoleFilter = '__unassigned__';
+
+/// Why an invitation was not sent: the `value` of a failed
+/// [WorkspaceUsersViewModel.inviteUser], so that the form can show it at the
+/// right field. Null when sending itself failed.
+enum InviteIssue {
+  emailEmpty,
+  emailInvalid,
+  roleMissing,
+  roleNotAllowed,
+  self,
+  alreadyMember,
+  alreadyInvited,
+  noAccount;
+
+  bool get isAboutRole => this == roleMissing || this == roleNotAllowed;
+}
 
 @immutable
 class WorkspaceUsersUiState {
@@ -22,7 +42,6 @@ class WorkspaceUsersUiState {
     this.selectedInviteRoleId,
     this.searchQuery = '',
     this.filterRoleId,
-    this.showFilterChips = false,
     this.isInviting = false,
     this.busyMemberIds = const {},
   });
@@ -30,7 +49,6 @@ class WorkspaceUsersUiState {
   final String? selectedInviteRoleId;
   final String searchQuery;
   final String? filterRoleId;
-  final bool showFilterChips;
   final bool isInviting;
   final Set<String> busyMemberIds;
 
@@ -42,7 +60,6 @@ class WorkspaceUsersUiState {
     String? searchQuery,
     String? filterRoleId,
     bool clearFilterRole = false,
-    bool? showFilterChips,
     bool? isInviting,
     Set<String>? busyMemberIds,
   }) {
@@ -54,7 +71,6 @@ class WorkspaceUsersUiState {
       filterRoleId: clearFilterRole
           ? null
           : (filterRoleId ?? this.filterRoleId),
-      showFilterChips: showFilterChips ?? this.showFilterChips,
       isInviting: isInviting ?? this.isInviting,
       busyMemberIds: busyMemberIds ?? this.busyMemberIds,
     );
@@ -68,7 +84,10 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       const WorkspaceUsersUiState();
 
   void setInviteRole(String? roleId) {
-    state = state.copyWith(selectedInviteRoleId: roleId);
+    state = state.copyWith(
+      selectedInviteRoleId: roleId,
+      clearInviteRole: roleId == null,
+    );
   }
 
   void setSearchQuery(String query) {
@@ -83,247 +102,285 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     }
   }
 
-  void toggleFilterChips() {
-    state = state.copyWith(showFilterChips: !state.showFilterChips);
-  }
-
   static List<WorkspaceMemberModel> filterMembers(
     List<WorkspaceMemberModel> members, {
     required String query,
     required String? filterRoleId,
   }) {
-    final normalizedQuery = query.trim().toLowerCase();
     return members.where((m) {
       final matchesRole = switch (filterRoleId) {
         null => true,
         unassignedRoleFilter => m.roleId == null,
         _ => m.roleId == filterRoleId,
       };
-      if (!matchesRole) return false;
-      if (normalizedQuery.isEmpty) return true;
-      return m.displayName.toLowerCase().contains(normalizedQuery) ||
-          m.email.toLowerCase().contains(normalizedQuery);
+      return matchesRole &&
+          matchesSearch('${m.displayName}\n${m.email}', query);
     }).toList();
   }
 
-  static bool roleHasAllAdminPermissions(
-    String? roleId,
-    Map<String, dynamic> allRolePermissions,
-  ) {
-    if (roleId == null) return false;
-    final rolePerms = allRolePermissions[roleId];
-    if (rolePerms is! Map) return false;
-    for (final perm in allPermissionKeys) {
-      if (rolePerms[perm] != true) return false;
-    }
-    return true;
-  }
+  static ActionResult _warning(
+    String title,
+    String message, [
+    InviteIssue? issue,
+  ]) => ActionResult.failure(
+    ActionFeedback(FeedbackTone.warning, title, message),
+    issue,
+  );
 
-  static bool isLastAdminMember({
-    required WorkspaceMemberModel target,
-    required List<WorkspaceMemberModel> members,
-    required Map<String, dynamic> rolePermissions,
-  }) {
-    if (!roleHasAllAdminPermissions(target.roleId, rolePermissions)) {
-      return false;
-    }
-    final adminCount = members
-        .where((m) => roleHasAllAdminPermissions(m.roleId, rolePermissions))
-        .length;
-    return adminCount <= 1;
-  }
+  static ActionResult _error(
+    String title,
+    String message, [
+    InviteIssue? issue,
+  ]) => ActionResult.failure(
+    ActionFeedback(FeedbackTone.error, title, message),
+    issue,
+  );
 
-  Future<bool> inviteUser({
+  static ActionResult _success(String title, [String? message]) =>
+      ActionResult.success(
+        feedback: ActionFeedback(FeedbackTone.success, title, message),
+      );
+
+  Future<ActionResult> inviteUser({
     required WorkspaceModel workspace,
     required String rawEmail,
     required List<WorkspaceMemberModel> currentMembers,
   }) async {
-    if (state.isInviting) return false;
+    if (state.isInviting) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
     final email = rawEmail.trim().toLowerCase();
     if (email.isEmpty) {
-      Toast.warning(
+      return _warning(
         l10n.authRequiredFieldTitle,
-        message: l10n.inviteEnterEmailMessage,
+        l10n.inviteEnterEmailMessage,
+        InviteIssue.emailEmpty,
       );
-      return false;
     }
     if (!ValidationService.isValidEmail(email)) {
-      Toast.warning(
+      return _warning(
         l10n.authInvalidEmailTitle,
-        message: l10n.inviteValidEmailMessage,
+        l10n.inviteValidEmailMessage,
+        InviteIssue.emailInvalid,
       );
-      return false;
     }
     final roleId = state.selectedInviteRoleId;
     if (roleId == null || !(workspace.roles?.containsKey(roleId) ?? false)) {
-      Toast.warning(
+      return _warning(
         l10n.authRequiredFieldTitle,
-        message: l10n.inviteSelectRoleMessage,
+        l10n.inviteSelectRoleMessage,
+        InviteIssue.roleMissing,
       );
-      return false;
+    }
+    if (!ref.read(assignableRolesProvider(workspace.id)).containsKey(roleId)) {
+      return _warning(
+        l10n.inviteErrorTitle,
+        l10n.acctRoleExceedsYoursMessage,
+        InviteIssue.roleNotAllowed,
+      );
     }
 
     final currentUser = ref.read(authStateProvider).value;
-    final currentEmail = (currentUser?.email ?? '').trim().toLowerCase();
-    if (currentEmail.isNotEmpty && currentEmail == email) {
-      Toast.warning(
+    if (currentUser == null) return const ActionResult.ignored();
+    if (currentUser.email?.trim().toLowerCase() == email) {
+      return _warning(
         l10n.inviteSelfWarningTitle,
-        message: l10n.inviteSelfWarningMessage,
+        l10n.inviteSelfWarningMessage,
+        InviteIssue.self,
       );
-      return false;
     }
 
     final alreadyMember = currentMembers.any(
       (m) => m.email.trim().toLowerCase() == email,
     );
     if (alreadyMember) {
-      Toast.warning(
+      return _warning(
         l10n.inviteAlreadyMemberTitle,
-        message: l10n.inviteAlreadyMemberMessage,
+        l10n.inviteAlreadyMemberMessage,
+        InviteIssue.alreadyMember,
       );
-      return false;
     }
 
+    final repo = ref.read(invitationRepositoryProvider);
+    final now = ref.read(clockProvider)();
+    final inviterName =
+        ref.read(currentUserDataProvider).value?.displayName ??
+        currentUser.displayName ??
+        l10n.defaultUserName;
     state = state.copyWith(isInviting: true);
     try {
-      final repo = ref.read(invitationRepositoryProvider);
       if (await repo.isUserPending(workspace.id, email)) {
-        Toast.warning(
+        return _warning(
           l10n.inviteAlreadySentTitle,
-          message: l10n.inviteAlreadySentMessage,
+          l10n.inviteAlreadySentMessage,
+          InviteIssue.alreadyInvited,
         );
-        return false;
       }
 
       final invitedUser = await repo.getUserByEmail(email);
       if (invitedUser == null) {
-        Toast.error(
+        return _error(
           l10n.inviteUserNotFoundTitle,
-          message: l10n.inviteUserNotFoundMessage,
+          l10n.inviteUserNotFoundMessage,
+          InviteIssue.noAccount,
         );
-        return false;
       }
-
-      final userData = ref.read(currentUserDataProvider).value;
-      final inviterName =
-          userData?.displayName ??
-          currentUser?.displayName ??
-          l10n.defaultUserName;
 
       await repo.addPendingAssignment(
         PendingAssignmentModel(
           id: '',
           workspaceId: workspace.id,
           inviterName: inviterName,
-          inviterId: currentUser?.uid ?? '',
+          inviterId: currentUser.uid,
           roleId: roleId,
           email: email,
           inviteeId: invitedUser.uid,
-          createdAt: DateTime.now(),
+          createdAt: now,
         ),
       );
 
-      if (ref.mounted) {
-        state = state.copyWith(isInviting: false, clearInviteRole: true);
-      }
-      Toast.success(
-        l10n.inviteSuccessTitle,
-        message: l10n.inviteSuccessMessage,
-      );
-      return true;
+      if (ref.mounted) state = state.copyWith(clearInviteRole: true);
+      return _success(l10n.inviteSuccessTitle, l10n.inviteSuccessMessage);
     } catch (e) {
       debugPrint('inviteUser error: $e');
-      Toast.error(
-        l10n.inviteErrorTitle,
-        message: describeAuthError(e, l10n).message,
-      );
-      return false;
+      return _error(l10n.inviteErrorTitle, describeAuthError(e, l10n).message);
     } finally {
-      if (ref.mounted && state.isInviting) {
-        state = state.copyWith(isInviting: false);
+      if (ref.mounted) state = state.copyWith(isInviting: false);
+    }
+  }
+
+  Future<ActionResult> revokeInvitation(String invitationId) async {
+    final l10n = ref.read(appLocalizationsProvider);
+    try {
+      await ref
+          .read(invitationRepositoryProvider)
+          .revokeInvitation(invitationId);
+      return _success(l10n.acctInviteRevokedToast);
+    } catch (e) {
+      debugPrint('revokeInvitation error: $e');
+      return _error(
+        l10n.acctInviteRevokeErrorTitle,
+        describeAuthError(e, l10n).message,
+      );
+    }
+  }
+
+  /// Runs [action] with [uid] shown as busy.
+  Future<ActionResult> _whileBusy(
+    String uid,
+    Future<ActionResult> Function() action, {
+    required String errorTitle,
+  }) async {
+    if (state.isMemberBusy(uid)) return const ActionResult.ignored();
+    final l10n = ref.read(appLocalizationsProvider);
+    state = state.copyWith(busyMemberIds: {...state.busyMemberIds, uid});
+    try {
+      return await action();
+    } catch (e) {
+      debugPrint('$errorTitle: $e');
+      return _error(errorTitle, describeAuthError(e, l10n).message);
+    } finally {
+      if (ref.mounted) {
+        state = state.copyWith(
+          busyMemberIds: {...state.busyMemberIds}..remove(uid),
+        );
       }
     }
   }
 
-  Future<void> updateMemberRole({
+  Future<ActionResult> updateMemberRole({
     required WorkspaceMemberModel member,
     required String? newRoleId,
     required List<WorkspaceMemberModel> members,
     required Map<String, dynamic> rolePermissions,
   }) async {
-    if (newRoleId == member.roleId || state.isMemberBusy(member.uid)) return;
+    if (newRoleId == member.roleId) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
+    final uid = ref.read(authStateProvider).value?.uid;
 
-    final targetWasLastAdmin = isLastAdminMember(
-      target: member,
-      members: members,
+    final refusal = roleChangeRefusal(
+      member: member,
+      newRoleId: newRoleId,
+      myUid: uid,
+      myRoleId: members.where((m) => m.uid == uid).firstOrNull?.roleId,
       rolePermissions: rolePermissions,
     );
-    final newIsAdmin = roleHasAllAdminPermissions(newRoleId, rolePermissions);
-    if (targetWasLastAdmin && !newIsAdmin) {
-      Toast.warning(
+    if (refusal != null) {
+      return _warning(
         l10n.cannotChangeRoleTitle,
-        message: l10n.keepOneAdminMessage,
+        describeAuthError(RoleAssignmentException(refusal), l10n).message,
       );
-      return;
     }
 
-    state = state.copyWith(busyMemberIds: {...state.busyMemberIds, member.uid});
-    try {
-      await ref
-          .read(membershipRepositoryProvider)
-          .updateMemberRole(workspaceId, member.uid, newRoleId);
-      Toast.success(l10n.roleUpdatedToast);
-    } catch (e) {
-      debugPrint('updateMemberRole error: $e');
-      Toast.error(
-        l10n.roleUpdateErrorToast,
-        message: describeAuthError(e, l10n).message,
-      );
-    } finally {
-      if (ref.mounted) {
-        final next = {...state.busyMemberIds}..remove(member.uid);
-        state = state.copyWith(busyMemberIds: next);
-      }
-    }
+    final repo = ref.read(membershipRepositoryProvider);
+    return _whileBusy(member.uid, () async {
+      await repo.updateMemberRole(workspaceId, member.uid, newRoleId);
+      return _success(l10n.roleUpdatedToast);
+    }, errorTitle: l10n.roleUpdateErrorToast);
   }
 
-  Future<({bool removed, bool removedSelf})> removeMember({
+  /// Why the rules would refuse to give [member] the role [newRoleId], or
+  /// null when they would accept it.
+  static RoleAssignmentRefusal? roleChangeRefusal({
+    required WorkspaceMemberModel member,
+    required String? newRoleId,
+    required String? myUid,
+    required String? myRoleId,
+    required Map<String, dynamic> rolePermissions,
+  }) {
+    if (member.uid == myUid) return RoleAssignmentRefusal.ownRole;
+    if (!mayActOnMember(
+      rolePermissions: rolePermissions,
+      myRoleId: myRoleId,
+      memberRoleId: member.roleId,
+    )) {
+      return RoleAssignmentRefusal.memberIsProtected;
+    }
+    final mine = grantedPermissions(rolePermissions, myRoleId);
+    return mine.containsAll(grantedPermissions(rolePermissions, newRoleId))
+        ? null
+        : RoleAssignmentRefusal.roleExceedsYours;
+  }
+
+  /// Removes someone else, or leaves when [member] is the current user.
+  Future<ActionResult> removeMember({
     required WorkspaceMemberModel member,
     required List<WorkspaceMemberModel> members,
     required Map<String, dynamic> rolePermissions,
   }) async {
-    if (state.isMemberBusy(member.uid)) {
-      return (removed: false, removedSelf: false);
-    }
+    final uid = ref.read(authStateProvider).value?.uid;
+    if (member.uid == uid) return leave();
 
     final l10n = ref.read(appLocalizationsProvider);
-    final currentUid = ref.read(authStateProvider).value?.uid ?? '';
-    final isSelf = member.uid == currentUid;
-
-    state = state.copyWith(busyMemberIds: {...state.busyMemberIds, member.uid});
-    try {
-      await ref
-          .read(membershipRepositoryProvider)
-          .removeMemberFromWorkspace(workspaceId, member.uid);
-      if (isSelf) {
-        await ref.read(selectedWorkspaceIdProvider.notifier).clear();
-      }
-      Toast.success(l10n.memberRemovedToast);
-      return (removed: true, removedSelf: isSelf);
-    } catch (e) {
-      debugPrint('removeMember error: $e');
-      Toast.error(
-        l10n.memberRemoveErrorToast,
-        message: describeAuthError(e, l10n).message,
+    if (!mayActOnMember(
+      rolePermissions: rolePermissions,
+      myRoleId: members.where((m) => m.uid == uid).firstOrNull?.roleId,
+      memberRoleId: member.roleId,
+    )) {
+      return _warning(
+        l10n.cannotRemoveMemberTitle,
+        l10n.acctMemberProtectedMessage,
       );
-      return (removed: false, removedSelf: false);
-    } finally {
-      if (ref.mounted) {
-        final next = {...state.busyMemberIds}..remove(member.uid);
-        state = state.copyWith(busyMemberIds: next);
-      }
     }
+
+    final repo = ref.read(membershipRepositoryProvider);
+    return _whileBusy(member.uid, () async {
+      await repo.removeMemberFromWorkspace(workspaceId, member.uid);
+      return _success(l10n.memberRemovedToast);
+    }, errorTitle: l10n.memberRemoveErrorToast);
+  }
+
+  /// Leaves the workspace. Admins are told to hand it over or delete it.
+  Future<ActionResult> leave() async {
+    final uid = ref.read(authStateProvider).value?.uid;
+    if (uid == null) return const ActionResult.ignored();
+    final l10n = ref.read(appLocalizationsProvider);
+    final repo = ref.read(membershipRepositoryProvider);
+    final selection = ref.read(selectedWorkspaceIdProvider.notifier);
+    final wasSelected = ref.read(selectedWorkspaceIdProvider) == workspaceId;
+    return _whileBusy(uid, () async {
+      await repo.leaveWorkspace(workspaceId, uid: uid);
+      if (wasSelected) await selection.clear();
+      return _success(l10n.acctLeftWorkspaceToast);
+    }, errorTitle: l10n.acctLeaveErrorTitle);
   }
 }

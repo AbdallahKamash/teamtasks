@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
 

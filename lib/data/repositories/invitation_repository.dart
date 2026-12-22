@@ -1,13 +1,14 @@
 import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/services/firestore_reads.dart';
-import 'package:teamtasks/data/services/firestore_timeouts.dart';
+import 'package:teamtasks/data/services/firestore_write.dart';
+import 'package:teamtasks/domain/models/pending_assignment_model.dart';
+import 'package:teamtasks/domain/models/user_model.dart';
+import 'package:teamtasks/domain/models/workspace_member_model.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
-import 'package:teamtasks/models/pending_assignment_model.dart';
-import 'package:teamtasks/models/user_model.dart';
-import 'package:teamtasks/models/workspace_member_model.dart';
 
 /// Invitations: finding the invitee, sending, listing, accepting and declining.
 class InvitationRepository {
@@ -17,45 +18,26 @@ class InvitationRepository {
 
   /// Finds a registered, verified user by email through `email_lookup`,
   /// which holds only `{uid, displayName}` (the users collection is private).
+  /// Asks the server: throws [NeedsConnectionException] offline.
   Future<UserModel?> getUserByEmail(String email) async {
     final normalized = email.trim().toLowerCase();
     if (normalized.isEmpty) return null;
-    final doc = await _firestore
-        .collection('email_lookup')
-        .doc(normalized)
-        .get()
-        .withReadTimeout();
+    final doc = await requireServer(
+      () => _firestore
+          .collection('email_lookup')
+          .doc(normalized)
+          .get(kFromServer),
+      operation: 'invite.lookup',
+    );
     final data = doc.data();
     final uid = data?['uid'];
-    if (doc.exists && uid is String && uid.isNotEmpty) {
-      return UserModel(
-        uid: uid,
-        email: normalized,
-        displayName: (data?['displayName'] as String?) ?? '',
-      );
-    }
-    return _legacyUserByEmail(normalized);
-  }
-
-  /// Transition fallback for accounts that have not opened a version which
-  /// publishes `email_lookup` yet. The new Firestore rules (guide step 68)
-  /// forbid this query, so it then finds nobody. Remove once all active
-  /// users have a lookup entry.
-  Future<UserModel?> _legacyUserByEmail(String normalized) async {
-    try {
-      final snapshot = await _firestore
-          .collection('users')
-          .where('email', isEqualTo: normalized)
-          .limit(1)
-          .get()
-          .withReadTimeout();
-      if (snapshot.docs.isEmpty) return null;
-      final doc = snapshot.docs.first;
-      return doc.toUser();
-    } on FirebaseException catch (e) {
-      if (e.code == 'permission-denied') return null;
-      rethrow;
-    }
+    if (uid is! String || uid.isEmpty) return null;
+    final name = data?['displayName'];
+    return UserModel(
+      uid: uid,
+      email: normalized,
+      displayName: name is String ? name : '',
+    );
   }
 
   /// Invitation document id: `{workspaceId}_{lowercased email}`. Fixed ids
@@ -67,35 +49,63 @@ class InvitationRepository {
   Future<void> addPendingAssignment(PendingAssignmentModel assignment) async {
     final email = assignment.email.trim().toLowerCase();
     final id = inviteId(assignment.workspaceId, email);
-    await _firestore
-        .collection('pending_assignments')
-        .doc(id)
-        .set(assignment.copyWith(id: id, email: email).toJson())
-        .withReadTimeout();
+    await awaitLocalCommit(
+      _invites.doc(id).set(assignment.copyWith(id: id, email: email).toJson()),
+      operation: 'invite.send',
+    );
   }
 
+  /// Asks the server: throws [NeedsConnectionException] offline, where the
+  /// cache could miss an invitation someone else sent.
   Future<bool> isUserPending(String workspaceId, String email) async {
-    final snapshot = await _firestore
-        .collection('pending_assignments')
-        .where('workspaceId', isEqualTo: workspaceId)
-        .where('email', isEqualTo: email.trim().toLowerCase())
-        .limit(1)
-        .get()
-        .withReadTimeout();
+    final snapshot = await requireServer(
+      () => _invites
+          .where('workspaceId', isEqualTo: workspaceId)
+          .where('email', isEqualTo: email.trim().toLowerCase())
+          .limit(1)
+          .get(kFromServer),
+      operation: 'invite.lookup',
+    );
     return snapshot.docs.isNotEmpty;
   }
+
+  /// Withdraws an invitation that has not been answered.
+  Future<void> revokeInvitation(String invitationId) async {
+    await awaitLocalCommit(
+      _invites.doc(invitationId).delete(),
+      operation: 'invite.revoke',
+    );
+  }
+
+  /// Open invitations into [workspaceId], newest first. The rules allow it
+  /// to members who may invite, manage roles or delete the workspace.
+  Stream<List<PendingAssignmentModel>> watchSentInvitations(
+    String workspaceId,
+  ) => _invites
+      .where('workspaceId', isEqualTo: workspaceId)
+      .snapshots()
+      .map(
+        (snapshot) =>
+            snapshot.docs.map((doc) => doc.toInvite()).toList()
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+      )
+      .distinctByValue();
+
+  CollectionReference<Map<String, dynamic>> get _invites =>
+      _firestore.collection('pending_assignments');
 
   Future<int> getPendingAssignmentsCountForRole(
     String workspaceId,
     String roleId,
   ) async {
-    final snapshot = await _firestore
-        .collection('pending_assignments')
-        .where('workspaceId', isEqualTo: workspaceId)
-        .where('roleId', isEqualTo: roleId)
-        .count()
-        .get()
-        .withReadTimeout();
+    final snapshot = await requireServer(
+      () => _invites
+          .where('workspaceId', isEqualTo: workspaceId)
+          .where('roleId', isEqualTo: roleId)
+          .count()
+          .get(),
+      operation: 'roles.usage',
+    );
     return snapshot.count ?? 0;
   }
 
@@ -105,7 +115,8 @@ class InvitationRepository {
         .collection('pending_assignments')
         .where('email', isEqualTo: normalized)
         .snapshots()
-        .map((snapshot) => snapshot.docs.map((doc) => doc.toInvite()).toList());
+        .map((snapshot) => snapshot.docs.map((doc) => doc.toInvite()).toList())
+        .distinctByValue();
   }
 
   Future<PendingAssignmentModel?> getPendingAssignmentById(String id) async {
@@ -118,10 +129,10 @@ class InvitationRepository {
   }
 
   Future<void> rejectAssignment(String assignmentId) async {
-    await _firestore
-        .collection('pending_assignments')
-        .doc(assignmentId)
-        .delete();
+    await awaitLocalCommit(
+      _invites.doc(assignmentId).delete(),
+      operation: 'invite.decline',
+    );
   }
 
   Future<void> acceptAssignment(
@@ -135,17 +146,7 @@ class InvitationRepository {
     var resolvedPfp = (pfp != null && pfp.trim().isNotEmpty)
         ? pfp.trim()
         : null;
-    if (resolvedPfp == null) {
-      final userDoc = await _firestore
-          .collection('users')
-          .doc(userId)
-          .get()
-          .withReadTimeout();
-      final rawPfp = userDoc.data()?['pfp'] as String?;
-      if (rawPfp != null && rawPfp.trim().isNotEmpty) {
-        resolvedPfp = rawPfp.trim();
-      }
-    }
+    resolvedPfp ??= await _avatarOf(userId);
 
     final member = WorkspaceMemberModel(
       uid: userId,
@@ -175,6 +176,19 @@ class InvitationRepository {
       }, SetOptions(merge: true))
       ..delete(_firestore.collection('pending_assignments').doc(assignment.id));
 
-    await batch.commit();
+    await awaitLocalCommit(batch.commit(), operation: 'invite.accept');
+  }
+
+  /// The avatar is a nicety: joining never waits long or fails for it.
+  Future<String?> _avatarOf(String userId) async {
+    try {
+      final doc = await getDocCacheThenServer(
+        _firestore.collection('users').doc(userId),
+      ).timeout(kWriteAckGrace);
+      final pfp = doc.data()?['pfp'];
+      return pfp is String && pfp.trim().isNotEmpty ? pfp.trim() : null;
+    } on Exception {
+      return null;
+    }
   }
 }

@@ -3,15 +3,18 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/providers/session_providers.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
+import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/motion.dart';
 import 'package:teamtasks/router/router.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
+import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 /// Owns every auth-boundary navigation (login, sign-up, verify → home,
-/// logout, verify-back). UI code never calls `go('/')` / `go('/home')` for
+/// logout, verify-back). UI code never calls `go` to cross that boundary for
 /// auth; it calls this instead.
 ///
 /// Each boundary runs behind [AuthCurtain]: cover → swap the whole stack
@@ -23,7 +26,7 @@ final authTransitionProvider = Provider<AuthTransition>(AuthTransition.new);
 /// The app-level ScaffoldMessenger (sits above the Navigator), so auth swaps
 /// can drop SnackBars queued by screens that no longer exist.
 final GlobalKey<ScaffoldMessengerState> rootMessengerKey =
-    GlobalKey<ScaffoldMessengerState>();
+    TTSnackbar.messengerKey;
 
 class AuthTransition {
   AuthTransition(this._ref);
@@ -32,6 +35,8 @@ class AuthTransition {
   bool _busy = false;
   bool _hold = false;
   bool _signingOut = false;
+
+  SessionTeardown get _session => _ref.read(sessionTeardownProvider);
 
   /// True while sign-in/sign-up credentials are in flight: the redirect keeps
   /// the user on the public screens until the curtain is up.
@@ -65,8 +70,8 @@ class AuthTransition {
       await AuthCurtain.cover();
       _clearTransientUi();
       _hold = false;
-      _router.refresh(); // redirect → /home or /verify, instant under curtain
-      await _settle((p) => p == '/home' || p == '/verify');
+      _router.refresh(); // redirect → the app or /verify, under the curtain
+      await _settle((p) => isInsideApp(p) || p == AppRoutes.verify);
     } finally {
       _hold = false;
       await AuthCurtain.reveal(CurtainReveal.enterApp);
@@ -75,9 +80,9 @@ class AuthTransition {
     return true;
   }
 
-  /// /verify → /home after `reloadUser()` reports the email as verified.
+  /// /verify → the app after `refreshVerification()` reports the email as verified.
   ///
-  /// Returns true only if the app actually arrived at /home; on false the
+  /// Returns true only if the app actually arrived inside; on false the
   /// caller is still on /verify and should resume what it was doing.
   Future<bool> enterApp() async {
     if (_busy) return false;
@@ -87,7 +92,7 @@ class AuthTransition {
       await AuthCurtain.cover();
       _clearTransientUi();
       _router.refresh(); // reload() emits no authStateChanges event
-      arrived = await _settle((p) => p == '/home');
+      arrived = await _settle(isInsideApp);
     } finally {
       await AuthCurtain.reveal(CurtainReveal.enterApp);
       _busy = false;
@@ -106,35 +111,92 @@ class AuthTransition {
     _signingOut = true;
     Object? failure;
     try {
-      Toast.dismissAll();
-      FocusManager.instance.primaryFocus?.unfocus();
-      await AuthCurtain.cover();
-      _clearTransientUi();
-      final uid = _ref.read(authRepositoryProvider).currentUser?.uid;
-      if (uid != null) {
-        unawaited(_ref.read(localCacheServiceProvider).clearForUser(uid));
-      }
-      _router.go('/'); // the only navigation; the gate keeps it at '/'
-      await _settle((p) => p == '/'); // authenticated routes disposed
-      await _ref.read(authRepositoryProvider).signOut();
+      rootMessengerKey.currentState?.clearSnackBars();
+      final repository = _ref.read(authRepositoryProvider);
+      final uid = repository.currentUser?.uid;
+      await _leaveSignedInScreens();
+      await repository.signOut();
+      // Only now: had it failed, the user would still need their data.
+      if (uid != null) await _clearLocalData(uid);
     } catch (e) {
       failure = e;
     } finally {
-      _signingOut = false;
-      // Signed out: no-op. signOut failed: '/' → '/home' under the curtain.
-      _router.refresh();
-      await _settle(null);
-      await AuthCurtain.reveal(
-        failure == null ? CurtainReveal.exitApp : CurtainReveal.enterApp,
-      );
-      _busy = false;
+      await _finishSignOut(succeeded: failure == null);
     }
     if (failure != null) {
-      final f = describeAuthError(failure);
-      Toast.error(f.title, message: f.message);
+      final f = describeAuthError(failure, _ref.read(appLocalizationsProvider));
+      TTSnackbar.showGlobal(f.message, tone: TTSnackTone.error);
       return false;
     }
     return true;
+  }
+
+  /// Leaves the app like a sign-out and deletes the account. A wrong password
+  /// or a workspace the user must hand over first leaves them on their screen;
+  /// a later failure brings them back into the app. Errors are rethrown.
+  ///
+  /// Returns false if it did not run because another transition is.
+  Future<bool> deleteAccount({required String currentPassword}) async {
+    if (_busy) return false;
+    _busy = true;
+    var left = false;
+    var deleted = false;
+    try {
+      final repository = _ref.read(authRepositoryProvider);
+      final uid = repository.currentUser?.uid;
+      await repository.deleteAccount(
+        currentPassword: currentPassword,
+        beforeRemoval: () {
+          left = true;
+          _signingOut = true;
+          return _leaveSignedInScreens();
+        },
+      );
+      deleted = true;
+      if (uid != null) await _clearLocalData(uid);
+    } finally {
+      if (left) {
+        await _finishSignOut(succeeded: deleted);
+      } else {
+        _busy = false;
+      }
+    }
+    return true;
+  }
+
+  /// The session is over by now, so nothing here may look like a failure of
+  /// the sign-out itself.
+  Future<void> _clearLocalData(String uid) async {
+    try {
+      await _session.clearLocalData(uid);
+    } catch (e) {
+      debugPrint('Local data not cleared after the session: $e');
+    }
+  }
+
+  /// Covers the app, disposes every signed-in screen and stops the user's
+  /// live queries, all while the credentials are still valid.
+  Future<void> _leaveSignedInScreens() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await AuthCurtain.cover();
+    _clearTransientUi();
+    // The only navigation; the gate keeps it there.
+    _router.go(AppRoutes.launch);
+    await _settle((p) => p == AppRoutes.launch); // signed-in routes disposed
+    await _session.flushWrites();
+    await _session.closeStreams();
+  }
+
+  Future<void> _finishSignOut({required bool succeeded}) async {
+    _signingOut = false;
+    _session.reopen();
+    // Signed out: → /welcome. Failed: → back into the app. Under the curtain.
+    _router.refresh();
+    await _settle(null);
+    await AuthCurtain.reveal(
+      succeeded ? CurtainReveal.exitApp : CurtainReveal.enterApp,
+    );
+    _busy = false;
   }
 
   /// Before a stack swap: closes dialogs, pickers and menus (pageless routes)
@@ -163,7 +225,7 @@ class AuthTransition {
 
       delegate.addListener(listener);
       try {
-        await c.future.timeout(AppMotion.settleTimeout, onTimeout: () {});
+        await c.future.timeout(RouteMotion.settleTimeout, onTimeout: () {});
       } finally {
         delegate.removeListener(listener);
       }

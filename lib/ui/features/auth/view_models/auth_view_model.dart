@@ -1,41 +1,29 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/repositories/auth_repository.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/router/auth_transition.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'auth_view_model.g.dart';
 
 @immutable
 class AuthUiState {
-  const AuthUiState({
-    this.isSignup = false,
-    this.isLoading = false,
-    this.fieldErrors = const {},
-    this.errorTick = 0,
-  });
+  const AuthUiState({this.isLoading = false, this.email = ''});
 
-  final bool isSignup;
   final bool isLoading;
-  final Set<AuthField> fieldErrors;
-  final int errorTick;
 
-  AuthUiState copyWith({
-    bool? isSignup,
-    bool? isLoading,
-    Set<AuthField>? fieldErrors,
-    int? errorTick,
-  }) {
-    return AuthUiState(
-      isSignup: isSignup ?? this.isSignup,
-      isLoading: isLoading ?? this.isLoading,
-      fieldErrors: fieldErrors ?? this.fieldErrors,
-      errorTick: errorTick ?? this.errorTick,
-    );
-  }
+  /// The email typed so far, for the next screen of the flow to start with.
+  final String email;
+
+  AuthUiState copyWith({bool? isLoading, String? email}) => AuthUiState(
+    isLoading: isLoading ?? this.isLoading,
+    email: email ?? this.email,
+  );
 }
 
 @riverpod
@@ -43,32 +31,23 @@ class AuthViewModel extends _$AuthViewModel {
   @override
   AuthUiState build() => const AuthUiState();
 
-  void toggleMode() {
-    if (state.isLoading) return;
-    state = state.copyWith(isSignup: !state.isSignup, fieldErrors: const {});
-  }
+  void rememberEmail(String email) =>
+      state = state.copyWith(email: email.trim());
 
-  void clearFieldError(AuthField field) {
-    if (!state.fieldErrors.contains(field)) return;
-    state = state.copyWith(fieldErrors: {...state.fieldErrors}..remove(field));
-  }
+  /// The result's value is the first field to correct, if any.
+  static ActionResult<AuthField> _failure(
+    AuthFailure failure, {
+    FeedbackTone tone = FeedbackTone.error,
+  }) => ActionResult.failure(
+    ActionFeedback.failure(failure, tone: tone),
+    AuthField.values.where(failure.fields.contains).firstOrNull,
+  );
 
-  AuthField? _fail(AuthFailure failure, {ToastType type = ToastType.error}) {
-    state = state.copyWith(
-      isLoading: false,
-      fieldErrors: failure.fields,
-      errorTick: state.errorTick + 1,
-    );
-    Toast.show(failure.title, message: failure.message, type: type);
-    if (failure.fields.isEmpty) return null;
-    return AuthField.values.firstWhere(failure.fields.contains);
-  }
-
-  Future<AuthField?> submitLogin({
+  Future<ActionResult<AuthField>> submitLogin({
     required String email,
     required String password,
   }) async {
-    if (state.isLoading) return null;
+    if (state.isLoading) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
     final validation = ValidationService.validateLogin(
       email: email,
@@ -76,97 +55,95 @@ class AuthViewModel extends _$AuthViewModel {
       l10n: l10n,
     );
     if (validation != null) {
-      return _fail(
+      return _failure(
         validation,
-        type: validation.title == l10n.authInvalidEmailTitle
-            ? ToastType.error
-            : ToastType.warning,
+        tone: validation.title == l10n.authInvalidEmailTitle
+            ? FeedbackTone.error
+            : FeedbackTone.warning,
       );
     }
 
-    state = state.copyWith(isLoading: true, fieldErrors: const {});
-    try {
-      final repo = ref.read(authRepositoryProvider);
-      final ran = await ref
-          .read(authTransitionProvider)
-          .signIn(() => repo.signIn(email: email.trim(), password: password));
-      if (!ran) return null;
-
-      final user = repo.currentUser;
-      if (user != null && !user.emailVerified) {
-        Toast.info(
-          l10n.authVerifyRequiredTitle,
-          message: l10n.authVerifyRequiredMessage(email.trim()),
-        );
-      } else {
+    final trimmedEmail = email.trim();
+    return _run(
+      l10n: l10n,
+      credentials: (repo) =>
+          repo.signIn(email: trimmedEmail, password: password),
+      feedback: (repo) {
+        final user = repo.currentUser;
+        if (user != null && !user.emailVerified) {
+          return ActionFeedback(
+            FeedbackTone.info,
+            l10n.authVerifyRequiredTitle,
+            l10n.authVerifyRequiredMessage(trimmedEmail),
+          );
+        }
         final name = user?.displayName;
-        Toast.success(
+        return ActionFeedback(
+          FeedbackTone.success,
           l10n.authSignedInTitle,
-          message: name != null && name.isNotEmpty
+          name != null && name.isNotEmpty
               ? l10n.authWelcomeBackUser(name)
               : l10n.authSignInTitle,
         );
-      }
-      return null;
-    } catch (e) {
-      return _fail(describeAuthError(e, l10n));
-    } finally {
-      if (ref.mounted) {
-        state = state.copyWith(isLoading: false);
-      }
-    }
+      },
+    );
   }
 
-  Future<AuthField?> submitSignUp({
+  Future<ActionResult<AuthField>> submitSignUp({
     required String displayName,
     required String email,
     required String password,
-    required String confirmPassword,
   }) async {
-    if (state.isLoading) return null;
+    if (state.isLoading) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
     final validation = ValidationService.validateSignUp(
       displayName: displayName,
       email: email,
       password: password,
-      confirmPassword: confirmPassword,
+      confirmPassword: password,
       l10n: l10n,
     );
     if (validation != null) {
-      final isError =
-          validation.title == l10n.authInvalidEmailTitle ||
-          validation.fields.contains(AuthField.confirmPassword);
-      return _fail(
+      return _failure(
         validation,
-        type: isError ? ToastType.error : ToastType.warning,
+        tone: validation.title == l10n.authInvalidEmailTitle
+            ? FeedbackTone.error
+            : FeedbackTone.warning,
       );
     }
 
-    state = state.copyWith(isLoading: true, fieldErrors: const {});
-    try {
-      final repo = ref.read(authRepositoryProvider);
-      final trimmedEmail = email.trim();
-      final ran = await ref
-          .read(authTransitionProvider)
-          .signIn(
-            () => repo.signUp(
-              email: trimmedEmail,
-              password: password,
-              displayName: displayName.trim(),
-            ),
-          );
-      if (!ran) return null;
-      Toast.success(
+    final trimmedEmail = email.trim();
+    return _run(
+      l10n: l10n,
+      credentials: (repo) => repo.signUp(
+        email: trimmedEmail,
+        password: password,
+        displayName: displayName.trim(),
+      ),
+      feedback: (_) => ActionFeedback(
+        FeedbackTone.success,
         l10n.authAccountCreatedTitle,
-        message: l10n.authVerificationSentMessage(trimmedEmail),
-      );
-      return null;
+        l10n.authVerificationSentMessage(trimmedEmail),
+      ),
+    );
+  }
+
+  Future<ActionResult<AuthField>> _run({
+    required AppLocalizations l10n,
+    required Future<void> Function(AuthRepository repo) credentials,
+    required ActionFeedback Function(AuthRepository repo) feedback,
+  }) async {
+    final repo = ref.read(authRepositoryProvider);
+    final transition = ref.read(authTransitionProvider);
+    state = state.copyWith(isLoading: true);
+    try {
+      final ran = await transition.signIn(() => credentials(repo));
+      if (!ran) return const ActionResult.ignored();
+      return ActionResult.success(feedback: feedback(repo));
     } catch (e) {
-      return _fail(describeAuthError(e, l10n));
+      return _failure(describeAuthError(e, l10n));
     } finally {
-      if (ref.mounted) {
-        state = state.copyWith(isLoading: false);
-      }
+      if (ref.mounted) state = state.copyWith(isLoading: false);
     }
   }
 }

@@ -1,0 +1,3 @@
+tags:
+  # Compared on macOS only; see test/goldens/golden.dart.
+  golden:

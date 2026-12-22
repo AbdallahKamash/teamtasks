@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+      - run: flutter pub get
+      - name: Generated code is up to date
+        run: tool/check_generated.sh
+      - name: Formatting
+        run: tool/format_check.sh
+      - run: flutter analyze
+      # Includes the architecture rules (test/architecture_test.dart) and the
+      # smoke test of the device journey (test/integration_smoke_test.dart).
+      - run: flutter test --coverage
+      - name: Coverage gate
+        run: tool/coverage_gate.sh 85
+
+  rules:
+    name: Firestore rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: test/rules
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: test/rules/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm install --global firebase-tools
+      - run: npm test
+
+  # Not enabled. The end-to-end test in integration_test/ runs on an Android
+  # emulator against the Firebase emulators, which takes a runner with hardware
+  # acceleration (KVM) and about twenty minutes. Until then it is run by hand:
+  # see tool/integration_test.sh. Its steps are also checked, without a device,
+  # by test/integration_smoke_test.dart in the job "app" above.
+  #
+  # To enable it, uncomment the job and pin the third-party action to a commit.
+  # The test accounts come from tool/seed/seed.mjs; no secret is needed.
+  #
+  # device:
+  #   name: End-to-end test on Android
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 45
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 22
+  #     - uses: actions/setup-java@v4
+  #       with:
+  #         distribution: temurin
+  #         java-version: 21
+  #     - uses: subosito/flutter-action@v2
+  #       with:
+  #         channel: stable
+  #         flutter-version: 3.50.1
+  #         cache: true
+  #     - run: flutter pub get
+  #     - run: npm install --global firebase-tools
+  #     # Fresh demo data: the due dates in it are relative to today.
+  #     - run: tool/emulators.sh --seed
+  #     - name: Allow the emulator to use KVM
+  #       run: |
+  #         echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+  #           | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+  #         sudo udevadm control --reload-rules
+  #         sudo udevadm trigger --name-match=kvm
+  #     - uses: reactivecircus/android-emulator-runner@v2
+  #       with:
+  #         api-level: 35
+  #         arch: x86_64
+  #         # "exec" stops the Firebase emulators when the test ends.
+  #         script: >-
+  #           firebase emulators:exec --project team-tasks-203
+  #           --only auth,firestore --import emulator-seed
+  #           "tool/integration_test.sh emulator-5554"

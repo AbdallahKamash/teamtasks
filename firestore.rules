@@ -50,6 +50,61 @@ service cloud.firestore {
              .get(role, {}).get(perm, false) == true;
     }
 
+    // d[key] when it is a map, else an empty map (createWorkspace stores
+    // `scheme: null`, and old documents may lack the field).
+    function mapOf(d, key) {
+      return d.get(key, null) is map ? d[key] : {};
+    }
+
+    function roleOf(w, uid) {
+      return get(memberPath(w, uid)).data.get('roleId', null);
+    }
+
+    // Every permission a role can hold: allPermissionKeys in the app.
+    function allPermissions() {
+      return {
+        'workspace_edit': true, 'workspace_delete': true,
+        'tasks_add': true, 'tasks_edit': true, 'tasks_delete': true,
+        'messages_add': true, 'messages_edit': true, 'messages_delete': true,
+        'roles_add': true, 'roles_edit': true, 'roles_delete': true,
+        'people_add': true, 'people_edit': true, 'people_delete': true
+      };
+    }
+
+    // The set of permissions a role's map really grants, meaning the keys whose
+    // value is true. Compare these sets, never the raw maps: the app rewrites
+    // every role with explicit `false` values on each save, which grants nothing.
+    // [all] is allPermissions(), passed in because building it is the costly
+    // part and a request may evaluate at most 1,000 expressions.
+    function granted(perms, all) {
+      return perms.diff(all).unchangedKeys();
+    }
+
+    // Permissions of [role] in workspace data [ws]; empty for "no role".
+    function permsOf(ws, role) {
+      return role is string
+        ? granted(mapOf(ws, 'rolePermissions').get(role, {}), allPermissions())
+        : [].toSet();
+    }
+
+    function myPerms(w) {
+      return permsOf(get(wsPath(w)).data, roleOf(w, me()));
+    }
+
+    // Everything in [perms] is also in [mine].
+    function covers(mine, perms) {
+      return perms.difference(mine).size() == 0;
+    }
+
+    // Last-admin protection. A role holding workspace_delete is an "owner"
+    // role: only someone holding all of its permissions may demote or remove
+    // its members, or weaken or delete the role. Owners cannot demote or
+    // remove themselves either, so whoever acts on an owner is an owner who
+    // stays behind.
+    function mayWeaken(mine, held) {
+      return !('workspace_delete' in held) || covers(mine, held);
+    }
+
     function changedKeys() {
       return request.resource.data.diff(resource.data).affectedKeys();
     }
@@ -116,20 +171,160 @@ service cloud.firestore {
       return verified() && exists(invitePath(w, myEmail()));
     }
 
+    // [role] exists and holds nothing the caller lacks, so assigning it or
+    // inviting someone into it hands out no new power.
+    function mayHandOutRole(w, role) {
+      return role in mapOf(get(wsPath(w)).data, 'roles')
+        && covers(myPerms(w), permsOf(get(wsPath(w)).data, role));
+    }
+
     function canManageRoles(w) {
       return can(w, 'roles_add') || can(w, 'roles_edit') || can(w, 'roles_delete');
     }
 
-    function validWorkspace(d) {
-      return d.keys().hasOnly(['id', 'name', 'color', 'createdAt', 'description',
-                               'logoUrl', 'roles', 'scheme', 'rolePermissions'])
-        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+    function validWorkspaceDetails(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 80
         && optString(d, 'description', 250)
         && optString(d, 'logoUrl', 2048)
-        && optString(d, 'color', 16)
+        && optString(d, 'color', 16);
+    }
+
+    function validWorkspaceShape(d) {
+      return d.keys().hasOnly(['id', 'name', 'color', 'createdAt', 'description',
+                               'logoUrl', 'roles', 'scheme', 'rolePermissions'])
         && (!('roles' in d) || d.roles == null || d.roles is map)
         && (!('scheme' in d) || d.scheme == null || d.scheme is map)
         && (!('rolePermissions' in d) || d.rolePermissions is map);
+    }
+
+    // ---------------------------------------------------------- role changes
+    //
+    // The roles screen saves `roles` (id -> name), `scheme` (role -> manager
+    // role) and `rolePermissions` together, so one update may add, edit and
+    // delete several roles. Each kind of change needs its own permission.
+
+    // Names: a new id is an added role, a missing id a deleted one.
+    function roleListAllowed(mine, names) {
+      return (names.addedKeys().size() == 0 || 'roles_add' in mine)
+        && (names.changedKeys().size() == 0 || 'roles_edit' in mine)
+        && (names.removedKeys().size() == 0 || 'roles_delete' in mine);
+    }
+
+    // The permissions of role [k] may change as described by [change], see
+    // allRolePermsAllowed.
+    function rolePermsAllowed(k, change) {
+      let had = granted(change.before.get(k, {}), change.all);
+      let has = granted(change.after.get(k, {}), change.all);
+      return had == has
+        || (
+          // Never hand out a permission the caller does not hold.
+          covers(change.mine, has.difference(had))
+          && (has.hasAll(had) || mayWeaken(change.mine, had))
+          // Permissions stored for an id that had no name yet belong to an
+          // existing role, so changing them takes roles_edit too.
+          && (k in change.added && had.size() == 0
+                ? 'roles_add' in change.mine
+                : (k in change.removed
+                    ? 'roles_delete' in change.mine
+                    : 'roles_edit' in change.mine))
+        );
+    }
+
+    // Rules have no loops, so roles are checked one by one. Two limits follow
+    // for a caller who does not hold every permission (someone who does passes
+    // each check anyway and skips them): at most 12 roles in the workspace, and
+    // only a few roles changed per save, because a request may evaluate at most
+    // 1,000 expressions. Going over either limit refuses the save. Later groups
+    // of four are skipped as a whole in small workspaces.
+    function allRolePermsAllowed(before, after, names, mine, all) {
+      let keys = before.keys().concat(after.keys().removeAll(before.keys()));
+      let count = keys.size();
+      let same = after.diff(before).unchangedKeys();
+      let change = {
+        'before': before, 'after': after, 'mine': mine, 'all': all,
+        'added': names.addedKeys(), 'removed': names.removedKeys()
+      };
+      return mine.size() == all.size()
+        || before == after
+        || (count <= 12
+          && (count <= 0 || keys[0] in same || rolePermsAllowed(keys[0], change))
+          && (count <= 1 || keys[1] in same || rolePermsAllowed(keys[1], change))
+          && (count <= 2 || keys[2] in same || rolePermsAllowed(keys[2], change))
+          && (count <= 3 || keys[3] in same || rolePermsAllowed(keys[3], change))
+          && (count <= 4 || ((keys[4] in same || rolePermsAllowed(keys[4], change))
+            && (count <= 5 || keys[5] in same || rolePermsAllowed(keys[5], change))
+            && (count <= 6 || keys[6] in same || rolePermsAllowed(keys[6], change))
+            && (count <= 7 || keys[7] in same || rolePermsAllowed(keys[7], change))
+            && (count <= 8 || ((keys[8] in same || rolePermsAllowed(keys[8], change))
+              && (count <= 9 || keys[9] in same || rolePermsAllowed(keys[9], change))
+              && (count <= 10 || keys[10] in same || rolePermsAllowed(keys[10], change))
+              && (count <= 11 || keys[11] in same || rolePermsAllowed(keys[11], change)))))));
+    }
+
+    // [lost] are the surviving roles that no longer have a manager. With
+    // roles_delete that is only allowed when the manager is being deleted.
+    function removedLinksAllowed(before, lost, deleted) {
+      let keys = before.keys();
+      let count = keys.size();
+      return lost.size() == 0 || (count <= 12
+        && (count <= 0 || !(keys[0] in lost) || before[keys[0]] in deleted)
+        && (count <= 1 || !(keys[1] in lost) || before[keys[1]] in deleted)
+        && (count <= 2 || !(keys[2] in lost) || before[keys[2]] in deleted)
+        && (count <= 3 || !(keys[3] in lost) || before[keys[3]] in deleted)
+        && (count <= 4 || ((!(keys[4] in lost) || before[keys[4]] in deleted)
+          && (count <= 5 || !(keys[5] in lost) || before[keys[5]] in deleted)
+          && (count <= 6 || !(keys[6] in lost) || before[keys[6]] in deleted)
+          && (count <= 7 || !(keys[7] in lost) || before[keys[7]] in deleted)
+          && (count <= 8 || ((!(keys[8] in lost) || before[keys[8]] in deleted)
+            && (count <= 9 || !(keys[9] in lost) || before[keys[9]] in deleted)
+            && (count <= 10 || !(keys[10] in lost) || before[keys[10]] in deleted)
+            && (count <= 11 || !(keys[11] in lost) || before[keys[11]] in deleted))))));
+    }
+
+    // Hierarchy: roles_edit may rearrange it. roles_add may only place a role
+    // it is adding; roles_delete may only drop links of a role it deletes.
+    function schemeAllowed(before, after, names, mine) {
+      let links = after.diff(before);
+      return links.affectedKeys().size() == 0
+        || 'roles_edit' in mine
+        || (links.changedKeys().size() == 0
+          && (links.addedKeys().size() == 0
+            || ('roles_add' in mine
+              && links.addedKeys().difference(names.addedKeys()).size() == 0))
+          && (links.removedKeys().size() == 0
+            || ('roles_delete' in mine
+              && removedLinksAllowed(before,
+                links.removedKeys().difference(names.removedKeys()), names.removedKeys()))));
+    }
+
+    // Nobody changes the permissions of their own role, or deletes it.
+    function ownRoleUntouched(role, mine, after, names, all) {
+      return granted(after.get(role, {}), all) == mine
+        && !(role in names.removedKeys());
+    }
+
+    // The `? :` matters. While a get() is still loading, the evaluator walks
+    // through both sides of && and || and counts them against the limit of
+    // 1,000 expressions, but it does not enter the branches of a conditional.
+    function roleChangesAllowed(w, before, after) {
+      let role = roleOf(w, me());
+      return verified() && role is string
+        ? roleChangesAllowedFor(role, before, after,
+            mapOf(before, 'rolePermissions'), mapOf(after, 'rolePermissions'))
+        : false;
+    }
+
+    function roleChangesAllowedFor(role, before, after, permsBefore, permsAfter) {
+      let all = allPermissions();
+      let mine = granted(permsBefore.get(role, {}), all);
+      let names = mapOf(after, 'roles').diff(mapOf(before, 'roles'));
+      return mine.hasAny(['roles_add', 'roles_edit', 'roles_delete'])
+        && ownRoleUntouched(role, mine, permsAfter, names, all)
+        && roleListAllowed(mine, names)
+        // A deleted role leaves no permissions behind for its members.
+        && names.removedKeys().intersection(permsAfter.keys().toSet()).size() == 0
+        && schemeAllowed(mapOf(before, 'scheme'), mapOf(after, 'scheme'), names, mine)
+        && allRolePermsAllowed(permsBefore, permsAfter, names, mine, all);
     }
 
     match /workspaces/{w} {
@@ -140,17 +335,20 @@ service cloud.firestore {
       // The creator must add themself as a member, in the same batch, with a
       // role defined in the new workspace.
       allow create: if verified()
-        && validWorkspace(request.resource.data)
+        && validWorkspaceShape(request.resource.data)
+        && validWorkspaceDetails(request.resource.data)
         && existsAfter(memberPath(w, me()))
         && getAfter(memberPath(w, me())).data.roleId
              in request.resource.data.rolePermissions;
 
-      allow update: if validWorkspace(request.resource.data)
+      // Each half is checked only when it changes: the role checks need most
+      // of the 1,000 expressions a request may evaluate.
+      allow update: if validWorkspaceShape(request.resource.data)
         && unchanged(['id', 'createdAt'])
         && (!changedKeys().hasAny(['name', 'color', 'description', 'logoUrl'])
-            || can(w, 'workspace_edit'))
+            || (validWorkspaceDetails(request.resource.data) && can(w, 'workspace_edit')))
         && (!changedKeys().hasAny(['roles', 'scheme', 'rolePermissions'])
-            || canManageRoles(w));
+            || roleChangesAllowed(w, resource.data, request.resource.data));
 
       allow delete: if can(w, 'workspace_delete');
 
@@ -162,6 +360,11 @@ service cloud.firestore {
           && optString(d, 'displayName', 80)
           && optString(d, 'pfp', 2048)
           && (!('roleId' in d) || d.roleId == null || d.roleId is string);
+      }
+
+      function mayActOnMember(w, member) {
+        return mayWeaken(myPerms(w),
+          permsOf(get(wsPath(w)).data, member.get('roleId', null)));
       }
 
       match /members/{uid} {
@@ -185,85 +388,264 @@ service cloud.firestore {
           && (
             // Members keep their own name and avatar current.
             (me() == uid && verified() && changedKeys().hasOnly(['displayName', 'pfp']))
-            // Assigning a role defined in the workspace (or none).
-            || (can(w, 'people_edit') && changedKeys().hasOnly(['roleId'])
+            // Assigning a role defined in the workspace (or none): never to
+            // yourself, and never a role holding a permission you lack.
+            || (me() != uid
+                && can(w, 'people_edit') && changedKeys().hasOnly(['roleId'])
+                && mayActOnMember(w, resource.data)
                 && (request.resource.data.roleId == null
-                    || request.resource.data.roleId
-                         in get(wsPath(w)).data.get('roles', {})))
+                    || mayHandOutRole(w, request.resource.data.roleId)))
           );
 
-        // Leave, remove a member, or delete the whole workspace.
-        allow delete: if (me() == uid && verified())
-          || can(w, 'people_delete')
-          || can(w, 'workspace_delete');
+        // Leave (owners cannot: another owner must remove them), remove a
+        // member, or delete the whole workspace. When the workspace goes in
+        // the same batch there is no last admin left to protect.
+        allow delete: if (me() == uid && verified()
+              && (!existsAfter(wsPath(w)) || !can(w, 'workspace_delete')))
+          || (me() != uid
+              && (can(w, 'people_delete') || can(w, 'workspace_delete'))
+              && (mayActOnMember(w, resource.data)
+                  || (can(w, 'workspace_delete') && !existsAfter(wsPath(w)))));
       }
     }
 
     // ------------------------------------------------------------------ tasks
 
-    function validTask(d) {
-      return d.keys().hasOnly(['id', 'workspaceId', 'title', 'description', 'type',
-                               'assigneeId', 'workerId', 'creatorId', 'status',
-                               'createdAt', 'meta'])
-        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
-        && optString(d, 'description', 5000)
-        && d.type in ['normal', 'suggestion', 'urgent', 'very_urgent']
-        && d.status in ['assigned', 'submitted_for_review', 'under_review',
-                        'completed', 'rejected']
-        && (!('meta' in d) || d.meta == null || d.meta is map);
+    // `meta` holds the dates and reasons of status changes. Older app
+    // versions store dates as ISO strings, newer ones as timestamps.
+    function optDate(d, key) {
+      return !(key in d) || d[key] == null || d[key] is string || d[key] is timestamp;
     }
 
-    // Assignee (or worker) must be a member of the task's workspace, or empty.
+    function validMetaChange(before, after) {
+      return after.diff(before).affectedKeys()
+               .hasOnly(['lastSubmittedAt', 'reviewerRoleId', 'completedAt',
+                         'rejectedAt', 'rejectionReason', 'reassignedAt',
+                         'approvedBy'])
+        && optDate(after, 'lastSubmittedAt')
+        && optDate(after, 'completedAt')
+        && optDate(after, 'rejectedAt')
+        && optDate(after, 'reassignedAt')
+        && optString(after, 'reviewerRoleId', 200)
+        && optString(after, 'rejectionReason', 5000);
+    }
+
+    // `meta.approvedBy` gives the right to undo an approval, so it can only be
+    // set to yourself, in the write that completes the task. Anyone who may
+    // change `meta` can clear it. A value left from an earlier approval is
+    // tolerated, because older app versions do not know the key.
+    function validApprovedBy(before, after) {
+      let by = mapOf(after, 'meta').get('approvedBy', null);
+      return by == null
+        || by == mapOf(before, 'meta').get('approvedBy', null)
+        || (by == me() && after.status == 'completed' && before.status != 'completed');
+    }
+
+    // Checks the fields in [changed] only: that keeps a request well inside
+    // the 1,000-expression limit, and an old document with an odd value can
+    // still move on. dueAt, checklist and updatedAt are optional because older
+    // app versions do not write them. Checklist items are not checked one by
+    // one, because rules cannot loop over a list.
+    function validTaskChange(before, d, changed) {
+      return changed.hasOnly(['id', 'workspaceId', 'title', 'description', 'type',
+                              'assigneeId', 'workerId', 'creatorId', 'status',
+                              'createdAt', 'meta', 'dueAt', 'checklist', 'updatedAt'])
+        && (!('title' in changed)
+            || (d.title is string && d.title.size() > 0 && d.title.size() <= 200))
+        && (!('description' in changed) || optString(d, 'description', 5000))
+        && (!('type' in changed)
+            || d.type in ['normal', 'suggestion', 'urgent', 'very_urgent'])
+        && (!('status' in changed)
+            || d.status in ['assigned', 'submitted_for_review', 'under_review',
+                            'completed', 'rejected'])
+        && (!('meta' in changed)
+            || ((d.get('meta', null) == null || d.meta is map)
+                && validMetaChange(mapOf(before, 'meta'), mapOf(d, 'meta'))
+                && validApprovedBy(before, d)))
+        && (!('dueAt' in changed)
+            || d.get('dueAt', null) == null || d.dueAt is timestamp)
+        && (!('checklist' in changed)
+            || (d.checklist is list && d.checklist.size() <= 50))
+        && (!('updatedAt' in changed) || d.updatedAt is timestamp);
+    }
+
     function memberOrEmpty(w, uid) {
       return uid == null || exists(memberPath(w, uid));
     }
 
-    function assigneeTransition(before, after) {
-      return changedKeys().hasOnly(['status', 'assigneeId', 'workerId', 'meta'])
-        && memberOrEmpty(before.workspaceId, after.assigneeId)
-        && (
-          // Worker: submit for review, or complete when nobody reviews.
-          (before.status in ['assigned', 'rejected']
-            && after.status in ['submitted_for_review', 'completed'])
-          // Reviewer: start reviewing, approve or reject.
-          || (before.status in ['submitted_for_review', 'under_review']
-            && after.status in ['under_review', 'completed', 'rejected'])
-        );
+    // A new assignee or worker must be a member of the task's workspace. One
+    // who has left since does not block other changes to the task.
+    function peopleAreMembers(w, after, changed) {
+      return (!('assigneeId' in changed) || memberOrEmpty(w, after.get('assigneeId', null)))
+        && (!('workerId' in changed) || memberOrEmpty(w, after.get('workerId', null)));
+    }
+
+    function inReview(task) {
+      return task.status in ['submitted_for_review', 'under_review'];
+    }
+
+    // My role has no manager role in the workspace hierarchy, so nobody
+    // reviews my work. A role linked to itself counts as having no manager,
+    // as in the app's HierarchyService.
+    function nobodyReviewsMe(w) {
+      let role = roleOf(w, me());
+      return role == null
+        || mapOf(get(wsPath(w)).data, 'scheme').get(role, role) == role;
+    }
+
+    // Review integrity rests on `workerId`: only the worker submits, as
+    // themself and to somebody else, and the worker can neither approve nor
+    // reject, nor put another name on the work while it is in review.
+
+    // The assignee finished: hand over to a reviewer.
+    function submits(before, after, changed) {
+      return before.status in ['assigned', 'rejected']
+        && after.status == 'submitted_for_review'
+        && after.workerId == me()
+        && after.assigneeId != null
+        && after.assigneeId != me()
+        && changed.hasOnly(['status', 'assigneeId', 'workerId', 'meta', 'updatedAt']);
+    }
+
+    // The assignee finished and nobody reviews them.
+    function completesDirectly(before, after, changed) {
+      return before.status in ['assigned', 'rejected']
+        && after.status == 'completed'
+        && changed.hasOnly(['status', 'meta', 'updatedAt'])
+        && nobodyReviewsMe(before.workspaceId);
+    }
+
+    // The reviewer starts reviewing, approves or rejects.
+    function reviews(before, after, changed) {
+      return inReview(before)
+        && after.status in ['under_review', 'completed', 'rejected']
+        && before.get('workerId', null) != me()
+        && changed.hasOnly(['status', 'assigneeId', 'meta', 'updatedAt']);
+    }
+
+    // The approver takes an approval back within 10 minutes. The task returns
+    // to their own review queue: it is still assigned to them (approving leaves
+    // `assigneeId` alone), so an old `approvedBy` gives no right to undo
+    // somebody else's later approval.
+    function undoesApproval(before, after, changed) {
+      return before.status == 'completed'
+        && after.status == 'submitted_for_review'
+        && mapOf(before, 'meta').get('approvedBy', null) == me()
+        && before.get('workerId', null) != me()
+        && after.assigneeId == me()
+        && before.updatedAt is timestamp
+        && request.time < before.updatedAt + duration.value(10, 'm')
+        && changed.hasOnly(['status', 'meta', 'updatedAt'])
+        && mapOf(after, 'meta').diff(mapOf(before, 'meta')).affectedKeys()
+             .hasOnly(['approvedBy', 'completedAt']);
+    }
+
+    // The worker or assignee ticks off checklist items.
+    function updatesChecklist(before, changed) {
+      return me() in [before.get('workerId', null), before.get('assigneeId', null)]
+        && before.status != 'completed'
+        && changed.hasOnly(['checklist', 'updatedAt']);
+    }
+
+    // tasks_edit changes any field, but may only move the status back to
+    // `assigned`: completing, approving and rejecting stay with the assignee.
+    function editsTask(before, after, changed) {
+      return after.status in [before.status, 'assigned']
+        // The worker cannot rename the worker of a task that stays in review.
+        && !(inReview(after) && before.get('workerId', null) == me()
+             && after.get('workerId', null) != me())
+        // Nor may an edit make the worker their own reviewer.
+        && !(inReview(after)
+             && after.get('assigneeId', null) != null
+             && after.get('assigneeId', null) == after.get('workerId', null)
+             && changed.hasAny(['assigneeId', 'workerId']));
+    }
+
+    // tasks_add may reassign a completed task (the app's Reassign action).
+    function reopens(before, after, changed) {
+      return before.status == 'completed'
+        && after.status == 'assigned'
+        && after.assigneeId != null
+        && changed.hasOnly(['status', 'assigneeId', 'workerId', 'meta', 'updatedAt']);
+    }
+
+    // What the current user may change, once the values themselves are valid.
+    // `? :` instead of && keeps the evaluator from walking through branches
+    // that do not apply (see roleChangesAllowed).
+    function taskChangeAllowed(w, before, after, changed) {
+      return (before.assigneeId == me() && 'status' in changed
+              ? (submits(before, after, changed)
+                || completesDirectly(before, after, changed)
+                || reviews(before, after, changed)
+                || undoesApproval(before, after, changed))
+              : updatesChecklist(before, changed))
+        || (editsTask(before, after, changed) ? can(w, 'tasks_edit') : false)
+        || (reopens(before, after, changed) ? can(w, 'tasks_add') : false);
     }
 
     match /tasks/{taskId} {
       allow read: if isMember(resource.data.workspaceId);
 
-      allow create: if validTask(request.resource.data)
+      allow create: if request.resource.data.keys().hasAll(['title', 'type', 'status'])
+        && validTaskChange({}, request.resource.data,
+                           request.resource.data.keys().toSet())
+        && (request.resource.data.createdAt is string
+            || request.resource.data.createdAt is timestamp)
         && can(request.resource.data.workspaceId, 'tasks_add')
         && request.resource.data.creatorId == me()
         && request.resource.data.status == 'assigned'
         && request.resource.data.id == taskId
         && memberOrEmpty(request.resource.data.workspaceId,
-                         request.resource.data.get('assigneeId', null));
+                         request.resource.data.get('assigneeId', null))
+        && memberOrEmpty(request.resource.data.workspaceId,
+                         request.resource.data.get('workerId', null));
 
-      allow update: if validTask(request.resource.data)
-        && unchanged(['id', 'workspaceId', 'creatorId', 'createdAt'])
-        && (
-          (can(resource.data.workspaceId, 'tasks_edit')
-            && memberOrEmpty(resource.data.workspaceId,
-                             request.resource.data.get('assigneeId', null)))
-          || (isMember(resource.data.workspaceId)
-            && resource.data.assigneeId == me()
-            && assigneeTransition(resource.data, request.resource.data))
-          // Reopen: tasks_add may reassign a completed task to a member
-          // (the app's Reassign action on completed tasks).
-          || (can(resource.data.workspaceId, 'tasks_add')
-            && resource.data.status == 'completed'
-            && request.resource.data.status == 'assigned'
-            && changedKeys().hasOnly(['status', 'assigneeId', 'workerId', 'meta'])
-            && request.resource.data.assigneeId != null
-            && memberOrEmpty(resource.data.workspaceId,
-                             request.resource.data.assigneeId))
-        );
+      allow update: if unchanged(['id', 'workspaceId', 'creatorId', 'createdAt'])
+        && validTaskChange(resource.data, request.resource.data, changedKeys())
+        && (isMember(resource.data.workspaceId)
+            ? taskChangeAllowed(resource.data.workspaceId, resource.data,
+                                request.resource.data, changedKeys())
+            : false)
+        && peopleAreMembers(resource.data.workspaceId, request.resource.data,
+                            changedKeys());
 
       allow delete: if can(resource.data.workspaceId, 'tasks_delete')
         || can(resource.data.workspaceId, 'workspace_delete');
+
+      // ----------------------------------------------------------- activity
+
+      // Comments and status history. Access always follows the parent task,
+      // which also lets the app list a task's activity without a filter.
+      // getAfter, because an entry may be written in the same batch as the
+      // task it describes.
+      function parentTask() {
+        return getAfter(/databases/$(database)/documents/tasks/$(taskId)).data;
+      }
+
+      match /activity/{activityId} {
+        allow read: if isMember(parentTask().workspaceId);
+
+        allow create: if request.resource.data.keys().hasOnly(['id', 'taskId',
+               'workspaceId', 'authorId', 'authorName', 'type', 'body', 'createdAt'])
+          && request.resource.data.id == activityId
+          && request.resource.data.taskId == taskId
+          && request.resource.data.workspaceId == parentTask().workspaceId
+          && request.resource.data.authorId == me()
+          && optString(request.resource.data, 'authorName', 80)
+          && request.resource.data.type in ['comment', 'created', 'submitted',
+               'approved', 'rejected', 'reassigned', 'edited']
+          && request.resource.data.body is string
+          && request.resource.data.body.size() <= 2000
+          && request.resource.data.createdAt is timestamp
+          && isMember(request.resource.data.workspaceId);
+
+        allow update: if false;
+
+        // Only comments can be taken back; the history stays.
+        allow delete: if resource.data.type == 'comment'
+          && resource.data.authorId == me()
+          && isMember(resource.data.workspaceId);
+      }
     }
 
     // ------------------------------------------------------------ invitations
@@ -289,8 +671,7 @@ service cloud.firestore {
         && inviteId == request.resource.data.workspaceId + '_' + request.resource.data.email
         && request.resource.data.id == inviteId
         && request.resource.data.inviterId == me()
-        && request.resource.data.roleId
-             in get(wsPath(request.resource.data.workspaceId)).data.get('roles', {});
+        && mayHandOutRole(request.resource.data.workspaceId, request.resource.data.roleId);
       allow update: if false;
 
       // The invitee accepts/declines; inviters revoke; or workspace deletion.
@@ -313,11 +694,9 @@ service cloud.firestore {
     }
 
     match /notifications/{notificationId} {
+      // Private to the recipient. Deleting a workspace therefore leaves other
+      // people's notifications behind (see docs/firebase).
       allow read: if signedIn() && resource.data.userId == me();
-      // Workspace deletion removes every notification of that workspace.
-      allow list: if signedIn()
-        && (resource.data.userId == me()
-            || can(resource.data.workspaceId, 'workspace_delete'));
 
       // Members notify other members of the same workspace.
       allow create: if isMember(request.resource.data.workspaceId)
@@ -328,6 +707,8 @@ service cloud.firestore {
                              request.resource.data.userId))
         && request.resource.data.isRead == false
         && request.resource.data.id == notificationId
+        && request.resource.data.type in ['task_assigned', 'task_submitted',
+             'task_approved', 'task_rejected', 'info']
         && request.resource.data.title is string
         && request.resource.data.title.size() <= 200
         && request.resource.data.body is string
@@ -336,9 +717,7 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.userId == me()
         && changedKeys().hasOnly(['isRead']);
 
-      allow delete: if signedIn()
-        && (resource.data.userId == me()
-            || can(resource.data.workspaceId, 'workspace_delete'));
+      allow delete: if signedIn() && resource.data.userId == me();
     }
 
     // ------------------------------------------------------------ memberships

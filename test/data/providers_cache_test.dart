@@ -8,7 +8,7 @@ import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
-import 'package:teamtasks/models/task_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
 
 class _FakeUser extends Fake implements User {
   _FakeUser(this._uid);
@@ -22,10 +22,7 @@ class _FakeTaskRepo extends Fake implements TaskRepository {
   int watchCalls = 0;
 
   @override
-  Stream<List<TaskModel>> watchAssignedTasks(
-    String workspaceId,
-    String userId,
-  ) {
+  Stream<List<TaskModel>> watchMyOpenTasks(String workspaceId, String userId) {
     watchCalls++;
     return Stream.value([
       TaskModel(
@@ -74,7 +71,7 @@ void main() {
     );
 
     test(
-      'assignedTasksProvider keeps cached stream alive across listener cancel/resubscribe and clears on logout',
+      'myOpenTasksProvider keeps cached stream alive across listener cancel/resubscribe and clears on logout',
       () async {
         final authCtrl = StreamController<User?>.broadcast();
         final fakeRepo = _FakeTaskRepo();
@@ -96,26 +93,26 @@ void main() {
         authCtrl.add(_FakeUser('u1'));
         await Future<void>.delayed(Duration.zero);
 
-        final sub1 = container.listen(assignedTasksProvider('w1'), (_, _) {});
+        final sub1 = container.listen(myOpenTasksProvider('w1'), (_, _) {});
         await Future<void>.delayed(Duration.zero);
-        expect(container.read(assignedTasksProvider('w1')).value?.length, 1);
+        expect(container.read(myOpenTasksProvider('w1')).value?.length, 1);
         expect(fakeRepo.watchCalls, 1);
 
         // Cancel active listener -> provider stays alive for warm re-entry.
         sub1.close();
         await Future<void>.delayed(Duration.zero);
 
-        final sub2 = container.listen(assignedTasksProvider('w1'), (_, _) {});
-        expect(container.read(assignedTasksProvider('w1')).value?.length, 1);
+        final sub2 = container.listen(myOpenTasksProvider('w1'), (_, _) {});
+        expect(container.read(myOpenTasksProvider('w1')).value?.length, 1);
         expect(fakeRepo.watchCalls, 1);
         sub2.close();
 
         // Auth sign-out immediately resets tasks stream to empty list.
         authCtrl.add(null);
         await Future<void>.delayed(Duration.zero);
-        final sub3 = container.listen(assignedTasksProvider('w1'), (_, _) {});
+        final sub3 = container.listen(myOpenTasksProvider('w1'), (_, _) {});
         await Future<void>.delayed(Duration.zero);
-        expect(container.read(assignedTasksProvider('w1')).value, isEmpty);
+        expect(container.read(myOpenTasksProvider('w1')).value, isEmpty);
         sub3.close();
       },
     );

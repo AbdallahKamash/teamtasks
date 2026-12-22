@@ -44,7 +44,7 @@ final class AppLocaleModeProvider
   }
 }
 
-String _$appLocaleModeHash() => r'e1424cefddde82d37caa2d5c1d2532b356c60883';
+String _$appLocaleModeHash() => r'c469ae32cc0114ee83487d696862d1b3c6d71d8e';
 
 /// Persisted language preference (`system`, `ar`, `en`).
 

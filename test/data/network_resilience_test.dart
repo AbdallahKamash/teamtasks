@@ -4,16 +4,11 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
-import 'package:teamtasks/l10n/app_localizations.dart';
-import 'package:teamtasks/l10n/l10n_ext.dart';
-import 'package:teamtasks/ui/core/theme/app_theme.dart';
-import 'package:teamtasks/ui/core/widgets/connection_status_banner.dart';
 
 void main() {
-  group('Network resilience, error mapping & ConnectionStatusBanner', () {
+  group('Network resilience and error mapping', () {
     test(
       'describeAuthError translates TimeoutException, SocketException, and Firestore codes cleanly',
       () {
@@ -85,65 +80,6 @@ void main() {
           container.read(networkStatusProvider),
           AppConnectionStatus.online,
         );
-      },
-    );
-
-    testWidgets(
-      'ConnectionStatusBanner shows localized offline message and invokes retry',
-      (tester) async {
-        tester.view.physicalSize = const Size(320, 640);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.reset);
-
-        var retried = false;
-
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              connectivityProbeProvider.overrideWithValue(() async => false),
-            ],
-            child: MaterialApp(
-              locale: const Locale('ar'),
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: kAppLocalizationDelegates,
-              theme: AppTheme.light,
-              home: Scaffold(
-                body: Consumer(
-                  builder: (context, ref, _) {
-                    return Column(
-                      children: [
-                        ConnectionStatusBanner(onRetry: () => retried = true),
-                        ElevatedButton(
-                          onPressed: () => ref
-                              .read(networkStatusProvider.notifier)
-                              .reportNetworkFailure(),
-                          child: const Text('simulate'),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-        );
-
-        expect(
-          find.text('لا يوجد اتصال بالإنترنت · يتم عرض البيانات المحفوظة'),
-          findsNothing,
-        );
-
-        await tester.tap(find.text('simulate'));
-        await tester.pumpAndSettle();
-
-        expect(
-          find.text('لا يوجد اتصال بالإنترنت · يتم عرض البيانات المحفوظة'),
-          findsOneWidget,
-        );
-        await tester.tap(find.text('تحديث'));
-        await tester.pumpAndSettle();
-        expect(retried, isTrue);
-        expect(tester.takeException(), isNull);
       },
     );
   });

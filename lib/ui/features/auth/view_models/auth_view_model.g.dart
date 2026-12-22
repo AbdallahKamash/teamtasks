@@ -41,7 +41,7 @@ final class AuthViewModelProvider
   }
 }
 
-String _$authViewModelHash() => r'5fa99cc50d76255d02e14c633a6b89f6fa689651';
+String _$authViewModelHash() => r'b7fdc6ff4edfc8e3dedffddd4788f272cfaa8a9f';
 
 abstract class _$AuthViewModel extends $Notifier<AuthUiState> {
   AuthUiState build();

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_canvas">#0E0E0D</color>
+    <color name="brand_ink">#F4F4F0</color>
+    <color name="brand_signal">#FF6A4D</color>
+</resources>

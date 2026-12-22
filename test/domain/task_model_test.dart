@@ -1,8 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:teamtasks/domain/models/notification_model.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
-import 'package:teamtasks/models/notification_model.dart';
-import 'package:teamtasks/models/task_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
 
 void main() {
   group('TaskEnums', () {
@@ -114,24 +113,24 @@ void main() {
       expect(sorted.map((x) => x.id), ['new', 'old', 'undated']);
     });
 
-    test('fromJson parses Firestore Timestamp, DateTime, and ISO String', () {
+    test('fromJson parses DateTime and ISO String', () {
       final date = DateTime.utc(2026, 6, 15, 10, 30);
 
-      final fromTimestamp = TaskModel.fromJson({
+      final fromDateTime = TaskModel.fromJson({
         'id': 't1',
         'workspaceId': 'w1',
         'title': 'مهمة',
         'description': 'وصف',
         'type': 'very_urgent',
         'status': 'under_review',
-        'createdAt': Timestamp.fromDate(date),
+        'createdAt': date,
         'meta': {'rejectionReason': 'غير مكتملة'},
       });
 
-      expect(fromTimestamp.createdAt?.toUtc(), date);
-      expect(fromTimestamp.priority, TaskPriority.veryUrgent);
-      expect(fromTimestamp.taskStatus, TaskStatus.underReview);
-      expect(fromTimestamp.meta?['rejectionReason'], 'غير مكتملة');
+      expect(fromDateTime.createdAt?.toUtc(), date);
+      expect(fromDateTime.priority, TaskPriority.veryUrgent);
+      expect(fromDateTime.taskStatus, TaskStatus.underReview);
+      expect(fromDateTime.meta?['rejectionReason'], 'غير مكتملة');
 
       final fromIso = TaskModel.fromJson({
         'id': 't2',
@@ -171,7 +170,7 @@ void main() {
   });
 
   group('AppNotificationModel', () {
-    test('fromJson and copyWith handle isRead and Timestamp', () {
+    test('fromJson and copyWith handle isRead and dates', () {
       final date = DateTime.utc(2026, 7, 1, 12);
       final notif = AppNotificationModel.fromJson({
         'id': 'n1',
@@ -181,7 +180,7 @@ void main() {
         'body': 'تفاصيل',
         'type': 'task_assigned',
         'relatedId': 't1',
-        'createdAt': Timestamp.fromDate(date),
+        'createdAt': date,
       });
 
       expect(notif.notificationType, NotificationType.taskAssigned);

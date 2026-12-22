@@ -1,92 +1,129 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
+import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'forgot_password_view_model.g.dart';
+
+const int _resendCooldownSeconds = 30;
 
 @immutable
 class ForgotPasswordUiState {
   const ForgotPasswordUiState({
     this.isLoading = false,
-    this.emailError = false,
-    this.errorTick = 0,
+    this.sentTo,
+    this.resendSeconds = 0,
   });
 
   final bool isLoading;
-  final bool emailError;
-  final int errorTick;
+
+  /// The address a link was asked for; null before the first request.
+  final String? sentTo;
+
+  /// Until another link may be asked for.
+  final int resendSeconds;
 
   ForgotPasswordUiState copyWith({
     bool? isLoading,
-    bool? emailError,
-    int? errorTick,
+    String? sentTo,
+    int? resendSeconds,
   }) {
     return ForgotPasswordUiState(
       isLoading: isLoading ?? this.isLoading,
-      emailError: emailError ?? this.emailError,
-      errorTick: errorTick ?? this.errorTick,
+      sentTo: sentTo ?? this.sentTo,
+      resendSeconds: resendSeconds ?? this.resendSeconds,
     );
   }
 }
 
 @riverpod
 class ForgotPasswordViewModel extends _$ForgotPasswordViewModel {
-  @override
-  ForgotPasswordUiState build() => const ForgotPasswordUiState();
+  Timer? _cooldown;
 
-  void clearError() {
-    if (!state.emailError) return;
-    state = state.copyWith(emailError: false);
+  @override
+  ForgotPasswordUiState build() {
+    ref.onDispose(() => _cooldown?.cancel());
+    return const ForgotPasswordUiState();
   }
 
-  /// Returns `true` if reset email was sent successfully.
-  Future<bool> submit(String email) async {
-    if (state.isLoading) return false;
+  /// Back to asking for an address.
+  void startOver() {
+    if (state.isLoading) return;
+    _cooldown?.cancel();
+    state = const ForgotPasswordUiState();
+  }
+
+  /// Asks for another link to the same address.
+  Future<ActionResult> resend() async {
+    final email = state.sentTo;
+    if (email == null || state.resendSeconds > 0) {
+      return const ActionResult.ignored();
+    }
+    return submit(email);
+  }
+
+  void _accepted(String email) {
+    if (!ref.mounted) return;
+    _cooldown?.cancel();
+    state = state.copyWith(
+      sentTo: email,
+      resendSeconds: _resendCooldownSeconds,
+    );
+    _cooldown = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!ref.mounted) return timer.cancel();
+      state = state.copyWith(resendSeconds: state.resendSeconds - 1);
+      if (state.resendSeconds == 0) timer.cancel();
+    });
+  }
+
+  /// Sends the reset email. An address without an account counts as sent:
+  /// saying otherwise would tell anyone who has one.
+  Future<ActionResult> submit(String email) async {
+    if (state.isLoading) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
     final validation = ValidationService.validateForgotPassword(
       email: email,
       l10n: l10n,
     );
     if (validation != null) {
-      state = state.copyWith(
-        emailError: validation.fields.contains(AuthField.email),
-        errorTick: state.errorTick + 1,
+      return ActionResult.failure(
+        ActionFeedback.failure(
+          validation,
+          tone: validation.title == l10n.authInvalidEmailTitle
+              ? FeedbackTone.error
+              : FeedbackTone.warning,
+        ),
       );
-      Toast.show(
-        validation.title,
-        message: validation.message,
-        type: validation.title == l10n.authInvalidEmailTitle
-            ? ToastType.error
-            : ToastType.warning,
-      );
-      return false;
     }
 
-    state = state.copyWith(isLoading: true, emailError: false);
+    state = state.copyWith(isLoading: true);
     try {
       final trimmed = email.trim();
-      await ref.read(authRepositoryProvider).sendPasswordResetEmail(trimmed);
-      Toast.success(
-        l10n.forgotPasswordSentTitle,
-        message: l10n.forgotPasswordSentMessage(trimmed),
-      );
-      return true;
-    } catch (e) {
-      final failure = describeAuthError(e, l10n);
-      state = state.copyWith(
-        emailError: failure.fields.contains(AuthField.email),
-        errorTick: state.errorTick + 1,
-      );
-      Toast.error(failure.title, message: failure.message);
-      return false;
-    } finally {
-      if (ref.mounted) {
-        state = state.copyWith(isLoading: false);
+      try {
+        await ref.read(authRepositoryProvider).sendPasswordResetEmail(trimmed);
+      } on FirebaseAuthException catch (e) {
+        if (e.code != 'user-not-found') rethrow;
       }
+      _accepted(trimmed);
+      return ActionResult.success(
+        feedback: ActionFeedback(
+          FeedbackTone.success,
+          l10n.forgotPasswordSentTitle,
+          l10n.forgotPasswordSentMessage(trimmed),
+        ),
+      );
+    } catch (e) {
+      return ActionResult.failure(
+        ActionFeedback.failure(describeAuthError(e, l10n)),
+      );
+    } finally {
+      if (ref.mounted) state = state.copyWith(isLoading: false);
     }
   }
 }

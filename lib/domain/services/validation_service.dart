@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:teamtasks/auth/auth_errors.dart';
+import 'package:teamtasks/domain/services/auth_failure.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 
 /// Centralized input validation helpers returning user-facing localized errors.

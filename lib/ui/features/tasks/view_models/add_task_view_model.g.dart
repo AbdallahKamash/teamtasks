@@ -8,15 +8,27 @@ part of 'add_task_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The form for a new task, or with a [taskId] for editing that task.
+///
+/// Keyed by id, and loaded from the task once, so somebody else's change to
+/// the task does not reset what the user is typing.
 
 @ProviderFor(AddTaskViewModel)
 final addTaskViewModelProvider = AddTaskViewModelFamily._();
 
+/// The form for a new task, or with a [taskId] for editing that task.
+///
+/// Keyed by id, and loaded from the task once, so somebody else's change to
+/// the task does not reset what the user is typing.
 final class AddTaskViewModelProvider
     extends $NotifierProvider<AddTaskViewModel, AddTaskUiState> {
+  /// The form for a new task, or with a [taskId] for editing that task.
+  ///
+  /// Keyed by id, and loaded from the task once, so somebody else's change to
+  /// the task does not reset what the user is typing.
   AddTaskViewModelProvider._({
     required AddTaskViewModelFamily super.from,
-    required TaskModel? super.argument,
+    required String? super.argument,
   }) : super(
          retry: null,
          name: r'addTaskViewModelProvider',
@@ -58,7 +70,12 @@ final class AddTaskViewModelProvider
   }
 }
 
-String _$addTaskViewModelHash() => r'a5cbf4e9c768e99d6cd49e82a168da3a7cc86f99';
+String _$addTaskViewModelHash() => r'a81342159006027dff0e66a5dcd657218aca6ac9';
+
+/// The form for a new task, or with a [taskId] for editing that task.
+///
+/// Keyed by id, and loaded from the task once, so somebody else's change to
+/// the task does not reset what the user is typing.
 
 final class AddTaskViewModelFamily extends $Family
     with
@@ -67,7 +84,7 @@ final class AddTaskViewModelFamily extends $Family
           AddTaskUiState,
           AddTaskUiState,
           AddTaskUiState,
-          TaskModel?
+          String?
         > {
   AddTaskViewModelFamily._()
     : super(
@@ -78,18 +95,28 @@ final class AddTaskViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
-  AddTaskViewModelProvider call(TaskModel? initialTask) =>
-      AddTaskViewModelProvider._(argument: initialTask, from: this);
+  /// The form for a new task, or with a [taskId] for editing that task.
+  ///
+  /// Keyed by id, and loaded from the task once, so somebody else's change to
+  /// the task does not reset what the user is typing.
+
+  AddTaskViewModelProvider call(String? taskId) =>
+      AddTaskViewModelProvider._(argument: taskId, from: this);
 
   @override
   String toString() => r'addTaskViewModelProvider';
 }
 
-abstract class _$AddTaskViewModel extends $Notifier<AddTaskUiState> {
-  late final _$args = ref.$arg as TaskModel?;
-  TaskModel? get initialTask => _$args;
+/// The form for a new task, or with a [taskId] for editing that task.
+///
+/// Keyed by id, and loaded from the task once, so somebody else's change to
+/// the task does not reset what the user is typing.
 
-  AddTaskUiState build(TaskModel? initialTask);
+abstract class _$AddTaskViewModel extends $Notifier<AddTaskUiState> {
+  late final _$args = ref.$arg as String?;
+  String? get taskId => _$args;
+
+  AddTaskUiState build(String? taskId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
