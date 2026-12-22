@@ -26,7 +26,9 @@
         </activity>
         <!-- The launcher entries. Exactly one is enabled at a time, and which
              one is the icon chosen in Settings: MainActivity switches them
-             (see AppIcon.kt). A new entry needs its name added there too. -->
+             (see AppIcon.kt). A new entry needs its name added there too.
+             Flutter's tools start the first entry that is enabled here, so
+             `flutter run` needs LightIcon to be the one chosen on the device. -->
         <activity-alias
             android:name=".LightIcon"
             android:targetActivity=".MainActivity"

@@ -80,6 +80,10 @@ flutter run --dart-define=USE_EMULATORS=true
 `tool/seed/seed.mjs`; `tool/emulators.sh --seed` rebuilds the data, with due
 dates relative to today.
 
+On Android, `flutter run` and the device test open the app through its light
+home screen icon. On a device where the dark icon is chosen in Settings, choose
+the light one again first, or uninstall the app.
+
 To run against your own Firebase project instead, run `flutterfire configure`,
 enable the Email/Password provider and Firestore, and deploy `firestore.rules`
 and `firestore.indexes.json`.
