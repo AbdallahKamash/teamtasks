@@ -311,7 +311,7 @@ abstract final class AppTheme {
         builders: <TargetPlatform, PageTransitionsBuilder>{
           TargetPlatform.android: ZoomPageTransitionsBuilder(
             backgroundColor: brightness == Brightness.light
-                ? AppMotion.surface
+                ? RouteMotion.surface
                 : scaffoldBg,
           ),
           TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),

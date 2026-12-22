@@ -163,7 +163,7 @@ class AuthTransition {
 
       delegate.addListener(listener);
       try {
-        await c.future.timeout(AppMotion.settleTimeout, onTimeout: () {});
+        await c.future.timeout(RouteMotion.settleTimeout, onTimeout: () {});
       } finally {
         delegate.removeListener(listener);
       }

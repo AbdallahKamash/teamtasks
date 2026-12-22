@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-abstract final class AppMotion {
+abstract final class RouteMotion {
   static const Color surface = Color(0xFFF5F5F7);
   static const Color homeSurface = Color(0xFFEEEEF2);
 

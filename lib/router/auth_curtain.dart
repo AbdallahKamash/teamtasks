@@ -31,8 +31,8 @@ class _AuthCurtainHostState extends State<AuthCurtainHost>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: AppMotion.curtainCover,
-    reverseDuration: AppMotion.curtainReveal,
+    duration: RouteMotion.curtainCover,
+    reverseDuration: RouteMotion.curtainReveal,
   );
   bool _blocking = false;
   bool _spinner = false;
@@ -61,7 +61,7 @@ class _AuthCurtainHostState extends State<AuthCurtainHost>
       _blocking = true;
       _scaleFrom = 1.0;
     });
-    _spinnerTimer = Timer(AppMotion.curtainSpinnerDelay, () {
+    _spinnerTimer = Timer(RouteMotion.curtainSpinnerDelay, () {
       if (mounted && _blocking) setState(() => _spinner = true);
     });
     if (_reduce) {
@@ -69,7 +69,7 @@ class _AuthCurtainHostState extends State<AuthCurtainHost>
       return;
     }
     try {
-      await _c.animateTo(1, curve: AppMotion.curtainCoverCurve).orCancel;
+      await _c.animateTo(1, curve: RouteMotion.curtainCoverCurve).orCancel;
     } on TickerCanceled {
       // Host disposed mid-cover.
     }
@@ -80,14 +80,14 @@ class _AuthCurtainHostState extends State<AuthCurtainHost>
     setState(() {
       _spinner = false;
       _scaleFrom = kind == CurtainReveal.enterApp
-          ? AppMotion.enterScaleFrom
-          : AppMotion.exitScaleFrom;
+          ? RouteMotion.enterScaleFrom
+          : RouteMotion.exitScaleFrom;
     });
     if (_reduce) {
       _c.value = 0;
     } else {
       try {
-        await _c.animateBack(0, curve: AppMotion.curtainRevealCurve).orCancel;
+        await _c.animateBack(0, curve: RouteMotion.curtainRevealCurve).orCancel;
       } on TickerCanceled {
         return;
       }

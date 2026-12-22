@@ -24,7 +24,7 @@ class _FadeThroughIndexedStackState extends State<FadeThroughIndexedStack>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: AppMotion.tabSwitch,
+    duration: RouteMotion.tabSwitch,
     value: 1.0,
   );
   late int _current = _clamp(widget.index);
@@ -33,22 +33,22 @@ class _FadeThroughIndexedStackState extends State<FadeThroughIndexedStack>
   late final Set<int> _visited = {_current};
 
   late final Animation<double> _fadeIn = _c.drive(
-    CurveTween(curve: AppMotion.tabIn),
+    CurveTween(curve: RouteMotion.tabIn),
   );
   late final Animation<double> _fadeOut = ReverseAnimation(
-    _c.drive(CurveTween(curve: AppMotion.tabOut)),
+    _c.drive(CurveTween(curve: RouteMotion.tabOut)),
   );
   late final Animation<double> _scaleIn = _c.drive(
     Tween<double>(
-      begin: AppMotion.tabScaleFrom,
+      begin: RouteMotion.tabScaleFrom,
       end: 1.0,
-    ).chain(CurveTween(curve: AppMotion.tabIn)),
+    ).chain(CurveTween(curve: RouteMotion.tabIn)),
   );
 
   /// Out-of-range indexes fall back to the first tab.
   int _clamp(int i) => (i >= 0 && i < widget.children.length) ? i : 0;
 
-  /// The point of [AppMotion.tabOut] where the outgoing opacity equals [op].
+  /// The point of [RouteMotion.tabOut] where the outgoing opacity equals [op].
   /// tabOut is Interval(0, .35, easeInCubic), so 1 - (c/.35)^3 = op.
   double _fadeOutStartFor(double op) =>
       0.35 * math.pow((1.0 - op).clamp(0.0, 1.0), 1 / 3).toDouble();
@@ -92,7 +92,7 @@ class _FadeThroughIndexedStackState extends State<FadeThroughIndexedStack>
       final int? outgoing = _current < widget.children.length ? _current : null;
       if (interrupted && t >= 0.35 && outgoing != null) {
         // The outgoing tab was partly faded in: fade it out from there.
-        from = _fadeOutStartFor(AppMotion.tabIn.transform(t));
+        from = _fadeOutStartFor(RouteMotion.tabIn.transform(t));
       }
       _previous = outgoing;
       _current = next;

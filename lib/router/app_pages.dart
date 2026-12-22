@@ -32,7 +32,7 @@ Page<void> pushPage(BuildContext context, GoRouterState state, Widget child) {
   }
   if (_isDesktopOrWeb(context)) {
     final reduce = MediaQuery.disableAnimationsOf(context);
-    final duration = reduce ? Duration.zero : AppMotion.desktopPage;
+    final duration = reduce ? Duration.zero : RouteMotion.desktopPage;
     return CustomTransitionPage<void>(
       key: state.pageKey,
       name: state.matchedLocation,
@@ -80,12 +80,12 @@ Page<void> rootPage(
   final bool reduce = MediaQuery.disableAnimationsOf(context);
   final Duration duration = AuthCurtain.isCovered
       ? Duration.zero
-      : (reduce ? AppMotion.rootEnterReduced : AppMotion.rootEnter);
+      : (reduce ? RouteMotion.rootEnterReduced : RouteMotion.rootEnter);
   final double scaleFrom = reduce
       ? 1.0
       : (entrance == RootEntrance.forward
-            ? AppMotion.enterScaleFrom
-            : AppMotion.exitScaleFrom);
+            ? RouteMotion.enterScaleFrom
+            : RouteMotion.exitScaleFrom);
   return CustomTransitionPage<void>(
     key: state.pageKey,
     name: state.matchedLocation,
@@ -96,13 +96,13 @@ Page<void> rootPage(
       return ColoredBox(
         color: resolvedBackdrop,
         child: FadeTransition(
-          opacity: animation.drive(CurveTween(curve: AppMotion.rootFade)),
+          opacity: animation.drive(CurveTween(curve: RouteMotion.rootFade)),
           child: ScaleTransition(
             scale: animation.drive(
               Tween<double>(
                 begin: scaleFrom,
                 end: 1.0,
-              ).chain(CurveTween(curve: AppMotion.rootScale)),
+              ).chain(CurveTween(curve: RouteMotion.rootScale)),
             ),
             child: child,
           ),
