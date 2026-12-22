@@ -41,7 +41,7 @@ final class SettingsViewModelProvider
   }
 }
 
-String _$settingsViewModelHash() => r'08a1153e7e327bddaaccc7fc319b20d08c40e61e';
+String _$settingsViewModelHash() => r'1b5328edfd635ccb5cf6807b7870feb8edac4a2f';
 
 abstract class _$SettingsViewModel extends $Notifier<ThemeMode> {
   ThemeMode build();

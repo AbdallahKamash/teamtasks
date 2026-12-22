@@ -44,7 +44,7 @@ final class AppThemeModeProvider
   }
 }
 
-String _$appThemeModeHash() => r'c09b3d2e2fc44cbc6d015984e259df29f437e912';
+String _$appThemeModeHash() => r'e6826352d67972b14b619162d4febfba3fbbc4fa';
 
 /// Persisted user preference for Light / Dark / System theme mode.
 

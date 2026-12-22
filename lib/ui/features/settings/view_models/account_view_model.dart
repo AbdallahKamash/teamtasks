@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/router/auth_transition.dart';
@@ -27,11 +30,55 @@ class AccountUiState {
   final List<BlockingWorkspace> blockingWorkspaces;
 }
 
+Duration? _noRetry(int retryCount, Object error) => null;
+
+/// Whether the account signs in with a password. Without a list of sign-in
+/// methods to go by, assume that it does: the server checks the password.
+@Riverpod(retry: _noRetry)
+FutureOr<bool> usesPassword(Ref ref) {
+  final user = ref.watch(authRepositoryProvider).currentUser;
+  final methods = [...?user?.providerData.map((info) => info.providerId)];
+  return methods.isEmpty || methods.contains('password');
+}
+
+/// The workspaces that keep the account from being deleted, so that they can be
+/// named before a password is asked for. An error means they could not be
+/// checked; the deletion checks them again in any case.
+@Riverpod(retry: _noRetry)
+Future<List<BlockingWorkspace>> accountDeletionBlocks(Ref ref) async {
+  final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
+  if (uid == null) return const [];
+  final membership = ref.watch(membershipRepositoryProvider);
+  final ids = await ref.watch(workspaceIdsProvider.future);
+  final blocks = await Future.wait([
+    for (final id in ids) membership.leaveBlock(id, uid: uid),
+  ]);
+  return blocks.nonNulls.toList();
+}
+
 /// Changing the password and deleting the account.
 @riverpod
 class AccountViewModel extends _$AccountViewModel {
   @override
   AccountUiState build() => const AccountUiState();
+
+  /// The shortest password Firebase accepts.
+  static const int minPasswordLength = 6;
+
+  /// Takes the marks off the fields once the user corrects them.
+  void clearFieldErrors() {
+    if (!state.currentPasswordError && !state.newPasswordError) return;
+    state = AccountUiState(
+      isBusy: state.isBusy,
+      blockingWorkspaces: state.blockingWorkspaces,
+    );
+  }
+
+  /// Looks again whether a workspace stands in the way of the deletion.
+  void recheckDeletion() {
+    state = const AccountUiState();
+    ref.invalidate(accountDeletionBlocksProvider);
+  }
 
   Future<ActionResult> changePassword({
     required String currentPassword,
@@ -47,6 +94,17 @@ class AccountViewModel extends _$AccountViewModel {
           FeedbackTone.warning,
           l10n.acctPasswordErrorTitle,
           l10n.acctSamePasswordMessage,
+        ),
+      );
+    }
+
+    if (newPassword.length < minPasswordLength) {
+      state = const AccountUiState(newPasswordError: true);
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.warning,
+          l10n.validationPasswordTooShortTitle,
+          l10n.validationPasswordTooShortMessage,
         ),
       );
     }

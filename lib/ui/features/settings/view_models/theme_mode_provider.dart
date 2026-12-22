@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 
 part 'theme_mode_provider.g.dart';
@@ -9,9 +10,13 @@ part 'theme_mode_provider.g.dart';
 class AppThemeMode extends _$AppThemeMode {
   @override
   ThemeMode build() {
-    final raw = ref
-        .read(sharedPreferencesProvider)
-        .getString(SharedPrefKeys.themeMode);
+    SharedPreferences? prefs;
+    try {
+      prefs = ref.read(sharedPreferencesProvider);
+    } catch (_) {
+      prefs = null; // Not provided (tests, previews): follow the system.
+    }
+    final raw = prefs?.getString(SharedPrefKeys.themeMode);
     return switch (raw) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,

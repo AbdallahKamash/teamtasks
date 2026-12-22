@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
@@ -19,6 +20,7 @@ class EditProfileUiState {
     this.initialized = false,
     this.isSaving = false,
     this.dirty = false,
+    this.saved,
   });
 
   final DateTime? selectedDob;
@@ -29,6 +31,19 @@ class EditProfileUiState {
   final bool isSaving;
   final bool dirty;
 
+  /// The profile the form was filled from.
+  final UserModel? saved;
+
+  /// Whether the form differs from [saved]: typing a letter and deleting it
+  /// again leaves nothing to save.
+  bool get hasChanges {
+    final saved = this.saved;
+    return saved != null &&
+        (displayNamePreview.trim() != saved.displayName.trim() ||
+            pfpPreviewUrl.trim() != (saved.pfp ?? '').trim() ||
+            selectedDob != saved.dob);
+  }
+
   EditProfileUiState copyWith({
     DateTime? selectedDob,
     bool nullifyDob = false,
@@ -38,6 +53,7 @@ class EditProfileUiState {
     bool? initialized,
     bool? isSaving,
     bool? dirty,
+    UserModel? saved,
   }) {
     return EditProfileUiState(
       selectedDob: nullifyDob ? null : (selectedDob ?? this.selectedDob),
@@ -47,6 +63,7 @@ class EditProfileUiState {
       initialized: initialized ?? this.initialized,
       isSaving: isSaving ?? this.isSaving,
       dirty: dirty ?? this.dirty,
+      saved: saved ?? this.saved,
     );
   }
 }
@@ -55,6 +72,21 @@ class EditProfileUiState {
 class EditProfileViewModel extends _$EditProfileViewModel {
   @override
   EditProfileUiState build() => const EditProfileUiState();
+
+  /// The longest name and picture address the security rules accept.
+  static const int maxNameLength = 80;
+  static const int maxPictureLength = 2048;
+
+  static String? validateName(String? value, AppLocalizations l10n) =>
+      ValidationService.validateDisplayName(value, l10n) ??
+      _tooLong(value, maxNameLength, l10n);
+
+  static String? validatePicture(String? value, AppLocalizations l10n) =>
+      ValidationService.validateOptionalHttpUrl(value, l10n) ??
+      _tooLong(value, maxPictureLength, l10n);
+
+  static String? _tooLong(String? value, int max, AppLocalizations l10n) =>
+      (value?.trim().length ?? 0) > max ? l10n.stgTooLong(max) : null;
 
   /// Seeds profile form fields once so subsequent stream emissions never
   /// overwrite edits the user has already made.
@@ -65,6 +97,7 @@ class EditProfileViewModel extends _$EditProfileViewModel {
       pfpPreviewUrl: user.pfp ?? '',
       displayNamePreview: user.displayName,
       initialized: true,
+      saved: user,
     );
   }
 
@@ -91,14 +124,14 @@ class EditProfileViewModel extends _$EditProfileViewModel {
     if (state.isSaving) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
 
-    final nameError = ValidationService.validateDisplayName(displayName, l10n);
+    final nameError = validateName(displayName, l10n);
     if (nameError != null) {
       return ActionResult.failure(
         ActionFeedback(FeedbackTone.warning, l10n.invalidDataTitle, nameError),
       );
     }
 
-    final urlError = ValidationService.validateOptionalHttpUrl(pfpUrl, l10n);
+    final urlError = validatePicture(pfpUrl, l10n);
     if (urlError != null) {
       return ActionResult.failure(
         ActionFeedback(
@@ -120,7 +153,15 @@ class EditProfileViewModel extends _$EditProfileViewModel {
             clearDob: state.clearDob,
           );
       if (ref.mounted) {
-        state = state.copyWith(isSaving: false, dirty: false);
+        state = state.copyWith(
+          isSaving: false,
+          dirty: false,
+          saved: state.saved?.copyWith(
+            displayName: displayName.trim(),
+            pfp: pfpUrl.trim(),
+            dob: state.selectedDob,
+          ),
+        );
       }
       return ActionResult.success(
         feedback: ActionFeedback(
