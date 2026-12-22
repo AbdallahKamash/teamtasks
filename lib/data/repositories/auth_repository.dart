@@ -313,20 +313,31 @@ class AuthRepository {
   /// Deletes the account and everything the rules let its owner remove.
   ///
   /// Throws [AccountDeletionBlockedException], before anything is removed,
-  /// while the user still administers a workspace. [beforeAuthDelete] runs
-  /// last before the sign-in itself is deleted, for leaving the signed-in
-  /// screens.
+  /// while the user still administers a workspace. [beforeRemoval] runs once
+  /// nothing stands in the way, for leaving the signed-in screens: they would
+  /// otherwise show the data disappearing.
   Future<void> deleteAccount({
     required String currentPassword,
-    Future<void> Function()? beforeAuthDelete,
+    Future<void> Function()? beforeRemoval,
   }) async {
     const operation = 'account.delete';
     final user = await _reauthenticate(currentPassword, operation: operation);
     final uid = user.uid;
 
     // The rules hide memberships from unverified users, who have none.
-    if (user.emailVerified) {
-      await _leaveAllWorkspaces(uid, operation: operation);
+    final workspaceIds = user.emailVerified
+        ? await _workspacesToLeave(uid, operation: operation)
+        : const <String>[];
+
+    await beforeRemoval?.call();
+    final membership = MembershipRepository(_firestore);
+    for (final id in workspaceIds) {
+      // Acknowledged by the server, not just queued: a queued write would be
+      // refused once the account is gone.
+      await requireServer(
+        () => membership.leaveBatch(id, uid: uid).commit(),
+        operation: operation,
+      );
     }
 
     // Each step below is independent: what the rules or a missing document
@@ -340,11 +351,11 @@ class AuthRepository {
     );
     await _bestEffort('users', () => _deleteProfile(uid));
 
-    await beforeAuthDelete?.call();
     await requireServer(user.delete, operation: operation);
   }
 
-  Future<void> _leaveAllWorkspaces(
+  /// Throws [AccountDeletionBlockedException] if any may not be left.
+  Future<List<String>> _workspacesToLeave(
     String uid, {
     required String operation,
   }) async {
@@ -364,15 +375,7 @@ class AuthRepository {
       if (block != null) blocking.add(block);
     }
     if (blocking.isNotEmpty) throw AccountDeletionBlockedException(blocking);
-
-    for (final id in ids) {
-      // Acknowledged by the server, not just queued: a queued write would be
-      // refused once the account is gone.
-      await requireServer(
-        () => membership.leaveBatch(id, uid: uid).commit(),
-        operation: operation,
-      );
-    }
+    return ids;
   }
 
   Future<void> _deleteOwnInvitations(User user) async {

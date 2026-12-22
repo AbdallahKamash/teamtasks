@@ -140,8 +140,9 @@ void main() {
       final order = <String>[];
       await repoFor(user).deleteAccount(
         currentPassword: 'secret',
-        beforeAuthDelete: () async =>
-            order.add(user.deleted ? 'after' : 'before'),
+        beforeRemoval: () async => order.add(
+          await exists('workspaces/w1/members/u1') ? 'before' : 'after',
+        ),
       );
 
       expect(order, ['before']);

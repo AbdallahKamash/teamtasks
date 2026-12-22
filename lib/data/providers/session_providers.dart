@@ -66,7 +66,8 @@ class SessionTeardown {
       if (next.value == null && !nobody.isCompleted) nobody.complete();
     }, fireImmediately: true);
     _ref.read(sessionGateProvider.notifier).close();
-    await nobody.future;
+    // Never the reason a sign-out hangs.
+    await nobody.future.timeout(const Duration(seconds: 2), onTimeout: () {});
     subscription.close();
     userDataProviders.forEach(_ref.invalidate);
     // Lets the cancelled subscriptions reach the plugin.

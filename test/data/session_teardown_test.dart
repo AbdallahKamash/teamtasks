@@ -12,10 +12,14 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/session_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/repositories/membership_repository.dart';
+import 'package:teamtasks/data/repositories/workspace_repository.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/data/services/firestore_local_store.dart';
 import 'package:teamtasks/data/services/late_write_errors.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
+import 'package:teamtasks/models/workspace_member_model.dart';
+import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/router/auth_curtain.dart';
 import 'package:teamtasks/router/auth_transition.dart';
 import 'package:teamtasks/router/router.dart';
@@ -43,11 +47,11 @@ void main() {
     db = FakeFirebaseFirestore();
     await db.doc('users/u1').set({'email': 'u1@test.com'});
     router = GoRouter(
-      initialLocation: '/home',
+      initialLocation: '/today',
       redirect: (_, state) =>
           auth.currentUser == null && state.matchedLocation != '/' ? '/' : null,
       routes: [
-        for (final path in ['/', '/home'])
+        for (final path in ['/', '/today'])
           GoRoute(path: path, builder: (_, _) => Text('at $path')),
       ],
     );
@@ -112,6 +116,63 @@ void main() {
     ]);
     expect(find.text('at /'), findsOneWidget);
     expect(container.read(sessionGateProvider), isTrue);
+  });
+
+  testWidgets('a cleanup that fails does not undo the sign-out', (
+    tester,
+  ) async {
+    store.clearError = StateError('locked');
+    await pumpApp(tester);
+    final result = container.read(authTransitionProvider).signOut();
+    await _frames(tester);
+    expect(await result, isTrue);
+    expect(container.read(sessionGateProvider), isTrue);
+  });
+
+  test('queries kept for screens that are gone are stopped too', () async {
+    final live = <String>{};
+    Stream<T> query<T>(String name, T value) {
+      // Closed by nobody, like a Firestore query: only cancelling ends it.
+      // ignore: close_sinks
+      late final StreamController<T> controller;
+      controller = StreamController<T>(
+        onListen: () {
+          live.add(name);
+          controller.add(value);
+        },
+        onCancel: () => live.remove(name),
+      );
+      return controller.stream;
+    }
+
+    final c = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        fbAuthProvider.overrideWithValue(auth),
+        fbFirestoreProvider.overrideWithValue(db),
+        firestoreLocalStoreProvider.overrideWithValue(store),
+        localCacheServiceProvider.overrideWithValue(LocalCacheService(null)),
+        membershipRepositoryProvider.overrideWithValue(_LiveMembers(query)),
+        workspaceRepositoryProvider.overrideWithValue(_LiveWorkspaces(query)),
+      ],
+    );
+    addTearDown(c.dispose);
+    // w2 is not in the user's list, so it is loaded by itself.
+    final screen = c.listen(workspaceContextProvider('w2'), (_, _) {});
+    await pumpEventQueue(times: 100);
+    expect(screen.read().value?.workspace.id, 'w2');
+    screen.close();
+    await pumpEventQueue();
+    expect(live, {
+      'ids',
+      'workspaces [w1]',
+      'workspaces [w2]',
+      'members w2',
+      'roles w2',
+    });
+
+    await c.read(sessionTeardownProvider).closeStreams();
+    expect(live, isEmpty);
   });
 
   testWidgets('the next sign-in loads data again', (tester) async {
@@ -186,7 +247,7 @@ void main() {
     await _frames(tester);
     expect(error, isA<FirebaseAuthException>());
     expect(log, ['listen']);
-    expect(find.text('at /home'), findsOneWidget);
+    expect(find.text('at /today'), findsOneWidget);
   });
 
   test('the user is announced only once their token is verified', () async {
@@ -234,6 +295,7 @@ class _FakeStore extends Fake implements FirestoreLocalStore {
 
   final List<String> _log;
   bool flushed = true;
+  Object? clearError;
 
   @override
   Future<bool> flush({Duration timeout = Duration.zero}) async {
@@ -244,8 +306,48 @@ class _FakeStore extends Fake implements FirestoreLocalStore {
   @override
   Future<bool> clear() async {
     _log.add('clear firestore');
+    if (clearError case final error?) throw error;
     return true;
   }
+}
+
+typedef _Query = Stream<T> Function<T>(String name, T value);
+
+class _LiveMembers extends Fake implements MembershipRepository {
+  _LiveMembers(this._query);
+
+  final _Query _query;
+
+  @override
+  Stream<List<String>> watchWorkspaceIds(String userId) =>
+      _query('ids', ['w1']);
+
+  @override
+  Stream<List<WorkspaceMemberModel>> watchWorkspaceMembers(
+    String workspaceId,
+  ) => _query('members $workspaceId', []);
+}
+
+class _LiveWorkspaces extends Fake implements WorkspaceRepository {
+  _LiveWorkspaces(this._query);
+
+  final _Query _query;
+
+  @override
+  Stream<List<WorkspaceModel>> watchWorkspacesByIds(List<String> ids) =>
+      _query('workspaces $ids', [
+        for (final id in ids)
+          WorkspaceModel(
+            id: id,
+            name: id,
+            color: '#7C3AED',
+            createdAt: DateTime(2026),
+          ),
+      ]);
+
+  @override
+  Stream<Map<String, dynamic>> watchRolePermissions(String workspaceId) =>
+      _query('roles $workspaceId', {});
 }
 
 class _FakeCache extends LocalCacheService {

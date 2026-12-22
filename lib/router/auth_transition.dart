@@ -15,7 +15,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 /// Owns every auth-boundary navigation (login, sign-up, verify → home,
-/// logout, verify-back). UI code never calls `go('/')` / `go('/home')` for
+/// logout, verify-back). UI code never calls `go` to cross that boundary for
 /// auth; it calls this instead.
 ///
 /// Each boundary runs behind [AuthCurtain]: cover → swap the whole stack
@@ -118,7 +118,7 @@ class AuthTransition {
       await _leaveSignedInScreens();
       await repository.signOut();
       // Only now: had it failed, the user would still need their data.
-      if (uid != null) await _session.clearLocalData(uid);
+      if (uid != null) await _clearLocalData(uid);
     } catch (e) {
       failure = e;
     } finally {
@@ -132,8 +132,9 @@ class AuthTransition {
     return true;
   }
 
-  /// Deletes the account, then leaves the app like a sign-out. The user stays
-  /// on their screen, and the error is rethrown, if it is refused.
+  /// Leaves the app like a sign-out and deletes the account. A wrong password
+  /// or a workspace the user must hand over first leaves them on their screen;
+  /// a later failure brings them back into the app. Errors are rethrown.
   ///
   /// Returns false if it did not run because another transition is.
   Future<bool> deleteAccount({required String currentPassword}) async {
@@ -146,14 +147,14 @@ class AuthTransition {
       final uid = repository.currentUser?.uid;
       await repository.deleteAccount(
         currentPassword: currentPassword,
-        beforeAuthDelete: () {
+        beforeRemoval: () {
           left = true;
           _signingOut = true;
           return _leaveSignedInScreens();
         },
       );
       deleted = true;
-      if (uid != null) await _session.clearLocalData(uid);
+      if (uid != null) await _clearLocalData(uid);
     } finally {
       if (left) {
         await _finishSignOut(succeeded: deleted);
@@ -164,14 +165,25 @@ class AuthTransition {
     return true;
   }
 
+  /// The session is over by now, so nothing here may look like a failure of
+  /// the sign-out itself.
+  Future<void> _clearLocalData(String uid) async {
+    try {
+      await _session.clearLocalData(uid);
+    } catch (e) {
+      debugPrint('Local data not cleared after the session: $e');
+    }
+  }
+
   /// Covers the app, disposes every signed-in screen and stops the user's
   /// live queries, all while the credentials are still valid.
   Future<void> _leaveSignedInScreens() async {
     FocusManager.instance.primaryFocus?.unfocus();
     await AuthCurtain.cover();
     _clearTransientUi();
-    _router.go('/'); // the only navigation; the gate keeps it at '/'
-    await _settle((p) => p == '/'); // authenticated routes disposed
+    // The only navigation; the gate keeps it there.
+    _router.go(AppRoutes.launch);
+    await _settle((p) => p == AppRoutes.launch); // signed-in routes disposed
     await _session.flushWrites();
     await _session.closeStreams();
   }
@@ -179,7 +191,7 @@ class AuthTransition {
   Future<void> _finishSignOut({required bool succeeded}) async {
     _signingOut = false;
     _session.reopen();
-    // Signed out: no-op. signOut failed: '/' → '/home' under the curtain.
+    // Signed out: → /welcome. Failed: → back into the app. Under the curtain.
     _router.refresh();
     await _settle(null);
     await AuthCurtain.reveal(

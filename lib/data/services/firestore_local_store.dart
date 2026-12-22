@@ -11,6 +11,8 @@ class FirestoreLocalStore {
 
   final FirebaseFirestore _firestore;
 
+  static const clearTimeout = Duration(seconds: 3);
+
   /// Gives queued writes up to [timeout] to reach the server. Returns whether
   /// they all did.
   Future<bool> flush({Duration timeout = const Duration(seconds: 3)}) async {
@@ -35,12 +37,13 @@ class FirestoreLocalStore {
   Future<bool> clear() async {
     if (kIsWeb) return false;
     try {
-      await _firestore.terminate();
+      // Bounded: the user waits behind the curtain.
+      await _firestore.terminate().timeout(clearTimeout);
       NetworkSignals.resetPendingWrites();
-      await _firestore.clearPersistence();
+      await _firestore.clearPersistence().timeout(clearTimeout);
       return true;
-    } on FirebaseException catch (e) {
-      debugPrint('Local Firestore data not cleared: ${e.code}');
+    } on Exception catch (e) {
+      debugPrint('Local Firestore data not cleared: $e');
       return false;
     }
   }

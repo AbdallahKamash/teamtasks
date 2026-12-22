@@ -35,6 +35,25 @@ void main() {
     expect((refreshes, reads), (1, 2));
   });
 
+  test('a refused live query starts again with a new token', () async {
+    var tokenIsFresh = false;
+    final container = ProviderContainer(
+      retry: ProviderRetry(
+        isVerified: () => true,
+        refreshToken: () async => tokenIsFresh = true,
+      ).call,
+    );
+    addTearDown(container.dispose);
+    final provider = StreamProvider<String>(
+      (_) => tokenIsFresh ? Stream.value('data') : Stream.error(denied),
+    );
+    final loaded = Completer<String>();
+    container.listen(provider, (_, next) {
+      if (next.value case final value?) loaded.complete(value);
+    });
+    expect(await loaded.future.timeout(const Duration(seconds: 5)), 'data');
+  });
+
   test('all reads refused together share one refresh', () async {
     var refreshes = 0;
     final done = Completer<void>();
