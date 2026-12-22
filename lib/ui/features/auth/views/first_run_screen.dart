@@ -32,9 +32,13 @@ class FirstRunScreen extends ConsumerWidget {
     final pending = ref.watch(pendingAssignmentsProvider);
     final invitations = pending.value ?? const [];
     final invited = invitations.isNotEmpty;
-    // Asked before loading: an automatic retry reports both.
-    final failed = !pending.hasValue && pending.hasError;
-    final loading = !pending.hasValue && !pending.hasError;
+    // An automatic retry in the background is still a failure; one the user
+    // asked for is loading.
+    final failed =
+        !pending.hasValue &&
+        pending.hasError &&
+        (!pending.isLoading || pending.retrying);
+    final loading = !pending.hasValue && !failed;
 
     return AuthLayout(
       title: name == null ? l10n.onbWelcome : l10n.onbWelcomeName(name),

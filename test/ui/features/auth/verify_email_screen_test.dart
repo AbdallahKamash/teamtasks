@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
@@ -53,6 +55,21 @@ void main() {
     // It is in the language it was said in, so it goes with it.
     await h.tap(tester, 'العربية');
     expect(find.byType(TTBanner), findsNothing);
+    await stop(tester);
+  });
+
+  testWidgets('answers a tap during an automatic check', (tester) async {
+    final hold = h.repository.holdCheck = Completer();
+    await h.pump(tester, '/verify');
+    await tester.pump(const Duration(seconds: 3));
+    await h.tap(tester, h.l10n.onbVerifyContinue);
+    bool checking() =>
+        tester.widget<TTButton>(h.button(h.l10n.onbVerifyContinue)).loading;
+    expect(checking(), isTrue);
+    hold.complete();
+    await h.settle(tester);
+    expect(checking(), isFalse);
+    expect(find.byType(TTBanner), findsOneWidget);
     await stop(tester);
   });
 

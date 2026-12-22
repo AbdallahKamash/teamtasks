@@ -88,7 +88,12 @@ mixin AuthForm<W extends StatefulWidget> on State<W>, AuthNotices<W> {
     final result = await send();
     _sending = false;
     if (result.ok) return;
-    if (!mounted) return showFeedbackSnack(result.feedback);
+    // An account that was created before something failed has already sent the
+    // router on; this screen learns of it with the next frame.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return showFeedbackSnack(result.feedback);
+    }
     showNotice(result.feedback);
     // The fields can take the focus again only once they are drawn enabled.
     WidgetsBinding.instance.addPostFrameCallback((_) {

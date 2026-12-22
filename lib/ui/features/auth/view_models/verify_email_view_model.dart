@@ -54,6 +54,9 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
   Timer? _cooldownTimer;
   Timer? _pollTimer;
   bool _checking = false;
+
+  /// Whether the user waits for the answer of the running check.
+  bool _asked = false;
   bool _leaving = false;
 
   @override
@@ -167,12 +170,17 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
   /// Enters the app once the email is verified. Says so through
   /// [VerifyEmailUiState.feedback], and why not when [manual].
   Future<void> checkVerified({bool manual = true}) async {
-    if (_checking || _leaving) return;
+    if (_leaving) return;
+    if (manual) {
+      _asked = true;
+      state = state.copyWith(isChecking: true);
+    }
+    // A check that is already running answers for this one too.
+    if (_checking) return;
     _checking = true;
     final repo = ref.read(authRepositoryProvider);
     final transition = ref.read(authTransitionProvider);
     final l10n = ref.read(appLocalizationsProvider);
-    if (manual) state = state.copyWith(isChecking: true);
 
     ActionFeedback? feedback;
     try {
@@ -214,7 +222,8 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
       feedback = ActionFeedback.failure(describeAuthError(e, l10n));
     } finally {
       _checking = false;
-      if (ref.mounted && manual) {
+      if (ref.mounted && _asked) {
+        _asked = false;
         state = state.copyWith(isChecking: false, feedback: feedback);
       }
     }

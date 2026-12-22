@@ -39,9 +39,18 @@ class FakeTransition extends Fake implements AuthTransition {
   int entered = 0;
   int signedOut = 0;
 
+  /// Where the router goes when the credentials fail after the account was
+  /// created.
+  void Function()? onFailure;
+
   @override
   Future<bool> signIn(Future<void> Function() credentials) async {
-    await credentials();
+    try {
+      await credentials();
+    } catch (_) {
+      onFailure?.call();
+      rethrow;
+    }
     signedIn++;
     return true;
   }
@@ -73,6 +82,9 @@ class FakeAuthRepository extends Fake implements AuthRepository {
 
   /// Holds the next calls until completed, when set.
   Completer<void>? hold;
+
+  /// Likewise for the checks of the email.
+  Completer<void>? holdCheck;
 
   Future<void> _answer() async {
     await hold?.future;
@@ -110,8 +122,10 @@ class FakeAuthRepository extends Fake implements AuthRepository {
   }
 
   @override
-  Future<bool> refreshVerification() async =>
-      currentUser?.verifiedOnServer ?? false;
+  Future<bool> refreshVerification() async {
+    await holdCheck?.future;
+    return currentUser?.verifiedOnServer ?? false;
+  }
 
   @override
   Future<void> syncEmailLookup(User user, {String? displayName}) async {}

@@ -70,4 +70,18 @@ void main() {
     expect(find.text('sara@example.com'), findsOneWidget);
     expect(find.byType(TTBanner), findsNothing);
   });
+
+  testWidgets('an account created before a failure is reported on the next '
+      'screen', (tester) async {
+    h.repository
+      ..currentUser = unverifiedUser()
+      ..error = FirebaseAuthException(code: 'network-request-failed');
+    await h.pump(tester, '/sign-up');
+    h.transition.onFailure = () => h.router.go('/start');
+    await fill(tester);
+    await h.tap(tester, 'Create account');
+    expect(h.location, '/start');
+    expect(find.textContaining('No connection'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
 }
