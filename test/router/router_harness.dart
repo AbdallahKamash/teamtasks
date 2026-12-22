@@ -18,6 +18,7 @@ import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/router.dart';
 import 'package:teamtasks/ui/core/design_system/theme/app_theme.dart';
+import 'package:teamtasks/ui/features/auth/view_models/verify_email_view_model.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -48,6 +49,13 @@ class TestAuth extends Fake implements FirebaseAuth {
     yield currentUser;
     yield* changes.stream;
   }
+}
+
+/// The verify screen's state without its polling, which needs Firestore.
+class IdleVerifyEmail extends VerifyEmailViewModel {
+  @override
+  VerifyEmailUiState build() =>
+      const VerifyEmailUiState(email: 'sara@example.com');
 }
 
 final kWorkspace = WorkspaceModel(
@@ -125,6 +133,7 @@ class RouterHarness {
         ),
         unreadNotificationsCountProvider.overrideWithValue(unread),
         connectivityProbeProvider.overrideWithValue(() async => true),
+        verifyEmailViewModelProvider.overrideWith(IdleVerifyEmail.new),
         ...overrides,
       ],
     );
