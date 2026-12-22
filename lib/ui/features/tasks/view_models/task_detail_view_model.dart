@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/activity_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
@@ -13,6 +12,7 @@ import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/approval_undo.dart';
 
@@ -38,7 +38,8 @@ class TaskDetailUiState {
 ///
 /// Each returns whether it succeeded and tells the user about a failure. What
 /// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment].
+/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
 /// which need not be the selected one.
@@ -101,9 +102,9 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
       rethrow;
     } on Object catch (e) {
       debugPrint('Task action failed: $e');
-      Toast.error(
-        errorTitle(l10n),
-        message: describeAuthError(e, l10n).message,
+      TTSnackbar.showGlobal(
+        '${errorTitle(l10n)}. ${describeAuthError(e, l10n).message}',
+        tone: TTSnackTone.error,
       );
       return false;
     } finally {
@@ -131,7 +132,6 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
         if (context.completesDirectly) {
           await repository.completeTask(task: task, actor: actor, l10n: l10n);
           _refreshDone(task);
-          Toast.success(l10n.taskCompletedToast);
           return;
         }
         final reviewers = context.reviewers;
@@ -146,10 +146,9 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
           actor: actor,
           l10n: l10n,
         );
-        Toast.success(l10n.taskSubmittedToast);
       });
 
-  /// Approves [task] at once. The toast offers Undo, see [undoApprove].
+  /// Approves [task] at once. Offer Undo afterwards, see [undoApprove].
   Future<bool> approveTask(TaskModel task) =>
       _run((l10n) => l10n.taskApproveErrorToast, (l10n) async {
         // Read now: the screen may close, and this be disposed, meanwhile.
@@ -162,16 +161,11 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
         );
         undo.remember(task, approval);
         _refreshDone(task);
-        Toast.success(
-          l10n.taskApprovedToast,
-          duration: kApprovalUndoWindow,
-          actionLabel: l10n.undoLabel,
-          onAction: () => undo.undo(task.id),
-        );
       });
 
   /// Takes back an approval the user made in this session, if the task has not
-  /// changed since. The server allows it for ten minutes.
+  /// changed since. The server allows it for ten minutes. Tells the user how
+  /// it went.
   Future<bool> undoApprove(String taskId) =>
       ref.read(approvalUndoProvider.notifier).undo(taskId);
 
@@ -198,22 +192,20 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
         actor: await _actorFor(task),
         l10n: l10n,
       );
-      Toast.info(l10n.taskRejectedToast);
     });
   }
 
   Future<bool> deleteTask(TaskModel task) =>
-      _run((l10n) => l10n.taskDeleteErrorToast, (l10n) async {
+      _run((l10n) => l10n.taskDeleteErrorToast, (_) async {
         await ref.read(taskRepositoryProvider).deleteTask(task.id);
         _refreshDone(task);
-        Toast.success(l10n.taskDeletedToast);
       });
 
   /// Gives [task] to somebody else as new work, reopening it if needed.
   Future<bool> reassignTask({
     required TaskModel task,
     required String newAssigneeId,
-  }) => _run((l10n) => l10n.taskReassignErrorToast, (l10n) async {
+  }) => _run((l10n) => l10n.taskReassignErrorToast, (_) async {
     final repository = ref.read(taskRepositoryProvider);
     await repository.reassignTask(
       task: task,
@@ -221,7 +213,6 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
       actor: await _actorFor(task),
     );
     _refreshDone(task);
-    Toast.success(l10n.taskReassignedToast);
   });
 
   /// Sets or, with null, removes the due date.

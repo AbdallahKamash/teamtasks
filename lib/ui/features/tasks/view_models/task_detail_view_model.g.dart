@@ -12,7 +12,8 @@ part of 'task_detail_view_model.dart';
 ///
 /// Each returns whether it succeeded and tells the user about a failure. What
 /// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment].
+/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
 /// which need not be the selected one.
@@ -24,7 +25,8 @@ final taskDetailViewModelProvider = TaskDetailViewModelFamily._();
 ///
 /// Each returns whether it succeeded and tells the user about a failure. What
 /// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment].
+/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
 /// which need not be the selected one.
@@ -34,7 +36,8 @@ final class TaskDetailViewModelProvider
   ///
   /// Each returns whether it succeeded and tells the user about a failure. What
   /// the interface has to explain itself is thrown instead: see [submit],
-  /// [setChecklist] and [addComment].
+  /// [setChecklist] and [addComment]. Success is left to the interface, which
+  /// knows whether the result is already in view.
   ///
   /// Members, permissions and reviewers come from the task's own workspace,
   /// which need not be the selected one.
@@ -83,13 +86,14 @@ final class TaskDetailViewModelProvider
 }
 
 String _$taskDetailViewModelHash() =>
-    r'12cd4ee42199b50e18e0215d213050f952c5f0b5';
+    r'311534ed7e18f2b20f06438355cfbafd7d024bfc';
 
 /// The actions on one task.
 ///
 /// Each returns whether it succeeded and tells the user about a failure. What
 /// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment].
+/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
 /// which need not be the selected one.
@@ -116,7 +120,8 @@ final class TaskDetailViewModelFamily extends $Family
   ///
   /// Each returns whether it succeeded and tells the user about a failure. What
   /// the interface has to explain itself is thrown instead: see [submit],
-  /// [setChecklist] and [addComment].
+  /// [setChecklist] and [addComment]. Success is left to the interface, which
+  /// knows whether the result is already in view.
   ///
   /// Members, permissions and reviewers come from the task's own workspace,
   /// which need not be the selected one.
@@ -132,7 +137,8 @@ final class TaskDetailViewModelFamily extends $Family
 ///
 /// Each returns whether it succeeded and tells the user about a failure. What
 /// the interface has to explain itself is thrown instead: see [submit],
-/// [setChecklist] and [addComment].
+/// [setChecklist] and [addComment]. Success is left to the interface, which
+/// knows whether the result is already in view.
 ///
 /// Members, permissions and reviewers come from the task's own workspace,
 /// which need not be the selected one.

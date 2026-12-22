@@ -1,17 +1,16 @@
+import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 part 'approval_undo.g.dart';
-
-/// How long the toast after approving offers Undo.
-const kApprovalUndoWindow = Duration(seconds: 5);
 
 /// The approvals made in this session, by task id, so they can be undone.
 ///
@@ -43,21 +42,29 @@ class ApprovalUndo extends _$ApprovalUndo {
           .read(taskRepositoryProvider)
           .undoApproval(entry.approval);
       if (undone) {
-        Toast.info(l10n.taskApprovalUndoneToast);
+        TTSnackbar.showGlobal(l10n.taskApprovalUndoneToast);
         ref.invalidate(doneTasksProvider(entry.workspaceId));
       } else {
-        Toast.error(l10n.taskUpdateErrorToast);
+        _refused(l10n);
       }
       return undone;
     } on Object catch (e) {
       debugPrint('undoApproval error: $e');
+      if (e is FirebaseException && e.code == 'permission-denied') {
+        // The server's ten minutes are over.
+        _refused(l10n);
+        return false;
+      }
       // Still undoable, for example once the connection is back.
       state = {...state, taskId: entry};
-      Toast.error(
-        l10n.taskUpdateErrorToast,
-        message: describeAuthError(e, l10n).message,
+      TTSnackbar.showGlobal(
+        '${l10n.taskUpdateErrorToast}. ${describeAuthError(e, l10n).message}',
+        tone: TTSnackTone.error,
       );
       return false;
     }
   }
+
+  void _refused(AppLocalizations l10n) =>
+      TTSnackbar.showGlobal(l10n.tdtUndoExpired, tone: TTSnackTone.error);
 }
