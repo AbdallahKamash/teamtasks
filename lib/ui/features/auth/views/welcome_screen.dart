@@ -1,17 +1,63 @@
-// STUB — replaced in Phase 12.
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_empty_state.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
+import 'package:teamtasks/router/app_routes.dart';
+import 'package:teamtasks/ui/core/design_system/brand/brand_mark.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/features/auth/views/widgets/auth_layout.dart';
+import 'package:teamtasks/ui/features/auth/views/widgets/auth_navigation.dart';
 
+/// The first screen of a signed-out user.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
+  static const double _markSize = 96;
+
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      appBar: TTTopBar.small(title: 'Welcome'),
-      body: TTEmptyState(icon: AppIcons.user, title: 'WelcomeScreen'),
+    final l10n = context.l10n;
+    final type = context.type;
+    return AuthLayout(
+      showMark: false,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TTButton(
+            label: l10n.authSignUpButton,
+            size: TTButtonSize.lg,
+            expand: true,
+            onPressed: () =>
+                context.push(authLocation(context, AppRoutes.signUp)),
+          ),
+          const SizedBox(height: AppSpace.x3),
+          TTButton(
+            label: l10n.authSignInButton,
+            variant: TTButtonVariant.secondary,
+            size: TTButtonSize.lg,
+            expand: true,
+            onPressed: () =>
+                context.push(authLocation(context, AppRoutes.signIn)),
+          ),
+        ],
+      ),
+      children: [
+        // The name under it says the same to a screen reader.
+        const Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ExcludeSemantics(child: BrandMark(size: _markSize)),
+        ),
+        const SizedBox(height: AppSpace.x8),
+        Semantics(header: true, child: Text(l10n.appName, style: type.display)),
+        const SizedBox(height: AppSpace.x3),
+        Text(
+          l10n.onbPromise,
+          style: type.heading.copyWith(
+            fontWeight: type.body.fontWeight,
+            color: context.colors.textSecondary,
+          ),
+        ),
+      ],
     );
   }
 }
