@@ -12,7 +12,10 @@ import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/notifications/views/widgets/inbox_notification_row.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/motion/live_rows.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/switcher/workspace_switcher.dart';
 
+import '../../../helpers/haptics.dart';
 import '../../../helpers/pump_app.dart';
 import 'inbox_harness.dart';
 
@@ -49,7 +52,10 @@ void main() {
     testWidgets('come first, newest on top', (tester) async {
       final h = sampleInbox();
       await h.pump(tester);
-      expect(find.text('Omar Nabil invited you as Designer'), findsOneWidget);
+      expect(
+        find.text('\u2068Omar Nabil\u2069 invited you as \u2068Designer\u2069'),
+        findsOneWidget,
+      );
       expect(find.text('5 unread'), findsOneWidget);
       expect(
         _top(tester, 'North Gallery'),
@@ -214,10 +220,12 @@ void main() {
         FontWeight.w400,
       );
       expect(
-        find.bySemanticsLabel(RegExp('^Unread, Fresh, .*December 22, 2026')),
+        find.bySemanticsLabel(
+          RegExp(r'^Unread\. Fresh\. .*December 22, 2026.*\.$'),
+        ),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel(RegExp('^Known, ')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Known\. ')), findsOneWidget);
       handle.dispose();
     });
 
@@ -307,7 +315,7 @@ void main() {
         // The row's merged node, not one of its parts.
         find.semantics.byPredicate((node) {
           final data = node.getSemanticsData();
-          return data.label.startsWith('Unread, Second') &&
+          return data.label.startsWith('Unread. Second.') &&
               data.hasAction(SemanticsAction.customAction);
         }),
         const CustomSemanticsAction(label: 'Mark as read'),
@@ -368,6 +376,135 @@ void main() {
       );
       expect(find.text('Showing the latest $limit'), findsOneWidget);
     });
+  });
+
+  group('motion', () {
+    double height(WidgetTester tester, String title) => tester
+        .getSize(
+          find.ancestor(of: find.text(title), matching: find.byType(LiveRow)),
+        )
+        .height;
+
+    for (final reduced in [false, true]) {
+      testWidgets('one that arrives grows in on its own, reduced motion: '
+          '$reduced', (tester) async {
+        final known = notification('n1', title: 'Known');
+        final h = InboxHarness(notifications: null);
+        await h.pump(tester, reducedMotion: reduced);
+        h.notificationList.set([known]);
+        await tester.pump();
+        await tester.pump();
+        final full = height(tester, 'Known');
+        expect(full, greaterThan(50), reason: 'the first load stands still');
+        await h.settle(tester);
+
+        h.notificationList.set([
+          notification('n2', title: 'New', at: kNow),
+          known,
+        ]);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 60));
+        expect(
+          height(tester, 'New'),
+          reduced ? full : allOf(greaterThan(0), lessThan(full)),
+        );
+        expect(height(tester, 'Known'), full);
+        await h.settle(tester);
+        expect(height(tester, 'New'), full);
+      });
+    }
+
+    testWidgets('one the user answers goes at once, one taken back shrinks', (
+      tester,
+    ) async {
+      final haptics = recordHaptics(tester);
+      final h = InboxHarness(
+        invitations: [invitation('a'), invitation('b'), invitation('c')],
+        invited: {
+          'a': workspace('a', 'Alpha'),
+          'b': workspace('b', 'Beta'),
+          'c': workspace('c', 'Gamma'),
+        },
+      );
+      await h.pump(tester);
+      await tester.tap(find.widgetWithText(TTButton, 'Join').first);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(find.text('Alpha'), findsNothing);
+      await h.settle(tester);
+      expect(haptics, ['selectionClick', 'successNotification']);
+
+      final full = height(tester, 'Beta');
+      h.invitationList.set([invitation('c')]);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(height(tester, 'Beta'), allOf(greaterThan(0), lessThan(full)));
+      await h.settle(tester);
+      expect(find.text('Beta'), findsNothing);
+      expect(find.text('Gamma'), findsOneWidget);
+    });
+
+    testWidgets('the dot fades without moving the text', (tester) async {
+      final h = InboxHarness(notifications: [notification('n1', title: 'A')]);
+      await h.pump(tester);
+      final place = tester.getTopLeft(find.text('A'));
+      h.notificationList.set([notification('n1', title: 'A', read: true)]);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(find.byType(InboxUnreadDot), findsOneWidget);
+      expect(tester.getTopLeft(find.text('A')), place);
+      await h.settle(tester);
+      expect(find.byType(InboxUnreadDot), findsNothing);
+      expect(tester.getTopLeft(find.text('A')), place);
+    });
+  });
+
+  testWidgets('does not name one workspace: it spans all of them', (
+    tester,
+  ) async {
+    final h = InboxHarness(workspaces: [workspace('w1', 'Workshop')]);
+    await h.pump(tester);
+    expect(find.byType(WorkspaceSwitcherButton), findsNothing);
+  });
+
+  testWidgets('reads an invitation as one sentence', (tester) async {
+    final handle = tester.ensureSemantics();
+    final h = InboxHarness(
+      invitations: [invitation('a')],
+      invited: {'a': workspace('a', 'Alpha')},
+    );
+    await h.pump(tester);
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          '^Invitation to \u2068Alpha\u2069 from \u2068Omar Nabil\u2069 as '
+          '\u2068Designer\u2069\\. December 22, 2026',
+        ),
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('a wide row is one node with the same action', (tester) async {
+    final handle = tester.ensureSemantics();
+    final h = InboxHarness(notifications: [notification('n1', title: 'News')]);
+    await h.pump(tester, size: TestSizes.desktop);
+    tester.semantics.customAction(
+      find.semantics.byPredicate(
+        (node) =>
+            node.getSemanticsData().label.startsWith('Unread. News.') &&
+            node.getSemanticsData().hasAction(SemanticsAction.customAction),
+      ),
+      const CustomSemanticsAction(label: 'Mark as read'),
+    );
+    await h.settle(tester);
+    expect(h.notificationRepo.marked, ['n1']);
+    handle.dispose();
   });
 
   group('states', () {

@@ -21,6 +21,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dar
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/notifications/view_models/inbox_view_model.dart';
@@ -30,6 +31,7 @@ import 'package:teamtasks/ui/features/notifications/views/widgets/inbox_invitati
 import 'package:teamtasks/ui/features/notifications/views/widgets/inbox_notification_row.dart';
 import 'package:teamtasks/ui/features/notifications/views/widgets/inbox_time.dart';
 import 'package:teamtasks/ui/features/shell/views/widgets/shell_screen.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/motion/live_rows.dart';
 
 /// Invitations to answer and notifications to read, from all of the user's
 /// workspaces.
@@ -41,7 +43,27 @@ class InboxScreen extends ConsumerStatefulWidget {
 }
 
 class _InboxScreenState extends ConsumerState<InboxScreen> {
+  late final _notificationRows = LiveRows<AppNotificationModel>(
+    idOf: (notification) => notification.id,
+    onSettled: () => setState(() {}),
+  );
+  late final _invitationRows = LiveRows<PendingAssignmentModel>(
+    idOf: (invitation) => invitation.id,
+    onSettled: () => setState(() {}),
+  );
+
+  /// The invitations answered here. They go, or come back when the answer
+  /// fails, without motion: the user knows why.
+  final _answered = <String>{};
+
   InboxViewModel get _inbox => ref.read(inboxViewModelProvider.notifier);
+
+  @override
+  void dispose() {
+    _notificationRows.dispose();
+    _invitationRows.dispose();
+    super.dispose();
+  }
 
   void _showFailure(ActionResult result, {String? title}) {
     final feedback = result.feedback;
@@ -55,12 +77,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     PendingAssignmentModel invitation,
     WorkspaceModel workspace,
   ) async {
+    _answered.add(invitation.id);
     final result = await ref
         .read(invitationDetailViewModelProvider(invitation.id).notifier)
         .accept(invitation);
     if (!mounted) return;
     if (!result.ok) return _showFailure(result);
     final l10n = context.l10n;
+    unawaited(AppHaptics.success());
     TTSnackbar.show(
       context,
       l10n.inbJoined(workspace.name.orPlaceholder(l10n.workspaceDefaultName)),
@@ -105,9 +129,12 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     TTSnackbar.show(context, l10n.inbRemoved);
   }
 
-  Future<ActionResult> _reject(PendingAssignmentModel invitation) => ref
-      .read(invitationDetailViewModelProvider(invitation.id).notifier)
-      .reject(invitation.id);
+  Future<ActionResult> _reject(PendingAssignmentModel invitation) {
+    _answered.add(invitation.id);
+    return ref
+        .read(invitationDetailViewModelProvider(invitation.id).notifier)
+        .reject(invitation.id);
+  }
 
   void _open(AppNotificationModel notification) {
     // Navigate first: offline, the write waits for the server.
@@ -147,6 +174,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
     return ShellScreen(
       title: l10n.shellInbox,
+      // It spans all of them.
+      showWorkspaceSwitcher: false,
       subtitle: switch (state.waitingCount) {
         final count? => l10n.inbUnreadCount(count),
         null => null,
@@ -175,6 +204,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   List<Widget> _slivers(AppLocalizations l10n, InboxUiState state) {
     final invitations = state.invitations;
     final notifications = state.notifications;
+    final invitationRows = _invitationRows.update(
+      invitations.items,
+      quiet: _answered.contains,
+    );
+    final notificationRows = _notificationRows.update(notifications.items);
 
     if (!state.hasContent && !state.isLoading) {
       return [
@@ -195,7 +229,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     return [
       if (invitations.failed)
         _banner(l10n.inbInvitationsError, _inbox.retryInvitations),
-      if (invitations.hasItems) _invitations(l10n, invitations.items!),
+      if (invitationRows.isNotEmpty)
+        _invitations(l10n, invitationRows, count: invitations.items!.length),
       if (notifications.failed)
         _banner(l10n.inbNotificationsError, _inbox.retryNotifications),
       if (notifications.isLoading ||
@@ -204,7 +239,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       if (notifications.hasItems)
         ..._notifications(
           l10n,
-          notifications.items!,
+          notificationRows,
+          count: notifications.items!.length,
           truncated: state.isTruncated,
         ),
     ];
@@ -236,17 +272,18 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
   Widget _invitations(
     AppLocalizations l10n,
-    List<PendingAssignmentModel> invitations,
-  ) {
+    List<PendingAssignmentModel> invitations, {
+    required int count,
+  }) {
     final now = ref.watch(nowProvider);
     return _Section(
       title: l10n.inbInvitations,
-      count: invitations.length,
-      itemCount: invitations.length,
+      count: count,
+      ids: [for (final invitation in invitations) invitation.id],
+      phaseOf: _invitationRows.phaseOf,
       itemBuilder: (_, i) {
         final invitation = invitations[i];
         return InboxInvitationRow(
-          key: ValueKey(invitation.id),
           invitation: invitation,
           now: now,
           onJoin: (workspace) => _join(invitation, workspace),
@@ -261,6 +298,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   List<Widget> _notifications(
     AppLocalizations l10n,
     List<AppNotificationModel> notifications, {
+    required int count,
     required bool truncated,
   }) {
     final now = ref.watch(nowProvider);
@@ -286,9 +324,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           _Section(
             key: ValueKey(title),
             title: title,
-            itemCount: items.length,
+            ids: [for (final item in items) item.id],
+            phaseOf: _notificationRows.phaseOf,
             itemBuilder: (_, i) => InboxNotificationRow(
-              key: ValueKey(items[i].id),
               notification: items[i],
               now: now,
               workspaceName: names[items[i].workspaceId],
@@ -304,7 +342,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                 horizontal: AppBreakpoints.margin(context),
               ),
               child: Text(
-                l10n.inbLatest(notifications.length),
+                l10n.inbLatest(count),
                 style: context.type.caption.tabular,
               ),
             ),
@@ -319,26 +357,43 @@ class _Section extends StatelessWidget {
   const _Section({
     super.key,
     required this.title,
-    required this.itemCount,
+    required this.ids,
+    required this.phaseOf,
     required this.itemBuilder,
     this.count,
   });
 
   final String title;
   final int? count;
-  final int itemCount;
-  final NullableIndexedWidgetBuilder itemBuilder;
+
+  /// One per row, in order.
+  final List<String> ids;
+  final LiveRowPhase Function(String id) phaseOf;
+  final IndexedWidgetBuilder itemBuilder;
 
   @override
-  Widget build(BuildContext context) => _Column(
-    sliver: SliverMainAxisGroup(
-      slivers: [
-        TTStickySectionHeader(title: title, count: count),
-        SliverList.builder(itemCount: itemCount, itemBuilder: itemBuilder),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpace.x6)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final indexes = {for (final (i, id) in ids.indexed) id: i};
+    return _Column(
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          TTStickySectionHeader(title: title, count: count),
+          SliverList.builder(
+            itemCount: ids.length,
+            // A new row at the top must not take over the state of the others.
+            findChildIndexCallback: (key) =>
+                indexes[(key as ValueKey<String>).value],
+            itemBuilder: (context, i) => LiveRow(
+              key: ValueKey(ids[i]),
+              phase: phaseOf(ids[i]),
+              child: itemBuilder(context, i),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpace.x6)),
+        ],
+      ),
+    );
+  }
 }
 
 /// Caps [sliver] at the reading width from the start edge, in line with the

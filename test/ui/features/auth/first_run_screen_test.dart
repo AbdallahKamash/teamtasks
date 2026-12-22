@@ -54,8 +54,8 @@ void main() {
     h.invitationRepository.holds['i1'] = Completer();
     await h.pump(tester, '/start');
     expect(find.text('Nile Studio'), findsOneWidget);
-    expect(find.text('Invited by Omar Hassan'), findsOneWidget);
-    expect(find.text('Role: Designer'), findsOneWidget);
+    expect(find.text('Invited by \u2068Omar Hassan\u2069'), findsOneWidget);
+    expect(find.text('Role: \u2068Designer\u2069'), findsOneWidget);
     expect(find.text('Harbour Logistics'), findsOneWidget);
     expect(
       button(tester, h.button('Create a workspace')).variant,
@@ -73,6 +73,28 @@ void main() {
     h.invitationRepository.holds['i1']!.complete();
     await h.settle(tester);
     expect(find.text('Invitation accepted'), findsOneWidget);
+    await stop(tester);
+  });
+
+  testWidgets('an invitation is read as one sentence, then its answers', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    invite();
+    await h.pump(tester, '/start');
+    expect(
+      find.bySemanticsLabel(
+        'Invitation to \u2068Nile Studio\u2069 from \u2068Omar Hassan\u2069 as '
+        '\u2068Designer\u2069',
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Join Nile Studio'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Decline the invitation to Nile Studio'),
+      findsOneWidget,
+    );
+    handle.dispose();
     await stop(tester);
   });
 

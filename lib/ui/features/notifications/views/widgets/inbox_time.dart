@@ -25,6 +25,11 @@ String? inboxMoment(AppLocalizations l10n, DateTime date) => date == unknownDate
     ? null
     : _format(DateFormat.yMMMMd(l10n.localeName).add_jm(), date);
 
+/// [text] closed with a full stop unless it ends in a mark of its own, so that
+/// a screen reader pauses after it.
+String asSentence(String text) =>
+    RegExp(r'[.!?…؟]\s*$').hasMatch(text) ? text : '$text.';
+
 /// Whether [date] is on the calendar day of [now], or later: the sender's
 /// clock may run ahead.
 bool isInboxToday(DateTime date, DateTime now) {

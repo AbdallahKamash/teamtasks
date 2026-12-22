@@ -16,6 +16,8 @@ import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/auth/views/widgets/auth_actions.dart';
 import 'package:teamtasks/ui/features/auth/views/widgets/auth_notices.dart';
 import 'package:teamtasks/ui/features/notifications/view_models/invitation_detail_view_model.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart'
+    show isolate;
 
 enum _Answer { join, decline }
 
@@ -88,9 +90,16 @@ class _InvitationRowState extends ConsumerState<InvitationRow> {
     final inviter = invitation.inviterName.trim();
     final idle = _answer == null;
 
+    final known = !loading && !gone;
     return Semantics(
       container: true,
       explicitChildNodes: true,
+      // Says all of what is written, which is why that is left out below.
+      label: !known || inviter.isEmpty
+          ? null
+          : role == null || role.trim().isEmpty
+          ? l10n.polCInvitationPlain(isolate(name), isolate(inviter))
+          : l10n.polCInvitation(isolate(name), isolate(inviter), isolate(role)),
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: colors.line)),
@@ -118,17 +127,33 @@ class _InvitationRowState extends ConsumerState<InvitationRow> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (loading)
-                      const TTSkeletonGroup(child: TTSkeleton.line(width: 160))
-                    else
-                      Text(
-                        gone ? l10n.onbWorkspaceGone : name,
-                        style: type.bodyStrong,
+                    ExcludeSemantics(
+                      excluding: known && inviter.isNotEmpty,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (loading)
+                            const TTSkeletonGroup(
+                              child: TTSkeleton.line(width: 160),
+                            )
+                          else
+                            Text(
+                              gone ? l10n.onbWorkspaceGone : name,
+                              style: type.bodyStrong,
+                            ),
+                          if (inviter.isNotEmpty)
+                            Text(
+                              l10n.onbInvitedBy(isolate(inviter)),
+                              style: type.label,
+                            ),
+                          if (role != null && role.trim().isNotEmpty)
+                            Text(
+                              l10n.onbInvitedRole(isolate(role)),
+                              style: type.label,
+                            ),
+                        ],
                       ),
-                    if (inviter.isNotEmpty)
-                      Text(l10n.onbInvitedBy(inviter), style: type.label),
-                    if (role != null && role.trim().isNotEmpty)
-                      Text(l10n.onbInvitedRole(role), style: type.label),
+                    ),
                     const SizedBox(height: AppSpace.x2),
                     Wrap(
                       spacing: AppSpace.x5,

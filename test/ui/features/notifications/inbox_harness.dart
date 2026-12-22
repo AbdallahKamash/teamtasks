@@ -210,6 +210,7 @@ class InboxHarness {
     Brightness brightness = Brightness.light,
     double textScale = 1,
     Size size = TestSizes.phone,
+    bool reducedMotion = false,
   }) async {
     tester.useScreen(size);
     SharedPreferences.setMockInitialValues({'selected_workspace_id_u1': 'w1'});
@@ -279,9 +280,10 @@ class InboxHarness {
               ? AppTheme.light(locale)
               : AppTheme.dark(locale),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reducedMotion,
+            ),
             child: child!,
           ),
         ),

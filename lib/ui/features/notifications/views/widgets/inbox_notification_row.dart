@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/domain/models/notification_model.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -66,8 +67,16 @@ class InboxNotificationRow extends StatelessWidget {
     }
   }
 
+  /// The dot fades from up here: what is below is built anew once there is
+  /// nothing left to swipe for.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: notification.isRead ? 0 : 1),
+    duration: AppMotion.resolve(context, AppMotion.fast),
+    builder: (context, dot, _) => _row(context, dot),
+  );
+
+  Widget _row(BuildContext context, double dot) {
     final l10n = context.l10n;
     final type = context.type;
     final compact = context.windowClass == WindowClass.compact;
@@ -91,11 +100,11 @@ class InboxNotificationRow extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Text(title, style: unread ? type.bodyStrong : type.body),
-            if (unread)
+            if (dot > 0)
               PositionedDirectional(
                 start: -(InboxUnreadDot.size + AppSpace.x3),
                 top: (_lineHeight(context) - InboxUnreadDot.size) / 2,
-                child: const InboxUnreadDot(),
+                child: Opacity(opacity: dot, child: const InboxUnreadDot()),
               ),
           ],
         ),
@@ -116,10 +125,13 @@ class InboxNotificationRow extends StatelessWidget {
             : SizedBox(
                 width: _buttonWidth,
                 child: unread
-                    ? TTIconButton(
-                        icon: AppIcons.check,
-                        label: l10n.inbMarkRead,
-                        onPressed: onMarkRead,
+                    // The row offers the same to screen readers.
+                    ? ExcludeSemantics(
+                        child: TTIconButton(
+                          icon: AppIcons.check,
+                          label: l10n.inbMarkRead,
+                          onPressed: onMarkRead,
+                        ),
                       )
                     : null,
               ),
@@ -129,10 +141,20 @@ class InboxNotificationRow extends StatelessWidget {
           if (body.isNotEmpty) body,
           ?workspace,
           ?inboxMoment(l10n, notification.createdAt),
-        ].join(l10n.shellSemanticSeparator),
+        ].map(asSentence).join(' '),
       ),
     );
-    if (!compact) return row;
+    if (!compact) {
+      return MergeSemantics(
+        child: Semantics(
+          customSemanticsActions: {
+            if (unread)
+              CustomSemanticsAction(label: l10n.inbMarkRead): onMarkRead,
+          },
+          child: row,
+        ),
+      );
+    }
     return TTSwipeAction(
       label: l10n.inbMarkRead,
       icon: AppIcons.check,

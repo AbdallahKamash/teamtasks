@@ -14,6 +14,8 @@ import 'package:teamtasks/ui/core/utils/display_formatters.dart';
 import 'package:teamtasks/ui/features/notifications/view_models/inbox_view_model.dart';
 import 'package:teamtasks/ui/features/notifications/view_models/invitation_detail_view_model.dart';
 import 'package:teamtasks/ui/features/notifications/views/widgets/inbox_time.dart';
+import 'package:teamtasks/ui/features/workspace/views/widgets/members/people_text.dart'
+    show isolate;
 
 /// An invitation and its answers.
 ///
@@ -80,8 +82,15 @@ class _InboxInvitationRowState extends ConsumerState<InboxInvitationRow> {
           ),
           title: name,
           subtitle: role.isEmpty
-              ? l10n.inbInvitedBy(inviter)
-              : l10n.inbInvitedAs(inviter, role),
+              ? l10n.inbInvitedBy(isolate(inviter))
+              : l10n.inbInvitedAs(isolate(inviter), isolate(role)),
+          spoken: role.isEmpty
+              ? l10n.polCInvitationPlain(isolate(name), isolate(inviter))
+              : l10n.polCInvitation(
+                  isolate(name),
+                  isolate(inviter),
+                  isolate(role),
+                ),
           actions: [
             TTButton(
               label: l10n.inbJoin,
@@ -115,7 +124,7 @@ class _InboxInvitationRowState extends ConsumerState<InboxInvitationRow> {
           context,
           leading: const _NoPlate(size: _plateSize),
           title: l10n.inbInvalid,
-          subtitle: l10n.inbInvitedBy(inviter),
+          subtitle: l10n.inbInvitedBy(isolate(inviter)),
           actions: [
             TTButton(
               label: l10n.inbRemove,
@@ -132,7 +141,7 @@ class _InboxInvitationRowState extends ConsumerState<InboxInvitationRow> {
           context,
           leading: const _NoPlate(size: _plateSize),
           title: l10n.inbWorkspaceError,
-          subtitle: l10n.inbInvitedBy(inviter),
+          subtitle: l10n.inbInvitedBy(isolate(inviter)),
           actions: [
             TTButton(
               label: l10n.retryLabel,
@@ -151,6 +160,7 @@ class _InboxInvitationRowState extends ConsumerState<InboxInvitationRow> {
     required Widget leading,
     required String title,
     required String subtitle,
+    String? spoken,
     required List<Widget> actions,
   }) {
     final l10n = context.l10n;
@@ -170,10 +180,9 @@ class _InboxInvitationRowState extends ConsumerState<InboxInvitationRow> {
       showDivider: beside,
       dense: !beside,
       semanticLabel: [
-        title,
-        subtitle,
+        ...spoken == null ? [title, subtitle] : [spoken],
         ?inboxMoment(l10n, sent),
-      ].join(l10n.shellSemanticSeparator),
+      ].map(asSentence).join(' '),
     );
     if (beside) return row;
 
