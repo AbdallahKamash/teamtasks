@@ -146,8 +146,8 @@ Motion is allowed for three reasons only: a state changed, something moved from 
 
 | Token | Value | Use |
 |---|---|---|
-| `fast` | 120 ms | Press, toggle, glyph change |
-| `base` | 200 ms | Enter, list insert, sheet |
+| `fast` | 120 ms | Press, toggle |
+| `base` | 200 ms | Enter, list insert, sheet, status glyph change |
 | `slow` | 320 ms | Screen-level transition |
 
 Exits run at `fast`. Curves: `standard` (easeInOutCubicEmphasized), `enter` (easeOutCubic), `exit` (easeInCubic). When the system asks for reduced motion, every transition becomes a 120 ms fade or an instant change.
