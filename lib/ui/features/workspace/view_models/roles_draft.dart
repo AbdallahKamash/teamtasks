@@ -133,9 +133,7 @@ class RoleEdits {
     if (added.isNotEmpty || deleted.isNotEmpty || permissions.isNotEmpty) {
       return true;
     }
-    final after = applyTo(stored);
-    return !mapEquals(after.roles, stored.roles) ||
-        !mapEquals(after.scheme, stored.scheme);
+    return !sameRoles(applyTo(stored), stored);
   }
 
   /// Carries these edits over when the stored roles go from [before] to
@@ -206,6 +204,21 @@ class RoleEdits {
     );
   }
 }
+
+/// Whether both hold the same roles, reporting to the same ones.
+bool sameRoles(RoleSetup a, RoleSetup b) =>
+    mapEquals(a.roles, b.roles) && mapEquals(a.scheme, b.scheme);
+
+/// Whether both hold the same stored permissions, hidden ones included.
+bool samePermissions(RoleSetup a, RoleSetup b) =>
+    a.permissions.length == b.permissions.length &&
+    a.permissions.entries.every((role) {
+      final other = b.permissions[role.key];
+      final value = role.value;
+      return value is Map && other is Map
+          ? mapEquals(value, other)
+          : b.permissions.containsKey(role.key) && value == other;
+    });
 
 /// The manager of [id] among the roles that exist, or null.
 String? managerOf(RoleSetup setup, String id) {

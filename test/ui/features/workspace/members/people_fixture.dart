@@ -222,6 +222,7 @@ class FakeWorkspaces extends Fake implements WorkspaceRepository {
         })
       >[];
   Object? error;
+  bool permissionsRevertFirst = false;
   Completer<void>? gate;
 
   @override
@@ -240,9 +241,17 @@ class FakeWorkspaces extends Fake implements WorkspaceRepository {
     await gate?.future;
     if (error case final error?) {
       // The refusal can arrive before the listeners hear of it.
+      // Two listeners hear of it, one after the other.
+      final undo = [
+        () => _fixture.workspaces.add(before.$1),
+        () => _fixture.permissions.add(before.$2),
+      ];
+      final [first, second] = permissionsRevertFirst
+          ? undo.reversed.toList()
+          : undo;
       Timer.run(() {
-        _fixture.workspaces.add(before.$1);
-        _fixture.permissions.add(before.$2);
+        first();
+        Timer(const Duration(milliseconds: 5), second);
       });
       throw error;
     }

@@ -113,6 +113,68 @@ void main() {
     expect(state.conflicts, isEmpty);
   });
 
+  for (final permissionsFirst in [false, true]) {
+    test('a refused save loses no edit when it is taken back in two steps, '
+        'permissions first: $permissionsFirst', () async {
+      final fixture = PeopleFixture()
+        ..saving.permissionsRevertFirst = permissionsFirst
+        ..saving.error = FirebaseException(
+          plugin: 'cloud_firestore',
+          code: 'permission-denied',
+        );
+      final container = await start(fixture);
+      final vm = container.read(provider.notifier)
+        ..rename('dev', 'Engineer')
+        ..setPermission('dev', 'tasks_edit', value: true)
+        ..setManager('design', 'lead');
+      final added = vm.addRole('Tester').value!;
+      vm.setPermission(added, 'tasks_add', value: true);
+      final wanted = container.read(provider).setup;
+
+      expect((await vm.save()).ok, isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await pumpEventQueue();
+
+      final state = container.read(provider);
+      expect(state.stored!.roles, isNot(contains(added)));
+      expect(state.stored!.permissions, isNot(contains(added)));
+      expect(state.setup.roles, wanted.roles);
+      expect(state.setup.scheme, wanted.scheme);
+      expect(state.setup.permissions, wanted.permissions);
+      expect(state.conflicts, isEmpty);
+      expect(state.gone, isEmpty);
+
+      // Later changes by others are followed again.
+      fixture.workspaces.add(
+        fixture.workspaces.value.copyWith(
+          roles: {...fixture.workspaces.value.roles!, 'lead': 'Captain'},
+        ),
+      );
+      await pumpEventQueue();
+      expect(container.read(provider).setup.roles['lead'], 'Captain');
+    });
+  }
+
+  test('takes over what someone else changed during a save', () async {
+    final fixture = PeopleFixture()..saving.gate = Completer();
+    final container = await start(fixture);
+    final vm = container.read(provider.notifier)..rename('dev', 'Engineer');
+    final save = vm.save();
+    await pumpEventQueue();
+    fixture.workspaces.add(
+      fixture.workspaces.value.copyWith(
+        roles: {...fixture.workspaces.value.roles!, 'lead': 'Captain'},
+      ),
+    );
+    await pumpEventQueue();
+    fixture.saving.gate!.complete();
+    expect((await save).ok, isTrue);
+    final state = container.read(provider);
+    expect(state.setup.roles['lead'], 'Captain');
+    expect(state.setup.roles['dev'], 'Engineer');
+    expect(state.isDirty, isFalse);
+  });
+
   test('refuses a reporting circle and names both roles', () async {
     final container = await start(PeopleFixture());
     final result = container.read(provider.notifier).setManager('admin', 'dev');

@@ -38,6 +38,8 @@ class RolesEditorState {
     this.edits = const RoleEdits(),
     this.conflicts = const {},
     this.gone = const {},
+    this.refusedRoles,
+    this.refusedPermissions,
     this.saving = false,
     this.checkingUsage = false,
   });
@@ -57,6 +59,13 @@ class RolesEditorState {
 
   /// Names of edited roles that someone else deleted.
   final Set<String> gone;
+
+  /// What a refused save wrote, for as long as the names and the reporting
+  /// lines, or the permissions, that arrive are still that. The app shows a
+  /// write before the server answers and takes it back afterwards, for each of
+  /// the two on its own.
+  final RoleSetup? refusedRoles;
+  final RoleSetup? refusedPermissions;
   final bool saving;
   final bool checkingUsage;
 
@@ -138,6 +147,8 @@ class RolesEditorState {
     RoleEdits? edits,
     Set<String>? conflicts,
     Set<String>? gone,
+    RoleSetup? Function()? refusedRoles,
+    RoleSetup? Function()? refusedPermissions,
     bool? saving,
     bool? checkingUsage,
   }) => RolesEditorState(
@@ -147,6 +158,10 @@ class RolesEditorState {
     edits: edits ?? this.edits,
     conflicts: conflicts ?? this.conflicts,
     gone: gone ?? this.gone,
+    refusedRoles: refusedRoles == null ? this.refusedRoles : refusedRoles(),
+    refusedPermissions: refusedPermissions == null
+        ? this.refusedPermissions
+        : refusedPermissions(),
     saving: saving ?? this.saving,
     checkingUsage: checkingUsage ?? this.checkingUsage,
   );
@@ -191,7 +206,7 @@ class RolesEditorViewModel extends _$RolesEditorViewModel {
     // While saving, what arrives is this very save, shown before the server
     // has agreed to it. It settles in [save].
     if (state.saving) return state.copyWith(workspace: context);
-    final stored = RoleSetup(
+    final arrived = RoleSetup(
       roles: context.workspace.roles ?? const {},
       scheme: context.workspace.scheme ?? const {},
       permissions: roles,
@@ -200,10 +215,26 @@ class RolesEditorViewModel extends _$RolesEditorViewModel {
     if (before == null) {
       return state.copyWith(
         workspace: context,
-        stored: stored,
+        stored: arrived,
         error: () => null,
       );
     }
+    // Taking a refused write for the stored roles would drop the edits in it.
+    final refusedRoles = switch (state.refusedRoles) {
+      final refused? when sameRoles(refused, arrived) => refused,
+      _ => null,
+    };
+    final refusedPermissions = switch (state.refusedPermissions) {
+      final refused? when samePermissions(refused, arrived) => refused,
+      _ => null,
+    };
+    final stored = RoleSetup(
+      roles: refusedRoles == null ? arrived.roles : before.roles,
+      scheme: refusedRoles == null ? arrived.scheme : before.scheme,
+      permissions: refusedPermissions == null
+          ? arrived.permissions
+          : before.permissions,
+    );
     final rebased = state.edits.rebase(before, stored);
     return state.copyWith(
       workspace: context,
@@ -213,6 +244,8 @@ class RolesEditorViewModel extends _$RolesEditorViewModel {
       conflicts: {...state.conflicts, ...rebased.conflicts}
         ..retainAll(stored.roles.keys),
       gone: {...state.gone, ...rebased.gone},
+      refusedRoles: () => refusedRoles,
+      refusedPermissions: () => refusedPermissions,
     );
   }
 
@@ -418,7 +451,7 @@ class RolesEditorViewModel extends _$RolesEditorViewModel {
     } catch (e) {
       debugPrint('save roles error: $e');
       // The edits stay, on top of what was stored before.
-      if (ref.mounted) _settle(stored: before);
+      if (ref.mounted) _settle(stored: before, refused: after);
       return _refused(
         l10n.schemeSaveErrorToast,
         describeAccountError(e, l10n).message,
@@ -427,6 +460,22 @@ class RolesEditorViewModel extends _$RolesEditorViewModel {
     }
   }
 
-  void _settle({required RoleSetup stored}) =>
-      state = state.copyWith(saving: false, stored: stored);
+  /// Ends a save on [stored] and catches up with what arrived during it.
+  void _settle({required RoleSetup stored, RoleSetup? refused}) {
+    state = _merge(
+      state.copyWith(
+        saving: false,
+        stored: stored,
+        // Only what the save changed is taken back.
+        refusedRoles: () =>
+            refused == null || sameRoles(refused, stored) ? null : refused,
+        refusedPermissions: () =>
+            refused == null || samePermissions(refused, stored)
+            ? null
+            : refused,
+      ),
+      ref.read(workspaceContextProvider(workspaceId)),
+      ref.read(rolePermissionsProvider(workspaceId)),
+    );
+  }
 }
