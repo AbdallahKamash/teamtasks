@@ -213,6 +213,7 @@ class TTFocusRing extends StatefulWidget {
     required this.child,
     this.radius = AppShape.control,
     this.offset = outside,
+    this.color,
   });
 
   /// The gap between the control and the ring.
@@ -226,6 +227,9 @@ class TTFocusRing extends StatefulWidget {
   final bool focused;
   final double radius;
   final double offset;
+
+  /// The focus colour when null. Set it when the ring is drawn on an ink fill.
+  final Color? color;
   final Widget child;
 
   @override
@@ -257,7 +261,7 @@ class _TTFocusRingState extends State<TTFocusRing> {
     return CustomPaint(
       foregroundPainter: visible
           ? TTFocusRingPainter(
-              color: context.colors.focus,
+              color: widget.color ?? context.colors.focus,
               radius: widget.radius,
               offset: widget.offset,
             )
@@ -311,6 +315,7 @@ class TTTappable extends StatefulWidget {
     this.borderRadius = BorderRadius.zero,
     this.focusRadius = AppShape.control,
     this.focusOffset = TTFocusRing.inside,
+    this.focusColor,
     this.onFocusChange,
     this.focusNode,
   });
@@ -323,6 +328,9 @@ class TTTappable extends StatefulWidget {
   final BorderRadius borderRadius;
   final double focusRadius;
   final double focusOffset;
+
+  /// See [TTFocusRing.color].
+  final Color? focusColor;
   final ValueChanged<bool>? onFocusChange;
   final FocusNode? focusNode;
   final Widget child;
@@ -340,6 +348,7 @@ class _TTTappableState extends State<TTTappable> {
       focused: _focused,
       radius: widget.focusRadius,
       offset: widget.focusOffset,
+      color: widget.focusColor,
       child: AnimatedContainer(
         duration: AppMotion.resolve(context, AppMotion.fast),
         decoration: BoxDecoration(

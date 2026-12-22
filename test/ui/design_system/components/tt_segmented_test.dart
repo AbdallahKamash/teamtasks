@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
@@ -96,4 +97,41 @@ void main() {
     expect(changes, [1]);
     handle.dispose();
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('focus shows on the selected segment, ${brightness.name}', (
+      tester,
+    ) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      await tester.pumpApp(
+        TTSegmented<int>(
+          segments: const [
+            TTSegment(value: 0, label: 'A'),
+            TTSegment(value: 1, label: 'B'),
+          ],
+          selected: 0,
+          onChanged: (_) {},
+        ),
+        brightness: brightness,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final painter = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((paint) => paint.foregroundPainter)
+          .whereType<TTFocusRingPainter>()
+          .single;
+      final colors = AppColors.of(brightness);
+      expect(
+        tester.widget<TTTappable>(find.byType(TTTappable).first).color,
+        colors.textPrimary,
+      );
+      expect(painter.color, colors.canvas);
+    });
+  }
 }

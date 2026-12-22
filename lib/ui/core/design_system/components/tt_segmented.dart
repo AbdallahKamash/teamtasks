@@ -102,6 +102,7 @@ class TTSegmented<T> extends StatelessWidget {
               : null,
           color: fill,
           overlayInk: ink,
+          focusColor: ink,
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: BorderDirectional(

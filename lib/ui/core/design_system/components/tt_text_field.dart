@@ -194,10 +194,7 @@ class _TTTextFieldState extends State<TTTextField> {
         label: widget.showLabel ? widget.label : null,
         helper: widget.helper,
         errorText: field.errorText,
-        // `Form.validate` already announces its errors where the platform
-        // supports announcements.
-        announceError:
-            widget.errorText != null || !MediaQuery.supportsAnnounceOf(context),
+        announceError: !_announcedByForm(context),
         focused: _focusNode.hasFocus,
         counter: widget.maxLength != null && widget.showCounter
             ? _counter(context)
@@ -205,6 +202,17 @@ class _TTTextFieldState extends State<TTTextField> {
         child: _content(context),
       ),
     );
+  }
+
+  /// `Form.validate` announces its errors itself where the platform supports
+  /// announcements; a live region would then be read twice. Errors that arise
+  /// any other way are not announced by anyone else.
+  bool _announcedByForm(BuildContext context) {
+    final mode = widget.autovalidateMode;
+    return widget.errorText == null &&
+        MediaQuery.supportsAnnounceOf(context) &&
+        Form.maybeOf(context) != null &&
+        (mode == null || mode == AutovalidateMode.disabled);
   }
 
   Widget _counter(BuildContext context) => ValueListenableBuilder(

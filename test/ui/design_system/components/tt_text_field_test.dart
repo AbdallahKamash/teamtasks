@@ -162,6 +162,39 @@ void main() {
     handle.dispose();
   });
 
+  for (final (inForm, mode, live) in [
+    (false, AutovalidateMode.always, true),
+    (true, AutovalidateMode.always, true),
+    (true, AutovalidateMode.disabled, false),
+  ]) {
+    testWidgets('validator errors are announced once: form $inForm, $mode', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final form = GlobalKey<FormState>();
+      final field = TTTextField(
+        label: 'Title',
+        autovalidateMode: mode,
+        validator: (_) => 'Add a title',
+      );
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(supportsAnnounce: true),
+            child: inForm ? Form(key: form, child: field) : field,
+          ),
+        ),
+      );
+      form.currentState?.validate();
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.text('Add a title')),
+        isSemantics(isLiveRegion: live),
+      );
+      handle.dispose();
+    });
+  }
+
   testWidgets('works inside a Form', (tester) async {
     final form = GlobalKey<FormState>();
     final controller = TextEditingController(text: 'start');
