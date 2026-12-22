@@ -568,33 +568,32 @@ class _PopoverRoute<R> extends PopupRoute<R> {
   ) {
     return themes.wrap(
       Builder(
-        builder: (context) {
-          final media = MediaQuery.of(context);
-          return CustomSingleChildLayout(
-            delegate: _PopoverLayout(
-              anchor: anchor,
-              direction: Directionality.of(context),
-              insets: media.padding + media.viewInsets,
-            ),
-            child: Semantics(
-              scopesRoute: true,
-              namesRoute: true,
-              explicitChildNodes: true,
-              label: title,
-              child: Material(
-                color: context.colors.surface,
-                elevation: Theme.of(context).popupMenuTheme.elevation ?? 0,
-                shadowColor: Theme.of(context).popupMenuTheme.shadowColor,
-                clipBehavior: Clip.antiAlias,
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppShape.containerRadius,
-                  side: BorderSide(color: context.colors.line),
-                ),
-                child: builder(context),
+        builder: (context) => CustomSingleChildLayout(
+          delegate: _PopoverLayout(
+            anchor: anchor,
+            direction: Directionality.of(context),
+            insets:
+                MediaQuery.paddingOf(context) +
+                MediaQuery.viewInsetsOf(context),
+          ),
+          child: Semantics(
+            scopesRoute: true,
+            namesRoute: true,
+            explicitChildNodes: true,
+            label: title,
+            child: Material(
+              color: context.colors.surface,
+              elevation: Theme.of(context).popupMenuTheme.elevation ?? 0,
+              shadowColor: Theme.of(context).popupMenuTheme.shadowColor,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: AppShape.containerRadius,
+                side: BorderSide(color: context.colors.line),
               ),
+              child: builder(context),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

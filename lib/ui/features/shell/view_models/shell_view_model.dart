@@ -70,15 +70,27 @@ final canAddTasksProvider = Provider<bool>(
 /// The signed-in user as the shell shows them. The name falls back to the
 /// email, and is empty while neither is known.
 final shellAccountProvider = Provider<({String name, String? imageUrl})>((ref) {
-  final profile = ref.watch(currentUserDataProvider).value;
-  final user = ref.watch(authStateProvider).value;
+  final profile = ref.watch(
+    currentUserDataProvider.select(
+      (p) => (
+        name: p.value?.displayName,
+        email: p.value?.email,
+        imageUrl: p.value?.pfp,
+      ),
+    ),
+  );
+  final user = ref.watch(
+    authStateProvider.select(
+      (u) => (name: u.value?.displayName, email: u.value?.email),
+    ),
+  );
   final name = [
-    profile?.displayName,
-    user?.displayName,
-    profile?.email,
-    user?.email,
+    profile.name,
+    user.name,
+    profile.email,
+    user.email,
   ].nonNulls.map((s) => s.trim()).where((s) => s.isNotEmpty).firstOrNull;
-  return (name: name ?? '', imageUrl: profile?.pfp);
+  return (name: name ?? '', imageUrl: profile.imageUrl);
 });
 
 /// The connection state worth a banner. Being offline shows at once; syncing

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/date_formats.dart';
 
 /// A field that picks a day.
 ///
@@ -65,7 +66,7 @@ class TTDateField extends StatelessWidget {
       label: label,
       valueText: value == null
           ? null
-          : _format(context, DateFormat.yMMMEd).format(value!),
+          : _format(context, 'yMMMEd').format(value!),
       placeholder: placeholder ?? context.l10n.dsInputNoDate,
       helper: helper,
       errorText: errorText,
@@ -90,14 +91,8 @@ final DateTime _latest = DateTime(2100, 12, 31);
 DateTime _day(DateTime date, [int offset = 0]) =>
     DateTime(date.year, date.month, date.day + offset);
 
-/// Month and day names follow the locale; digits are Western in both
-/// languages, like every other number in the app.
-DateFormat _format(
-  BuildContext context,
-  DateFormat Function(String locale) skeleton,
-) =>
-    skeleton(Localizations.localeOf(context).toString())
-      ..useNativeDigits = false;
+DateFormat _format(BuildContext context, String skeleton) =>
+    dateFormat(skeleton, Localizations.localeOf(context).toString());
 
 /// Asks for a day. Null when dismissed.
 ///
@@ -130,7 +125,7 @@ Future<TTDateChoice?> showTTDateChoices(
       title: title ?? context.l10n.dsInputPickDate,
       builder: (context, title) {
         final l10n = context.l10n;
-        final format = _format(context, DateFormat.MMMEd);
+        final format = _format(context, 'MMMEd');
         void choose(DateTime? day) =>
             Navigator.pop(context, (choice: TTDateChoice(day)));
 

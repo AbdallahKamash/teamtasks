@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:intl/intl.dart' as intl;
 import 'package:teamtasks/l10n/app_localizations.dart';
+import 'package:teamtasks/ui/core/utils/date_formats.dart';
 
 /// Safe display guard preventing `"null"`, `"undefined"`, or blank API
 /// strings from appearing directly in the UI.
@@ -17,14 +18,15 @@ extension NullableStringDisplayX on String? {
 
 /// Consistent locale-aware date, time, and numeric formatting helpers.
 abstract final class DisplayFormatters {
+  static final _count = intl.NumberFormat.decimalPattern('en_US');
+
   static String formatDateTime(DateTime date) =>
-      intl.DateFormat('yyyy/MM/dd · HH:mm', 'en_US').format(date.toLocal());
+      dateFormat('yyyy/MM/dd · HH:mm', 'en_US').format(date.toLocal());
 
   static String formatDate(DateTime date) =>
-      intl.DateFormat('yyyy/MM/dd', 'en_US').format(date.toLocal());
+      dateFormat('yyyy/MM/dd', 'en_US').format(date.toLocal());
 
-  static String formatCount(num value) =>
-      intl.NumberFormat.decimalPattern('en_US').format(value);
+  static String formatCount(num value) => _count.format(value);
 
   static String formatRelative(
     DateTime date, {

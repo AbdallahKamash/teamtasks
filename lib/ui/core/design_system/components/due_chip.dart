@@ -1,9 +1,9 @@
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/domain/services/due_date.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/date_formats.dart';
 
 /// When a task is due, in words: "Today", "Mon 12", "3 d overdue".
 ///
@@ -78,17 +78,11 @@ class DueChip extends StatelessWidget {
       Overdue(:final days) => l10n.dsDataOverdueDays(days),
       DueToday() => l10n.dsDataDueToday,
       DueTomorrow() => l10n.dsDataDueTomorrow,
-      DueOnWeekday() => _format(DateFormat('EEE d', locale), dueAt!.toLocal()),
-      DueOnDate(:final date) => _format(
-        date.year == now.toLocal().year
-            ? DateFormat.MMMd(locale)
-            : DateFormat.yMMMd(locale),
-        date,
-      ),
+      DueOnWeekday() => dateFormat('EEE d', locale).format(dueAt!.toLocal()),
+      DueOnDate(:final date) => dateFormat(
+        date.year == now.toLocal().year ? 'MMMd' : 'yMMMd',
+        locale,
+      ).format(date),
     };
   }
-
-  /// The app writes every number in Western digits, in Arabic too.
-  static String _format(DateFormat format, DateTime date) =>
-      (format..useNativeDigits = false).format(date);
 }

@@ -108,7 +108,10 @@ class _TTSkeletonGroupState extends State<TTSkeletonGroup>
       label: context.l10n.dsLayoutLoading,
       child: ExcludeSemantics(
         child: IgnorePointer(
-          child: FadeTransition(opacity: _opacity, child: widget.child),
+          // The pulse repaints the placeholders and nothing around them.
+          child: RepaintBoundary(
+            child: FadeTransition(opacity: _opacity, child: widget.child),
+          ),
         ),
       ),
     );
