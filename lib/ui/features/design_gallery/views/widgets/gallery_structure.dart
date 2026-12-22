@@ -170,7 +170,12 @@ class TabSamples extends StatelessWidget {
                   sample(context, 'In review', 'قيد المراجعة'),
                   sample(context, 'Completed', 'مكتملة'),
                 ],
-                counts: const [24, 4, null, null],
+                counts: const [
+                  TTTabCount(24),
+                  TTTabCount(4),
+                  null,
+                  TTTabCount.atLeast(20),
+                ],
                 index: index,
                 onChanged: onChanged,
               ),

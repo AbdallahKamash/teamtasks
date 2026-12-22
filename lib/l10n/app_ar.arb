@@ -968,5 +968,6 @@
   "polCCellLocked": "{cell}، مقفل. {reason}",
   "polBStep": "{title}، الخطوة {index} من {total}",
   "polBStepDone": "{title}، الخطوة {index} من {total}، تمت",
-  "polBSection": "{title}، {count, plural, =0{لا مهام} one{مهمة واحدة} two{مهمتان} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}"
+  "polBSection": "{title}، {count, plural, =0{لا مهام} one{مهمة واحدة} two{مهمتان} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}",
+  "polDCountAtLeast": "{count} أو أكثر"
 }

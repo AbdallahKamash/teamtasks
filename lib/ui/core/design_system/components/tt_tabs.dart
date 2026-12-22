@@ -2,8 +2,30 @@ import 'dart:async';
 
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+
+/// What a tab counts: a number, or with [TTTabCount.atLeast] the part of it
+/// that is known so far, shown as "20+".
+@immutable
+class TTTabCount {
+  const TTTabCount(this.value) : isExact = true;
+  const TTTabCount.atLeast(this.value) : isExact = false;
+
+  final int value;
+  final bool isExact;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TTTabCount && other.value == value && other.isExact == isExact;
+
+  @override
+  int get hashCode => Object.hash(value, isExact);
+
+  @override
+  String toString() => isExact ? '$value' : '$value+';
+}
 
 /// Text tabs on a hairline. The selected one is underlined in ink. The row
 /// scrolls when the labels do not fit.
@@ -22,7 +44,7 @@ class TTTabs extends StatefulWidget {
   final ValueChanged<int> onChanged;
 
   /// One entry per label; null shows no count.
-  final List<int?>? counts;
+  final List<TTTabCount?>? counts;
 
   /// Start and end padding of the row; the page margin when null.
   final double? margin;
@@ -130,7 +152,7 @@ class _Tab extends StatelessWidget {
   static const double _underline = 2;
 
   final String label;
-  final int? count;
+  final TTTabCount? count;
   final bool selected;
   final VoidCallback onTap;
 
@@ -199,9 +221,18 @@ class _Tab extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (count != null) ...[
+                    if (count case final count?) ...[
                       const SizedBox(width: AppSpace.x2),
-                      Text('$count', style: type.caption.tabular),
+                      Text(
+                        '$count',
+                        // Right-to-left text would move the plus before the
+                        // number.
+                        textDirection: TextDirection.ltr,
+                        semanticsLabel: count.isExact
+                            ? null
+                            : context.l10n.polDCountAtLeast(count.value),
+                        style: type.caption.tabular,
+                      ),
                     ],
                   ],
                 ),

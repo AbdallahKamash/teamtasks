@@ -258,13 +258,13 @@ final tasksCountsProvider = Provider.autoDispose.family<TasksCounts, String>((
   );
 });
 
-/// How many finished tasks there are. Null while unknown, which is until all
-/// pages are loaded. Watching it loads the first page, so do that only for a
+/// How many finished tasks are loaded, and whether there are more. Null while
+/// nothing is known. Watching it loads the first page, so do that only for a
 /// user who has asked for finished tasks.
-final doneCountProvider = Provider.autoDispose.family<int?, String>((
-  ref,
-  workspaceId,
-) {
-  final done = ref.watch(doneTasksProvider(workspaceId)).value;
-  return done == null || done.hasMore ? null : done.items.length;
-});
+final doneCountProvider = Provider.autoDispose
+    .family<({int loaded, bool hasMore})?, String>((ref, workspaceId) {
+      final done = ref.watch(doneTasksProvider(workspaceId)).value;
+      return done == null || (done.items.isEmpty && done.hasMore)
+          ? null
+          : (loaded: done.items.length, hasMore: done.hasMore);
+    });

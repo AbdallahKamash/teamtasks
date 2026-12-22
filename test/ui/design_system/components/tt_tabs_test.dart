@@ -14,7 +14,12 @@ void main() {
       await tester.pumpApp(
         TTTabs(
           labels: c.locale == kArabic ? arabic : english,
-          counts: const [12, 4, null, 0],
+          counts: const [
+            TTTabCount(12),
+            TTTabCount(4),
+            null,
+            TTTabCount.atLeast(20),
+          ],
           index: 0,
           onChanged: (_) {},
         ),
@@ -43,6 +48,33 @@ void main() {
     expect(tab.left, greaterThanOrEqualTo(0));
     expect(tab.right, lessThanOrEqualTo(TestSizes.smallPhone.width));
   });
+
+  for (final (locale, spoken) in [
+    (kEnglish, '20 or more'),
+    (kArabic, '20 أو أكثر'),
+  ]) {
+    testWidgets('says that a count may be higher: $locale', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(
+        TTTabs(
+          labels: const ['A', 'B'],
+          counts: const [TTTabCount(20), TTTabCount.atLeast(20)],
+          index: 0,
+          onChanged: (_) {},
+        ),
+        locale: locale,
+      );
+      expect(find.text('20'), findsOneWidget);
+      // The plus follows the number in both languages.
+      expect(
+        tester.widget<Text>(find.text('20+')).textDirection,
+        TextDirection.ltr,
+      );
+      expect(tester.getSemantics(find.text('A')).label, contains('20'));
+      expect(tester.getSemantics(find.text('B')).label, contains(spoken));
+      handle.dispose();
+    });
+  }
 
   testWidgets('the first label sits on the page margin', (tester) async {
     await tester.pumpApp(

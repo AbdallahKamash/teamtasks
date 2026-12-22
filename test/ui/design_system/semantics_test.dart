@@ -160,12 +160,12 @@ final _components = <String, (Widget, List<String>)>{
   ),
   'TTTabs': (
     TTTabs(
-      labels: const ['Mine', 'Done'],
-      counts: const [4, null],
+      labels: const ['Mine', 'Given', 'Done'],
+      counts: const [TTTabCount(4), null, TTTabCount.atLeast(20)],
       index: 0,
       onChanged: (_) {},
     ),
-    ['tab, selected: "Mine | 4"', 'tab: "Done"'],
+    ['tab, selected: "Mine | 4"', 'tab: "Given"', 'tab: "Done | 20 or more"'],
   ),
   'TTTextField': (
     TTTextField(

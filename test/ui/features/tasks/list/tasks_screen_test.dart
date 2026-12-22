@@ -45,6 +45,12 @@ List<String> _shown(WidgetTester tester) => [
     row.task.id,
 ];
 
+/// What each tab counts, as it is drawn.
+List<String?> _counts(WidgetTester tester) => [
+  for (final count in tester.widget<TTTabs>(find.byType(TTTabs)).counts!)
+    count?.toString(),
+];
+
 void main() {
   late TasksHarness h;
   setUp(() => h = TasksHarness());
@@ -90,13 +96,12 @@ void main() {
           return FakeDoneTasks(DoneTasksState(items: _done(0, 3)));
         },
       );
-      List<int?>? counts() => tester.widget<TTTabs>(find.byType(TTTabs)).counts;
-      expect(counts(), [1, 0, null]);
+      expect(_counts(tester), ['1', '0', null]);
       expect(loads, 0);
       await h.tap(tester, find.text('Done').last);
-      expect(counts(), [1, 0, 3]);
+      expect(_counts(tester), ['1', '0', '3']);
       await h.tap(tester, find.text('Mine').last);
-      expect(counts(), [1, 0, 3], reason: 'known by now');
+      expect(_counts(tester), ['1', '0', '3'], reason: 'known by now');
       expect(loads, 1);
     });
 
@@ -266,6 +271,31 @@ void main() {
       await h.settle(tester);
       await h.settle(tester);
       expect(fake.loads, 1);
+    });
+
+    testWidgets('are counted as far as they are loaded', (tester) async {
+      await h.pump(
+        tester,
+        done: () => fake = FakeDoneTasks(
+          DoneTasksState(items: _done(0, 60), hasMore: true),
+          pages: [_done(60, 5)],
+        ),
+      );
+      expect(_counts(tester).last, isNull, reason: 'never opened');
+
+      await h.tap(tester, find.text('Done').last);
+      expect(fake.loads, 0);
+      expect(find.text('60+'), findsOneWidget);
+      await h.tap(tester, find.text('Mine').last);
+      expect(find.text('60+'), findsOneWidget, reason: 'opened before');
+
+      await h.tap(tester, find.text('Done').last);
+      unawaited(fake.loadMore());
+      await tester.pump();
+      expect(_counts(tester).last, '60+', reason: 'while loading');
+      await h.settle(tester);
+      expect(_counts(tester).last, '65');
+      expect(find.text('65'), findsOneWidget);
     });
 
     testWidgets('load on through pages without a match', (tester) async {

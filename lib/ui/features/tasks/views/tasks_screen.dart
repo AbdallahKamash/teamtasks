@@ -540,12 +540,20 @@ class _Tabs extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final counts = ref.watch(tasksCountsProvider(workspaceId));
+    final done = showDoneCount
+        ? ref.watch(doneCountProvider(workspaceId))
+        : null;
+    TTTabCount? exactly(int? count) => count == null ? null : TTTabCount(count);
     return TTTabs(
       labels: [l10n.tslTabMine, l10n.tslTabAssigned, l10n.tslTabDone],
       counts: [
-        counts.mine,
-        counts.assigned,
-        showDoneCount ? ref.watch(doneCountProvider(workspaceId)) : null,
+        exactly(counts.mine),
+        exactly(counts.assigned),
+        switch (done) {
+          null => null,
+          (:final loaded, hasMore: true) => TTTabCount.atLeast(loaded),
+          (:final loaded, hasMore: false) => TTTabCount(loaded),
+        },
       ],
       index: tab.index,
       onChanged: (index) =>

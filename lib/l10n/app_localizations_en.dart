@@ -3414,4 +3414,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$title, $_temp0';
   }
+
+  @override
+  String polDCountAtLeast(int count) {
+    return '$count or more';
+  }
 }

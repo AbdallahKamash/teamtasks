@@ -5736,6 +5736,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title}, {count, plural, =0{no tasks} one{1 task} other{{count} tasks}}'**
   String polBSection(String title, int count);
+
+  /// No description provided for @polDCountAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} or more'**
+  String polDCountAtLeast(int count);
 }
 
 class _AppLocalizationsDelegate
