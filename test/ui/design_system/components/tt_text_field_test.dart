@@ -118,6 +118,22 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the resting border is lineStrong in both themes', (
+    tester,
+  ) async {
+    for (final brightness in Brightness.values) {
+      await tester.pumpApp(
+        const TTTextField(label: 'Title'),
+        brightness: brightness,
+      );
+      expect(
+        _border(tester).top.color,
+        AppColors.of(brightness).lineStrong,
+        reason: brightness.name,
+      );
+    }
+  });
+
   testWidgets('focus thickens the border and moves nothing', (tester) async {
     await tester.pumpApp(
       const Column(
@@ -130,7 +146,7 @@ void main() {
     final text = tester.getRect(_editable());
     final below = tester.getRect(find.text('Below'));
     expect(_border(tester).top.width, 1);
-    expect(_border(tester).top.color, AppColors.light.line);
+    expect(_border(tester).top.color, AppColors.light.lineStrong);
 
     await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();

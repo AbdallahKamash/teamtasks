@@ -397,7 +397,7 @@ class TTFieldFrame extends StatelessWidget {
               border: Border.all(
                 color: hasError
                     ? colors.signal
-                    : (focused ? colors.focus : colors.line),
+                    : (focused ? colors.focus : colors.lineStrong),
                 width: focused ? _focusedBorder : _restingBorder,
               ),
             ),

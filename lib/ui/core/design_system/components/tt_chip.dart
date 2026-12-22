@@ -68,7 +68,11 @@ class TTChip extends StatelessWidget {
             overlayColor: ttOverlay(ink),
             textStyle: WidgetStatePropertyAll(type.label),
             side: WidgetStatePropertyAll(
-              BorderSide(color: selected ? fill : colors.line),
+              BorderSide(
+                color: selected
+                    ? fill
+                    : (enabled ? colors.lineStrong : colors.line),
+              ),
             ),
           ),
       child: Semantics(
