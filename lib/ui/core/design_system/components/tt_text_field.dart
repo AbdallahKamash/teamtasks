@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
+import 'package:teamtasks/ui/core/utils/written_direction.dart';
 
 /// A labelled text input. The label sits above the field and the error below
 /// it, so neither ever covers what was typed.
@@ -71,7 +72,9 @@ class TTTextField extends StatefulWidget {
   final TextCapitalization textCapitalization;
 
   /// Overrides the direction of the typed text. By default emails, links,
-  /// numbers and passwords are left-to-right in every language.
+  /// numbers and passwords are left-to-right in every language, and anything
+  /// else runs in the direction of its first letter. An empty field follows
+  /// the page.
   final TextDirection? textDirection;
   final Iterable<String>? autofillHints;
   final List<TextInputFormatter>? inputFormatters;
@@ -228,8 +231,11 @@ class _TTTextFieldState extends State<TTTextField> {
     final colors = context.colors;
     final type = context.type;
     final ambient = Directionality.of(context);
-    final direction =
-        widget.textDirection ?? (_isLtrContent ? TextDirection.ltr : ambient);
+    // Null when the text itself decides.
+    final fixed =
+        widget.textDirection ?? (_isLtrContent ? TextDirection.ltr : null);
+    // The form field rebuilds with every change of the text.
+    final direction = fixed ?? writtenDirection(_controller.text) ?? ambient;
     const noBorder = InputBorder.none;
 
     return Row(
@@ -277,9 +283,9 @@ class _TTTextFieldState extends State<TTTextField> {
                     required maxLength,
                   }) => null,
               textDirection: direction,
-              // The text keeps to the start edge of the page even when it
-              // reads the other way.
-              textAlign: direction == ambient
+              // What is always left-to-right keeps to the start edge of the
+              // page. Free text starts where its own script does.
+              textAlign: fixed == null || fixed == ambient
                   ? TextAlign.start
                   : (ambient == TextDirection.rtl
                         ? TextAlign.right

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
@@ -299,19 +300,113 @@ void main() {
     for (final (type, direction) in [
       (TextInputType.emailAddress, TextDirection.ltr),
       (const TextInputType.numberWithOptions(decimal: true), TextDirection.ltr),
-      (TextInputType.text, TextDirection.rtl),
     ]) {
       await tester.pumpApp(
         TTTextField(label: 'حقل', keyboardType: type, initialValue: 'a@b.c'),
         locale: kArabic,
       );
       expect(_editableWidget(tester).textDirection, direction);
-      expect(
-        _editableWidget(tester).textAlign,
-        direction == TextDirection.ltr ? TextAlign.right : TextAlign.start,
-      );
+      expect(_editableWidget(tester).textAlign, TextAlign.right);
     }
   });
+
+  for (final locale in [kEnglish, kArabic]) {
+    final page = locale == kArabic ? TextDirection.rtl : TextDirection.ltr;
+
+    group('the direction of what is typed, ${locale.languageCode}', () {
+      RenderEditable render(WidgetTester tester) =>
+          tester.state<EditableTextState>(_editable()).renderEditable;
+
+      /// The caret before the character at [offset], from the left of the text.
+      double caret(WidgetTester tester, int offset) => render(
+        tester,
+      ).getLocalRectForCaret(TextPosition(offset: offset)).center.dx;
+
+      testWidgets('follows the page while empty, and then the text', (
+        tester,
+      ) async {
+        await tester.pumpApp(
+          const TTTextField(label: 'Title', hint: 'Hint'),
+          locale: locale,
+        );
+        final width = render(tester).size.width;
+        void expectDirection(TextDirection direction) {
+          expect(_editableWidget(tester).textDirection, direction);
+          expect(_editableWidget(tester).textAlign, TextAlign.start);
+          // The first character starts at the edge its script starts from.
+          final start = caret(tester, 0);
+          expect(
+            direction == TextDirection.ltr ? start : width - start,
+            lessThan(AppSpace.x2),
+          );
+        }
+
+        expectDirection(page);
+        await tester.showKeyboard(_editable());
+
+        const latin = 'Call the bank?';
+        await tester.enterText(_editable(), latin);
+        await tester.pump();
+        expectDirection(TextDirection.ltr);
+        expect(
+          caret(tester, latin.length),
+          greaterThan(caret(tester, latin.length - 1)),
+          reason: 'the question mark ends the sentence on the right',
+        );
+
+        const arabic = 'اتصل بالبنك؟';
+        await tester.enterText(_editable(), arabic);
+        await tester.pump();
+        expectDirection(TextDirection.rtl);
+        expect(
+          caret(tester, arabic.length),
+          lessThan(caret(tester, arabic.length - 1)),
+          reason: 'the question mark ends the sentence on the left',
+        );
+
+        // No letter decides.
+        await tester.enterText(_editable(), '2026?');
+        await tester.pump();
+        expect(_editableWidget(tester).textDirection, page);
+
+        await tester.enterText(_editable(), '');
+        await tester.pump();
+        expectDirection(page);
+      });
+
+      testWidgets('is known from the start and follows the controller', (
+        tester,
+      ) async {
+        final controller = TextEditingController(text: 'اتصل بالبنك');
+        addTearDown(controller.dispose);
+        await tester.pumpApp(
+          TTTextField(label: 'Title', controller: controller),
+          locale: locale,
+        );
+        expect(_editableWidget(tester).textDirection, TextDirection.rtl);
+        controller.text = 'Call the bank';
+        await tester.pump();
+        expect(_editableWidget(tester).textDirection, TextDirection.ltr);
+      });
+
+      testWidgets('is left-to-right for an email, empty or not', (
+        tester,
+      ) async {
+        await tester.pumpApp(
+          const TTTextField(
+            label: 'Email',
+            keyboardType: TextInputType.emailAddress,
+          ),
+          locale: locale,
+        );
+        for (final text in ['', 'sara@example.com', 'سارة']) {
+          await tester.enterText(_editable(), text);
+          await tester.pump();
+          expect(_editableWidget(tester).textDirection, TextDirection.ltr);
+        }
+      });
+    });
+  }
 
   testWidgets('a disabled field takes no input', (tester) async {
     final handle = tester.ensureSemantics();
