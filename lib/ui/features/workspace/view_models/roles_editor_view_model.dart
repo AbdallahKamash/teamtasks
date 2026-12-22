@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
@@ -269,7 +270,7 @@ class RolesEditorViewModel extends _$RolesEditorViewModel {
     if (!_editable || !state.canAdd || newNameIssue(name) != null) {
       return const ActionResult.ignored();
     }
-    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    final id = _newId();
     state = state.copyWith(
       edits: state.edits.copyWith(
         added: {...state.edits.added, id},
@@ -277,6 +278,21 @@ class RolesEditorViewModel extends _$RolesEditorViewModel {
       ),
     );
     return ActionResult.success(value: id);
+  }
+
+  /// Made from the time, and moved on past the ids in use: two roles may be
+  /// added within one tick of the clock.
+  String _newId() {
+    final used = {
+      ...state.setup.roles.keys,
+      ...?state.stored?.roles.keys,
+      ...state.edits.deleted,
+    };
+    var id = ref.read(clockProvider)().microsecondsSinceEpoch;
+    while (used.contains('$id')) {
+      id++;
+    }
+    return '$id';
   }
 
   void rename(String roleId, String name) {

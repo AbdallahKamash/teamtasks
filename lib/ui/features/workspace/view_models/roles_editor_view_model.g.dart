@@ -74,7 +74,7 @@ final class RolesEditorViewModelProvider
 }
 
 String _$rolesEditorViewModelHash() =>
-    r'97abb022200c4d9f2a4a4100e34dfdce9047c2bc';
+    r'6c808f47bf0a0ffa973e1b4e018f39eb7d468b84';
 
 /// Edits the roles of a workspace: their names, who reports to whom and what
 /// each may do. Nothing is written before [save].

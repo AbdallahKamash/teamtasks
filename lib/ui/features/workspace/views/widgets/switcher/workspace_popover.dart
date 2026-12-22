@@ -23,7 +23,7 @@ Future<void> showWorkspacePopover(
     barrierDismissible: true,
     barrierLabel: context.l10n.closeLabel,
     // Like a menu, it does not dim the page.
-    barrierColor: Colors.transparent,
+    barrierColor: context.colors.canvas.withValues(alpha: 0),
     transitionDuration: AppMotion.reduced(context)
         ? Duration.zero
         : AppMotion.base,

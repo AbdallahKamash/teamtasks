@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/roles_draft.dart';
@@ -15,7 +16,10 @@ void main() {
 
   Future<ProviderContainer> start(PeopleFixture fixture) async {
     final container = ProviderContainer(
-      overrides: fixture.overrides,
+      overrides: [
+        ...fixture.overrides,
+        clockProvider.overrideWithValue(() => DateTime(2026, 3, 4)),
+      ],
       retry: (_, _) => null,
     );
     addTearDown(container.dispose);
@@ -76,6 +80,17 @@ void main() {
 
     await vm.save();
     expect(fixture.saving.saves.single.roles!['lead'], 'Captain');
+  });
+
+  test('roles added at the same moment are different ones', () async {
+    final container = await start(PeopleFixture());
+    final vm = container.read(provider.notifier);
+    final ids = [
+      for (final name in ['Tester', 'Writer', 'Editor']) vm.addRole(name).value,
+    ];
+    expect(ids.toSet(), hasLength(3));
+    final names = container.read(provider).setup.roles;
+    expect([for (final id in ids) names[id]], ['Tester', 'Writer', 'Editor']);
   });
 
   test('a conflict keeps the user\'s version and is reported', () async {

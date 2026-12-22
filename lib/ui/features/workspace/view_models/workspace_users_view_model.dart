@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/invitation_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
@@ -14,7 +15,6 @@ import 'package:teamtasks/domain/services/search_folding.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
-import 'package:teamtasks/ui/features/workspace/view_models/workspace_scheme_view_model.dart';
 
 part 'workspace_users_view_model.g.dart';
 
@@ -42,7 +42,6 @@ class WorkspaceUsersUiState {
     this.selectedInviteRoleId,
     this.searchQuery = '',
     this.filterRoleId,
-    this.showFilterChips = false,
     this.isInviting = false,
     this.busyMemberIds = const {},
   });
@@ -50,7 +49,6 @@ class WorkspaceUsersUiState {
   final String? selectedInviteRoleId;
   final String searchQuery;
   final String? filterRoleId;
-  final bool showFilterChips;
   final bool isInviting;
   final Set<String> busyMemberIds;
 
@@ -62,7 +60,6 @@ class WorkspaceUsersUiState {
     String? searchQuery,
     String? filterRoleId,
     bool clearFilterRole = false,
-    bool? showFilterChips,
     bool? isInviting,
     Set<String>? busyMemberIds,
   }) {
@@ -74,7 +71,6 @@ class WorkspaceUsersUiState {
       filterRoleId: clearFilterRole
           ? null
           : (filterRoleId ?? this.filterRoleId),
-      showFilterChips: showFilterChips ?? this.showFilterChips,
       isInviting: isInviting ?? this.isInviting,
       busyMemberIds: busyMemberIds ?? this.busyMemberIds,
     );
@@ -106,10 +102,6 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     }
   }
 
-  void toggleFilterChips() {
-    state = state.copyWith(showFilterChips: !state.showFilterChips);
-  }
-
   static List<WorkspaceMemberModel> filterMembers(
     List<WorkspaceMemberModel> members, {
     required String query,
@@ -124,33 +116,6 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
       return matchesRole &&
           matchesSearch('${m.displayName}\n${m.email}', query);
     }).toList();
-  }
-
-  static bool roleHasAllAdminPermissions(
-    String? roleId,
-    Map<String, dynamic> allRolePermissions,
-  ) {
-    if (roleId == null) return false;
-    final rolePerms = allRolePermissions[roleId];
-    if (rolePerms is! Map) return false;
-    for (final perm in allPermissionKeys) {
-      if (rolePerms[perm] != true) return false;
-    }
-    return true;
-  }
-
-  static bool isLastAdminMember({
-    required WorkspaceMemberModel target,
-    required List<WorkspaceMemberModel> members,
-    required Map<String, dynamic> rolePermissions,
-  }) {
-    if (!roleHasAllAdminPermissions(target.roleId, rolePermissions)) {
-      return false;
-    }
-    final adminCount = members
-        .where((m) => roleHasAllAdminPermissions(m.roleId, rolePermissions))
-        .length;
-    return adminCount <= 1;
   }
 
   static ActionResult _warning(
@@ -236,6 +201,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
     }
 
     final repo = ref.read(invitationRepositoryProvider);
+    final now = ref.read(clockProvider)();
     final inviterName =
         ref.read(currentUserDataProvider).value?.displayName ??
         currentUser.displayName ??
@@ -268,7 +234,7 @@ class WorkspaceUsersViewModel extends _$WorkspaceUsersViewModel {
           roleId: roleId,
           email: email,
           inviteeId: invitedUser.uid,
-          createdAt: DateTime.now(),
+          createdAt: now,
         ),
       );
 

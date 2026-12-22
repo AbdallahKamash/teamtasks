@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/error_messages.dart';
@@ -97,7 +98,8 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
 
     final elapsed = lastSentMillis == null
         ? _verifyCooldownSeconds
-        : DateTime.now()
+        : ref
+              .read(clockProvider)()
               .difference(DateTime.fromMillisecondsSinceEpoch(lastSentMillis))
               .inSeconds;
     if (elapsed < _verifyCooldownSeconds) {
@@ -139,13 +141,14 @@ class VerifyEmailViewModel extends _$VerifyEmailViewModel {
     final repo = ref.read(authRepositoryProvider);
     final prefs = ref.read(sharedPreferencesProvider);
     final l10n = ref.read(appLocalizationsProvider);
+    final clock = ref.read(clockProvider);
     final uid = repo.currentUser?.uid;
     try {
       await repo.sendEmailVerification();
       if (uid != null) {
         await prefs.setInt(
           SharedPrefKeys.verifyLastSentFor(uid),
-          DateTime.now().millisecondsSinceEpoch,
+          clock().millisecondsSinceEpoch,
         );
       }
       return ActionFeedback(

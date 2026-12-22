@@ -62,16 +62,6 @@ class AppLocaleMode extends _$AppLocaleMode {
           .setString(SharedPrefKeys.localeMode, serialized);
     } catch (_) {}
   }
-
-  /// Toggles cleanly between Arabic and English (switching away from `system`).
-  Future<void> toggleLanguage() {
-    final current = state.resolve();
-    return setLocaleMode(
-      current.languageCode == 'ar'
-          ? AppLocalePreference.english
-          : AppLocalePreference.arabic,
-    );
-  }
 }
 
 /// Resolved active [Locale] (`ar` or `en`), synced with `Intl` & Firebase Auth.

@@ -17,15 +17,11 @@ const int _resendCooldownSeconds = 30;
 class ForgotPasswordUiState {
   const ForgotPasswordUiState({
     this.isLoading = false,
-    this.emailError = false,
-    this.errorTick = 0,
     this.sentTo,
     this.resendSeconds = 0,
   });
 
   final bool isLoading;
-  final bool emailError;
-  final int errorTick;
 
   /// The address a link was asked for; null before the first request.
   final String? sentTo;
@@ -35,15 +31,11 @@ class ForgotPasswordUiState {
 
   ForgotPasswordUiState copyWith({
     bool? isLoading,
-    bool? emailError,
-    int? errorTick,
     String? sentTo,
     int? resendSeconds,
   }) {
     return ForgotPasswordUiState(
       isLoading: isLoading ?? this.isLoading,
-      emailError: emailError ?? this.emailError,
-      errorTick: errorTick ?? this.errorTick,
       sentTo: sentTo ?? this.sentTo,
       resendSeconds: resendSeconds ?? this.resendSeconds,
     );
@@ -90,11 +82,6 @@ class ForgotPasswordViewModel extends _$ForgotPasswordViewModel {
     });
   }
 
-  void clearError() {
-    if (!state.emailError) return;
-    state = state.copyWith(emailError: false);
-  }
-
   /// Sends the reset email. An address without an account counts as sent:
   /// saying otherwise would tell anyone who has one.
   Future<ActionResult> submit(String email) async {
@@ -105,15 +92,17 @@ class ForgotPasswordViewModel extends _$ForgotPasswordViewModel {
       l10n: l10n,
     );
     if (validation != null) {
-      return _fail(
-        validation,
-        tone: validation.title == l10n.authInvalidEmailTitle
-            ? FeedbackTone.error
-            : FeedbackTone.warning,
+      return ActionResult.failure(
+        ActionFeedback.failure(
+          validation,
+          tone: validation.title == l10n.authInvalidEmailTitle
+              ? FeedbackTone.error
+              : FeedbackTone.warning,
+        ),
       );
     }
 
-    state = state.copyWith(isLoading: true, emailError: false);
+    state = state.copyWith(isLoading: true);
     try {
       final trimmed = email.trim();
       try {
@@ -130,22 +119,11 @@ class ForgotPasswordViewModel extends _$ForgotPasswordViewModel {
         ),
       );
     } catch (e) {
-      return _fail(describeAuthError(e, l10n));
+      return ActionResult.failure(
+        ActionFeedback.failure(describeAuthError(e, l10n)),
+      );
     } finally {
       if (ref.mounted) state = state.copyWith(isLoading: false);
     }
-  }
-
-  ActionResult _fail(
-    AuthFailure failure, {
-    FeedbackTone tone = FeedbackTone.error,
-  }) {
-    if (ref.mounted) {
-      state = state.copyWith(
-        emailError: failure.fields.contains(AuthField.email),
-        errorTick: state.errorTick + 1,
-      );
-    }
-    return ActionResult.failure(ActionFeedback.failure(failure, tone: tone));
   }
 }

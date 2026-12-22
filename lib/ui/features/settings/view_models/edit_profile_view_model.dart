@@ -19,7 +19,6 @@ class EditProfileUiState {
     this.displayNamePreview = '',
     this.initialized = false,
     this.isSaving = false,
-    this.dirty = false,
     this.saved,
   });
 
@@ -29,7 +28,6 @@ class EditProfileUiState {
   final String displayNamePreview;
   final bool initialized;
   final bool isSaving;
-  final bool dirty;
 
   /// The profile the form was filled from.
   final UserModel? saved;
@@ -52,7 +50,6 @@ class EditProfileUiState {
     String? displayNamePreview,
     bool? initialized,
     bool? isSaving,
-    bool? dirty,
     UserModel? saved,
   }) {
     return EditProfileUiState(
@@ -62,7 +59,6 @@ class EditProfileUiState {
       displayNamePreview: displayNamePreview ?? this.displayNamePreview,
       initialized: initialized ?? this.initialized,
       isSaving: isSaving ?? this.isSaving,
-      dirty: dirty ?? this.dirty,
       saved: saved ?? this.saved,
     );
   }
@@ -102,19 +98,19 @@ class EditProfileViewModel extends _$EditProfileViewModel {
   }
 
   void onDisplayNameChanged(String value) {
-    state = state.copyWith(displayNamePreview: value, dirty: true);
+    state = state.copyWith(displayNamePreview: value);
   }
 
   void onPfpChanged(String value) {
-    state = state.copyWith(pfpPreviewUrl: value, dirty: true);
+    state = state.copyWith(pfpPreviewUrl: value);
   }
 
   void setDob(DateTime dob) {
-    state = state.copyWith(selectedDob: dob, clearDob: false, dirty: true);
+    state = state.copyWith(selectedDob: dob, clearDob: false);
   }
 
   void clearSelectedDob() {
-    state = state.copyWith(nullifyDob: true, clearDob: true, dirty: true);
+    state = state.copyWith(nullifyDob: true, clearDob: true);
   }
 
   Future<ActionResult> save({
@@ -155,7 +151,6 @@ class EditProfileViewModel extends _$EditProfileViewModel {
       if (ref.mounted) {
         state = state.copyWith(
           isSaving: false,
-          dirty: false,
           saved: state.saved?.copyWith(
             displayName: displayName.trim(),
             pfp: pfpUrl.trim(),

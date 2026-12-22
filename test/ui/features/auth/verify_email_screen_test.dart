@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_banner.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
@@ -74,14 +75,16 @@ void main() {
   });
 
   testWidgets('counts down to resending', (tester) async {
+    final now = DateTime(2026, 3, 4, 9);
     await h.pump(
       tester,
       '/verify',
       prefs: {
-        SharedPrefKeys.verifyLastSentFor('u1'): DateTime.now()
+        SharedPrefKeys.verifyLastSentFor('u1'): now
             .subtract(const Duration(seconds: 110))
             .millisecondsSinceEpoch,
       },
+      overrides: [clockProvider.overrideWithValue(() => now)],
     );
     expect(h.repository.verificationsSent, 0);
     expect(canResend(tester), isFalse);

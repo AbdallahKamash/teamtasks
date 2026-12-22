@@ -18,8 +18,7 @@ import 'package:teamtasks/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:teamtasks/ui/features/auth/view_models/forgot_password_view_model.dart';
 import 'package:teamtasks/ui/features/auth/view_models/verify_email_view_model.dart';
 import 'package:teamtasks/ui/features/settings/view_models/account_view_model.dart';
-import 'package:teamtasks/ui/features/workspace/view_models/edit_workspace_view_model.dart';
-import 'package:teamtasks/ui/features/workspace/view_models/workspace_scheme_view_model.dart';
+import 'package:teamtasks/ui/features/workspace/view_models/workspace_home_view_model.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/workspace_users_view_model.dart';
 
 import '../helpers/fakes.dart';
@@ -291,31 +290,13 @@ void main() {
     test('deleting it deselects it although the screen is gone', () async {
       final container = await startAs('admin');
       await container.read(selectedWorkspaceIdProvider.notifier).select('w1');
-      final provider = editWorkspaceViewModelProvider(workspace);
+      final provider = workspaceHomeViewModelProvider('w1');
       final sub = container.listen(provider, (_, _) {});
-      final result = container.read(provider.notifier).deleteWorkspace();
+      final result = container.read(provider.notifier).delete();
       sub.close();
       container.invalidate(provider);
       expect((await result).ok, isTrue);
       expect(container.read(selectedWorkspaceIdProvider), isNull);
-    });
-
-    test('a role save that would be refused says why', () async {
-      final container = await startAs('lead');
-      final provider = workspaceSchemeViewModelProvider(workspace);
-      container.listen(provider, (_, _) {});
-      await pumpEventQueue(times: 100);
-      final vm = container.read(provider.notifier)
-        ..setPermission('dev', 'tasks_add', true);
-      final result = await vm.save();
-      expect(result.ok, isFalse);
-      final stored = await db.doc('workspaces/w1').get();
-      expect(stored.data()?['rolePermissions'], permissions);
-
-      vm
-        ..setPermission('dev', 'tasks_add', false)
-        ..setPermission('dev', 'people_add', true);
-      expect((await vm.save()).ok, isTrue);
     });
   });
 }

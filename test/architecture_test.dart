@@ -52,7 +52,6 @@ const knownColors = <String, int>{
   '${_gallery}views/widgets/gallery_data.dart': 3,
   // Transparent, which is the same in every theme.
   '$_features/tasks/views/widgets/form/checklist_editor.dart': 1,
-  '$_features/workspace/views/widgets/switcher/workspace_popover.dart': 1,
 };
 
 /// How many literal font sizes and families a file has.
@@ -62,15 +61,8 @@ const knownFonts = <String, int>{};
 const knownClocks = <String, int>{
   // Sample tasks, due around today. Debug builds only.
   '${_gallery}views/widgets/gallery_data.dart': 1,
-  // TODO(lead): the wait before another email can be sent.
-  '$_features/auth/view_models/verify_email_view_model.dart': 2,
-  // TODO(lead): the creation dates of a workspace and of an invitation.
-  '$_features/workspace/view_models/workspace_form_view_model.dart': 1,
-  '$_features/workspace/view_models/workspace_users_view_model.dart': 1,
   // TODO(lead): not the time, but a new id made from it.
   '$_features/tasks/views/widgets/form/checklist_editor.dart': 1,
-  '$_features/workspace/view_models/roles_editor_view_model.dart': 1,
-  '$_features/workspace/view_models/workspace_scheme_view_model.dart': 1,
 };
 
 /// How many untranslated strings a file shows.

@@ -66,7 +66,7 @@ final class WorkspaceFormViewModelProvider
 }
 
 String _$workspaceFormViewModelHash() =>
-    r'fa77a9372b60b6aa94b8a4d7f2bd22c5ae321669';
+    r'ec4aaec30224d635273113dd13f96c554c847c16';
 
 /// Creates a workspace, or saves the one with [workspaceId]. The state is
 /// whether that is going on.

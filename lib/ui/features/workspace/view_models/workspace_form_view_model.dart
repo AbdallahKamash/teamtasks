@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Color;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/error_messages.dart';
@@ -83,6 +84,7 @@ class WorkspaceFormViewModel extends _$WorkspaceFormViewModel {
     final profile = ref.read(currentUserDataProvider).value;
     final repository = ref.read(workspaceRepositoryProvider);
     final container = ref.container;
+    final now = ref.read(clockProvider)();
     return _run(() async {
       final description = details._description;
       final id = await repository.createWorkspace(
@@ -90,7 +92,7 @@ class WorkspaceFormViewModel extends _$WorkspaceFormViewModel {
           id: '',
           name: details._name,
           color: details._hex,
-          createdAt: DateTime.now(),
+          createdAt: now,
           description: description.isEmpty ? null : description,
         ),
         user.uid,
