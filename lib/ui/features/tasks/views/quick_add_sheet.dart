@@ -15,6 +15,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_banner.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_chip.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_date_field.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_dialog.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_empty_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_sheet.dart';
@@ -36,21 +37,47 @@ Future<void> showQuickAddSheet(
   String? workspaceId,
 }) async {
   final router = GoRouter.of(context);
-  final openForm = await showTTSheet<bool>(
-    context,
-    title: context.l10n.tfmNewTask,
-    padded: false,
-    // The content scrolls itself, above buttons that stay in view.
-    scrollable: false,
-    builder: (_) => _QuickAdd(workspaceId: workspaceId),
-  );
+  final title = context.l10n.tfmNewTask;
+  final short = MediaQuery.sizeOf(context).height < AppBreakpoints.shortHeight;
+  final layout = short
+      ? _Layout.short
+      : context.windowClass == WindowClass.compact
+      ? _Layout.sheet
+      : _Layout.dialog;
+  Widget content(BuildContext _) =>
+      _QuickAdd(workspaceId: workspaceId, layout: layout);
+  final openForm = await (layout == _Layout.dialog
+      ? showTTDialog<bool>(context, title: title, builder: content)
+      : showTTSheet<bool>(
+          context,
+          // On its side a phone has no room for more than the task itself.
+          title: short ? null : title,
+          padded: false,
+          // The content scrolls itself, above buttons that stay in view.
+          scrollable: false,
+          builder: content,
+        ));
   if (openForm ?? false) await router.push<void>(AppRoutes.taskNew);
 }
 
+/// How the content is arranged.
+enum _Layout {
+  /// Under a title, at the bottom of a phone.
+  sheet,
+
+  /// In the middle of a wide window. The dialog scrolls and has the margins.
+  dialog,
+
+  /// The title and Create on one line, for what a keyboard leaves of a phone
+  /// on its side.
+  short,
+}
+
 class _QuickAdd extends ConsumerStatefulWidget {
-  const _QuickAdd({required this.workspaceId});
+  const _QuickAdd({required this.workspaceId, required this.layout});
 
   final String? workspaceId;
+  final _Layout layout;
 
   @override
   ConsumerState<_QuickAdd> createState() => _QuickAddState();
@@ -78,6 +105,30 @@ class _QuickAddState extends ConsumerState<_QuickAdd> {
     _title.dispose();
     _titleFocus.dispose();
     super.dispose();
+  }
+
+  bool get _dirty =>
+      _title.text.trim().isNotEmpty ||
+      _assigneeId != null ||
+      _dueAt != null ||
+      _priority != TaskPriority.normal;
+
+  Future<void> _confirmClose() async {
+    final l10n = context.l10n;
+    final discard = await showTTConfirm(
+      context,
+      title: l10n.unsavedChangesTitle,
+      message: l10n.tfmDiscardMessage,
+      confirmLabel: l10n.tfmDiscard,
+      cancelLabel: l10n.tfmKeepEditing,
+      destructive: true,
+    );
+    if (!mounted) return;
+    if (discard) {
+      Navigator.pop(context, false);
+    } else {
+      _titleFocus.requestFocus();
+    }
   }
 
   bool get _titleIsValid {
@@ -208,8 +259,15 @@ class _QuickAddState extends ConsumerState<_QuickAdd> {
     } else if (workspace.me == null || !workspace.permissions.tasks.add) {
       return _notAllowed(context);
     }
-    // While the workspace loads the title can already be typed.
-    return _form(context, workspace);
+    return PopScope<bool>(
+      // A task on its way is not lost by closing the sheet.
+      canPop: _saving || !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_confirmClose());
+      },
+      // While the workspace loads the title can already be typed.
+      child: _form(context, workspace),
+    );
   }
 
   Widget _notAllowed(BuildContext context) => _message(
@@ -231,79 +289,105 @@ class _QuickAddState extends ConsumerState<_QuickAdd> {
       );
 
   Widget _form(BuildContext context, WorkspaceContext? workspace) {
-    final l10n = context.l10n;
-    final margin = AppBreakpoints.margin(context);
-    final titleLength = _title.text.trim().length;
+    final short = widget.layout == _Layout.short;
+    final dialog = widget.layout == _Layout.dialog;
+    final margin = dialog ? 0.0 : AppBreakpoints.margin(context);
+    final create = TTButton(
+      label: context.l10n.tfmCreate,
+      loading: _saving,
+      onPressed: workspace != null && _titleIsValid
+          ? () => unawaited(_create(workspace))
+          : null,
+    );
+    final moreOptions = TTButton(
+      label: context.l10n.tfmMoreOptions,
+      variant: TTButtonVariant.ghost,
+      onPressed: workspace == null || _saving
+          ? null
+          : () => _openForm(workspace.workspace.id),
+    );
+    final field = _titleField(context, workspace);
+    final chips = TTChipRow(
+      padding: dialog ? EdgeInsets.zero : null,
+      children: _chips(context, workspace),
+    );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: margin),
+          child: short
+              ? Row(
+                  spacing: AppSpace.x3,
+                  children: [
+                    Expanded(child: field),
+                    create,
+                  ],
+                )
+              : field,
+        ),
+        SizedBox(height: short ? AppSpace.x1 : AppSpace.x3),
+        if (short)
+          Row(
+            children: [
+              Expanded(child: chips),
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: margin),
+                child: moreOptions,
+              ),
+            ],
+          )
+        else
+          chips,
+        if (_error case final error?)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.x2),
+            child: TTBanner(message: error, tone: TTBannerTone.signal),
+          ),
+      ],
+    );
+    if (short) return SingleChildScrollView(child: content);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: margin),
-                  child: TTTextField(
-                    label: l10n.tfmTitleLabel,
-                    hint: l10n.tfmTitleHint,
-                    controller: _title,
-                    focusNode: _titleFocus,
-                    autofocus: true,
-                    readOnly: _saving,
-                    // Wraps, but Done creates instead of breaking the line.
-                    keyboardType: TextInputType.text,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.singleLineFormatter,
-                    ],
-                    textInputAction: TextInputAction.done,
-                    textCapitalization: TextCapitalization.sentences,
-                    minLines: 1,
-                    maxLines: 3,
-                    maxLength: kTaskTitleMaxLength,
-                    showCounter: titleLength > kTaskTitleMaxLength - 40,
-                    errorText: titleLength > kTaskTitleMaxLength
-                        ? l10n.tfmTitleTooLong(kTaskTitleMaxLength)
-                        : null,
-                    onSubmitted: (_) => unawaited(_create(workspace)),
-                  ),
-                ),
-                const SizedBox(height: AppSpace.x3),
-                TTChipRow(children: _chips(context, workspace)),
-                if (_error case final error?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpace.x2),
-                    child: TTBanner(message: error, tone: TTBannerTone.signal),
-                  ),
-              ],
-            ),
-          ),
-        ),
+        if (dialog)
+          content
+        else
+          Flexible(child: SingleChildScrollView(child: content)),
         const SizedBox(height: AppSpace.x3),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: margin),
-          child: Wrap(
-            spacing: AppSpace.x2,
-            children: [
-              TTButton(
-                label: l10n.tfmCreate,
-                loading: _saving,
-                onPressed: workspace != null && _titleIsValid
-                    ? () => unawaited(_create(workspace))
-                    : null,
-              ),
-              TTButton(
-                label: l10n.tfmMoreOptions,
-                variant: TTButtonVariant.ghost,
-                onPressed: workspace == null || _saving
-                    ? null
-                    : () => _openForm(workspace.workspace.id),
-              ),
-            ],
-          ),
+          child: Wrap(spacing: AppSpace.x2, children: [create, moreOptions]),
         ),
       ],
+    );
+  }
+
+  Widget _titleField(BuildContext context, WorkspaceContext? workspace) {
+    final l10n = context.l10n;
+    final titleLength = _title.text.trim().length;
+    return TTTextField(
+      label: l10n.tfmTitleLabel,
+      showLabel: widget.layout != _Layout.short,
+      hint: l10n.tfmTitleHint,
+      controller: _title,
+      focusNode: _titleFocus,
+      autofocus: true,
+      readOnly: _saving,
+      // Wraps, but Done creates instead of breaking the line.
+      keyboardType: TextInputType.text,
+      inputFormatters: [FilteringTextInputFormatter.singleLineFormatter],
+      textInputAction: TextInputAction.done,
+      textCapitalization: TextCapitalization.sentences,
+      minLines: 1,
+      maxLines: widget.layout == _Layout.short ? 1 : 3,
+      maxLength: kTaskTitleMaxLength,
+      showCounter: titleLength > kTaskTitleMaxLength - 40,
+      errorText: titleLength > kTaskTitleMaxLength
+          ? l10n.tfmTitleTooLong(kTaskTitleMaxLength)
+          : null,
+      onSubmitted: (_) => unawaited(_create(workspace)),
     );
   }
 
