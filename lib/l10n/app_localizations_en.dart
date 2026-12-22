@@ -1953,4 +1953,267 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tslLoadMoreError => 'Older tasks did not load';
+
+  @override
+  String get tdtTaskOptions => 'Task options';
+
+  @override
+  String get tdtFormerMember => 'Former member';
+
+  @override
+  String get tdtUnassigned => 'No one';
+
+  @override
+  String get tdtUnknownPerson => 'Unknown';
+
+  @override
+  String get tdtNoReview => 'No review needed';
+
+  @override
+  String tdtRoleVacant(String role) {
+    return '$role (no one yet)';
+  }
+
+  @override
+  String get tdtChainAssigned => 'Assigned';
+
+  @override
+  String get tdtChainSubmitted => 'Submitted';
+
+  @override
+  String get tdtChainReview => 'Review';
+
+  @override
+  String get tdtChainReviewed => 'Reviewed';
+
+  @override
+  String get tdtChainRejected => 'Rejected';
+
+  @override
+  String get tdtChainDone => 'Done';
+
+  @override
+  String tdtChainRejectedSemantics(int step, int total, String name) {
+    return 'Step $step of $total: rejected, back with $name';
+  }
+
+  @override
+  String get tdtAssignee => 'Assignee';
+
+  @override
+  String get tdtReviewer => 'Reviewer';
+
+  @override
+  String get tdtDue => 'Due';
+
+  @override
+  String get tdtCreatedBy => 'Created by';
+
+  @override
+  String get tdtCreatedOn => 'Created on';
+
+  @override
+  String get tdtDescription => 'Description';
+
+  @override
+  String get tdtAddDescription => 'Add a description';
+
+  @override
+  String tdtRejectedByBecause(String name, String reason) {
+    return '$name rejected this: $reason';
+  }
+
+  @override
+  String tdtRejectedBecause(String reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String tdtRejectedBy(String name) {
+    return '$name rejected this without giving a reason.';
+  }
+
+  @override
+  String get tdtRejectedNoReason => 'This was rejected without a reason.';
+
+  @override
+  String get tdtChecklist => 'Checklist';
+
+  @override
+  String tdtChecklistCount(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get tdtAddStep => 'Add a step';
+
+  @override
+  String get tdtStepLabel => 'Step';
+
+  @override
+  String get tdtSaveStep => 'Save step';
+
+  @override
+  String tdtStepOptions(String title) {
+    return 'Options for $title';
+  }
+
+  @override
+  String get tdtEditStep => 'Edit';
+
+  @override
+  String get tdtMoveUp => 'Move up';
+
+  @override
+  String get tdtMoveDown => 'Move down';
+
+  @override
+  String get tdtStepEmpty => 'Write what the step is.';
+
+  @override
+  String tdtStepTooLong(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count characters',
+      one: '1 character',
+    );
+    return '$_temp0 too long. A step holds up to $max.';
+  }
+
+  @override
+  String tdtStepsFull(int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'A checklist holds up to $max steps. Delete one to add another.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tdtActivity => 'Activity';
+
+  @override
+  String get tdtActivityEmpty => 'No comments yet.';
+
+  @override
+  String get tdtActivityError => 'The activity did not load.';
+
+  @override
+  String tdtEventCreated(String name) {
+    return '$name created this task';
+  }
+
+  @override
+  String tdtEventSubmitted(String name) {
+    return '$name submitted it for review';
+  }
+
+  @override
+  String tdtEventApproved(String name) {
+    return '$name approved it';
+  }
+
+  @override
+  String tdtEventCompleted(String name) {
+    return '$name marked it as done';
+  }
+
+  @override
+  String tdtEventRejected(String name) {
+    return '$name rejected it';
+  }
+
+  @override
+  String tdtEventReassigned(String name) {
+    return '$name reassigned it';
+  }
+
+  @override
+  String tdtEventEdited(String name) {
+    return '$name edited it';
+  }
+
+  @override
+  String get tdtCommentLabel => 'Comment';
+
+  @override
+  String get tdtCommentHint => 'Write a comment';
+
+  @override
+  String get tdtSendComment => 'Send comment';
+
+  @override
+  String get tdtCommentOptions => 'Comment options';
+
+  @override
+  String get tdtDeleteComment => 'Delete comment';
+
+  @override
+  String get tdtCommentEmpty => 'Write something first.';
+
+  @override
+  String tdtCommentTooLong(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count characters',
+      one: '1 character',
+    );
+    return '$_temp0 too long. A comment holds up to $max.';
+  }
+
+  @override
+  String get tdtSubmit => 'Submit for review';
+
+  @override
+  String get tdtMarkDone => 'Mark as done';
+
+  @override
+  String get tdtPickReviewer => 'Who should review this?';
+
+  @override
+  String get tdtNoReviewerTitle => 'No one can review this yet';
+
+  @override
+  String get tdtNoReviewerMessage =>
+      'No one holds the reviewing role. Ask an admin to assign it.';
+
+  @override
+  String get tdtRejectTitle => 'Reject this task';
+
+  @override
+  String get tdtRejectReasonLabel => 'What needs to change?';
+
+  @override
+  String get tdtRejectFailed =>
+      'The task was not rejected. Check your connection and try again.';
+
+  @override
+  String get tdtUndoExpired => 'It is too late to undo this approval.';
+
+  @override
+  String get tdtDeletedTitle => 'This task was deleted';
+
+  @override
+  String get tdtDeletedMessage => 'It is no longer in the workspace.';
+
+  @override
+  String get tdtDeletedUnseenMessage =>
+      'If you expected to see it, ask an admin whether you still have access.';
+
+  @override
+  String get tdtBackToTasks => 'Back to tasks';
+
+  @override
+  String get tdtNoAccessTitle => 'You no longer have access';
+
+  @override
+  String get tdtNoAccessMessage =>
+      'You are not a member of this task\'s workspace.';
+
+  @override
+  String get tdtLoadError =>
+      'The task did not load. Check your connection and try again.';
 }

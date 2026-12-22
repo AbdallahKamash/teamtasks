@@ -1970,4 +1970,273 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tslLoadMoreError => 'لم تُحمَّل المهام الأقدم';
+
+  @override
+  String get tdtTaskOptions => 'خيارات المهمة';
+
+  @override
+  String get tdtFormerMember => 'عضو سابق';
+
+  @override
+  String get tdtUnassigned => 'لا أحد';
+
+  @override
+  String get tdtUnknownPerson => 'غير معروف';
+
+  @override
+  String get tdtNoReview => 'لا تحتاج إلى مراجعة';
+
+  @override
+  String tdtRoleVacant(String role) {
+    return '$role (لا أحد حاليًا)';
+  }
+
+  @override
+  String get tdtChainAssigned => 'مُسندة';
+
+  @override
+  String get tdtChainSubmitted => 'مُسلَّمة';
+
+  @override
+  String get tdtChainReview => 'المراجعة';
+
+  @override
+  String get tdtChainReviewed => 'رُوجعت';
+
+  @override
+  String get tdtChainRejected => 'مرفوضة';
+
+  @override
+  String get tdtChainDone => 'مُنجزة';
+
+  @override
+  String tdtChainRejectedSemantics(int step, int total, String name) {
+    return 'الخطوة $step من $total: مرفوضة، وعادت إلى $name';
+  }
+
+  @override
+  String get tdtAssignee => 'المكلَّف';
+
+  @override
+  String get tdtReviewer => 'المُراجع';
+
+  @override
+  String get tdtDue => 'الاستحقاق';
+
+  @override
+  String get tdtCreatedBy => 'أنشأها';
+
+  @override
+  String get tdtCreatedOn => 'تاريخ الإنشاء';
+
+  @override
+  String get tdtDescription => 'الوصف';
+
+  @override
+  String get tdtAddDescription => 'أضف وصفًا';
+
+  @override
+  String tdtRejectedByBecause(String name, String reason) {
+    return 'رفضها $name: $reason';
+  }
+
+  @override
+  String tdtRejectedBecause(String reason) {
+    return 'سبب الرفض: $reason';
+  }
+
+  @override
+  String tdtRejectedBy(String name) {
+    return 'رفضها $name دون ذكر السبب.';
+  }
+
+  @override
+  String get tdtRejectedNoReason => 'رُفضت دون ذكر السبب.';
+
+  @override
+  String get tdtChecklist => 'الخطوات';
+
+  @override
+  String tdtChecklistCount(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get tdtAddStep => 'أضف خطوة';
+
+  @override
+  String get tdtStepLabel => 'الخطوة';
+
+  @override
+  String get tdtSaveStep => 'حفظ الخطوة';
+
+  @override
+  String tdtStepOptions(String title) {
+    return 'خيارات $title';
+  }
+
+  @override
+  String get tdtEditStep => 'تعديل';
+
+  @override
+  String get tdtMoveUp => 'نقل لأعلى';
+
+  @override
+  String get tdtMoveDown => 'نقل لأسفل';
+
+  @override
+  String get tdtStepEmpty => 'اكتب ما هي الخطوة.';
+
+  @override
+  String tdtStepTooLong(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أطول من الحد بـ $count حرف',
+      many: 'أطول من الحد بـ $count حرفًا',
+      few: 'أطول من الحد بـ $count أحرف',
+      two: 'أطول من الحد بحرفين',
+      one: 'أطول من الحد بحرف واحد',
+    );
+    return '$_temp0. الحد الأقصى للخطوة $max.';
+  }
+
+  @override
+  String tdtStepsFull(int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'تتسع القائمة لـ $max خطوة. احذف واحدة لتضيف غيرها.',
+      many: 'تتسع القائمة لـ $max خطوةً. احذف واحدة لتضيف غيرها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tdtActivity => 'النشاط';
+
+  @override
+  String get tdtActivityEmpty => 'لا توجد تعليقات بعد.';
+
+  @override
+  String get tdtActivityError => 'تعذّر تحميل النشاط.';
+
+  @override
+  String tdtEventCreated(String name) {
+    return 'أنشأ $name المهمة';
+  }
+
+  @override
+  String tdtEventSubmitted(String name) {
+    return 'سلّمها $name للمراجعة';
+  }
+
+  @override
+  String tdtEventApproved(String name) {
+    return 'وافق عليها $name';
+  }
+
+  @override
+  String tdtEventCompleted(String name) {
+    return 'أنجزها $name';
+  }
+
+  @override
+  String tdtEventRejected(String name) {
+    return 'رفضها $name';
+  }
+
+  @override
+  String tdtEventReassigned(String name) {
+    return 'أعاد $name إسنادها';
+  }
+
+  @override
+  String tdtEventEdited(String name) {
+    return 'عدّلها $name';
+  }
+
+  @override
+  String get tdtCommentLabel => 'تعليق';
+
+  @override
+  String get tdtCommentHint => 'اكتب تعليقًا';
+
+  @override
+  String get tdtSendComment => 'إرسال التعليق';
+
+  @override
+  String get tdtCommentOptions => 'خيارات التعليق';
+
+  @override
+  String get tdtDeleteComment => 'حذف التعليق';
+
+  @override
+  String get tdtCommentEmpty => 'اكتب شيئًا أولًا.';
+
+  @override
+  String tdtCommentTooLong(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أطول من الحد بـ $count حرف',
+      many: 'أطول من الحد بـ $count حرفًا',
+      few: 'أطول من الحد بـ $count أحرف',
+      two: 'أطول من الحد بحرفين',
+      one: 'أطول من الحد بحرف واحد',
+    );
+    return '$_temp0. الحد الأقصى للتعليق $max.';
+  }
+
+  @override
+  String get tdtSubmit => 'إرسال للمراجعة';
+
+  @override
+  String get tdtMarkDone => 'تحديد كمُنجزة';
+
+  @override
+  String get tdtPickReviewer => 'من يراجع هذه المهمة؟';
+
+  @override
+  String get tdtNoReviewerTitle => 'لا يوجد من يراجعها بعد';
+
+  @override
+  String get tdtNoReviewerMessage =>
+      'لا أحد يشغل دور المُراجع. اطلب من أحد المشرفين إسناده.';
+
+  @override
+  String get tdtRejectTitle => 'رفض المهمة';
+
+  @override
+  String get tdtRejectReasonLabel => 'ما الذي يجب تعديله؟';
+
+  @override
+  String get tdtRejectFailed =>
+      'لم تُرفض المهمة. تحقق من الاتصال ثم أعد المحاولة.';
+
+  @override
+  String get tdtUndoExpired => 'فات وقت التراجع عن هذه الموافقة.';
+
+  @override
+  String get tdtDeletedTitle => 'حُذفت هذه المهمة';
+
+  @override
+  String get tdtDeletedMessage => 'لم تعد موجودة في مساحة العمل.';
+
+  @override
+  String get tdtDeletedUnseenMessage =>
+      'إن كنت تتوقع رؤيتها، فاسأل أحد المشرفين إن كان وصولك لا يزال قائمًا.';
+
+  @override
+  String get tdtBackToTasks => 'العودة إلى المهام';
+
+  @override
+  String get tdtNoAccessTitle => 'لم يعد لديك وصول';
+
+  @override
+  String get tdtNoAccessMessage => 'لست عضوًا في مساحة عمل هذه المهمة.';
+
+  @override
+  String get tdtLoadError =>
+      'تعذّر تحميل المهمة. تحقق من الاتصال ثم أعد المحاولة.';
 }

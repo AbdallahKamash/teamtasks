@@ -3474,6 +3474,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Older tasks did not load'**
   String get tslLoadMoreError;
+
+  /// No description provided for @tdtTaskOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Task options'**
+  String get tdtTaskOptions;
+
+  /// No description provided for @tdtFormerMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Former member'**
+  String get tdtFormerMember;
+
+  /// No description provided for @tdtUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'No one'**
+  String get tdtUnassigned;
+
+  /// No description provided for @tdtUnknownPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get tdtUnknownPerson;
+
+  /// No description provided for @tdtNoReview.
+  ///
+  /// In en, this message translates to:
+  /// **'No review needed'**
+  String get tdtNoReview;
+
+  /// No description provided for @tdtRoleVacant.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} (no one yet)'**
+  String tdtRoleVacant(String role);
+
+  /// No description provided for @tdtChainAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get tdtChainAssigned;
+
+  /// No description provided for @tdtChainSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get tdtChainSubmitted;
+
+  /// No description provided for @tdtChainReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get tdtChainReview;
+
+  /// No description provided for @tdtChainReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get tdtChainReviewed;
+
+  /// No description provided for @tdtChainRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get tdtChainRejected;
+
+  /// No description provided for @tdtChainDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tdtChainDone;
+
+  /// No description provided for @tdtChainRejectedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}: rejected, back with {name}'**
+  String tdtChainRejectedSemantics(int step, int total, String name);
+
+  /// No description provided for @tdtAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get tdtAssignee;
+
+  /// No description provided for @tdtReviewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer'**
+  String get tdtReviewer;
+
+  /// No description provided for @tdtDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get tdtDue;
+
+  /// No description provided for @tdtCreatedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Created by'**
+  String get tdtCreatedBy;
+
+  /// No description provided for @tdtCreatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created on'**
+  String get tdtCreatedOn;
+
+  /// No description provided for @tdtDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get tdtDescription;
+
+  /// No description provided for @tdtAddDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a description'**
+  String get tdtAddDescription;
+
+  /// No description provided for @tdtRejectedByBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} rejected this: {reason}'**
+  String tdtRejectedByBecause(String name, String reason);
+
+  /// No description provided for @tdtRejectedBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected: {reason}'**
+  String tdtRejectedBecause(String reason);
+
+  /// No description provided for @tdtRejectedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} rejected this without giving a reason.'**
+  String tdtRejectedBy(String name);
+
+  /// No description provided for @tdtRejectedNoReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This was rejected without a reason.'**
+  String get tdtRejectedNoReason;
+
+  /// No description provided for @tdtChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get tdtChecklist;
+
+  /// No description provided for @tdtChecklistCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String tdtChecklistCount(int done, int total);
+
+  /// No description provided for @tdtAddStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a step'**
+  String get tdtAddStep;
+
+  /// No description provided for @tdtStepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get tdtStepLabel;
+
+  /// No description provided for @tdtSaveStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Save step'**
+  String get tdtSaveStep;
+
+  /// No description provided for @tdtStepOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {title}'**
+  String tdtStepOptions(String title);
+
+  /// No description provided for @tdtEditStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get tdtEditStep;
+
+  /// No description provided for @tdtMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get tdtMoveUp;
+
+  /// No description provided for @tdtMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get tdtMoveDown;
+
+  /// No description provided for @tdtStepEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what the step is.'**
+  String get tdtStepEmpty;
+
+  /// No description provided for @tdtStepTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 character} other{{count} characters}} too long. A step holds up to {max}.'**
+  String tdtStepTooLong(int count, int max);
+
+  /// No description provided for @tdtStepsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{max, plural, other{A checklist holds up to {max} steps. Delete one to add another.}}'**
+  String tdtStepsFull(int max);
+
+  /// No description provided for @tdtActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get tdtActivity;
+
+  /// No description provided for @tdtActivityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet.'**
+  String get tdtActivityEmpty;
+
+  /// No description provided for @tdtActivityError.
+  ///
+  /// In en, this message translates to:
+  /// **'The activity did not load.'**
+  String get tdtActivityError;
+
+  /// No description provided for @tdtEventCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} created this task'**
+  String tdtEventCreated(String name);
+
+  /// No description provided for @tdtEventSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} submitted it for review'**
+  String tdtEventSubmitted(String name);
+
+  /// No description provided for @tdtEventApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} approved it'**
+  String tdtEventApproved(String name);
+
+  /// No description provided for @tdtEventCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} marked it as done'**
+  String tdtEventCompleted(String name);
+
+  /// No description provided for @tdtEventRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} rejected it'**
+  String tdtEventRejected(String name);
+
+  /// No description provided for @tdtEventReassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reassigned it'**
+  String tdtEventReassigned(String name);
+
+  /// No description provided for @tdtEventEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} edited it'**
+  String tdtEventEdited(String name);
+
+  /// No description provided for @tdtCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get tdtCommentLabel;
+
+  /// No description provided for @tdtCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment'**
+  String get tdtCommentHint;
+
+  /// No description provided for @tdtSendComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Send comment'**
+  String get tdtSendComment;
+
+  /// No description provided for @tdtCommentOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment options'**
+  String get tdtCommentOptions;
+
+  /// No description provided for @tdtDeleteComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get tdtDeleteComment;
+
+  /// No description provided for @tdtCommentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something first.'**
+  String get tdtCommentEmpty;
+
+  /// No description provided for @tdtCommentTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 character} other{{count} characters}} too long. A comment holds up to {max}.'**
+  String tdtCommentTooLong(int count, int max);
+
+  /// No description provided for @tdtSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for review'**
+  String get tdtSubmit;
+
+  /// No description provided for @tdtMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get tdtMarkDone;
+
+  /// No description provided for @tdtPickReviewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Who should review this?'**
+  String get tdtPickReviewer;
+
+  /// No description provided for @tdtNoReviewerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No one can review this yet'**
+  String get tdtNoReviewerTitle;
+
+  /// No description provided for @tdtNoReviewerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No one holds the reviewing role. Ask an admin to assign it.'**
+  String get tdtNoReviewerMessage;
+
+  /// No description provided for @tdtRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this task'**
+  String get tdtRejectTitle;
+
+  /// No description provided for @tdtRejectReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to change?'**
+  String get tdtRejectReasonLabel;
+
+  /// No description provided for @tdtRejectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The task was not rejected. Check your connection and try again.'**
+  String get tdtRejectFailed;
+
+  /// No description provided for @tdtUndoExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'It is too late to undo this approval.'**
+  String get tdtUndoExpired;
+
+  /// No description provided for @tdtDeletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This task was deleted'**
+  String get tdtDeletedTitle;
+
+  /// No description provided for @tdtDeletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It is no longer in the workspace.'**
+  String get tdtDeletedMessage;
+
+  /// No description provided for @tdtDeletedUnseenMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'If you expected to see it, ask an admin whether you still have access.'**
+  String get tdtDeletedUnseenMessage;
+
+  /// No description provided for @tdtBackToTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to tasks'**
+  String get tdtBackToTasks;
+
+  /// No description provided for @tdtNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You no longer have access'**
+  String get tdtNoAccessTitle;
+
+  /// No description provided for @tdtNoAccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not a member of this task\'s workspace.'**
+  String get tdtNoAccessMessage;
+
+  /// No description provided for @tdtLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The task did not load. Check your connection and try again.'**
+  String get tdtLoadError;
 }
 
 class _AppLocalizationsDelegate
