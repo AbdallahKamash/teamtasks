@@ -2,16 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/app_toast.dart';
-import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
-import 'package:teamtasks/domain/models/task_draft.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/models/task_model.dart';
 import 'package:teamtasks/models/workspace_member_model.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_form_rules.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_form_saver.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/task_form_seed.dart';
 
 part 'add_task_view_model.g.dart';
 
@@ -19,6 +20,9 @@ part 'add_task_view_model.g.dart';
 class AddTaskUiState {
   const AddTaskUiState({
     this.original,
+    this.latest,
+    this.workspaceId,
+    this.initialTitle = '',
     this.isLoading = false,
     this.type = TaskPriority.normal,
     this.assigneeId,
@@ -32,15 +36,39 @@ class AddTaskUiState {
   AddTaskUiState.edit(TaskModel task)
     : this(
         original: task,
+        latest: task,
+        workspaceId: task.workspaceId,
+        initialTitle: task.title,
         type: task.priority,
         assigneeId: task.assigneeId,
         dueAt: task.dueAt,
         checklist: task.checklist,
       );
 
+  /// A new task that was started in the quick-add sheet.
+  AddTaskUiState.seeded(TaskFormSeed seed)
+    : this(
+        workspaceId: seed.workspaceId,
+        initialTitle: seed.title,
+        type: seed.priority,
+        assigneeId: seed.assigneeId,
+        assigneeChanged: seed.assigneeId != null,
+        dueAt: seed.dueAt,
+        dirty: true,
+      );
+
   /// The task being edited, as it was when the form opened. Null for a new
   /// task, and while [isLoading].
   final TaskModel? original;
+
+  /// The task being edited, as it is now.
+  final TaskModel? latest;
+
+  /// Where a new task goes; the selected workspace when null.
+  final String? workspaceId;
+
+  /// What the title field starts with.
+  final String initialTitle;
 
   /// True until the task to edit has loaded.
   final bool isLoading;
@@ -54,7 +82,33 @@ class AddTaskUiState {
   final bool isSubmitting;
   final bool dirty;
 
+  /// Whether the task changed after the form opened.
+  bool get changedElsewhere => switch ((original, latest)) {
+    (final original?, final latest?) => taskDiffers(original, latest),
+    _ => false,
+  };
+
+  /// Whether leaving would lose anything, given what the text fields hold.
+  bool hasChanges({required String title, required String description}) {
+    final original = this.original;
+    if (original == null) {
+      return title.trim().isNotEmpty ||
+          description.trim().isNotEmpty ||
+          type != TaskPriority.normal ||
+          assigneeChanged ||
+          dueAt != null ||
+          checklist.isNotEmpty;
+    }
+    return title.trim() != original.title.trim() ||
+        description.trim() != original.description.trim() ||
+        type != original.priority ||
+        assigneeChanged ||
+        dueAt != original.dueAt ||
+        !listEquals(checklist, original.checklist);
+  }
+
   AddTaskUiState copyWith({
+    TaskModel? latest,
     TaskPriority? type,
     String? assigneeId,
     bool? assigneeChanged,
@@ -66,6 +120,9 @@ class AddTaskUiState {
   }) {
     return AddTaskUiState(
       original: original,
+      latest: latest ?? this.latest,
+      workspaceId: workspaceId,
+      initialTitle: initialTitle,
       isLoading: isLoading,
       type: type ?? this.type,
       assigneeId: assigneeId ?? this.assigneeId,
@@ -86,18 +143,33 @@ class AddTaskUiState {
 class AddTaskViewModel extends _$AddTaskViewModel {
   @override
   AddTaskUiState build(String? taskId) {
-    if (taskId == null) return const AddTaskUiState();
+    if (taskId == null) {
+      final seed = ref.read(taskFormSeedProvider).take();
+      return seed == null
+          ? const AddTaskUiState()
+          : AddTaskUiState.seeded(seed);
+    }
     final provider = taskProvider(taskId);
     ref.listen(provider, (_, next) {
       final task = next.value;
-      if (task != null && state.original == null) {
-        state = AddTaskUiState.edit(task);
-      }
+      if (task == null) return;
+      state = state.original == null
+          ? AddTaskUiState.edit(task)
+          : state.copyWith(latest: task);
     });
     final task = ref.read(provider).value;
     return task == null
         ? const AddTaskUiState(isLoading: true)
         : AddTaskUiState.edit(task);
+  }
+
+  /// Starts over from the task as it is now. Only for a form in which nothing
+  /// was changed.
+  void adoptLatest() {
+    final latest = state.latest;
+    if (latest != null && !state.isSubmitting) {
+      state = AddTaskUiState.edit(latest);
+    }
   }
 
   void setType(TaskPriority? priority) {
@@ -139,16 +211,70 @@ class AddTaskViewModel extends _$AddTaskViewModel {
   static List<WorkspaceMemberModel> assigneesFor(
     WorkspaceContext context,
     TaskModel? task,
-  ) => [
-    for (final member in context.assignees)
-      if (task == null ||
-          !task.taskStatus.isPendingReview ||
-          member.uid != task.workerId)
-        member,
-  ];
+  ) => taskAssigneesFor(context, task);
 
-  /// Saves the form. A new task goes to the selected workspace; an edit writes
-  /// only what the user changed. Tells the user about the outcome and returns
+  /// Saves the form and returns the id of the task, or null when it cannot be
+  /// saved now: it is still loading, or being saved already. A new task goes to
+  /// its workspace, or else the selected one; an edit writes only what the user
+  /// changed.
+  ///
+  /// [defaultAssigneeId] gets a new task for which nobody was picked. Says
+  /// nothing to the user. Throws a [MissingAssigneeException], an
+  /// [InvalidChecklistException], or whatever the write failed with.
+  Future<String?> save({
+    required String title,
+    required String description,
+    String? defaultAssigneeId,
+  }) async {
+    if (state.isSubmitting || state.isLoading) return null;
+    final form = state;
+    final original = form.original;
+    final saver = ref.read(taskFormSaverProvider);
+
+    if (original != null) {
+      return _whileSubmitting(() async {
+        await saver.edit(
+          original: original,
+          latest: form.latest ?? original,
+          title: title,
+          description: description,
+          priority: form.type,
+          assigneeChanged: form.assigneeChanged,
+          assigneeId: form.assigneeId,
+          dueAt: form.dueAt,
+          checklist: form.checklist,
+        );
+        return original.id;
+      });
+    }
+    final workspaceId =
+        form.workspaceId ?? ref.read(selectedWorkspaceProvider)?.id;
+    if (workspaceId == null) return null;
+    return _whileSubmitting(
+      () => saver.create(
+        workspaceId: workspaceId,
+        title: title,
+        description: description,
+        priority: form.type,
+        assigneeId: form.assigneeId ?? defaultAssigneeId,
+        dueAt: form.dueAt,
+        checklist: form.checklist,
+      ),
+    );
+  }
+
+  Future<String> _whileSubmitting(Future<String> Function() write) async {
+    state = state.copyWith(isSubmitting: true);
+    try {
+      final id = await write();
+      if (ref.mounted) state = state.copyWith(dirty: false);
+      return id;
+    } finally {
+      if (ref.mounted) state = state.copyWith(isSubmitting: false);
+    }
+  }
+
+  /// [save] for the legacy screen: tells the user about the outcome and returns
   /// whether it succeeded.
   ///
   /// Throws an [InvalidChecklistException] when the checklist breaks a limit.
@@ -156,87 +282,28 @@ class AddTaskViewModel extends _$AddTaskViewModel {
     required String title,
     required String description,
   }) async {
-    if (state.isSubmitting || state.isLoading) return false;
-    final original = state.original;
-    final workspaceId =
-        original?.workspaceId ?? ref.read(selectedWorkspaceProvider)?.id;
-    if (workspaceId == null) return false;
-
-    final problem = validateChecklist(state.checklist);
-    if (problem != null) throw InvalidChecklistException(problem);
-
     final l10n = ref.read(appLocalizationsProvider);
-    final repository = ref.read(taskRepositoryProvider);
-    state = state.copyWith(isSubmitting: true);
+    final isEdit = state.original != null;
     try {
-      final context = await readWorkspaceContext(ref, workspaceId);
-      final actor = context.actor ?? (throw const NotAWorkspaceMember());
-      if (!ref.mounted) return false;
-      final form = state;
-
-      // An edit may keep an assignee who is not on the list, such as a
-      // reviewer or somebody who has left.
-      final picksAssignee = original == null || form.assigneeChanged;
-      if (picksAssignee &&
-          !assigneesFor(
-            context,
-            original,
-          ).any((member) => member.uid == form.assigneeId)) {
-        Toast.warning(
-          l10n.authRequiredFieldTitle,
-          message: l10n.taskMissingAssigneeMessage,
-        );
-        return false;
-      }
-
-      if (original == null) {
-        await repository.createTask(
-          TaskDraft(
-            workspaceId: workspaceId,
-            title: title,
-            description: description,
-            priority: form.type,
-            assigneeId: form.assigneeId,
-            workerId: form.assigneeId,
-            creatorId: actor.uid,
-            dueAt: form.dueAt,
-            checklist: form.checklist,
-          ),
-          actor: actor,
-          l10n: l10n,
-        );
-      } else {
-        await repository.editTask(
-          original.id,
-          TaskDraft.edit(
-            original: original,
-            title: title,
-            description: description,
-            priority: form.type,
-            dueAt: form.dueAt,
-            checklist: form.checklist,
-            assigneeChanged: form.assigneeChanged,
-            assigneeId: form.assigneeId,
-          ),
-          actor: actor,
-        );
-      }
-      if (ref.mounted) state = state.copyWith(dirty: false);
-      Toast.success(
-        original != null ? l10n.taskUpdatedToast : l10n.taskCreatedToast,
-      );
+      final id = await save(title: title, description: description);
+      if (id == null) return false;
+      Toast.success(isEdit ? l10n.taskUpdatedToast : l10n.taskCreatedToast);
       return true;
+    } on InvalidChecklistException {
+      rethrow;
+    } on MissingAssigneeException {
+      Toast.warning(
+        l10n.authRequiredFieldTitle,
+        message: l10n.taskMissingAssigneeMessage,
+      );
+      return false;
     } on Object catch (e) {
       debugPrint('Saving a task failed: $e');
       Toast.error(
-        original != null
-            ? l10n.taskUpdateErrorToast
-            : l10n.taskCreateErrorToast,
+        isEdit ? l10n.taskUpdateErrorToast : l10n.taskCreateErrorToast,
         message: describeAuthError(e, l10n).message,
       );
       return false;
-    } finally {
-      if (ref.mounted) state = state.copyWith(isSubmitting: false);
     }
   }
 }
