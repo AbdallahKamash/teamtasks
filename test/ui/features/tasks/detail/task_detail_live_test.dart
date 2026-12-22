@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,7 @@ import 'package:teamtasks/ui/features/tasks/views/widgets/detail/detail_properti
 import 'package:teamtasks/ui/features/tasks/views/widgets/live_rows.dart';
 
 import '../../../../helpers/haptics.dart';
+import '../../../../helpers/pump_app.dart';
 import '../rebuilds.dart';
 import 'detail_fixtures.dart';
 import 'detail_pump.dart';
@@ -278,5 +280,139 @@ void main() {
       });
       expect(count.of(ChecklistStep), 0);
     });
+  });
+
+  // The states with the most on screen, where there is the least room for it.
+  group('fits', () {
+    final history = [
+      entry('e1', TaskActivityType.created),
+      entry('e2', TaskActivityType.submitted),
+      entry('e3', TaskActivityType.rejected, author: 'omar'),
+      entry('e4', TaskActivityType.comment, body: 'See the price list?'),
+    ];
+    TaskModel full(TaskStatus status) =>
+        sampleTask(
+          status: status,
+          dueAt: kNow.subtract(const Duration(days: 12)),
+          meta: {'rejectionReason': 'The prices of two suppliers are missing.'},
+        ).copyWith(
+          checklist: [
+            for (var i = 0; i < 24; i++)
+              ChecklistItem(
+                id: 'c$i',
+                title: 'Compare the delivery times of supplier number $i',
+                done: i.isEven,
+              ),
+          ],
+        );
+
+    for (final locale in [kEnglish, kArabic]) {
+      for (final (who, status) in [
+        ('lina', TaskStatus.rejected),
+        ('omar', TaskStatus.underReview),
+      ]) {
+        for (final (size, scale, keyboard) in [
+          (TestSizes.smallPhone, 2.0, 300.0),
+          (const Size(740, 360), 1.0, 200.0),
+        ]) {
+          testWidgets('$who, ${status.name}, $locale, $size at $scale', (
+            tester,
+          ) async {
+            await tester.pumpDetail(
+              task: full(status),
+              context: team(who, permissions: kEditor),
+              activity: history,
+              locale: locale,
+              textScale: scale,
+              size: size,
+            );
+            expectNoLayoutErrors(tester);
+            final primary = find.byType(TTButton).first;
+            await tester.ensureVisible(primary);
+            await tester.pumpAndSettle();
+            expect(
+              tester.getRect(primary).bottom,
+              lessThanOrEqualTo(size.height),
+            );
+            final list = find.byType(CustomScrollView);
+            for (var i = 0; i < 40; i++) {
+              await tester.drag(list, const Offset(0, -250));
+              await tester.pump();
+              expectNoLayoutErrors(tester);
+            }
+            await tester.pumpAndSettle();
+            final comment = find.byType(TextField).last;
+            await tester.enterText(comment, 'Hello');
+            tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+            await tester.pumpAndSettle();
+            expectNoLayoutErrors(tester);
+            for (final part in [comment, find.byIcon(AppIcons.send).last]) {
+              final rect = tester.getRect(part);
+              expect(rect.bottom, lessThanOrEqualTo(size.height - keyboard));
+              expect(rect.top, greaterThanOrEqualTo(0));
+            }
+          });
+        }
+      }
+    }
+
+    for (final width in [360.0, 600.0, 840.0, 1200.0]) {
+      testWidgets('keeps a reading column at $width dp', (tester) async {
+        await tester.pumpDetail(
+          task: full(TaskStatus.rejected),
+          activity: history,
+          size: Size(width, 900),
+        );
+        expectNoLayoutErrors(tester);
+        expect(
+          tester.getSize(find.text(sampleTask().title)).width,
+          lessThanOrEqualTo(AppBreakpoints.readingMaxWidth),
+        );
+        expect(
+          tester.getSize(find.byType(ChecklistStep).first).width,
+          lessThanOrEqualTo(AppBreakpoints.readingMaxWidth),
+        );
+      });
+    }
+
+    for (final theme in kThemeMatrix) {
+      testWidgets('a full checklist is accessible: ${theme.name}', (
+        tester,
+      ) async {
+        await tester.pumpDetail(
+          task: full(TaskStatus.rejected),
+          activity: history,
+          context: team('lina', permissions: kEditor),
+          locale: theme.locale,
+          brightness: theme.brightness,
+        );
+        await expectMeetsA11yGuidelines(tester);
+      });
+    }
+  });
+
+  testWidgets('Tab goes through the document as it reads', (tester) async {
+    await tester.pumpDetail(
+      context: team('lina', permissions: kEditor),
+      activity: [entry('e4', TaskActivityType.comment)],
+    );
+    final tops = <double>[];
+    for (var i = 0; i < 60; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focus = FocusManager.instance.primaryFocus!;
+      if (focus.context?.findAncestorWidgetOfExactType<CustomScrollView>() ==
+          null) {
+        continue;
+      }
+      if (tops.isNotEmpty && focus.rect.center.dy <= tops.first) break;
+      tops.add(focus.rect.center.dy);
+      if (tops.length > 40) break;
+    }
+    expect(tops.length, greaterThan(6));
+    for (var i = 1; i < tops.length; i++) {
+      // Two columns or a button beside a row share a line.
+      expect(tops[i], greaterThan(tops[i - 1] - 24), reason: '$i of $tops');
+    }
   });
 }

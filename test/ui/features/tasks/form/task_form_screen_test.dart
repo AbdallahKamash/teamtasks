@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/network_status_service.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
+import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_select.dart';
@@ -94,7 +96,7 @@ void main() {
       expect(focused(tester, field('Description')), isTrue);
       await tester.enterText(field('Description'), 'Blue on white');
 
-      await tester.tap(find.text('Layla Haddad (You)'));
+      await tester.tap(find.textContaining('(You)'));
       await tester.pumpAndSettle();
       expect(find.text('Designer'), findsNWidgets(2));
       await tester.tap(find.text('Omar Nasser'));
@@ -576,5 +578,82 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(harness.repository.edited, hasLength(1));
+  });
+
+  for (final locale in [kEnglish, kArabic]) {
+    for (final (size, scale, keyboard) in [
+      (TestSizes.smallPhone, 2.0, 300.0),
+      (const Size(740, 360), 1.0, 200.0),
+    ]) {
+      testWidgets('shows mistakes above the keyboard: $locale, $size', (
+        tester,
+      ) async {
+        final l10n = lookupAppLocalizations(locale);
+        final harness = FormHarness(tester);
+        await harness.pump(
+          location: _edit,
+          initialTask: testTask(description: 'x' * 9000).copyWith(
+            checklist: [
+              ...steps(2),
+              const ChecklistItem(id: 'blank', title: ''),
+            ],
+          ),
+          locale: locale,
+          textScale: scale,
+          size: size,
+        );
+        await tester.enterText(field(l10n.tfmTitleLabel), '');
+        await tester.pump();
+        final save = find.text(l10n.tfmSave);
+        await tester.tap(save);
+        harness.showKeyboard(keyboard);
+        await tester.pumpAndSettle();
+        expectNoLayoutErrors(tester);
+        final room = size.height - keyboard;
+        expect(find.text(l10n.tfmTitleEmpty), findsOneWidget);
+        final title = tester.getRect(field(l10n.tfmTitleLabel));
+        expect(title.top, greaterThanOrEqualTo(0));
+        expect(title.bottom, lessThanOrEqualTo(room));
+        final button = tester.getRect(save);
+        expect(button.top, greaterThanOrEqualTo(0));
+        expect(button.bottom, lessThanOrEqualTo(room));
+      });
+    }
+  }
+
+  for (final width in [360.0, 600.0, 840.0, 1200.0]) {
+    testWidgets('keeps a reading column at $width dp', (tester) async {
+      final harness = FormHarness(tester);
+      await harness.pump(location: '/tasks/new', size: Size(width, 900));
+      expectNoLayoutErrors(tester);
+      expect(
+        tester.getSize(field('Title')).width,
+        lessThanOrEqualTo(AppBreakpoints.readingMaxWidth),
+      );
+    });
+  }
+
+  testWidgets('Tab goes through the fields as they read', (tester) async {
+    final harness = FormHarness(tester);
+    await harness.pump(
+      location: _edit,
+      initialTask: testTask().copyWith(checklist: steps(2)),
+      size: _tall,
+    );
+    await tester.tap(field('Title'));
+    await tester.pumpAndSettle();
+    final tops = <double>[];
+    for (var i = 0; i < 40; i++) {
+      final center = FocusManager.instance.primaryFocus!.rect.center.dy;
+      // Around again.
+      if (tops.isNotEmpty && center < tops.first - 24) break;
+      tops.add(center);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    }
+    expect(tops.length, inInclusiveRange(8, 39));
+    for (var i = 1; i < tops.length; i++) {
+      expect(tops[i], greaterThan(tops[i - 1] - 24), reason: '$i of $tops');
+    }
   });
 }
