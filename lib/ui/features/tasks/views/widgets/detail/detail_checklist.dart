@@ -380,7 +380,7 @@ class _DetailChecklistState extends ConsumerState<DetailChecklist> {
                   child: SizedBox.square(
                     dimension: 48,
                     child: Icon(
-                      AppIcons.sort,
+                      AppIcons.dragHandle,
                       size: AppIconSizes.md,
                       color: context.colors.textTertiary,
                     ),

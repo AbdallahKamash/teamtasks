@@ -257,6 +257,7 @@ class IconTokens extends StatelessWidget {
     ('search', AppIcons.search),
     ('filter', AppIcons.filter),
     ('sort', AppIcons.sort),
+    ('dragHandle', AppIcons.dragHandle),
     ('more', AppIcons.more),
     ('edit', AppIcons.edit),
     ('delete', AppIcons.delete),

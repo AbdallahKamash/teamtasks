@@ -447,7 +447,7 @@ void main() {
 
     testWidgets('a step is dragged by its handle', (tester) async {
       final harness = await open(tester, 3);
-      final handle = find.byIcon(AppIcons.sort).first;
+      final handle = find.byIcon(AppIcons.dragHandle).first;
       final gesture = await tester.startGesture(tester.getCenter(handle));
       await tester.pump();
       for (var i = 0; i < 12; i++) {

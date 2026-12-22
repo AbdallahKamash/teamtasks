@@ -360,7 +360,7 @@ class _StepRowState extends State<_StepRow> {
                   alignment: AlignmentDirectional.centerStart,
                   color: Colors.transparent,
                   child: Icon(
-                    AppIcons.sort,
+                    AppIcons.dragHandle,
                     size: AppIconSizes.md,
                     color: colors.textTertiary,
                   ),

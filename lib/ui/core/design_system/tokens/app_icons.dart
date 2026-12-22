@@ -32,6 +32,7 @@ abstract final class AppIcons {
   static const IconData search = Icons.search_outlined;
   static const IconData filter = Icons.filter_list_outlined;
   static const IconData sort = Icons.swap_vert_outlined;
+  static const IconData dragHandle = Icons.drag_indicator_outlined;
   static const IconData more = Icons.more_horiz_outlined;
   static const IconData edit = Icons.edit_outlined;
   static const IconData delete = Icons.delete_outlined;
