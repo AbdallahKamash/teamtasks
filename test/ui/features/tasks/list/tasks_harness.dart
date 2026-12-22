@@ -89,9 +89,9 @@ class FakeDoneTasks extends DoneTasks {
 
   /// What each [loadMore] adds.
   final List<List<TaskModel>> pages;
-  // ignore: avoid_public_notifier_properties
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   bool fails;
-  // ignore: avoid_public_notifier_properties
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int loads = 0;
 
   @override
