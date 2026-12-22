@@ -10,7 +10,7 @@ import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/data/services/firestore_reads.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
-import 'package:teamtasks/models/user_model.dart';
+import 'package:teamtasks/domain/models/user_model.dart';
 
 /// Encapsulates Firebase Auth and user profile persistence, including
 /// propagating profile changes to workspace member snapshots.

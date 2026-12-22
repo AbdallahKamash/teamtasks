@@ -8,7 +8,7 @@ import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
-import 'package:teamtasks/models/task_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
 
 class _FakeUser extends Fake implements User {
   _FakeUser(this._uid);

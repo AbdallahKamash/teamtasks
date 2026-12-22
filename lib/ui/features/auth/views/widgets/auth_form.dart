@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';

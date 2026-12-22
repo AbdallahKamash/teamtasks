@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
-import 'package:teamtasks/models/task_model.dart';
-import 'package:teamtasks/models/workspace_member_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/domain/models/workspace_member_model.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_rules.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_saver.dart';

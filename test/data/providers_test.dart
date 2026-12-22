@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teamtasks/data/providers/notification_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
-import 'package:teamtasks/models/notification_model.dart';
-import 'package:teamtasks/models/pending_assignment_model.dart';
+import 'package:teamtasks/domain/models/notification_model.dart';
+import 'package:teamtasks/domain/models/pending_assignment_model.dart';
 
 void main() {
   group('Notification & Workspace providers', () {

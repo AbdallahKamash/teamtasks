@@ -11,7 +11,7 @@ import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
 import 'package:teamtasks/data/services/role_rules.dart';
 import 'package:teamtasks/data/services/shared_queries.dart';
-import 'package:teamtasks/models/workspace_member_model.dart';
+import 'package:teamtasks/domain/models/workspace_member_model.dart';
 
 /// What one snapshot says about the user's workspaces.
 typedef WorkspaceIdsSnapshot = ({bool fromCache, List<String> ids});

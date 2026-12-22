@@ -1,20 +1,21 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/data/providers/invitation_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/data/services/role_rules.dart';
+import 'package:teamtasks/domain/models/permissions_model.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
 import 'package:teamtasks/domain/services/hierarchy_service.dart';
-import 'package:teamtasks/models/permissions_model.dart';
-import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 
 // Moved to the models layer; re-exported for existing imports.
-export 'package:teamtasks/models/permissions_model.dart'
+export 'package:teamtasks/domain/models/permissions_model.dart'
     show allPermissionKeys, defaultPermissionMap;
 
 part 'workspace_scheme_view_model.g.dart';

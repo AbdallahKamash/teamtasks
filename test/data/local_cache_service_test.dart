@@ -4,9 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
-import 'package:teamtasks/models/task_model.dart';
-import 'package:teamtasks/models/user_model.dart';
-import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/domain/models/user_model.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
 
 void main() {
   group('LocalCacheService', () {

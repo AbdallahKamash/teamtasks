@@ -3,7 +3,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teamtasks/data/repositories/activity_repository.dart';
 import 'package:teamtasks/domain/models/task_activity.dart';
-import 'package:teamtasks/models/task_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
 
 void main() {
   late FakeFirebaseFirestore db;

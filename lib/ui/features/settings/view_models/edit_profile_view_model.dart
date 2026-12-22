@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
+import 'package:teamtasks/domain/models/user_model.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
-import 'package:teamtasks/models/user_model.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 

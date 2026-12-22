@@ -6,7 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
-import 'package:teamtasks/models/user_model.dart';
+import 'package:teamtasks/domain/models/user_model.dart';
 
 part 'auth_providers.g.dart';
 

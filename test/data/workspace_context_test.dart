@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
-import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
 
 class _FakeUser extends Fake implements User {
   @override

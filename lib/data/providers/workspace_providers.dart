@@ -11,11 +11,11 @@ import 'package:teamtasks/data/repositories/activity_repository.dart';
 import 'package:teamtasks/data/services/firestore_timeouts.dart';
 import 'package:teamtasks/data/services/local_cache_service.dart';
 import 'package:teamtasks/domain/services/task_permissions.dart';
-import 'package:teamtasks/models/pending_assignment_model.dart';
-import 'package:teamtasks/models/permissions_model.dart';
-import 'package:teamtasks/models/task_model.dart';
-import 'package:teamtasks/models/workspace_member_model.dart';
-import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/domain/models/pending_assignment_model.dart';
+import 'package:teamtasks/domain/models/permissions_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/domain/models/workspace_member_model.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
 
 part 'workspace_providers.g.dart';
 

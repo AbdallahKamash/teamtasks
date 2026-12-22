@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
 import 'package:teamtasks/domain/services/validation_service.dart';
-import 'package:teamtasks/models/workspace_model.dart';
 import 'package:teamtasks/ui/core/utils/color_utils.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';

@@ -1,6 +1,6 @@
+import 'package:teamtasks/domain/models/notification_model.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
-import 'package:teamtasks/models/notification_model.dart';
 
 /// Notification text in the reader's language.
 ///

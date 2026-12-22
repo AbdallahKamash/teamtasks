@@ -5,10 +5,10 @@ import 'package:teamtasks/data/converters/firestore_converters.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/services/firestore_reads.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
+import 'package:teamtasks/domain/models/pending_assignment_model.dart';
+import 'package:teamtasks/domain/models/user_model.dart';
+import 'package:teamtasks/domain/models/workspace_member_model.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
-import 'package:teamtasks/models/pending_assignment_model.dart';
-import 'package:teamtasks/models/user_model.dart';
-import 'package:teamtasks/models/workspace_member_model.dart';
 
 /// Invitations: finding the invitee, sending, listing, accepting and declining.
 class InvitationRepository {

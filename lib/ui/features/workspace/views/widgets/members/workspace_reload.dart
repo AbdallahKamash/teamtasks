@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
 import 'package:teamtasks/data/providers/invitation_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
 import 'package:teamtasks/domain/models/workspace_member_model.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';

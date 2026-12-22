@@ -6,9 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teamtasks/data/converters/firestore_converters.dart';
-import 'package:teamtasks/models/task_model.dart';
-import 'package:teamtasks/models/user_model.dart';
-import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/domain/models/user_model.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
 
 /// User-scoped SharedPreferences JSON warm cache enabling instant cold-start
 /// rendering via stale-while-revalidate streams.

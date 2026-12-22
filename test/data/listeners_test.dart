@@ -18,9 +18,9 @@ import 'package:teamtasks/data/repositories/notification_repository.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/data/repositories/workspace_repository.dart';
 import 'package:teamtasks/data/services/shared_queries.dart';
-import 'package:teamtasks/models/task_model.dart';
-import 'package:teamtasks/models/workspace_member_model.dart';
-import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/domain/models/workspace_member_model.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
 
 import '../helpers/fakes.dart';
 

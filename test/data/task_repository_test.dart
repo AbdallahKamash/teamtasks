@@ -7,7 +7,7 @@ import 'package:teamtasks/data/repositories/task_repository.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_draft.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
-import 'package:teamtasks/models/task_model.dart';
+import 'package:teamtasks/domain/models/task_model.dart';
 
 void main() {
   late FakeFirebaseFirestore db;

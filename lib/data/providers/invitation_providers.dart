@@ -4,7 +4,7 @@ import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/services/role_rules.dart';
-import 'package:teamtasks/models/pending_assignment_model.dart';
+import 'package:teamtasks/domain/models/pending_assignment_model.dart';
 
 part 'invitation_providers.g.dart';
 

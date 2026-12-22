@@ -6,9 +6,9 @@ import 'package:teamtasks/data/services/firestore_batch_helper.dart';
 import 'package:teamtasks/data/services/firestore_reads.dart';
 import 'package:teamtasks/data/services/firestore_write.dart';
 import 'package:teamtasks/data/services/shared_queries.dart';
-import 'package:teamtasks/models/permissions_model.dart';
-import 'package:teamtasks/models/workspace_member_model.dart';
-import 'package:teamtasks/models/workspace_model.dart';
+import 'package:teamtasks/domain/models/permissions_model.dart';
+import 'package:teamtasks/domain/models/workspace_member_model.dart';
+import 'package:teamtasks/domain/models/workspace_model.dart';
 
 /// What is read from a workspace document.
 typedef _WorkspaceDoc = ({

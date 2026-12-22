@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:teamtasks/auth/auth_errors.dart';
+import 'package:teamtasks/data/services/error_messages.dart';
 
 enum FeedbackTone { success, info, warning, error }
 
