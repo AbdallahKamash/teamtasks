@@ -334,16 +334,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
         appBar: TTTopBar.small(
           title: widget.taskId == null ? l10n.tfmNewTask : l10n.editTaskTitle,
           reading: true,
-          actions: [
-            if (workspace != null && !compact)
-              // The bar counts on the blank rim of an icon button.
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: TTTopBar.iconInset,
-                ),
-                child: saveButton(wide: false),
-              ),
-          ],
+          actions: [if (workspace != null && !compact) saveButton(wide: false)],
         ),
         body: workspace == null
             ? loaded.instead

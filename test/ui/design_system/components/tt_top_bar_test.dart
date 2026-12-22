@@ -1,8 +1,10 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_menu.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_page.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_tabs.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
@@ -329,5 +331,77 @@ void main() {
         }
       }
     });
+  }
+  for (final locale in [kEnglish, kArabic]) {
+    for (final width in [360.0, 600.0, 840.0, 1200.0]) {
+      testWidgets('the last action ends on the column: $locale, $width dp', (
+        tester,
+      ) async {
+        final save = locale == kArabic ? 'حفظ' : 'Save';
+        final box = find.descendant(
+          of: find.byType(TTButton),
+          matching: find.byType(Material),
+        );
+        final cases = <(Widget, Finder)>[
+          (
+            TTIconButton(
+              icon: AppIcons.search,
+              label: 'Find',
+              onPressed: () {},
+            ),
+            find.byIcon(AppIcons.search),
+          ),
+          (
+            TTMenuButton(
+              label: 'More',
+              items: const [TTMenuItem(value: 1, label: 'One')],
+              onSelected: (_) {},
+            ),
+            find.descendant(
+              of: find.byType(TTMenuButton<int>),
+              matching: find.byType(Icon),
+            ),
+          ),
+          for (final size in TTButtonSize.values)
+            for (final variant in TTButtonVariant.values)
+              (
+                TTButton(
+                  label: save,
+                  size: size,
+                  variant: variant,
+                  onPressed: () {},
+                ),
+                // Without a box of its own, the label is the edge one sees.
+                variant == TTButtonVariant.ghost ? find.text(save) : box,
+              ),
+        ];
+        for (final (action, edge) in cases) {
+          await tester.pumpApp(
+            Scaffold(
+              appBar: TTTopBar.small(
+                title: 'T',
+                reading: true,
+                actions: [action],
+              ),
+              body: const TTPage(
+                reading: true,
+                child: SizedBox(key: Key('column'), height: 10),
+              ),
+            ),
+            locale: locale,
+            size: Size(width, 800),
+            scaffold: false,
+          );
+          expectNoLayoutErrors(tester);
+          final column = tester.getRect(find.byKey(const Key('column')));
+          final seen = tester.getRect(edge);
+          expect(
+            locale == kArabic ? seen.left : seen.right,
+            moreOrLessEquals(locale == kArabic ? column.left : column.right),
+            reason: '$action',
+          );
+        }
+      });
+    }
   }
 }

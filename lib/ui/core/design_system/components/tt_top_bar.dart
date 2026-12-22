@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
@@ -26,6 +27,9 @@ class TTTopBar extends StatelessWidget implements PreferredSizeWidget {
        reading = false,
        _large = true;
 
+  /// The last of [actions] ends on the margin with its glyph, label or box.
+  /// Pass a [TTButton] itself, not wrapped, to have it recognised.
+  ///
   /// [leading] is a back button when the route can pop. Pass a
   /// `SizedBox.shrink()` to show none.
   ///
@@ -105,16 +109,26 @@ class _Bar extends StatelessWidget {
   final Widget title;
   final List<Widget> actions;
 
+  /// The blank space at the end of the last action, taken off the margin so
+  /// that what is seen of it sits there: the glyph of an icon button, the
+  /// label of a ghost button, the box of any other.
+  double get _endInset => switch (actions.lastOrNull) {
+    null => 0,
+    TTButton(variant: TTButtonVariant.ghost, :final size) =>
+      size.horizontalPadding,
+    TTButton() => 0,
+    _ => TTTopBar.iconInset,
+  };
+
   @override
   Widget build(BuildContext context) {
     final margin = AppBreakpoints.margin(context);
-    final iconMargin = margin - TTTopBar.iconInset;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: TTTopBar.minHeight),
       child: Padding(
         padding: EdgeInsetsDirectional.only(
-          start: leading == null ? margin : iconMargin,
-          end: actions.isEmpty ? margin : iconMargin,
+          start: leading == null ? margin : margin - TTTopBar.iconInset,
+          end: margin - _endInset,
         ),
         child: Row(
           children: [
