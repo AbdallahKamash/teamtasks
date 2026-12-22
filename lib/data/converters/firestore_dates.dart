@@ -12,3 +12,9 @@ Map<String, dynamic> withDates(Map<String, dynamic> data) => {
 /// How dates are written: an absolute moment, independent of time zone.
 Timestamp? timestampOrNull(DateTime? date) =>
     date == null ? null : Timestamp.fromDate(date.toUtc());
+
+/// The reverse of [withDates], for a map about to be written.
+Map<String, dynamic> withTimestamps(Map<String, dynamic> data) => {
+  for (final MapEntry(:key, :value) in data.entries)
+    key: value is DateTime ? timestampOrNull(value) : value,
+};
