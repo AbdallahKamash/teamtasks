@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
-import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { assertSucceeds } from '@firebase/rules-unit-testing';
 import {
   collection, deleteDoc, doc, documentId, getDoc, getDocs, query, setDoc,
   updateDoc, where, writeBatch,
 } from 'firebase/firestore';
-import { as, createEnv } from './helpers.js';
+import { as, assertDenied, createEnv } from './helpers.js';
 import { memberDoc, PERMISSIONS, seedInvite, seedWorkspace, W, workspaceDoc } from './fixtures.js';
 
 let env;
@@ -33,11 +33,11 @@ describe('creating a workspace', () => {
 
   it('fails without the creator membership, or with an undefined role', async () => {
     const db = as(env, 'sam');
-    await assertFails(setDoc(doc(db, 'workspaces/w2'), newWorkspace('r1')));
+    await assertDenied(setDoc(doc(db, 'workspaces/w2'), newWorkspace('r1')));
     const batch = writeBatch(db);
     batch.set(doc(db, 'workspaces/w2'), newWorkspace('r1'));
     batch.set(doc(db, 'workspaces/w2/members/sam'), memberDoc('sam', 'r_missing'));
-    await assertFails(batch.commit());
+    await assertDenied(batch.commit());
   });
 
   it('fails for unverified accounts', async () => {
@@ -45,7 +45,7 @@ describe('creating a workspace', () => {
     const batch = writeBatch(db);
     batch.set(doc(db, 'workspaces/w2'), newWorkspace('r1'));
     batch.set(doc(db, 'workspaces/w2/members/sam'), memberDoc('sam', 'r1'));
-    await assertFails(batch.commit());
+    await assertDenied(batch.commit());
   });
 });
 
@@ -57,8 +57,8 @@ describe('reading', () => {
   });
 
   it('hides it from outsiders, but shows it to invitees', async () => {
-    await assertFails(getDoc(doc(as(env, 'eve'), `workspaces/${W}`)));
-    await assertFails(getDocs(collection(as(env, 'eve'), `workspaces/${W}/members`)));
+    await assertDenied(getDoc(doc(as(env, 'eve'), `workspaces/${W}`)));
+    await assertDenied(getDocs(collection(as(env, 'eve'), `workspaces/${W}/members`)));
     await seedInvite(env, 'sam', 'r_dev');
     await assertSucceeds(getDoc(doc(as(env, 'sam'), `workspaces/${W}`)));
   });
@@ -69,7 +69,7 @@ describe('reading', () => {
     await assertSucceeds(
       getDocs(query(collection(db, 'workspaces'), where(documentId(), 'in', [W]))),
     );
-    await assertFails(
+    await assertDenied(
       getDocs(query(collection(db, 'workspaces'), where(documentId(), 'in', [W, 'someone-elses']))),
     );
   });
@@ -77,7 +77,7 @@ describe('reading', () => {
 
 describe('editing', () => {
   it('needs workspace_edit to rename', async () => {
-    await assertFails(updateDoc(doc(as(env, 'dev'), `workspaces/${W}`), { name: 'Hijacked' }));
+    await assertDenied(updateDoc(doc(as(env, 'dev'), `workspaces/${W}`), { name: 'Hijacked' }));
     await assertSucceeds(updateDoc(doc(as(env, 'admin'), `workspaces/${W}`), { name: 'Renamed' }));
   });
 
@@ -85,16 +85,16 @@ describe('editing', () => {
     const grantAll = {
       'rolePermissions.r_dev': Object.fromEntries(PERMISSIONS.map((p) => [p, true])),
     };
-    await assertFails(updateDoc(doc(as(env, 'dev'), `workspaces/${W}`), grantAll));
+    await assertDenied(updateDoc(doc(as(env, 'dev'), `workspaces/${W}`), grantAll));
     await assertSucceeds(updateDoc(doc(as(env, 'admin'), `workspaces/${W}`), grantAll));
   });
 
   it('never lets id or createdAt change', async () => {
-    await assertFails(updateDoc(doc(as(env, 'admin'), `workspaces/${W}`), { createdAt: 'x' }));
+    await assertDenied(updateDoc(doc(as(env, 'admin'), `workspaces/${W}`), { createdAt: 'x' }));
   });
 
   it('needs workspace_delete to delete', async () => {
-    await assertFails(deleteDoc(doc(as(env, 'dev'), `workspaces/${W}`)));
+    await assertDenied(deleteDoc(doc(as(env, 'dev'), `workspaces/${W}`)));
     await assertSucceeds(deleteDoc(doc(as(env, 'admin'), `workspaces/${W}`)));
   });
 });
@@ -102,13 +102,13 @@ describe('editing', () => {
 describe('members', () => {
   it('blocks joining without an invitation', async () => {
     const db = as(env, 'eve');
-    await assertFails(setDoc(doc(db, `workspaces/${W}/members/eve`), memberDoc('eve', 'r_admin')));
+    await assertDenied(setDoc(doc(db, `workspaces/${W}/members/eve`), memberDoc('eve', 'r_admin')));
   });
 
   it('lets an invitee join only with the invited role', async () => {
     await seedInvite(env, 'sam', 'r_dev');
     const db = as(env, 'sam');
-    await assertFails(setDoc(doc(db, `workspaces/${W}/members/sam`), memberDoc('sam', 'r_admin')));
+    await assertDenied(setDoc(doc(db, `workspaces/${W}/members/sam`), memberDoc('sam', 'r_admin')));
     await assertSucceeds(setDoc(doc(db, `workspaces/${W}/members/sam`), memberDoc('sam', 'r_dev')));
   });
 
@@ -124,22 +124,22 @@ describe('members', () => {
   });
 
   it('blocks self-promotion', async () => {
-    await assertFails(updateDoc(doc(as(env, 'dev'), `workspaces/${W}/members/dev`), { roleId: 'r_admin' }));
+    await assertDenied(updateDoc(doc(as(env, 'dev'), `workspaces/${W}/members/dev`), { roleId: 'r_admin' }));
   });
 
   it('lets people_edit assign a defined role, not an unknown one', async () => {
     const db = as(env, 'admin');
     await assertSucceeds(updateDoc(doc(db, `workspaces/${W}/members/dev`), { roleId: 'r_admin' }));
-    await assertFails(updateDoc(doc(db, `workspaces/${W}/members/dev`), { roleId: 'r_ghost' }));
+    await assertDenied(updateDoc(doc(db, `workspaces/${W}/members/dev`), { roleId: 'r_ghost' }));
   });
 
   it('lets members update only their own name and avatar', async () => {
     await assertSucceeds(updateDoc(doc(as(env, 'dev'), `workspaces/${W}/members/dev`), { displayName: 'Dev 2' }));
-    await assertFails(updateDoc(doc(as(env, 'dev'), `workspaces/${W}/members/admin`), { displayName: 'x' }));
+    await assertDenied(updateDoc(doc(as(env, 'dev'), `workspaces/${W}/members/admin`), { displayName: 'x' }));
   });
 
   it('lets members leave, and only people_delete remove others', async () => {
-    await assertFails(deleteDoc(doc(as(env, 'dev'), `workspaces/${W}/members/admin`)));
+    await assertDenied(deleteDoc(doc(as(env, 'dev'), `workspaces/${W}/members/admin`)));
     await assertSucceeds(deleteDoc(doc(as(env, 'admin'), `workspaces/${W}/members/dev`)));
     await seedWorkspace(env);
     await assertSucceeds(deleteDoc(doc(as(env, 'dev'), `workspaces/${W}/members/dev`)));

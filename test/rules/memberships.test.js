@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
-import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { assertSucceeds } from '@firebase/rules-unit-testing';
 import {
   collection, collectionGroup, doc, getDocs, query, setDoc, where, writeBatch,
 } from 'firebase/firestore';
-import { as, createEnv, seed } from './helpers.js';
+import { as, assertDenied, createEnv, seed } from './helpers.js';
 import { seedInvite, seedWorkspace, W } from './fixtures.js';
 
 let env;
@@ -19,14 +19,14 @@ describe('my workspaces (collection-group query)', () => {
     const mine = query(collectionGroup(as(env, 'dev'), 'members'), where('uid', '==', 'dev'));
     await assertSucceeds(getDocs(mine));
     const theirs = query(collectionGroup(as(env, 'eve'), 'members'), where('uid', '==', 'dev'));
-    await assertFails(getDocs(theirs));
+    await assertDenied(getDocs(theirs));
   });
 });
 
 describe('users_workspaces (legacy)', () => {
   it("allows your own document but not anyone else's", async () => {
     await assertSucceeds(setDoc(doc(as(env, 'dev'), 'users_workspaces/dev'), { workspaces: [] }));
-    await assertFails(setDoc(doc(as(env, 'admin'), 'users_workspaces/dev'), { workspaces: [] }));
+    await assertDenied(setDoc(doc(as(env, 'admin'), 'users_workspaces/dev'), { workspaces: [] }));
   });
 });
 
@@ -88,6 +88,6 @@ describe('deleting a workspace (client cascade)', () => {
     const batch = writeBatch(db);
     batch.delete(doc(db, `workspaces/${W}/members/admin`));
     batch.delete(doc(db, `workspaces/${W}`));
-    await assertFails(batch.commit());
+    await assertDenied(batch.commit());
   });
 });

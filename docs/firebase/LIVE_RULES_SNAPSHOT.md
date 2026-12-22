@@ -43,7 +43,7 @@ firebase deploy --only firestore:indexes --project team-tasks-203
 - **Deleting a workspace stops working.** Those builds first list every notification in the workspace, which is now refused. The delete fails before anything is removed, so no data is half-deleted. Release a build that lists only the user's own notifications before deploying, or accept this.
 - **Completing a task directly is refused when the user's role has a manager role.** Older builds complete directly when nobody holds the manager role, so those users get an error until someone holds it or the hierarchy changes.
 - **Changing the assignee of a task in review from the edit form is refused**, because those builds also make the new assignee the worker, who would then review their own work.
-- **Rejecting a task whose worker has left is still refused**, as it is today. Approving it now works, unless the notification sent in the same batch goes to someone who has left.
+- **Rejecting a task whose worker has left is still refused**, as it is today. Approving it still works, unless the notification sent in the same batch goes to someone who has left.
 - Creating, submitting, approving, rejecting, reassigning and editing tasks otherwise work as before. Tests cover the exact writes.
 
 ### What changes for users

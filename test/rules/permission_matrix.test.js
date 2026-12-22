@@ -2,9 +2,9 @@
 // member whose role holds exactly that permission, and fail for every other
 // single-permission role, for unverified accounts and for non-members.
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
-import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { assertSucceeds } from '@firebase/rules-unit-testing';
 import { deleteDoc, deleteField, doc, setDoc, updateDoc } from 'firebase/firestore';
-import { as, createEnv, seed } from './helpers.js';
+import { as, assertDenied, createEnv, seed } from './helpers.js';
 import { memberDoc, PERMISSIONS, W, workspaceDoc } from './fixtures.js';
 
 let env;
@@ -78,13 +78,13 @@ describe.each(Object.keys(actions))('%s', (perm) => {
       (p) => p !== perm && !(alsoAllowed[perm] ?? []).includes(p),
     );
     for (const other of others) {
-      await assertFails(act(as(env, other), other));
+      await assertDenied(act(as(env, other), other));
     }
   });
 
   it('is refused without a verified email, or for a non-member', async () => {
-    await assertFails(act(as(env, perm, { verified: false }), perm));
-    await assertFails(act(as(env, 'outsider'), 'outsider'));
+    await assertDenied(act(as(env, perm, { verified: false }), perm));
+    await assertDenied(act(as(env, 'outsider'), 'outsider'));
   });
 });
 
