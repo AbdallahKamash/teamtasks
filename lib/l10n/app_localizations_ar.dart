@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2371,9 +2370,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stgDeleteWord => 'حذف';
+
   @override
   String get tfmNewTask => 'مهمة جديدة';
-
 
   @override
   String get tfmTitleLabel => 'العنوان';
@@ -2942,7 +2941,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onbVerifyAuto => 'ستتابع هذه الصفحة تلقائيًا بعد التأكيد.';
 
   @override
-  String get onbVerifyContinue => 'أكّدت بريدي، متابعة';
+  String get onbVerifyContinue => 'أكّدته، متابعة';
 
   @override
   String get onbVerifySpam =>
@@ -3000,7 +2999,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get onbCreateWorkspace => 'إنشاء مساحة عمل';
+  String get onbCreateWorkspace => 'إنشاء مساحة';
 
   @override
   String get onbWorkspaceGone => 'لم تعد مساحة العمل هذه موجودة.';
@@ -3438,5 +3437,10 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'منذ يوم',
     );
     return '$_temp0';
+  }
+
+  @override
+  String stgDeleteTypeWord(String word) {
+    return 'اكتب «$word» للتأكيد';
   }
 }

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2352,9 +2351,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stgDeleteWord => 'DELETE';
+
   @override
   String get tfmNewTask => 'New task';
-
 
   @override
   String get tfmTitleLabel => 'Title';
@@ -3359,5 +3358,10 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count d ago',
     );
     return '$_temp0';
+  }
+
+  @override
+  String stgDeleteTypeWord(String word) {
+    return 'Type “$word” to confirm';
   }
 }

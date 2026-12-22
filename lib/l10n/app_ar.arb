@@ -836,7 +836,7 @@
   "onbUseOtherEmail": "استخدام بريد آخر",
   "onbVerifyMessage": "أرسلنا رابطًا إلى {email}. افتحه لتأكيد هذا البريد.",
   "onbVerifyAuto": "ستتابع هذه الصفحة تلقائيًا بعد التأكيد.",
-  "onbVerifyContinue": "أكّدت بريدي، متابعة",
+  "onbVerifyContinue": "أكّدته، متابعة",
   "onbVerifySpam": "لم تصلك الرسالة؟ ابحث في مجلد الرسائل غير المرغوب فيها.",
   "onbUseOtherAccount": "استخدام حساب آخر",
   "onbWelcomeName": "أهلًا، {name}",
@@ -851,7 +851,7 @@
   "onbJoinNamed": "الانضمام إلى {workspace}",
   "onbDecline": "رفض",
   "onbDeclineNamed": "رفض الدعوة إلى {workspace}",
-  "onbCreateWorkspace": "إنشاء مساحة عمل",
+  "onbCreateWorkspace": "إنشاء مساحة",
   "onbWorkspaceGone": "لم تعد مساحة العمل هذه موجودة.",
   "onbWorkspaceUnknown": "مساحة عمل",
   "pplMembersTitle": "الأعضاء",
@@ -958,5 +958,6 @@
   "tdtPriority": "الأولوية",
   "tdtMinutesAgo": "{count, plural, one{منذ دقيقة} two{منذ دقيقتين} few{منذ {count} دقائق} many{منذ {count} دقيقة} other{منذ {count} دقيقة}}",
   "tdtHoursAgo": "{count, plural, one{منذ ساعة} two{منذ ساعتين} few{منذ {count} ساعات} many{منذ {count} ساعة} other{منذ {count} ساعة}}",
-  "tdtDaysAgo": "{count, plural, one{منذ يوم} two{منذ يومين} few{منذ {count} أيام} many{منذ {count} يومًا} other{منذ {count} يوم}}"
+  "tdtDaysAgo": "{count, plural, one{منذ يوم} two{منذ يومين} few{منذ {count} أيام} many{منذ {count} يومًا} other{منذ {count} يوم}}",
+  "stgDeleteTypeWord": "اكتب «{word}» للتأكيد"
 }

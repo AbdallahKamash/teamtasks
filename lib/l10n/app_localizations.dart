@@ -5676,6 +5676,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, other{{count} d ago}}'**
   String tdtDaysAgo(int count);
+
+  /// No description provided for @stgDeleteTypeWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Type “{word}” to confirm'**
+  String stgDeleteTypeWord(String word);
 }
 
 class _AppLocalizationsDelegate
