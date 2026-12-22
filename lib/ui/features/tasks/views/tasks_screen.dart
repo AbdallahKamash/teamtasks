@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
@@ -56,6 +55,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
   final _scroll = ScrollController();
 
+  /// Whether a task opens beside the list.
+  bool _split = false;
+
+  /// The workspaces whose finished tasks were looked at. Only their number is
+  /// shown: it takes loading them.
+  final _doneOpened = <String>{};
+
   /// Tasks with an action under way.
   final _busy = <String>{};
 
@@ -98,10 +104,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   // Actions on a task. They report from this screen: the row may be gone by
   // the time an action ends.
 
-  void _onAction(TaskModel task, TaskRowAction action, {required bool split}) {
+  void _onAction(TaskModel task, TaskRowAction action) {
     if (!mounted) return;
     switch (action) {
-      case TaskRowAction.open when split:
+      case TaskRowAction.open when _split:
         _select(task.id);
       case TaskRowAction.open:
         unawaited(context.push<void>(AppRoutes.taskDetail(task.id)));
@@ -126,6 +132,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       task,
       (viewModel) => viewModel.submit(task),
       success: completes ? l10n.taskCompletedToast : l10n.taskSubmittedToast,
+      // The swipe or tap that asked for it has given one.
+      haptic: false,
     );
   }
 
@@ -152,6 +160,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     TaskModel task,
     Future<bool> Function(TaskDetailViewModel viewModel) action, {
     required String success,
+    bool haptic = true,
   }) async {
     if (!_busy.add(task.id)) return false;
     final provider = taskDetailViewModelProvider(task.id);
@@ -159,7 +168,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final subscription = ref.listenManual(provider, (_, _) {});
     try {
       final done = await action(ref.read(provider.notifier));
-      if (done && mounted) TTSnackbar.success(context, success);
+      if (done && mounted) {
+        haptic
+            ? TTSnackbar.success(context, success)
+            : TTSnackbar.show(context, success, tone: TTSnackTone.success);
+      }
       return done;
     } on NoReviewerAvailable {
       if (mounted) TTSnackbar.error(context, context.l10n.tslNoReviewer);
@@ -266,6 +279,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       );
     }
 
+    if (_tab == TasksTab.done) _doneOpened.add(workspaceId);
+
     final wide = switch (context.windowClass) {
       WindowClass.compact || WindowClass.medium => false,
       WindowClass.expanded || WindowClass.large => true,
@@ -274,7 +289,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       builder: (context, constraints) {
         // The sidebar can leave an expanded window too little for two panes.
         final width = constraints.maxWidth;
-        final split = wide && width >= _minListWidth + _minDetailWidth;
+        final split = _split = wide && width >= _minListWidth + _minDetailWidth;
         final taskId = split && selectedId != _dismissed ? selectedId : null;
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -289,8 +304,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   tab: _tab,
                   selectedId: taskId,
                   controller: _scroll,
-                  onAction: (task, action) =>
-                      _onAction(task, action, split: split),
+                  showDoneCount: _doneOpened.contains(workspaceId),
+                  onAction: _onAction,
                   onOpenFilters: (workspace) =>
                       unawaited(_openFilters(workspaceId, workspace)),
                   onRefresh: () => _refresh(workspaceId),
@@ -339,6 +354,7 @@ class _TasksPane extends ConsumerWidget {
     required this.tab,
     required this.selectedId,
     required this.controller,
+    required this.showDoneCount,
     required this.onAction,
     required this.onOpenFilters,
     required this.onRefresh,
@@ -351,6 +367,7 @@ class _TasksPane extends ConsumerWidget {
   final TasksTab tab;
   final String? selectedId;
   final ScrollController controller;
+  final bool showDoneCount;
   final void Function(TaskModel task, TaskRowAction action) onAction;
   final ValueChanged<WorkspaceContext?> onOpenFilters;
   final Future<void> Function() onRefresh;
@@ -364,11 +381,16 @@ class _TasksPane extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final controlsProvider = tasksListControlsProvider(workspaceId);
-    final controls = ref.watch(controlsProvider);
+    // Not what is being typed: that concerns the search field only.
+    final (query, sort, searchOpen) = ref.watch(
+      controlsProvider.select(
+        (c) => (c.queryOf(tab), c.sortOf(tab), c.searchOpen),
+      ),
+    );
     final filters = ref.read(controlsProvider.notifier);
-    final query = controls.queryOf(tab);
-    final sort = controls.sortOf(tab);
-    final counts = ref.watch(tasksCountsProvider(workspaceId));
+    final openCount = ref.watch(
+      tasksCountsProvider(workspaceId).select((counts) => counts.open),
+    );
     final workspace = ref.watch(workspaceContextProvider(workspaceId)).value;
     final view = ref.watch(
       tasksListViewProvider((workspaceId: workspaceId, tab: tab)),
@@ -376,7 +398,6 @@ class _TasksPane extends ConsumerWidget {
     final done = tab == TasksTab.done
         ? ref.watch(doneTasksProvider(workspaceId)).value
         : null;
-    final now = ref.watch(nowProvider);
     final canAdd = ref.watch(canAddTasksProvider);
 
     if (tab == TasksTab.done) {
@@ -392,7 +413,7 @@ class _TasksPane extends ConsumerWidget {
       },
       child: ShellScreen(
         title: l10n.shellTasks,
-        subtitle: switch (counts.open) {
+        subtitle: switch (openCount) {
           null => null,
           final open => l10n.tslOpenCount(open),
         },
@@ -401,13 +422,9 @@ class _TasksPane extends ConsumerWidget {
         actions: [
           TTIconButton(
             icon: AppIcons.search,
-            label: controls.searchOpen
-                ? l10n.tslCloseSearch
-                : l10n.dsInputSearch,
-            selected: controls.searchOpen,
-            onPressed: controls.searchOpen
-                ? filters.closeSearch
-                : filters.openSearch,
+            label: searchOpen ? l10n.tslCloseSearch : l10n.dsInputSearch,
+            selected: searchOpen,
+            onPressed: searchOpen ? filters.closeSearch : filters.openSearch,
           ),
           TTIconButton(
             icon: AppIcons.filter,
@@ -434,23 +451,25 @@ class _TasksPane extends ConsumerWidget {
         ],
         slivers: [
           SliverToBoxAdapter(
-            child: TTTabs(
-              labels: [l10n.tslTabMine, l10n.tslTabAssigned, l10n.tslTabDone],
-              counts: [counts.mine, counts.assigned, counts.done],
-              index: tab.index,
-              onChanged: (index) =>
-                  context.go(AppRoutes.tasksTab(TasksTab.values[index])),
+            child: _Tabs(
+              workspaceId: workspaceId,
+              tab: tab,
+              showDoneCount: showDoneCount,
             ),
           ),
-          if (controls.searchOpen)
+          if (searchOpen)
             SliverToBoxAdapter(
               key: const ValueKey('search'),
-              child: TasksSearchField(
+              child: Consumer(
                 key: ValueKey(workspaceId),
-                text: controls.searchInput,
-                onChanged: filters.search,
-                onClear: filters.clearSearch,
-                onClose: filters.closeSearch,
+                builder: (_, ref, _) => TasksSearchField(
+                  text: ref.watch(
+                    controlsProvider.select((c) => c.searchInput),
+                  ),
+                  onChanged: filters.search,
+                  onClear: filters.clearSearch,
+                  onClose: filters.closeSearch,
+                ),
               ),
             ),
           if (!query.isEmpty)
@@ -481,9 +500,10 @@ class _TasksPane extends ConsumerWidget {
                     showQuickAddSheet(context, workspaceId: workspaceId),
                   )
                 : null,
+            shownAs: (workspaceId, query, sort),
+            rowInputs: (task) => (task, tab, workspace, task.id == selectedId),
             rowBuilder: (task) => TasksListRow(
               task: task,
-              now: now,
               tab: tab,
               workspace: workspace,
               selected: task.id == selectedId,
@@ -502,5 +522,34 @@ class _TasksPane extends ConsumerWidget {
   ) {
     if (before.text != after.text) controller.clearSearch();
     controller.setFilters(tab, after);
+  }
+}
+
+class _Tabs extends ConsumerWidget {
+  const _Tabs({
+    required this.workspaceId,
+    required this.tab,
+    required this.showDoneCount,
+  });
+
+  final String workspaceId;
+  final TasksTab tab;
+  final bool showDoneCount;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final counts = ref.watch(tasksCountsProvider(workspaceId));
+    return TTTabs(
+      labels: [l10n.tslTabMine, l10n.tslTabAssigned, l10n.tslTabDone],
+      counts: [
+        counts.mine,
+        counts.assigned,
+        showDoneCount ? ref.watch(doneCountProvider(workspaceId)) : null,
+      ],
+      index: tab.index,
+      onChanged: (index) =>
+          context.go(AppRoutes.tasksTab(TasksTab.values[index])),
+    );
   }
 }

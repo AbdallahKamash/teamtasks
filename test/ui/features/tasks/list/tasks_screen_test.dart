@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
@@ -14,6 +13,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_tabs.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_top_bar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/shell/view_models/shell_view_model.dart';
@@ -22,6 +22,7 @@ import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_list_row.da
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_search_field.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/task_row.dart';
 
+import '../../../../helpers/haptics.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../router/router_harness.dart';
 import 'tasks_harness.dart';
@@ -72,6 +73,26 @@ void main() {
       await h.tap(tester, find.text('Done').last);
       expect(h.location, '/tasks?tab=done');
       expect(_shown(tester), ['d0']);
+    });
+
+    testWidgets('finished tasks are not loaded to be counted', (tester) async {
+      var loads = 0;
+      await h.pump(
+        tester,
+        mine: [testTask('mine')],
+        done: () {
+          loads++;
+          return FakeDoneTasks(DoneTasksState(items: _done(0, 3)));
+        },
+      );
+      List<int?>? counts() => tester.widget<TTTabs>(find.byType(TTTabs)).counts;
+      expect(counts(), [1, 0, null]);
+      expect(loads, 0);
+      await h.tap(tester, find.text('Done').last);
+      expect(counts(), [1, 0, 3]);
+      await h.tap(tester, find.text('Mine').last);
+      expect(counts(), [1, 0, 3], reason: 'known by now');
+      expect(loads, 1);
     });
 
     testWidgets('keep their own filters and order', (tester) async {
@@ -384,22 +405,7 @@ void main() {
 
     for (final (locale, sign) in [(kEnglish, 1.0), (kArabic, -1.0)]) {
       testWidgets('swipe to submit: $locale', (tester) async {
-        final haptics = <Object?>[];
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          (call) async {
-            if (call.method == 'HapticFeedback.vibrate') {
-              haptics.add(call.arguments);
-            }
-            return null;
-          },
-        );
-        addTearDown(
-          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-            SystemChannels.platform,
-            null,
-          ),
-        );
+        final haptics = recordHaptics(tester);
         await h.pump(tester, mine: [testTask('a')], locale: locale);
         final row = find.byType(TaskRow);
 
@@ -414,7 +420,7 @@ void main() {
         await tester.drag(row, Offset(220 * sign, 0));
         await h.settle(tester);
         expect(h.log.calls, ['submit a']);
-        expect(haptics, ['HapticFeedbackType.selectionClick']);
+        expect(haptics, ['selectionClick']);
       });
     }
   });

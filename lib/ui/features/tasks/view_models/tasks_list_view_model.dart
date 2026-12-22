@@ -142,6 +142,28 @@ class TasksListView {
 
   /// The same [tasks] by due window, when that is how they are sorted.
   final List<TaskDueGroup>? groups;
+
+  // The groups follow from the tasks, except when time moves one of them on.
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TasksListView &&
+          other.total == total &&
+          listEquals(other.tasks, tasks) &&
+          _sameGroups(other.groups, groups);
+
+  @override
+  int get hashCode => Object.hash(total, Object.hashAll(tasks));
+
+  static bool _sameGroups(List<TaskDueGroup>? a, List<TaskDueGroup>? b) {
+    if (a == null || b == null) return a == b;
+    return a.length == b.length &&
+        a.indexed.every(
+          (group) =>
+              group.$2.window == b[group.$1].window &&
+              group.$2.tasks.length == b[group.$1].tasks.length,
+        );
+  }
 }
 
 /// The tasks of one tab as the user filtered and sorted them. Has data as long
@@ -217,9 +239,9 @@ List<TaskDueGroup> groupByDue(
   ];
 }
 
-/// How many tasks each tab has, and how many different open ones there are.
-/// Null while unknown, which finished tasks are until all pages are loaded.
-typedef TasksCounts = ({int? mine, int? assigned, int? done, int? open});
+/// How many tasks the open tabs have, and how many different ones that makes.
+/// Null while unknown.
+typedef TasksCounts = ({int? mine, int? assigned, int? open});
 
 final tasksCountsProvider = Provider.autoDispose.family<TasksCounts, String>((
   ref,
@@ -227,13 +249,22 @@ final tasksCountsProvider = Provider.autoDispose.family<TasksCounts, String>((
 ) {
   final mine = ref.watch(myOpenTasksProvider(workspaceId)).value;
   final assigned = ref.watch(assignedByMeOpenTasksProvider(workspaceId)).value;
-  final done = ref.watch(doneTasksProvider(workspaceId)).value;
   return (
     mine: mine?.length,
     assigned: assigned?.length,
-    done: done == null || done.hasMore ? null : done.items.length,
     open: mine == null || assigned == null
         ? null
         : {for (final task in mine.followedBy(assigned)) task.id}.length,
   );
+});
+
+/// How many finished tasks there are. Null while unknown, which is until all
+/// pages are loaded. Watching it loads the first page, so do that only for a
+/// user who has asked for finished tasks.
+final doneCountProvider = Provider.autoDispose.family<int?, String>((
+  ref,
+  workspaceId,
+) {
+  final done = ref.watch(doneTasksProvider(workspaceId)).value;
+  return done == null || done.hasMore ? null : done.items.length;
 });

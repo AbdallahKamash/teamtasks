@@ -86,7 +86,7 @@ final class TaskDetailViewModelProvider
 }
 
 String _$taskDetailViewModelHash() =>
-    r'311534ed7e18f2b20f06438355cfbafd7d024bfc';
+    r'4b6b2b3ec136ce35f6c04a7c14ac72f71bc7c2a3';
 
 /// The actions on one task.
 ///

@@ -15,6 +15,7 @@ import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/approval_undo.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/local_task_changes.dart';
 
 part 'task_detail_view_model.g.dart';
 
@@ -92,7 +93,7 @@ class TaskDetailViewModel extends _$TaskDetailViewModel {
     final l10n = ref.read(appLocalizationsProvider);
     if (busy) state = state.copyWith(isBusy: true);
     try {
-      await action(l10n);
+      await ref.read(localTaskChangesProvider).during(() => action(l10n));
       return true;
     } on NoReviewerAvailable {
       rethrow;

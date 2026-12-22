@@ -1,34 +1,29 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
-/// A pinned header and the rows of its group.
+/// A pinned header and the [rows] of its group.
 ///
 /// Give it a [GlobalKey] to scroll to it with [scrollToSection].
 class TodaySection extends StatelessWidget {
   const TodaySection({
     super.key,
     required this.title,
-    required this.tasks,
-    required this.rowBuilder,
+    required this.count,
+    required this.rows,
   });
 
   final String title;
-  final List<TaskModel> tasks;
-  final Widget Function(TaskModel task) rowBuilder;
+  final int count;
+
+  /// A sliver.
+  final Widget rows;
 
   @override
   Widget build(BuildContext context) => SliverMainAxisGroup(
     slivers: [
-      TTStickySectionHeader(title: title, count: tasks.length),
-      SliverList.builder(
-        itemCount: tasks.length,
-        itemBuilder: (_, i) => KeyedSubtree(
-          key: ValueKey(tasks[i].id),
-          child: rowBuilder(tasks[i]),
-        ),
-      ),
+      TTStickySectionHeader(title: title, count: count),
+      rows,
       const SliverToBoxAdapter(child: SizedBox(height: AppSpace.x6)),
     ],
   );

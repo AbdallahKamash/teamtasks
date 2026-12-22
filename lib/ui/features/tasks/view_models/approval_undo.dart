@@ -9,6 +9,7 @@ import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/local_task_changes.dart';
 
 part 'approval_undo.g.dart';
 
@@ -38,9 +39,10 @@ class ApprovalUndo extends _$ApprovalUndo {
     state = {...state}..remove(taskId);
     final l10n = ref.read(appLocalizationsProvider);
     try {
+      final repository = ref.read(taskRepositoryProvider);
       final undone = await ref
-          .read(taskRepositoryProvider)
-          .undoApproval(entry.approval);
+          .read(localTaskChangesProvider)
+          .during(() => repository.undoApproval(entry.approval));
       if (undone) {
         TTSnackbar.showGlobal(l10n.taskApprovalUndoneToast);
         ref.invalidate(doneTasksProvider(entry.workspaceId));

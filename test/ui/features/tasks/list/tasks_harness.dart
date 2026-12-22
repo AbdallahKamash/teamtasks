@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/clock_providers.dart';
+import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
@@ -166,6 +167,9 @@ class TasksHarness {
     Stream<List<TaskModel>> Function()? mineStream,
     WorkspaceContext? workspace,
     bool canAdd = false,
+    TaskRepository? repository,
+    bool reducedMotion = false,
+    DateTime Function()? clock,
     String at = '/tasks',
     Size size = TestSizes.phone,
     Locale locale = kEnglish,
@@ -178,7 +182,7 @@ class TasksHarness {
     container = ProviderContainer(
       retry: (_, _) => retryAfter,
       overrides: [
-        clockProvider.overrideWithValue(() => kNow),
+        clockProvider.overrideWithValue(clock ?? () => kNow),
         workspaceSelectionProvider.overrideWithValue(
           WorkspaceSelected(context.workspace),
         ),
@@ -201,7 +205,11 @@ class TasksHarness {
         doneTasksProvider(
           'w1',
         ).overrideWith(done ?? () => FakeDoneTasks(const DoneTasksState())),
-        taskDetailViewModelProvider.overrideWith2((_) => _FakeDetail(log)),
+        // With a repository the actions are real.
+        if (repository == null)
+          taskDetailViewModelProvider.overrideWith2((_) => _FakeDetail(log))
+        else
+          taskRepositoryProvider.overrideWithValue(repository),
         // The detail pane belongs to another screen; it never loads here.
         taskProvider.overrideWith((_, _) => const Stream.empty()),
       ],
@@ -256,9 +264,10 @@ class TasksHarness {
               ? AppTheme.light(locale)
               : AppTheme.dark(locale),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reducedMotion,
+            ),
             child: child!,
           ),
         ),

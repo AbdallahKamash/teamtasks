@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
+import 'package:teamtasks/domain/services/task_query.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
@@ -12,6 +13,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/tasks_list_view_model.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/list/tasks_list_labels.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/live_rows.dart';
 
 /// The part of the Tasks screen under the tabs and filters: the rows of [tab],
 /// or why there are none.
@@ -22,6 +24,8 @@ class TasksListBody extends StatelessWidget {
     required this.view,
     required this.done,
     required this.rowBuilder,
+    required this.rowInputs,
+    required this.shownAs,
     required this.onRetry,
     required this.onLoadMore,
     required this.onClearFilters,
@@ -34,6 +38,12 @@ class TasksListBody extends StatelessWidget {
   /// Where paging stands. Null on the other tabs.
   final DoneTasksState? done;
   final Widget Function(TaskModel task) rowBuilder;
+
+  /// See [LiveRows.inputsOf].
+  final Object Function(TaskModel task) rowInputs;
+
+  /// The filters and order behind [view]; see [LiveRows.resetKey].
+  final Object shownAs;
   final VoidCallback onRetry;
   final VoidCallback onLoadMore;
   final VoidCallback onClearFilters;
@@ -86,20 +96,32 @@ class TasksListBody extends StatelessWidget {
 
     return SliverMainAxisGroup(
       slivers: [
-        if (data.groups case final groups?)
-          for (final (:window, :tasks) in groups)
-            SliverMainAxisGroup(
-              key: ValueKey(window),
+        LiveRows<TaskModel>(
+          groups: switch (data.groups) {
+            null => [(key: tab, items: data.tasks)],
+            final groups => [
+              for (final (:window, :tasks) in groups)
+                (key: window, items: tasks),
+            ],
+          },
+          // More pages are what the user scrolled for.
+          resetKey: (tab, shownAs, done?.isLoadingMore),
+          idOf: (task) => task.id,
+          inputsOf: rowInputs,
+          rowBuilder: rowBuilder,
+          groupBuilder: (group, rows) => switch (group.key) {
+            final DueWindow window => SliverMainAxisGroup(
               slivers: [
                 TTStickySectionHeader(
                   title: window.label(l10n),
-                  count: tasks.length,
+                  count: group.items.length,
                 ),
-                _rows(tasks),
+                rows,
               ],
-            )
-        else
-          _rows(data.tasks),
+            ),
+            _ => rows,
+          },
+        ),
         if (morePages)
           SliverToBoxAdapter(
             child: done?.loadMoreError == null
@@ -107,18 +129,6 @@ class TasksListBody extends StatelessWidget {
                 : _LoadMoreFailed(onRetry: onLoadMore),
           ),
       ],
-    );
-  }
-
-  Widget _rows(List<TaskModel> tasks) {
-    Map<String, int>? indexes;
-    return SliverList.builder(
-      itemCount: tasks.length,
-      itemBuilder: (_, i) =>
-          KeyedSubtree(key: ValueKey(tasks[i].id), child: rowBuilder(tasks[i])),
-      findChildIndexCallback: (key) => (indexes ??= {
-        for (final (i, task) in tasks.indexed) task.id: i,
-      })[(key as ValueKey<String>).value],
     );
   }
 }

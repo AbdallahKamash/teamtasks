@@ -26,6 +26,32 @@ class TodayUiState {
   int get overdueCount => groups?.overdue.length ?? 0;
   int get dueTodayCount => groups?.dueToday.length ?? 0;
   int get toReviewCount => groups?.awaitingMyReview.length ?? 0;
+
+  /// So that regrouping without a change rebuilds nothing.
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TodayUiState &&
+          other.workspaceId == workspaceId &&
+          other.error == error &&
+          listEquals(_listsOf(other.groups), _listsOf(groups)) &&
+          (other.groups == null) == (groups == null);
+
+  @override
+  int get hashCode =>
+      Object.hash(workspaceId, error, Object.hashAll(_listsOf(groups)));
+
+  /// The tasks of all groups, each group closed by its length.
+  static List<Object> _listsOf(TodayGroups? groups) => [
+    if (groups != null)
+      for (final group in [
+        groups.overdue,
+        groups.dueToday,
+        groups.awaitingMyReview,
+        groups.returnedToMe,
+        groups.upcoming,
+      ]) ...[...group, group.length],
+  ];
 }
 
 final todayViewModelProvider =

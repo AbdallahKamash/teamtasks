@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
@@ -13,16 +14,16 @@ import 'package:teamtasks/ui/core/design_system/components/tt_swipe_action.dart'
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/core/utils/app_haptics.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_access.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/due_now.dart';
 import 'package:teamtasks/ui/features/tasks/views/widgets/task_row.dart';
 
 enum TaskRowAction { open, submit, edit, delete }
 
 /// A [TaskRow] with its actions: a menu, and on a phone a swipe to submit.
-class TasksListRow extends StatelessWidget {
+class TasksListRow extends ConsumerWidget {
   const TasksListRow({
     super.key,
     required this.task,
-    required this.now,
     required this.tab,
     required this.workspace,
     required this.onAction,
@@ -32,7 +33,6 @@ class TasksListRow extends StatelessWidget {
   static const double _avatarSize = 24;
 
   final TaskModel task;
-  final DateTime now;
   final TasksTab tab;
 
   /// Null while it loads; the task can only be opened then.
@@ -86,7 +86,8 @@ class TasksListRow extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = watchDueNow(ref, task);
     final l10n = context.l10n;
     final compact = context.windowClass == WindowClass.compact;
     final may = workspace?.accessTo(task) ?? TaskPermissions.none;

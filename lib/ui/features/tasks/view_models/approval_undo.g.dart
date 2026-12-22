@@ -62,7 +62,7 @@ final class ApprovalUndoProvider
   }
 }
 
-String _$approvalUndoHash() => r'18fb8227df3593f84cc15029dd1e68b70c8acb27';
+String _$approvalUndoHash() => r'6d6793bc5bd43c236670bf097831f8fa25790ad8';
 
 /// The approvals made in this session, by task id, so they can be undone.
 ///

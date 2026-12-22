@@ -7,6 +7,7 @@ import 'package:teamtasks/domain/models/task_draft.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
+import 'package:teamtasks/ui/features/tasks/view_models/local_task_changes.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_rules.dart';
 
 /// Nobody was picked for a task, or somebody it can no longer be given to.
@@ -24,6 +25,9 @@ class TaskFormSaver {
   const TaskFormSaver(this._ref);
 
   final Ref _ref;
+
+  Future<T> _own<T>(Future<T> Function() write) =>
+      _ref.read(localTaskChangesProvider).during(write);
 
   static void _check(List<ChecklistItem> checklist) {
     final problem = validateChecklist(checklist);
@@ -48,20 +52,22 @@ class TaskFormSaver {
     if (!taskAssigneesFor(context, null).any((m) => m.uid == assigneeId)) {
       throw const MissingAssigneeException();
     }
-    return repository.createTask(
-      TaskDraft(
-        workspaceId: workspaceId,
-        title: title,
-        description: description,
-        priority: priority,
-        assigneeId: assigneeId,
-        workerId: assigneeId,
-        creatorId: actor.uid,
-        dueAt: dueAt,
-        checklist: checklist,
+    return _own(
+      () => repository.createTask(
+        TaskDraft(
+          workspaceId: workspaceId,
+          title: title,
+          description: description,
+          priority: priority,
+          assigneeId: assigneeId,
+          workerId: assigneeId,
+          creatorId: actor.uid,
+          dueAt: dueAt,
+          checklist: checklist,
+        ),
+        actor: actor,
+        l10n: l10n,
       ),
-      actor: actor,
-      l10n: l10n,
     );
   }
 
@@ -95,22 +101,24 @@ class TaskFormSaver {
         !taskAssigneesFor(context, latest).any((m) => m.uid == assigneeId)) {
       throw const MissingAssigneeException();
     }
-    await repository.editTask(
-      original.id,
-      TaskDraft.edit(
-        original: original.copyWith(
-          status: latest.status,
-          workerId: latest.workerId,
+    await _own(
+      () => repository.editTask(
+        original.id,
+        TaskDraft.edit(
+          original: original.copyWith(
+            status: latest.status,
+            workerId: latest.workerId,
+          ),
+          title: title,
+          description: description,
+          priority: priority,
+          dueAt: dueAt,
+          checklist: merged,
+          assigneeChanged: assigneeChanged,
+          assigneeId: assigneeId,
         ),
-        title: title,
-        description: description,
-        priority: priority,
-        dueAt: dueAt,
-        checklist: merged,
-        assigneeChanged: assigneeChanged,
-        assigneeId: assigneeId,
+        actor: actor,
       ),
-      actor: actor,
     );
   }
 }

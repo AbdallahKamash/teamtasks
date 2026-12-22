@@ -1,18 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/clock_providers.dart';
-import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
-import 'package:teamtasks/domain/models/workspace_member_model.dart';
 import 'package:teamtasks/domain/services/task_grouping.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
-import 'package:teamtasks/router/app_routes.dart';
-import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_empty_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
@@ -22,9 +17,10 @@ import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/shell/view_models/shell_view_model.dart';
 import 'package:teamtasks/ui/features/shell/views/widgets/shell_screen.dart';
 import 'package:teamtasks/ui/features/tasks/views/quick_add_sheet.dart';
-import 'package:teamtasks/ui/features/tasks/views/widgets/task_row.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/live_rows.dart';
 import 'package:teamtasks/ui/features/today/view_models/today_view_model.dart';
 import 'package:teamtasks/ui/features/today/views/widgets/today_numerals.dart';
+import 'package:teamtasks/ui/features/today/views/widgets/today_row.dart';
 import 'package:teamtasks/ui/features/today/views/widgets/today_section.dart';
 
 /// What needs the user today, most pressing for others first.
@@ -40,9 +36,11 @@ class TodayScreen extends ConsumerStatefulWidget {
 
 class _TodayScreenState extends ConsumerState<TodayScreen> {
   final _numerals = GlobalKey();
+  final _returned = GlobalKey();
   final _overdue = GlobalKey();
   final _dueToday = GlobalKey();
   final _toReview = GlobalKey();
+  final _upcoming = GlobalKey();
 
   Future<void> _refresh() async {
     final done = await ref.read(todayViewModelProvider.notifier).refresh();
@@ -63,12 +61,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = ref.watch(todayViewModelProvider);
-    final now = ref.watch(nowProvider);
+    final today = ref.watch(
+      nowProvider.select((now) => DateUtils.dateOnly(now.toLocal())),
+    );
     final groups = state.groups;
 
     return ShellScreen(
       title: l10n.shellToday,
-      subtitle: _date(l10n, now),
+      subtitle: _date(l10n, today),
       onRefresh: _refresh,
       slivers: [
         if (state.error == null)
@@ -90,17 +90,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         else if (groups.isEmpty)
           SliverFillRemaining(hasScrollBody: false, child: _allClear(l10n))
         else
-          ..._sections(l10n, state.workspaceId!, groups, now),
+          _sections(l10n, groups),
       ],
     );
   }
 
   /// "Tuesday, 22 December", in Western digits in every language.
-  static String _date(AppLocalizations l10n, DateTime now) {
+  static String _date(AppLocalizations l10n, DateTime day) {
     String format(String pattern) => (DateFormat(
       pattern,
       l10n.localeName,
-    )..useNativeDigits = false).format(now.toLocal());
+    )..useNativeDigits = false).format(day);
     return l10n.tdyDate(format('EEEE'), format('d MMMM'));
   }
 
@@ -153,68 +153,36 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
   }
 
-  List<Widget> _sections(
-    AppLocalizations l10n,
-    String workspaceId,
-    TodayGroups groups,
-    DateTime now,
-  ) {
-    // The names arrive when they arrive; the rows do not wait for them.
-    final members = ref.watch(workspaceContextProvider(workspaceId)).value;
-
-    TaskRow row(TaskModel task, {Widget? trailing}) => TaskRow(
-      task: task,
-      now: now,
-      showAssignee: false,
-      trailing: trailing,
-      onTap: () => unawaited(context.push<void>(AppRoutes.taskDetail(task.id))),
-    );
-    // Under review the task is assigned to the reviewer, so name the worker.
-    TaskRow reviewRow(TaskModel task) {
-      final worker = members?.memberById(task.workerId);
-      return row(task, trailing: worker == null ? null : _Submitter(worker));
-    }
-
-    return [
-      for (final (key, title, tasks, builder) in [
-        (_toReview, l10n.tdyNeedsReview, groups.awaitingMyReview, reviewRow),
-        (null, l10n.tdyReturned, groups.returnedToMe, row),
-        (_overdue, l10n.tdyOverdue, groups.overdue, row),
-        (_dueToday, l10n.tdyDueToday, groups.dueToday, row),
-        (null, l10n.tdyUpcoming, groups.upcoming, row),
-      ])
-        if (tasks.isNotEmpty)
-          TodayPageWidth(
-            key: ValueKey(title),
-            sliver: TodaySection(
-              key: key,
-              title: title,
-              tasks: tasks,
-              rowBuilder: builder,
-            ),
-          ),
+  Widget _sections(AppLocalizations l10n, TodayGroups groups) {
+    final sections = [
+      (_toReview, l10n.tdyNeedsReview, groups.awaitingMyReview),
+      (_returned, l10n.tdyReturned, groups.returnedToMe),
+      (_overdue, l10n.tdyOverdue, groups.overdue),
+      (_dueToday, l10n.tdyDueToday, groups.dueToday),
+      (_upcoming, l10n.tdyUpcoming, groups.upcoming),
     ];
+    final titles = {for (final (key, title, _) in sections) key: title};
+    // Together, so that a task can leave one section and enter another.
+    return LiveRows<(GlobalKey, TaskModel)>(
+      groups: [
+        for (final (key, _, tasks) in sections)
+          if (tasks.isNotEmpty)
+            (key: key, items: [for (final task in tasks) (key, task)]),
+      ],
+      idOf: (row) => row.$2.id,
+      inputsOf: (row) => row,
+      rowBuilder: (row) =>
+          TodayRow(task: row.$2, toReview: row.$1 == _toReview),
+      groupBuilder: (group, rows) => TodayPageWidth(
+        sliver: TodaySection(
+          key: group.key as GlobalKey,
+          title: titles[group.key]!,
+          count: group.items.length,
+          rows: rows,
+        ),
+      ),
+    );
   }
-}
-
-/// Who handed the task in, at the end of a row to review.
-class _Submitter extends StatelessWidget {
-  const _Submitter(this.worker);
-
-  static const double _size = 24;
-
-  final WorkspaceMemberModel worker;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: context.l10n.tdySubmittedBy(worker.displayName),
-    excludeSemantics: true,
-    child: TTAvatar(
-      name: worker.displayName,
-      imageUrl: worker.pfp,
-      size: _size,
-    ),
-  );
 }
 
 /// Placeholder rows under the rule of a section header.

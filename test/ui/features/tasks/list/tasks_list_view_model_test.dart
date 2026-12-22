@@ -69,11 +69,6 @@ void main() {
           assignedByMeOpenTasksProvider(
             'w1',
           ).overrideWith((_) => Stream.value([testTask('a'), testTask('z')])),
-          doneTasksProvider('w1').overrideWith(
-            () => FakeDoneTasks(
-              DoneTasksState(items: [testTask('d')], hasMore: true),
-            ),
-          ),
         ],
       );
       addTearDown(container.dispose);
@@ -82,7 +77,6 @@ void main() {
         ..listen(tasksCountsProvider('w1'), (_, _) {});
       await container.read(myOpenTasksProvider('w1').future);
       await container.read(assignedByMeOpenTasksProvider('w1').future);
-      await container.read(doneTasksProvider('w1').future);
     });
 
     TasksListController controls() =>
@@ -148,11 +142,10 @@ void main() {
       expect(ids(), hasLength(3));
     });
 
-    test('counts an open task once and leaves an unknown total out', () {
+    test('counts an open task once', () {
       expect(container.read(tasksCountsProvider('w1')), (
         mine: 3,
         assigned: 2,
-        done: null,
         open: 4,
       ));
     });
