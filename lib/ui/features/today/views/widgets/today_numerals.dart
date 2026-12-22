@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart' show RenderProxyBox;
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
@@ -64,7 +64,7 @@ class TodayNumerals extends StatelessWidget {
             alignment: AlignmentDirectional.topStart,
             child: _WordWidth(
               width: constraints.maxWidth,
-              child: Table(
+              child: _LayoutTable(
                 defaultColumnWidth: const IntrinsicColumnWidth(),
                 children: [
                   TableRow(
@@ -86,6 +86,51 @@ class TodayNumerals extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A table used for its column widths only. A screen reader is not told of a
+/// table, a row and cells, and finds each numeral where it is drawn: the cells
+/// of a real table are reported elsewhere when the page reads right to left.
+class _LayoutTable extends Table {
+  _LayoutTable({super.defaultColumnWidth, super.children});
+
+  @override
+  RenderTable createRenderObject(BuildContext context) => _RenderLayoutTable(
+    columns: children.isNotEmpty ? children.first.children.length : 0,
+    rows: children.length,
+    defaultColumnWidth: defaultColumnWidth,
+    textDirection: Directionality.of(context),
+    configuration: createLocalImageConfiguration(context),
+  );
+}
+
+class _RenderLayoutTable extends RenderTable {
+  _RenderLayoutTable({
+    super.columns,
+    super.rows,
+    super.defaultColumnWidth,
+    required super.textDirection,
+    required super.configuration,
+  });
+
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    config
+      ..role = SemanticsRole.none
+      ..isSemanticBoundary = false
+      ..explicitChildNodes = false;
+  }
+
+  @override
+  void assembleSemanticsNode(
+    SemanticsNode node,
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) => node.updateWith(
+    config: config,
+    childrenInInversePaintOrder: children.toList(),
+  );
 }
 
 /// Lays [child] out in [width], or in more when its longest words need it.
