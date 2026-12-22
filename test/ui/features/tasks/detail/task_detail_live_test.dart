@@ -61,6 +61,19 @@ void main() {
       expect(styleOf(tester, title).decorationColor, colors.textTertiary);
     });
 
+    testWidgets('is instant under reduced motion', (tester) async {
+      await tester.pumpDetail(reducedMotion: true);
+      final colors = tester.element(find.byType(DetailHeader)).colors;
+      const title = 'Call the second supplier';
+      final step = tester.widget<ChecklistStep>(
+        find.widgetWithText(ChecklistStep, title),
+      );
+      step.onChanged!(true);
+      await tester.pump();
+      await tester.pump();
+      expect(styleOf(tester, title).color, colors.textTertiary);
+    });
+
     testWidgets('gives one haptic, and another one for the last step', (
       tester,
     ) async {

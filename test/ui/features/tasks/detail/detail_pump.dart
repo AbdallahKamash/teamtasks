@@ -53,6 +53,7 @@ extension PumpDetail on WidgetTester {
     Locale locale = kEnglish,
     Brightness brightness = Brightness.light,
     double textScale = 1,
+    bool reducedMotion = false,
     Size size = kLongPhone,
     bool settle = true,
     ValueNotifier<bool>? shown,
@@ -82,6 +83,7 @@ extension PumpDetail on WidgetTester {
       locale: locale,
       brightness: brightness,
       textScale: textScale,
+      reducedMotion: reducedMotion,
       size: size,
       settle: settle,
       overrides: [

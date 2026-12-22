@@ -9,6 +9,7 @@ import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_dialog.dart';
 import 'package:teamtasks/ui/features/tasks/views/quick_add_sheet.dart';
+import 'package:teamtasks/ui/features/tasks/views/widgets/form/task_field_pickers.dart';
 
 import '../../../../helpers/pump_app.dart';
 import 'form_fixtures.dart';
@@ -390,6 +391,12 @@ void main() {
       for (final finder in [find.byType(TextField), button]) {
         expect(tester.getRect(finder).top, greaterThanOrEqualTo(0));
         expect(tester.getRect(finder).bottom, lessThanOrEqualTo(160));
+      }
+      if (locale == kEnglish && scale == 1) {
+        // Not cut off by the end of the sheet. The Arabic field is 2 dp taller,
+        // which costs the chips their lower edge until they are scrolled.
+        final chip = find.byType(TaskValueChip).first;
+        expect(tester.getRect(chip).center.dy + 16, lessThanOrEqualTo(136));
       }
       await tester.tap(button);
       await tester.pumpAndSettle();

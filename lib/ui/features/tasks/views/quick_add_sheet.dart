@@ -326,7 +326,8 @@ class _QuickAddState extends ConsumerState<_QuickAdd> {
                 )
               : field,
         ),
-        SizedBox(height: short ? AppSpace.x1 : AppSpace.x3),
+        // Short: the targets of the chips are taller than what is drawn.
+        if (!short) const SizedBox(height: AppSpace.x3),
         if (short)
           Row(
             children: [
