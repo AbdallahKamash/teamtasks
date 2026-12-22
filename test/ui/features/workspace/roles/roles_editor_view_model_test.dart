@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/ui/features/auth/view_models/action_result.dart';
+import 'package:teamtasks/ui/features/workspace/view_models/roles_draft.dart';
 import 'package:teamtasks/ui/features/workspace/view_models/roles_editor_view_model.dart';
 
 import '../members/people_fixture.dart';
@@ -272,6 +273,71 @@ void main() {
         'Another role has this name.',
       );
       expect(fixture.saving.saves, isEmpty);
+    });
+  });
+
+  group('a role with everything on', () {
+    const hidden = ['messages_add', 'messages_edit', 'messages_delete'];
+    final visible = [for (final g in PermissionGroup.values) ...g.keys];
+
+    void switchOn(RolesEditorViewModel vm, String roleId, {String? except}) {
+      for (final key in visible) {
+        if (key != except) vm.setPermission(roleId, key, value: true);
+      }
+    }
+
+    test('becomes a full admin when new', () async {
+      final fixture = PeopleFixture();
+      final container = await start(fixture);
+      final vm = container.read(provider.notifier);
+      final id = vm.addRole('Owner').value!;
+      switchOn(vm, id);
+      expect((await vm.save()).ok, isTrue);
+      expect(role(fixture, id), allGranted());
+      await pumpEventQueue();
+      expect(container.read(provider).isDirty, isFalse);
+    });
+
+    test('becomes a full admin when it existed', () async {
+      final fixture = PeopleFixture();
+      final container = await start(fixture);
+      final vm = container.read(provider.notifier);
+      switchOn(vm, 'dev');
+      expect((await vm.save()).ok, isTrue);
+      expect(role(fixture, 'dev'), allGranted());
+    });
+
+    test('does not with one permission off', () async {
+      final fixture = PeopleFixture();
+      final container = await start(fixture);
+      final vm = container.read(provider.notifier);
+      final id = vm.addRole('Owner').value!;
+      switchOn(vm, id, except: 'tasks_delete');
+      switchOn(vm, 'dev', except: 'tasks_delete');
+      expect((await vm.save()).ok, isTrue);
+      for (final key in hidden) {
+        expect(role(fixture, id)[key], isFalse);
+      }
+      expect(role(fixture, 'dev')['messages_edit'], isTrue);
+      expect(role(fixture, 'dev'), isNot(contains('messages_add')));
+      expect(role(fixture, 'dev'), isNot(contains('messages_delete')));
+    });
+
+    test('does not when the user lacks a hidden permission', () async {
+      final fixture = PeopleFixture(
+        permissions: {
+          'admin': allGranted()..['messages_delete'] = false,
+          'dev': {'messages_edit': true},
+        },
+      );
+      final container = await start(fixture);
+      final vm = container.read(provider.notifier);
+      switchOn(vm, 'dev');
+      expect((await vm.save()).ok, isTrue);
+      expect(role(fixture, 'dev'), {
+        for (final key in visible) key: true,
+        'messages_edit': true,
+      });
     });
   });
 

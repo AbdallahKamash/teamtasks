@@ -399,7 +399,7 @@ class RolesEditorViewModel extends _$RolesEditorViewModel {
     if (!_editable || !state.isDirty) return const ActionResult.ignored();
     final l10n = ref.read(appLocalizationsProvider);
     final before = state.stored!;
-    final after = state.setup;
+    final after = completeFullAdmins(state.setup, state.mine);
     final workspace = state.workspace!.workspace;
 
     final issue = after.roles.keys.map(state.nameIssue).nonNulls.firstOrNull;

@@ -205,6 +205,36 @@ class RoleEdits {
   }
 }
 
+/// [setup] with the hidden permissions granted to every role that has all the
+/// visible ones, so that "everything on" makes a full admin to the security
+/// rules too.
+///
+/// Only when [mine], what the user may do, is every permission: nobody grants
+/// what they lack, and the rules limit how much anyone else changes at once.
+/// Never takes a hidden permission away.
+RoleSetup completeFullAdmins(RoleSetup setup, Set<String> mine) {
+  if (!mine.containsAll(allPermissionKeys)) return setup;
+  final visible = {for (final group in PermissionGroup.values) ...group.keys};
+  return RoleSetup(
+    roles: setup.roles,
+    scheme: setup.scheme,
+    permissions: {
+      for (final MapEntry(key: id, :value) in setup.permissions.entries)
+        id: switch (grantedPermissions(setup.permissions, id)) {
+          final held
+              when value is Map &&
+                  held.containsAll(visible) &&
+                  !held.containsAll(allPermissionKeys) =>
+            <String, dynamic>{
+              ...value.cast<String, dynamic>(),
+              for (final key in allPermissionKeys) key: true,
+            },
+          _ => value,
+        },
+    },
+  );
+}
+
 /// Whether both hold the same roles, reporting to the same ones.
 bool sameRoles(RoleSetup a, RoleSetup b) =>
     mapEquals(a.roles, b.roles) && mapEquals(a.scheme, b.scheme);
