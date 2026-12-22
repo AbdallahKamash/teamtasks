@@ -107,6 +107,17 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a hidden label is still read', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpApp(const TTTextField(label: 'Search', showLabel: false));
+    expect(find.text('Search'), findsNothing);
+    expect(
+      tester.getSemantics(_editable()),
+      isSemantics(label: 'Search', isTextField: true),
+    );
+    handle.dispose();
+  });
+
   testWidgets('focus thickens the border and moves nothing', (tester) async {
     await tester.pumpApp(
       const Column(

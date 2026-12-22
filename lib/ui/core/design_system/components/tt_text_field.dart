@@ -13,6 +13,7 @@ class TTTextField extends StatefulWidget {
   const TTTextField({
     super.key,
     required this.label,
+    this.showLabel = true,
     this.hint,
     this.helper,
     this.errorText,
@@ -46,6 +47,10 @@ class TTTextField extends StatefulWidget {
        );
 
   final String label;
+
+  /// Whether the label is drawn. It is always read by screen readers, so hide
+  /// it only when an icon and a hint already say what the field is for.
+  final bool showLabel;
   final String? hint;
   final String? helper;
   final String? errorText;
@@ -186,7 +191,7 @@ class _TTTextFieldState extends State<TTTextField> {
       onSaved: widget.onSaved,
       onReset: () => _controller.text = _initialText,
       builder: (field) => TTFieldFrame(
-        label: widget.label,
+        label: widget.showLabel ? widget.label : null,
         helper: widget.helper,
         errorText: field.errorText,
         // `Form.validate` already announces its errors where the platform
@@ -342,7 +347,8 @@ class TTFieldFrame extends StatelessWidget {
   static const double _focusedBorder = 2;
   static const double _minHeight = 48;
 
-  final String label;
+  /// Drawn above the box; nothing is drawn when null.
+  final String? label;
   final Widget child;
   final String? helper;
   final String? errorText;
@@ -365,8 +371,10 @@ class TTFieldFrame extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ExcludeSemantics(child: Text(label, style: type.label)),
-        const SizedBox(height: AppSpace.x2),
+        if (label != null) ...[
+          ExcludeSemantics(child: Text(label!, style: type.label)),
+          const SizedBox(height: AppSpace.x2),
+        ],
         DecoratedBox(
           decoration: BoxDecoration(
             color: colors.surfaceSunken,
