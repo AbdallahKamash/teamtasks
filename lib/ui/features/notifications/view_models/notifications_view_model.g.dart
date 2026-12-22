@@ -48,7 +48,7 @@ final class NotificationsViewModelProvider
 }
 
 String _$notificationsViewModelHash() =>
-    r'b6a31f9f1ca435fdc0b31d990b0ff44536b93641';
+    r'118c8e5051ee50ac5e32c4b534fe2e13fe4e01c6';
 
 /// Read state of notifications. Answering an invitation is
 /// `InvitationDetailViewModel`'s job.

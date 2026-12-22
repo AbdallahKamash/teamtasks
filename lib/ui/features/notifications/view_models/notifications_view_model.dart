@@ -23,14 +23,24 @@ class NotificationsViewModel extends _$NotificationsViewModel {
   @override
   NotificationsUiState build() => const NotificationsUiState();
 
-  Future<void> markAsRead(AppNotificationModel notification) async {
-    if (notification.isRead) return;
+  /// The failure is worth telling only when marking was the whole point, not
+  /// when it came with opening the notification.
+  Future<ActionResult> markAsRead(AppNotificationModel notification) async {
+    if (notification.isRead) return const ActionResult.ignored();
+    final repo = ref.read(notificationRepositoryProvider);
+    final l10n = ref.read(appLocalizationsProvider);
     try {
-      await ref
-          .read(notificationRepositoryProvider)
-          .markAsRead(notification.id);
+      await repo.markAsRead(notification.id);
+      return const ActionResult.success();
     } catch (e) {
       debugPrint('markAsRead error: $e');
+      return ActionResult.failure(
+        ActionFeedback(
+          FeedbackTone.error,
+          l10n.notificationsUpdateErrorToast,
+          describeAuthError(e, l10n).message,
+        ),
+      );
     }
   }
 
