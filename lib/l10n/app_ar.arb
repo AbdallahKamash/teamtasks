@@ -540,7 +540,7 @@
   "shellSemanticSeparator": "، ",
   "tdyDate": "{weekday}، {day}",
   "tdyOverdue": "متأخرة",
-  "tdyDueToday": "مستحقة اليوم",
+  "tdyDueToday": "تستحق اليوم",
   "tdyToReview": "للمراجعة",
   "tdyNeedsReview": "بانتظار مراجعتك",
   "tdyReturned": "أُعيدت إليك",

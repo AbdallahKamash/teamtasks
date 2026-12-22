@@ -1743,7 +1743,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tdyOverdue => 'متأخرة';
 
   @override
-  String get tdyDueToday => 'مستحقة اليوم';
+  String get tdyDueToday => 'تستحق اليوم';
 
   @override
   String get tdyToReview => 'للمراجعة';
