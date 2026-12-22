@@ -37,6 +37,8 @@ and the screens before the redesign are in [docs/screens](docs/screens).
 - **Workspaces** — create, switch, edit; members and invitations; custom
   roles, permissions, and who reports to whom.
 - **Account** — profile, theme, language, password, and deleting the account.
+  On Android also a light or dark home screen icon; iOS swaps its icon by
+  itself.
 - **Everywhere** — light and dark, right-to-left and left-to-right, text up to
   200%, screen readers, reduced motion, offline use with later sync, and
   phone, tablet and desktop layouts.
@@ -77,6 +79,10 @@ flutter run --dart-define=USE_EMULATORS=true
 `emulator-seed/`. The demo accounts and their workspaces are defined in
 `tool/seed/seed.mjs`; `tool/emulators.sh --seed` rebuilds the data, with due
 dates relative to today.
+
+On Android, `flutter run` and the device test open the app through its light
+home screen icon. On a device where the dark icon is chosen in Settings, choose
+the light one again first, or uninstall the app.
 
 To run against your own Firebase project instead, run `flutterfire configure`,
 enable the Email/Password provider and Firestore, and deploy `firestore.rules`

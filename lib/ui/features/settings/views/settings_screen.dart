@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
+import 'package:teamtasks/data/services/app_icon_service.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/router/app_routes.dart';
 import 'package:teamtasks/router/auth_transition.dart';
@@ -16,8 +17,10 @@ import 'package:teamtasks/ui/core/design_system/components/tt_radio.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_segmented.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 import 'package:teamtasks/ui/features/settings/app_version.dart';
+import 'package:teamtasks/ui/features/settings/view_models/app_icon_view_model.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/settings/view_models/settings_view_model.dart';
 import 'package:teamtasks/ui/features/settings/views/widgets/settings_page.dart';
@@ -63,6 +66,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           child: const _ThemeChoice(),
         ),
+        const _AppIconChoice(),
         const _GroupGap(),
         TTSectionHeader(title: l10n.languageSectionTitle),
         const _LanguageChoice(),
@@ -140,6 +144,83 @@ class _ThemeChoice extends ConsumerWidget {
         ref.read(settingsViewModelProvider.notifier).setThemeMode(mode),
       ),
     );
+  }
+}
+
+/// The home screen icon, where the system leaves the choice to the app.
+/// Takes no room elsewhere.
+class _AppIconChoice extends ConsumerWidget {
+  const _AppIconChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(appIconViewModelProvider).value;
+    if (selected == null) return const SizedBox.shrink();
+
+    final l10n = context.l10n;
+    final margin = AppBreakpoints.margin(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _GroupGap(),
+        TTSectionHeader(title: l10n.stgAppIcon),
+        Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            margin,
+            AppSpace.x4,
+            margin,
+            0,
+          ),
+          child: TTSegmented<AppIconStyle>(
+            semanticLabel: l10n.stgAppIcon,
+            segments: [
+              TTSegment(value: AppIconStyle.light, label: l10n.themeLight),
+              TTSegment(value: AppIconStyle.dark, label: l10n.themeDark),
+            ],
+            selected: selected,
+            onChanged: (style) {
+              if (style != selected) unawaited(_choose(context, ref, style));
+            },
+          ),
+        ),
+        Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            margin,
+            AppSpace.x3,
+            margin,
+            0,
+          ),
+          child: Text(
+            l10n.stgAppIconNote,
+            style: context.type.body.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref,
+    AppIconStyle style,
+  ) async {
+    // Android closes an app whose home screen entry is switched off, which
+    // is how the icon changes. Say so first.
+    final l10n = context.l10n;
+    final confirmed = await showTTConfirm(
+      context,
+      title: l10n.stgAppIconConfirmTitle,
+      message: l10n.stgAppIconConfirmMessage,
+      confirmLabel: l10n.stgAppIconConfirm,
+    );
+    if (!confirmed) return;
+    final changed = await ref
+        .read(appIconViewModelProvider.notifier)
+        .choose(style);
+    if (changed || !context.mounted) return;
+    TTSnackbar.error(context, context.l10n.stgAppIconFailed);
   }
 }
 

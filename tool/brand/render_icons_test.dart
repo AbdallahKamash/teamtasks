@@ -27,6 +27,13 @@ const _tinted = BrandMarkPainter(
   signal: Color(0xFFFFFFFF),
 );
 
+/// The icons a person can choose in Settings on Android. Their colours are
+/// fixed, where the default icon takes the system's day or night colours.
+const _chosenIcons = [
+  (name: 'light', painter: _light, background: BrandMarkColors.paper),
+  (name: 'dark', painter: _dark, background: BrandMarkColors.darkCanvas),
+];
+
 /// Diameter of the mark on every splash screen, in dp/pt.
 const _splashMark = 96.0;
 
@@ -43,35 +50,21 @@ void main() {
       'xxxhdpi': 4.0,
     };
     for (final MapEntry(key: density, value: scale) in densities.entries) {
-      // The legacy keylines on a 48 dp canvas: a 38 dp square, a 44 dp circle.
-      await _write(
-        '$_android/mipmap-$density/ic_launcher.png',
-        (48 * scale).round(),
-        (canvas, size) {
-          final tile = Rect.fromCenter(
-            center: size.center(Offset.zero),
-            width: 38 * scale,
-            height: 38 * scale,
-          );
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(tile, Radius.circular(6 * scale)),
-            Paint()..color = BrandMarkColors.paper,
-          );
-          _mark(canvas, size, _light, 28 * scale);
-        },
+      final folder = '$_android/mipmap-$density';
+      await _legacyIcons(
+        '$folder/ic_launcher',
+        scale,
+        _light,
+        BrandMarkColors.paper,
       );
-      await _write(
-        '$_android/mipmap-$density/ic_launcher_round.png',
-        (48 * scale).round(),
-        (canvas, size) {
-          canvas.drawCircle(
-            size.center(Offset.zero),
-            22 * scale,
-            Paint()..color = BrandMarkColors.paper,
-          );
-          _mark(canvas, size, _light, 30 * scale);
-        },
-      );
+      for (final icon in _chosenIcons) {
+        await _legacyIcons(
+          '$folder/ic_launcher_${icon.name}',
+          scale,
+          icon.painter,
+          icon.background,
+        );
+      }
     }
   });
 
@@ -88,6 +81,17 @@ void main() {
         signal: '@color/brand_signal',
       ),
     );
+    for (final icon in _chosenIcons) {
+      _writeText(
+        '$_android/drawable/ic_launcher_foreground_${icon.name}.xml',
+        _vector(
+          canvas: 108,
+          mark: 46,
+          ink: _hex(icon.painter.ink),
+          signal: _hex(icon.painter.signal),
+        ),
+      );
+    }
     _writeText(
       '$_android/drawable/ic_launcher_monochrome.xml',
       _vector(canvas: 108, mark: 46, ink: '#000000', signal: '#000000'),
@@ -204,6 +208,38 @@ void main() {
 }
 
 typedef _Draw = void Function(Canvas canvas, Size size);
+
+/// The icons for Android before adaptive icons, at [base].png and
+/// [base]_round.png, on the legacy keylines of a 48 dp canvas: a 38 dp square
+/// and a 44 dp circle.
+Future<void> _legacyIcons(
+  String base,
+  double scale,
+  BrandMarkPainter painter,
+  Color background,
+) async {
+  final side = (48 * scale).round();
+  await _write('$base.png', side, (canvas, size) {
+    final tile = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: 38 * scale,
+      height: 38 * scale,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(tile, Radius.circular(6 * scale)),
+      Paint()..color = background,
+    );
+    _mark(canvas, size, painter, 28 * scale);
+  });
+  await _write('${base}_round.png', side, (canvas, size) {
+    canvas.drawCircle(
+      size.center(Offset.zero),
+      22 * scale,
+      Paint()..color = background,
+    );
+    _mark(canvas, size, painter, 30 * scale);
+  });
+}
 
 /// A full-bleed square with the mark at [fraction] of its width.
 _Draw _tile(
@@ -378,6 +414,9 @@ int _crc32(List<int> bytes) {
   }
   return crc ^ 0xFFFFFFFF;
 }
+
+String _hex(Color color) =>
+    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
 /// An Android vector drawable of the mark at diameter [mark], centred on a
 /// square of [canvas] dp.

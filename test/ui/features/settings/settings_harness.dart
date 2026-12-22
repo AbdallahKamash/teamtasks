@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import 'package:teamtasks/data/providers/clock_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/session_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
+import 'package:teamtasks/data/services/app_icon_service.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
 import 'package:teamtasks/data/services/firestore_local_store.dart';
 import 'package:teamtasks/domain/models/user_model.dart';
@@ -88,6 +90,26 @@ class FakeLocalStore extends Fake implements FirestoreLocalStore {
   Future<bool> flush({Duration timeout = Duration.zero}) async => synced;
 }
 
+class FakeAppIconService extends Fake implements AppIconService {
+  /// The icon in use. Null as on a platform where it cannot be chosen.
+  AppIconStyle? style;
+
+  /// Whether the system refuses a change.
+  bool refuses = false;
+
+  final chosen = <AppIconStyle>[];
+
+  @override
+  Future<AppIconStyle?> current() async => style;
+
+  @override
+  Future<void> choose(AppIconStyle style) async {
+    if (refuses) throw PlatformException(code: 'refused');
+    chosen.add(style);
+    this.style = style;
+  }
+}
+
 final kSara = UserModel(
   uid: 'u1',
   email: 'sara@studio.com',
@@ -108,6 +130,7 @@ class SettingsHarness {
   final SettingsUser user;
   final transition = FakeTransition();
   final store = FakeLocalStore();
+  final appIcon = FakeAppIconService();
   final db = FakeFirebaseFirestore();
   // Lives as long as the test.
   // ignore: close_sinks
@@ -145,6 +168,7 @@ class SettingsHarness {
         fbAuthProvider.overrideWithValue(FakeAuth(user)),
         fbFirestoreProvider.overrideWithValue(db),
         firestoreLocalStoreProvider.overrideWithValue(store),
+        appIconServiceProvider.overrideWithValue(appIcon),
         authTransitionProvider.overrideWithValue(transition),
         authStateProvider.overrideWith((_) => Stream.value(user)),
         currentUserDataProvider.overrideWith((_) => profile.stream),
