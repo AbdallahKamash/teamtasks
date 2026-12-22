@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/auth_providers.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
@@ -11,8 +10,6 @@ import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/domain/models/workspace_member_model.dart';
 import 'package:teamtasks/domain/models/workspace_model.dart';
 import 'package:teamtasks/l10n/app_localizations.dart';
-import 'package:teamtasks/l10n/l10n_ext.dart';
-import 'package:teamtasks/ui/core/theme/app_theme.dart';
 import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_detail_view_model.dart';
 
@@ -59,7 +56,6 @@ void main() {
   late ProviderContainer container;
 
   setUp(() async {
-    Toast.reset();
     db = FakeFirebaseFirestore();
     await db.collection('tasks').doc('t1').set(_task.toJson());
     container = ProviderContainer.test(
@@ -110,51 +106,5 @@ void main() {
     final vm = container.read(taskDetailViewModelProvider('t1').notifier);
     expect(await vm.undoApprove('t1'), isFalse);
     expect(await status(), 'submitted_for_review');
-  });
-
-  testWidgets('a toast action button runs its callback', (tester) async {
-    var tapped = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: kAppLocalizationDelegates,
-        theme: AppTheme.light,
-        home: const AppToastHost(child: SizedBox.expand()),
-      ),
-    );
-
-    Toast.success(
-      'Task approved',
-      actionLabel: 'Undo',
-      onAction: () => tapped++,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
-
-    expect(tapped, 1);
-    expect(find.text('Task approved'), findsNothing);
-  });
-
-  testWidgets('toasts follow the app text direction', (tester) async {
-    Future<TextDirection> directionFor(Locale locale) async {
-      Toast.reset();
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: kAppLocalizationDelegates,
-          theme: AppTheme.light,
-          home: const AppToastHost(child: SizedBox.expand()),
-        ),
-      );
-      Toast.info('Saved');
-      await tester.pumpAndSettle();
-      return Directionality.of(tester.element(find.text('Saved')));
-    }
-
-    expect(await directionFor(const Locale('en')), TextDirection.ltr);
-    expect(await directionFor(const Locale('ar')), TextDirection.rtl);
   });
 }

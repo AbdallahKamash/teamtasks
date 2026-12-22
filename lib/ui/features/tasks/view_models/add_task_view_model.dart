@@ -1,15 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/task_providers.dart';
 import 'package:teamtasks/data/providers/workspace_providers.dart';
 import 'package:teamtasks/data/repositories/task_repository.dart';
-import 'package:teamtasks/data/services/error_messages.dart';
 import 'package:teamtasks/domain/models/checklist_item.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/domain/models/workspace_member_model.dart';
-import 'package:teamtasks/ui/features/settings/view_models/locale_provider.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_rules.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_saver.dart';
 import 'package:teamtasks/ui/features/tasks/view_models/task_form_seed.dart';
@@ -271,39 +268,6 @@ class AddTaskViewModel extends _$AddTaskViewModel {
       return id;
     } finally {
       if (ref.mounted) state = state.copyWith(isSubmitting: false);
-    }
-  }
-
-  /// [save] for the legacy screen: tells the user about the outcome and returns
-  /// whether it succeeded.
-  ///
-  /// Throws an [InvalidChecklistException] when the checklist breaks a limit.
-  Future<bool> submit({
-    required String title,
-    required String description,
-  }) async {
-    final l10n = ref.read(appLocalizationsProvider);
-    final isEdit = state.original != null;
-    try {
-      final id = await save(title: title, description: description);
-      if (id == null) return false;
-      Toast.success(isEdit ? l10n.taskUpdatedToast : l10n.taskCreatedToast);
-      return true;
-    } on InvalidChecklistException {
-      rethrow;
-    } on MissingAssigneeException {
-      Toast.warning(
-        l10n.authRequiredFieldTitle,
-        message: l10n.taskMissingAssigneeMessage,
-      );
-      return false;
-    } on Object catch (e) {
-      debugPrint('Saving a task failed: $e');
-      Toast.error(
-        isEdit ? l10n.taskUpdateErrorToast : l10n.taskCreateErrorToast,
-        message: describeAuthError(e, l10n).message,
-      );
-      return false;
     }
   }
 }

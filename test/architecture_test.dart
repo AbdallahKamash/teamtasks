@@ -42,10 +42,7 @@ const knownRepositoryImports = <String, int>{
 };
 
 /// How often a file imports legacy code.
-const knownLegacyImports = <String, int>{
-  // TODO(lead): the toast of a view model that no screen uses any more.
-  '$_features/tasks/view_models/add_task_view_model.dart': 1,
-};
+const knownLegacyImports = <String, int>{};
 
 /// How many literal colours a file has.
 const knownColors = <String, int>{
