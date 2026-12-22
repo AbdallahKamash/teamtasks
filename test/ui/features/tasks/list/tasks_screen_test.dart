@@ -10,6 +10,7 @@ import 'package:teamtasks/domain/models/task_model.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_avatar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_error_state.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_list_row.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_section_header.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_skeleton.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
@@ -80,6 +81,15 @@ void main() {
       await h.tap(tester, find.byIcon(AppIcons.sort));
       await h.tap(tester, find.text('Title'));
       expect(_shown(tester), ['a', 'b']);
+      await h.tap(tester, find.byIcon(AppIcons.sort));
+      expect(
+        find.descendant(
+          of: find.widgetWithText(TTListRow, 'Title'),
+          matching: find.byIcon(AppIcons.check),
+        ),
+        findsOneWidget,
+      );
+      await h.tap(tester, find.text('Title'));
       await h.tap(tester, find.text('Assigned by me').last);
       expect(_shown(tester), ['b', 'a']);
       await h.tap(tester, find.text('Mine').last);

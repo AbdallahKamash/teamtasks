@@ -13,6 +13,7 @@ class TTMenuItem<T> {
     this.icon,
     this.destructive = false,
     this.enabled = true,
+    this.selected = false,
   });
 
   final T value;
@@ -22,6 +23,10 @@ class TTMenuItem<T> {
   /// Drawn in the signal colour. Only for actions that destroy something.
   final bool destructive;
   final bool enabled;
+
+  /// The current choice of a menu that picks one value: a check at the end
+  /// edge, so that all labels keep the same start.
+  final bool selected;
 
   Color _color(AppColors colors) {
     if (!enabled) return colors.textTertiary;
@@ -93,23 +98,30 @@ Future<T?> showTTMenu<T>(
             horizontal: AppSpace.x4,
             vertical: AppSpace.x2,
           ),
-          child: Row(
-            children: [
-              if (item.icon != null) ...[
-                Icon(
-                  item.icon,
-                  size: AppIconSizes.md,
-                  color: item._color(colors),
+          child: Semantics(
+            selected: item.selected ? true : null,
+            child: Row(
+              children: [
+                if (item.icon != null) ...[
+                  Icon(
+                    item.icon,
+                    size: AppIconSizes.md,
+                    color: item._color(colors),
+                  ),
+                  const SizedBox(width: AppSpace.x3),
+                ],
+                Expanded(
+                  child: Text(
+                    item.label,
+                    style: type.body.copyWith(color: item._color(colors)),
+                  ),
                 ),
-                const SizedBox(width: AppSpace.x3),
+                if (item.selected) ...[
+                  const SizedBox(width: AppSpace.x3),
+                  _Check(item._color(colors)),
+                ],
               ],
-              Flexible(
-                child: Text(
-                  item.label,
-                  style: type.body.copyWith(color: item._color(colors)),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
     ],
@@ -130,6 +142,8 @@ class _SheetItem<T> extends StatelessWidget {
           ? null
           : Icon(item.icon, size: AppIconSizes.md, color: color),
       title: Text(item.label, style: TextStyle(color: color)),
+      trailing: item.selected ? _Check(color) : null,
+      selected: item.selected,
       showDivider: !isLast,
       onTap: item.enabled ? () => Navigator.pop(context, item.value) : null,
     );
@@ -138,6 +152,16 @@ class _SheetItem<T> extends StatelessWidget {
       child: Semantics(button: true, enabled: false, child: row),
     );
   }
+}
+
+class _Check extends StatelessWidget {
+  const _Check(this.color);
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(AppIcons.check, size: AppIconSizes.md, color: color);
 }
 
 /// A "more" button that opens a [showTTMenu] with [items].

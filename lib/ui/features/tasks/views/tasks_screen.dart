@@ -426,7 +426,7 @@ class _TasksPane extends ConsumerWidget {
                 TTMenuItem(
                   value: option,
                   label: option.label(l10n),
-                  icon: option == sort ? AppIcons.check : null,
+                  selected: option == sort,
                 ),
             ],
             onSelected: (sort) => filters.setSort(tab, sort),

@@ -120,4 +120,52 @@ void main() {
       AppColors.light.signalText,
     );
   });
+
+  for (final locale in [kEnglish, kArabic]) {
+    for (final size in [TestSizes.phone, TestSizes.desktop]) {
+      testWidgets('checks the selected item at the end edge: $locale, '
+          '${size.width}', (tester) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpApp(
+          TTMenuButton<int>(
+            onSelected: (_) {},
+            items: const [
+              TTMenuItem(value: 1, label: 'Due'),
+              TTMenuItem(value: 2, label: 'New', selected: true),
+              TTMenuItem(value: 3, label: 'A much longer title'),
+            ],
+          ),
+          locale: locale,
+          size: size,
+        );
+        await tester.tap(find.byType(TTMenuButton<int>));
+        await tester.pumpAndSettle();
+        final rtl = locale == kArabic;
+        double start(Finder f) =>
+            rtl ? tester.getTopRight(f).dx : tester.getTopLeft(f).dx;
+        double end(Finder f) =>
+            rtl ? tester.getTopLeft(f).dx : tester.getTopRight(f).dx;
+
+        expect(start(find.text('New')), start(find.text('Due')));
+        final check = find.byIcon(AppIcons.check);
+        expect(check, findsOne);
+        final item = size == TestSizes.phone
+            ? find.widgetWithText(TTListRow, 'New')
+            : find.widgetWithText(PopupMenuItem<int>, 'New');
+        final margin = size == TestSizes.phone ? AppSpace.x5 : AppSpace.x4;
+        expect((end(item) - end(check)).abs(), margin);
+
+        expect(
+          tester.getSemantics(find.text('New')),
+          isSemantics(label: 'New', isSelected: true, hasTapAction: true),
+        );
+        expect(
+          tester.getSemantics(find.text('Due')),
+          isNot(isSemantics(isSelected: true)),
+        );
+        await tester.tap(find.text('New'));
+        handle.dispose();
+      });
+    }
+  }
 }

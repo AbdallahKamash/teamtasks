@@ -153,6 +153,7 @@ class TabSamples extends StatelessWidget {
                         value: 'edit',
                         label: sample(context, 'Edit', 'تعديل'),
                         icon: AppIcons.edit,
+                        selected: value == 'edit',
                       ),
                       TTMenuItem(
                         value: 'link',
