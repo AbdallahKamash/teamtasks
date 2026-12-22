@@ -57,6 +57,7 @@ class TTStateLayout extends StatelessWidget {
     this.details,
     this.action,
     this.fill,
+    this.live = false,
   });
 
   /// Longer lines are hard to read, most of all centred ones.
@@ -75,6 +76,9 @@ class TTStateLayout extends StatelessWidget {
   /// Set it to true inside `SliverFillRemaining(hasScrollBody: false)`, which
   /// asks for the natural height, something the automatic choice cannot give.
   final bool? fill;
+
+  /// Whether [title] is read out when it appears.
+  final bool live;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +135,12 @@ class TTStateLayout extends StatelessWidget {
       children: [
         Icon(icon, size: AppIconSizes.lg, color: iconColor),
         const SizedBox(height: AppSpace.x3),
-        Text(title, style: type.heading, textAlign: align),
+        Semantics(
+          container: true,
+          header: true,
+          liveRegion: live,
+          child: Text(title, style: type.heading, textAlign: align),
+        ),
         if (message != null) ...[
           const SizedBox(height: AppSpace.x1),
           Text(

@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show Assertiveness;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_banner.dart';
@@ -72,5 +73,38 @@ void main() {
       tester.widget<TTIconButton>(find.byType(TTIconButton)).label,
       'Dismiss',
     );
+  });
+
+  testWidgets('only an error interrupts the screen reader', (tester) async {
+    final handle = tester.ensureSemantics();
+    Future<bool> isLive(TTBannerTone tone) async {
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(supportsAnnounce: true),
+            child: TTBanner(message: tone.name, tone: tone),
+          ),
+        ),
+      );
+      return tester
+          .getSemantics(find.text(tone.name))
+          .flagsCollection
+          .isLiveRegion;
+    }
+
+    for (final tone in TTBannerTone.values) {
+      final live = await isLive(tone);
+      final said = tester.takeAnnouncements();
+      // Said by one of the two, never by both.
+      if (tone == TTBannerTone.signal) {
+        expect(live, isFalse);
+        expect(said.single.message, tone.name);
+        expect(said.single.assertiveness, Assertiveness.assertive);
+      } else {
+        expect(live, isTrue, reason: tone.name);
+        expect(said, isEmpty);
+      }
+    }
+    handle.dispose();
   });
 }

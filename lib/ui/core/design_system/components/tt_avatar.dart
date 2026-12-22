@@ -43,7 +43,6 @@ class TTAvatar extends StatelessWidget {
       label: name.trim().isEmpty
           ? context.l10n.avatarDefaultLabel
           : name.trim(),
-      image: true,
       excludeSemantics: true,
       child: ClipOval(
         child: ColoredBox(

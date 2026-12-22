@@ -66,7 +66,7 @@ class PriorityMark extends StatelessWidget {
       ),
     );
 
-    if (!showLabel) return Semantics(label: name, image: true, child: mark);
+    if (!showLabel) return Semantics(label: name, child: mark);
 
     final style = context.type.label;
     return Row(

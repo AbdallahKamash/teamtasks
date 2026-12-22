@@ -53,7 +53,6 @@ class WorkspacePlate extends StatelessWidget {
     final letter = Monogram.initials(name, words: 1);
     return Semantics(
       label: name.trim(),
-      image: true,
       excludeSemantics: true,
       child: ClipRRect(
         borderRadius: AppShape.controlRadius,

@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -199,7 +200,7 @@ class _TTTextFieldState extends State<TTTextField> {
         counter: widget.maxLength != null && widget.showCounter
             ? _counter(context)
             : null,
-        child: _content(context),
+        child: _content(context, hasError: field.hasError),
       ),
     );
   }
@@ -223,7 +224,7 @@ class _TTTextFieldState extends State<TTTextField> {
     ),
   );
 
-  Widget _content(BuildContext context) {
+  Widget _content(BuildContext context, {required bool hasError}) {
     final colors = context.colors;
     final type = context.type;
     final ambient = Directionality.of(context);
@@ -247,6 +248,9 @@ class _TTTextFieldState extends State<TTTextField> {
         Expanded(
           child: Semantics(
             label: widget.label,
+            validationResult: hasError
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
             child: TextField(
               controller: _controller,
               focusNode: _focusNode,

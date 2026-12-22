@@ -37,7 +37,6 @@ class AvatarStack extends StatelessWidget {
 
     return Semantics(
       label: context.l10n.dsDataPeopleCount(people.length),
-      image: true,
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,

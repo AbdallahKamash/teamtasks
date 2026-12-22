@@ -26,25 +26,21 @@ class TTErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      liveRegion: true,
-      child: TTStateLayout(
-        icon: AppIcons.error,
-        iconColor: context.colors.signal,
-        title: message,
-        details: details,
-        fill: fill,
-        action: onRetry == null
-            ? null
-            : TTButton(
-                label: context.l10n.dsLayoutTryAgain,
-                onPressed: onRetry,
-                variant: TTButtonVariant.secondary,
-                icon: AppIcons.refresh,
-              ),
-      ),
+    return TTStateLayout(
+      icon: AppIcons.error,
+      iconColor: context.colors.signal,
+      title: message,
+      live: true,
+      details: details,
+      fill: fill,
+      action: onRetry == null
+          ? null
+          : TTButton(
+              label: context.l10n.dsLayoutTryAgain,
+              onPressed: onRetry,
+              variant: TTButtonVariant.secondary,
+              icon: AppIcons.refresh,
+            ),
     );
   }
 }

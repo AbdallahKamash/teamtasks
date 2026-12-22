@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
+import 'package:teamtasks/ui/core/design_system/components/live_message.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
@@ -72,7 +73,11 @@ class TTBanner extends StatelessWidget {
     final firstRow = math.max(_minHeight, line + 2 * AppSpace.x3);
     final text = Padding(
       padding: EdgeInsets.symmetric(vertical: (firstRow - line) / 2),
-      child: Text(message, style: style),
+      child: LiveMessage(
+        message: message,
+        assertive: tone == TTBannerTone.signal,
+        child: Text(message, style: style),
+      ),
     );
     final action = actionLabel == null
         ? null
@@ -91,7 +96,6 @@ class TTBanner extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      liveRegion: true,
       child: ColoredBox(
         color: background,
         child: ConstrainedBox(

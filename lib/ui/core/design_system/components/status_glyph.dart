@@ -108,7 +108,8 @@ class StatusGlyph extends StatelessWidget {
 
     final label = semanticLabel ?? status.localizedLabel(context.l10n);
     if (label.isEmpty) return ExcludeSemantics(child: dial);
-    return Semantics(label: label, image: true, child: dial);
+    // Not marked as an image: that would make the row it is in one, too.
+    return Semantics(label: label, child: dial);
   }
 }
 

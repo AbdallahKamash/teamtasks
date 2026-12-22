@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_button.dart';
@@ -259,6 +260,9 @@ class TTFieldTrigger extends StatelessWidget {
           enabled: enabled,
           label: label,
           value: valueText ?? placeholder,
+          validationResult: errorText == null
+              ? SemanticsValidationResult.none
+              : SemanticsValidationResult.invalid,
           child: TTTappable(
             onTap: onTap,
             focusNode: focusNode,
