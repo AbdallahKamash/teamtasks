@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/l10n/l10n_ext.dart';
@@ -53,29 +55,46 @@ class _AddRoleFormState extends ConsumerState<_AddRoleForm> {
     if (result.ok) Navigator.pop(context, result.value);
   }
 
+  Future<void> _confirmLeave() async {
+    final l10n = context.l10n;
+    final discard = await showTTConfirm(
+      context,
+      title: l10n.unsavedChangesTitle,
+      message: l10n.wspDiscardMessage,
+      confirmLabel: l10n.wspDiscard,
+      cancelLabel: l10n.wspKeepEditing,
+      destructive: true,
+    );
+    if (discard && mounted) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final issue = _issue;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TTTextField(
-          label: l10n.pplRoleName,
-          hint: l10n.pplAddRoleHint,
-          controller: _name,
-          autofocus: true,
-          errorText: issue == null ? null : nameIssueText(l10n, issue),
-          textCapitalization: TextCapitalization.sentences,
-          textInputAction: TextInputAction.done,
-          onChanged: (_) {
-            if (_issue != null) setState(() => _issue = null);
-          },
-          onSubmitted: (_) => _add(),
-        ),
-        const SizedBox(height: AppSpace.x6),
-        TTButton(label: l10n.pplAddRole, expand: true, onPressed: _add),
-      ],
+    return PopScope(
+      canPop: _name.text.trim().isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_confirmLeave());
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TTTextField(
+            label: l10n.pplRoleName,
+            hint: l10n.pplAddRoleHint,
+            controller: _name,
+            autofocus: true,
+            errorText: issue == null ? null : nameIssueText(l10n, issue),
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            onChanged: (_) => setState(() => _issue = null),
+            onSubmitted: (_) => _add(),
+          ),
+          const SizedBox(height: AppSpace.x6),
+          TTButton(label: l10n.pplAddRole, expand: true, onPressed: _add),
+        ],
+      ),
     );
   }
 }

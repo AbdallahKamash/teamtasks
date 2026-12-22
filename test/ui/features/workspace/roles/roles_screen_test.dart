@@ -295,6 +295,47 @@ void main() {
       expect(find.widgetWithText(TextField, 'Tester'), findsOneWidget);
       expect(find.text('Unsaved changes'), findsOneWidget);
     });
+
+    testWidgets('the add sheet asks before a typed name is lost', (
+      tester,
+    ) async {
+      await open(tester, PeopleFixture());
+      Future<void> openSheet() async {
+        await tester.tap(find.byIcon(AppIcons.add));
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsOneWidget);
+      }
+
+      final waysOut = <String, Future<void> Function()>{
+        'Escape': () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+        'the scrim': () => tester.tapAt(const Offset(200, 40)),
+        'the back gesture': () => tester.binding.handlePopRoute(),
+        'the close button': () => tester.tap(find.byIcon(AppIcons.close)),
+      };
+      for (final MapEntry(key: way, value: leave) in waysOut.entries) {
+        await openSheet();
+        await leave();
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing, reason: '$way, empty');
+
+        await openSheet();
+        await tester.enterText(find.byType(TextField), 'Tester');
+        await tester.pump();
+        await leave();
+        await tester.pumpAndSettle();
+        expect(find.text('Discard changes?'), findsOneWidget, reason: way);
+        await tester.tap(find.text('Keep editing'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tester'), findsOneWidget, reason: way);
+
+        await leave();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Discard'));
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing, reason: way);
+        expect(find.text('Tester'), findsNothing, reason: way);
+      }
+    });
   });
 
   testWidgets('leaving with unsaved changes asks first', (tester) async {
