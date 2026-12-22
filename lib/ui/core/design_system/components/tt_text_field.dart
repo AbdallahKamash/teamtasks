@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -381,9 +383,6 @@ class TTFieldFrame extends StatelessWidget {
     final colors = context.colors;
     final type = context.type;
     final hasError = errorText != null;
-    final below = hasError
-        ? _FieldError(text: errorText!, live: announceError)
-        : (helper == null ? null : Text(helper!, style: type.caption));
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -417,8 +416,82 @@ class TTFieldFrame extends StatelessWidget {
             ),
           ),
         ),
-        if (below != null || counter != null)
-          Padding(
+        _FieldFoot(
+          helper: helper,
+          errorText: errorText,
+          announceError: announceError,
+          counter: counter,
+        ),
+      ],
+    );
+  }
+}
+
+/// What stands below the box. An error fades in while its room grows; when it
+/// goes, it goes at once and the room closes after it.
+class _FieldFoot extends StatefulWidget {
+  const _FieldFoot({
+    required this.helper,
+    required this.errorText,
+    required this.announceError,
+    required this.counter,
+  });
+
+  final String? helper;
+  final String? errorText;
+  final bool announceError;
+  final Widget? counter;
+
+  @override
+  State<_FieldFoot> createState() => _FieldFootState();
+}
+
+class _FieldFootState extends State<_FieldFoot>
+    with SingleTickerProviderStateMixin {
+  /// An error that is there from the start does not move.
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+  late final Animation<double> _opacity = _fade.drive(
+    CurveTween(curve: AppMotion.enter),
+  );
+
+  @override
+  void didUpdateWidget(_FieldFoot old) {
+    super.didUpdateWidget(old);
+    if (widget.errorText == null || old.errorText != null) return;
+    final duration = AppMotion.resolve(context, AppMotion.fast);
+    if (duration == Duration.zero) {
+      _fade.value = 1;
+    } else {
+      _fade.duration = duration;
+      unawaited(_fade.forward(from: 0));
+    }
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final error = widget.errorText;
+    final helper = widget.helper;
+    final counter = widget.counter;
+    final below = error != null
+        ? FadeTransition(
+            opacity: _opacity,
+            // Read out as soon as it is there.
+            alwaysIncludeSemantics: true,
+            child: _FieldError(text: error, live: widget.announceError),
+          )
+        : (helper == null ? null : Text(helper, style: context.type.caption));
+    final foot = below == null && counter == null
+        ? const SizedBox(width: double.infinity)
+        : Padding(
             padding: const EdgeInsets.only(top: AppSpace.x1),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,8 +504,13 @@ class TTFieldFrame extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-      ],
+          );
+    if (AppMotion.reduced(context)) return foot;
+    return AnimatedSize(
+      duration: AppMotion.fast,
+      curve: AppMotion.enter,
+      alignment: AlignmentDirectional.topStart,
+      child: foot,
     );
   }
 }

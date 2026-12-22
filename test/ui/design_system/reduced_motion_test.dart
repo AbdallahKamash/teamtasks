@@ -18,6 +18,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_snackbar.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_swipe_action.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_switch.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_tabs.dart';
+import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
 import '../../helpers/motion.dart';
@@ -45,6 +46,8 @@ void main() {
       selected: on,
       onChanged: (_) {},
     ),
+    'TTTextField': (on) =>
+        TTTextField(label: 'A', errorText: on ? 'Wrong' : null),
     'TTTabs': (on) => TTTabs(
       labels: [for (var i = 0; i < 12; i++) 'Label $i'],
       index: on ? 11 : 0,

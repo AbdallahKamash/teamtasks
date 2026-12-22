@@ -5,6 +5,7 @@ import 'package:teamtasks/ui/core/design_system/components/tt_icon_button.dart';
 import 'package:teamtasks/ui/core/design_system/components/tt_text_field.dart';
 import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
+import '../../../helpers/motion.dart';
 import '../../../helpers/pump_app.dart';
 
 Finder _editable() => find.byType(EditableText);
@@ -211,6 +212,92 @@ void main() {
       handle.dispose();
     });
   }
+
+  group('an error', () {
+    Widget field(String? error) =>
+        TTTextField(label: 'Title', errorText: error);
+    double height(WidgetTester tester) =>
+        tester.getSize(find.byType(TTFieldFrame)).height;
+    double opacity(WidgetTester tester) => tester
+        .widget<FadeTransition>(
+          find.descendant(
+            of: find.byType(TTFieldFrame),
+            matching: find.byType(FadeTransition),
+          ),
+        )
+        .opacity
+        .value;
+
+    testWidgets('fades and grows in, and its room closes after it', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final change = await pumpChanging<String?>(tester, null, field);
+      final without = height(tester);
+
+      change('Add a title');
+      await tester.pump();
+      expect(height(tester), without);
+      expect(opacity(tester), 0);
+      expect(
+        tester.getSemantics(find.text('Add a title')),
+        isSemantics(label: 'Add a title', isLiveRegion: true),
+        reason: 'read out without waiting for the motion',
+      );
+      await tester.pump(AppMotion.fast ~/ 3);
+      final early = height(tester);
+      expect(early, greaterThan(without));
+      expect(opacity(tester), inExclusiveRange(0, 1));
+      await tester.pumpAndSettle();
+      final full = height(tester);
+      expect(full, greaterThan(early));
+      expect(opacity(tester), 1);
+
+      change(null);
+      await tester.pump();
+      expect(find.text('Add a title'), findsNothing);
+      expect(height(tester), full);
+      await tester.pump(AppMotion.fast ~/ 3);
+      expect(height(tester), inExclusiveRange(without, full));
+      await tester.pumpAndSettle();
+      expect(height(tester), without);
+      handle.dispose();
+    });
+
+    testWidgets('there from the start does not move', (tester) async {
+      await tester.pumpApp(field('Add a title'), settle: false);
+      final first = height(tester);
+      expect(opacity(tester), 1);
+      await tester.pumpAndSettle();
+      expect(height(tester), first);
+    });
+
+    for (final ios in [false, true]) {
+      testWidgets('is there at once with reduced motion, iOS: $ios', (
+        tester,
+      ) async {
+        final change = await pumpChanging<String?>(
+          tester,
+          null,
+          field,
+          reducedMotion: !ios,
+          iosReducedMotion: ios,
+        );
+        final without = height(tester);
+        change('Add a title');
+        await tester.pump();
+        final full = height(tester);
+        expect(full, greaterThan(without));
+        expect(opacity(tester), 1);
+        expect(tester.hasRunningAnimations, isFalse);
+        await tester.pumpAndSettle();
+        expect(height(tester), full);
+        change(null);
+        await tester.pump();
+        expect(height(tester), without);
+      });
+    }
+  });
 
   testWidgets('works inside a Form', (tester) async {
     final form = GlobalKey<FormState>();
