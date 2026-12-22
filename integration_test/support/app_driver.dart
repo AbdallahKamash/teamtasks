@@ -72,15 +72,21 @@ class AppDriver {
   /// Waits until [finder] can be touched and stands still, then taps it.
   Future<void> tap(Finder finder, {Duration timeout = defaultTimeout}) async {
     final target = finder.hitTestable();
-    await pumpUntilFound(target, timeout: timeout);
-    var before = tester.getCenter(target.first);
-    // A page or sheet that is still sliding in would be missed.
-    for (var i = 0; i < _ticksPerSecond; i++) {
-      await _tick();
-      if (target.evaluate().isEmpty) continue;
-      final now = tester.getCenter(target.first);
-      if (now == before) break;
-      before = now;
+    // A page or sheet that is still sliding in would be missed, and what a
+    // closing keyboard or a bar passes over cannot be touched for a moment.
+    for (var attempt = 0; ; attempt++) {
+      await pumpUntilFound(target, timeout: timeout);
+      var before = tester.getCenter(target.first);
+      var still = false;
+      for (var i = 0; i < _ticksPerSecond && !still; i++) {
+        await _tick();
+        if (target.evaluate().isEmpty) break;
+        final now = tester.getCenter(target.first);
+        still = now == before;
+        before = now;
+      }
+      if (still) break;
+      if (attempt == 9) fail('Never stood still to be tapped: $finder');
     }
     await tester.tap(target.first);
     await _tick();
