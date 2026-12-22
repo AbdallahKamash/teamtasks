@@ -1,31 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/domain/models/task_enums.dart';
+import 'package:teamtasks/ui/core/design_system/tokens/tokens.dart';
 
-/// 4/8dp spacing rhythm tokens used across the app.
+// Legacy token names, kept as aliases over the Mistara tokens until the screens
+// that use them are rewritten. New code imports `design_system/tokens`.
+
 abstract final class AppSpacing {
-  static const double xxs = 4;
-  static const double xs = 8;
-  static const double sm = 12;
-  static const double md = 16;
-  static const double lg = 24;
-  static const double xl = 32;
-  static const double xxl = 48;
+  static const double xxs = AppSpace.x1;
+  static const double xs = AppSpace.x2;
+  static const double sm = AppSpace.x3;
+  static const double md = AppSpace.x4;
+  static const double lg = AppSpace.x6;
+  static const double xl = AppSpace.x8;
+  static const double xxl = AppSpace.x10;
 }
 
-/// Consistent corner radius tokens.
 abstract final class AppRadii {
-  static const double sm = 8;
-  static const double md = 12;
-  static const double lg = 16;
-  static const double xl = 24;
-  static const double pill = 999;
+  static const double sm = AppShape.control;
+  static const double md = AppShape.control;
+  static const double lg = AppShape.container;
+  static const double xl = AppShape.sheet;
+  static const double pill = AppShape.pill;
 }
 
-/// Standard micro-interaction duration tokens.
 abstract final class AppDurations {
-  static const Duration fast = Duration(milliseconds: 150);
-  static const Duration medium = Duration(milliseconds: 250);
-  static const Duration slow = Duration(milliseconds: 360);
+  static const Duration fast = AppMotion.fast;
+  static const Duration medium = AppMotion.base;
+  static const Duration slow = AppMotion.slow;
 }
 
 /// Semantic color tokens exposed via `Theme.of(context).extension<AppSemanticColors>()`.
@@ -59,37 +60,24 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   final Color priorityUrgent;
   final Color priorityVeryUrgent;
 
-  static const light = AppSemanticColors(
-    surfaceElevated: Color(0xFFFFFFFF),
-    surfaceSubtle: Color(0xFFEEEEF2),
-    borderSubtle: Color(0xFFE0E2E7),
-    // WCAG AA >= 4.5:1 against both white and #F5F5F7.
-    textMuted: Color(0xFF565961),
-    success: Color(0xFF15803D),
-    warning: Color(0xFFC2410C),
-    info: Color(0xFF1D4ED8),
-    danger: Color(0xFFDC2626),
-    priorityNormal: Color(0xFF565961),
-    prioritySuggestion: Color(0xFF0284C7),
-    priorityUrgent: Color(0xFFD97706),
-    priorityVeryUrgent: Color(0xFFDC2626),
+  factory AppSemanticColors.fromTokens(AppColors c) => AppSemanticColors(
+    surfaceElevated: c.surface,
+    surfaceSubtle: c.surfaceSunken,
+    borderSubtle: c.line,
+    textMuted: c.textSecondary,
+    success: c.positive,
+    warning: c.caution,
+    info: c.textPrimary,
+    // The text-safe signal: legacy screens use it mostly for text.
+    danger: c.signalText,
+    priorityNormal: c.textSecondary,
+    prioritySuggestion: c.textSecondary,
+    priorityUrgent: c.textPrimary,
+    priorityVeryUrgent: c.signal,
   );
 
-  static const dark = AppSemanticColors(
-    surfaceElevated: Color(0xFF1B1D24),
-    surfaceSubtle: Color(0xFF252832),
-    borderSubtle: Color(0xFF333745),
-    // WCAG AA >= 4.5:1 against dark surfaces.
-    textMuted: Color(0xFFB3B7C4),
-    success: Color(0xFF4ADE80),
-    warning: Color(0xFFFB923C),
-    info: Color(0xFF60A5FA),
-    danger: Color(0xFFF87171),
-    priorityNormal: Color(0xFF9CA3AF),
-    prioritySuggestion: Color(0xFF38BDF8),
-    priorityUrgent: Color(0xFFFBBF24),
-    priorityVeryUrgent: Color(0xFFF87171),
-  );
+  static final light = AppSemanticColors.fromTokens(AppColors.light);
+  static final dark = AppSemanticColors.fromTokens(AppColors.dark);
 
   @override
   AppSemanticColors copyWith({
@@ -159,42 +147,36 @@ extension ThemeSemanticX on BuildContext {
 }
 
 extension TaskPriorityUi on TaskPriority {
-  Color color(BuildContext context) {
-    final c = context.semanticColors;
-    return switch (this) {
-      TaskPriority.veryUrgent => c.priorityVeryUrgent,
-      TaskPriority.urgent => c.priorityUrgent,
-      TaskPriority.suggestion => c.prioritySuggestion,
-      TaskPriority.normal => c.priorityNormal,
-    };
-  }
+  Color color(BuildContext context) => switch (this) {
+    TaskPriority.veryUrgent => context.colors.signal,
+    TaskPriority.urgent => context.colors.textPrimary,
+    TaskPriority.suggestion ||
+    TaskPriority.normal => context.colors.textSecondary,
+  };
 }
 
 extension TaskStatusUi on TaskStatus {
-  Color color(BuildContext context) {
-    final c = context.semanticColors;
-    return switch (this) {
-      TaskStatus.assigned => c.info,
-      TaskStatus.submittedForReview => c.warning,
-      TaskStatus.underReview => Theme.of(context).colorScheme.primary,
-      TaskStatus.completed => c.success,
-      TaskStatus.rejected => c.danger,
-    };
-  }
+  Color color(BuildContext context) => switch (this) {
+    TaskStatus.rejected => context.colors.signal,
+    TaskStatus.completed => context.colors.textPrimary,
+    TaskStatus.assigned ||
+    TaskStatus.submittedForReview ||
+    TaskStatus.underReview => context.colors.textSecondary,
+  };
 }
 
 extension NotificationTypeUi on NotificationType {
   (IconData, Color) visual(BuildContext context) {
-    final c = context.semanticColors;
+    final ink = context.colors.textPrimary;
     return switch (this) {
-      NotificationType.taskAssigned => (Icons.assignment_rounded, c.info),
-      NotificationType.taskSubmitted => (Icons.rate_review_rounded, c.warning),
-      NotificationType.taskApproved => (Icons.check_circle_rounded, c.success),
-      NotificationType.taskRejected => (Icons.cancel_rounded, c.danger),
-      NotificationType.info => (
-        Icons.notifications_rounded,
-        Theme.of(context).colorScheme.primary,
+      NotificationType.taskAssigned => (Icons.assignment_outlined, ink),
+      NotificationType.taskSubmitted => (Icons.rate_review_outlined, ink),
+      NotificationType.taskApproved => (Icons.check_circle_outlined, ink),
+      NotificationType.taskRejected => (
+        Icons.cancel_outlined,
+        context.colors.signal,
       ),
+      NotificationType.info => (AppIcons.bell, ink),
     };
   }
 }

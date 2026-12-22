@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Timings of the route, curtain and tab transitions. Design-system motion
+/// tokens are in `AppMotion`.
 abstract final class RouteMotion {
-  static const Color surface = Color(0xFFF5F5F7);
-  static const Color homeSurface = Color(0xFFEEEEF2);
-
   static const Duration rootEnter = Duration(milliseconds: 340);
   static const Duration rootEnterReduced = Duration(milliseconds: 140);
   static const Curve rootFade = Interval(0.0, 0.65, curve: Curves.easeOut);
