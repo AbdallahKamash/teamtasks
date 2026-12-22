@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:teamtasks/auth/auth_errors.dart';
-import 'package:teamtasks/components/app_toast.dart';
 import 'package:teamtasks/data/providers/repository_providers.dart';
 import 'package:teamtasks/data/providers/session_providers.dart';
 import 'package:teamtasks/router/app_routes.dart';
@@ -112,7 +111,7 @@ class AuthTransition {
     _signingOut = true;
     Object? failure;
     try {
-      Toast.dismissAll();
+      rootMessengerKey.currentState?.clearSnackBars();
       final repository = _ref.read(authRepositoryProvider);
       final uid = repository.currentUser?.uid;
       await _leaveSignedInScreens();
@@ -126,7 +125,7 @@ class AuthTransition {
     }
     if (failure != null) {
       final f = describeAuthError(failure, _ref.read(appLocalizationsProvider));
-      Toast.error(f.title, message: f.message);
+      TTSnackbar.showGlobal(f.message, tone: TTSnackTone.error);
       return false;
     }
     return true;
