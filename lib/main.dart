@@ -80,7 +80,7 @@ Future<void> startApp({
 
 // The app has its ProviderScope from _buildApp; the failure screen has no
 // providers.
-// ignore: missing_provider_scope
+// ignore: riverpod_lint/missing_provider_scope
 void _run(Widget root) => runApp(root);
 
 Widget _buildApp(SharedPreferences prefs) {
@@ -90,6 +90,8 @@ Widget _buildApp(SharedPreferences prefs) {
     FirebaseFirestore.instance,
   );
   return ProviderScope(
+    // The root scope: the value exists for the whole app, not for a subtree.
+    // ignore: riverpod_lint/scoped_providers_should_specify_dependencies
     overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
     retry: ProviderRetry(
       isVerified: () => auth.isVerified,
