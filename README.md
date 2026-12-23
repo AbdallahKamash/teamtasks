@@ -60,7 +60,7 @@ and the screens before the redesign are in [docs/screens](docs/screens).
 The app runs against the local Firebase Emulator Suite, with demo data, and
 never touches a real project that way.
 
-Prerequisites: Flutter 3.50 or newer, Node 22, Java 21, and the Firebase CLI
+Prerequisites: Flutter 3.50 or newer, Node 24.12 or newer, Java 21, and the Firebase CLI
 (`npm install -g firebase-tools`).
 
 ```bash
