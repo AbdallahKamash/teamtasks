@@ -204,6 +204,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter your full name so your team recognizes you.';
 
   @override
+  String get validationNameTooLongTitle => 'Name is too long';
+
+  @override
   String get validationPasswordTooShortTitle => 'Password is too short';
 
   @override
@@ -3276,7 +3279,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pplPermWorkspaceEditDesc =>
-      'Can change the name, description, color and logo.';
+      'Can change the name, description and color.';
 
   @override
   String get pplPermWorkspaceDelete => 'Delete the workspace';
@@ -3290,7 +3293,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pplPermTasksAddDesc =>
-      'Can create tasks, assign them to people who report to them, and reopen completed ones.';
+      'Can create tasks and assign them to people who report to them.';
 
   @override
   String get pplPermTasksEdit => 'Edit tasks';

@@ -277,13 +277,28 @@ void main() {
         'email': 'sam@example.test',
         'displayName': 'Sam',
         'pfp': '',
-        'dob': _timestamp,
+        'dob': Timestamp.fromDate(DateTime.utc(1998, 5, 12)),
         'createdAt': _timestamp,
       };
       final user = userFromFirestore('sam', data);
       expect(user.uid, 'sam');
-      expect(user.dob, _moment.toLocal());
+      expect(user.dob, DateTime(1998, 5, 12));
       expect(userToFirestore(user), data);
+    });
+
+    test('a birth date is the same day in every time zone', () {
+      // Older versions stored midnight where the writer was.
+      for (final offset in [-11, -5, 0, 2, 5, 12]) {
+        final stored = DateTime.utc(
+          1998,
+          5,
+          12,
+        ).subtract(Duration(hours: offset));
+        final user = userFromFirestore('sam', {
+          'dob': Timestamp.fromDate(stored),
+        });
+        expect(user.dob, DateTime(1998, 5, 12), reason: 'UTC$offset');
+      }
     });
 
     test('malformed: a document holding only a merged field still loads', () {

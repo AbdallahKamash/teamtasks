@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,6 +67,16 @@ void main() {
         ..networkError = FirebaseAuthException(code: 'network-request-failed');
       await repoFor(user).updateUserMetadata(displayName: 'Sam');
       expect((await profile())?['displayName'], 'Sam');
+    });
+
+    test('a birth date is stored as that day, not as a local moment', () async {
+      await repoFor(
+        FakeUser('u1'),
+      ).updateUserMetadata(dob: DateTime(1998, 5, 12));
+      expect(
+        ((await profile())?['dob'] as Timestamp).toDate().toUtc(),
+        DateTime.utc(1998, 5, 12),
+      );
     });
 
     test('the name reaches the member records', () async {

@@ -49,6 +49,17 @@ void main() {
       expect(ok, isNull);
     });
 
+    test('a sign-up name has to fit what the rules accept', () {
+      AuthFailure? signUp(int length) => ValidationService.validateSignUp(
+        displayName: ' ${'a' * length} ',
+        email: 'a@b.com',
+        password: 'password1',
+        confirmPassword: 'password1',
+      );
+      expect(signUp(80), isNull);
+      expect(signUp(81)?.fields, {AuthField.name});
+    });
+
     test('passwords are used exactly as typed (not trimmed)', () {
       // Spaces are part of the password: these do not match.
       final spaced = ValidationService.validateSignUp(

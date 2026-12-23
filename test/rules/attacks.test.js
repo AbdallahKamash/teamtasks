@@ -6,8 +6,11 @@ import {
   collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc,
   where, writeBatch,
 } from 'firebase/firestore';
+import { assertSucceeds } from '@firebase/rules-unit-testing';
 import { as, assertDenied, createEnv, seed } from './helpers.js';
-import { memberDoc, PERMISSIONS, seedInvite, seedWorkspace, W } from './fixtures.js';
+import {
+  memberDoc, PERMISSIONS, seedInvite, seedWorkspace, W, workspaceDoc,
+} from './fixtures.js';
 
 let env;
 beforeAll(async () => { env = await createEnv(); });
@@ -79,6 +82,33 @@ describe('C3: joining a workspace with a forged membership', () => {
   it("cannot create a membership for another user", async () => {
     await seedInvite(env, 'sam', 'r_dev');
     await assertDenied(setDoc(doc(as(env, 'eve'), `workspaces/${W}/members/sam`), memberDoc('sam', 'r_dev')));
+  });
+
+  // `w1_e` + `ve@…` and `w1` + `e_ve@…` give the same invitation id, so an
+  // invitation from the attacker's own workspace must not open this one.
+  it('cannot join with an invitation of their own workspace that has the same id', async () => {
+    const own = `${W}_e`;
+    const email = 'e_ve@example.test';
+    const db = as(env, 'eve', { email });
+    const create = writeBatch(db);
+    create.set(doc(db, `workspaces/${own}`), { ...workspaceDoc, id: own });
+    create.set(doc(db, `workspaces/${own}/members/eve`), { ...memberDoc('eve', 'r_admin'), email });
+    await assertSucceeds(create.commit());
+    await assertSucceeds(setDoc(doc(db, `pending_assignments/${own}_ve@example.test`), {
+      id: `${own}_ve@example.test`, workspaceId: own, email: 've@example.test', roleId: 'r_admin',
+      inviterId: 'eve', inviterName: 'eve', createdAt: '2026-01-02T00:00:00.000', inviteeId: null,
+    }));
+
+    await assertDenied(getDoc(doc(db, `workspaces/${W}`)));
+    await assertDenied(setDoc(doc(db, `workspaces/${W}/members/eve`), { ...memberDoc('eve', 'r_admin'), email }));
+  });
+
+  it('an address with an underscore can still accept its own invitation', async () => {
+    const email = 'e_ve@example.test';
+    await seedInvite(env, 'e_ve', 'r_dev');
+    const db = as(env, 'eve', { email });
+    await assertSucceeds(getDoc(doc(db, `workspaces/${W}`)));
+    await assertSucceeds(setDoc(doc(db, `workspaces/${W}/members/eve`), { ...memberDoc('eve', 'r_dev'), email }));
   });
 });
 

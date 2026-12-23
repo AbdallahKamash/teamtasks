@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:teamtasks/data/converters/firestore_converters.dart';
+import 'package:teamtasks/data/converters/firestore_dates.dart';
 import 'package:teamtasks/data/converters/firestore_mappers.dart';
 import 'package:teamtasks/data/repositories/membership_repository.dart';
 import 'package:teamtasks/data/services/data_errors.dart';
@@ -93,7 +94,7 @@ class AuthRepository {
           'email': (user.email ?? trimmedEmail).toLowerCase(),
           'displayName': trimmedName,
           'pfp': (pfp ?? '').trim(),
-          'dob': dob != null ? Timestamp.fromDate(dob) : null,
+          'dob': dayToTimestampOrNull(dob),
           'createdAt': FieldValue.serverTimestamp(),
         }),
         operation: 'account.create',
@@ -131,7 +132,7 @@ class AuthRepository {
     if (clearDob) {
       updates['dob'] = null;
     } else if (dob != null) {
-      updates['dob'] = Timestamp.fromDate(dob);
+      updates['dob'] = dayToTimestampOrNull(dob);
     }
 
     if (updates.isEmpty) return;

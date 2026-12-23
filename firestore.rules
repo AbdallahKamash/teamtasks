@@ -140,7 +140,8 @@ service cloud.firestore {
       allow update: if signedIn() && me() == uid
         && validUser(request.resource.data)
         && unchanged(['email', 'createdAt']);
-      allow delete: if false;
+      // Deleting an account removes its profile, verified or not.
+      allow delete: if signedIn() && me() == uid;
     }
 
     // ----------------------------------------------------------- email lookup
@@ -162,13 +163,18 @@ service cloud.firestore {
 
     // ------------------------------------------------------------- workspaces
 
-    // Invites have deterministic ids: {workspaceId}_{lowercased email}.
+    // Invites have deterministic ids: {workspaceId}_{lowercased email}. Two
+    // different pairs can give the same id (`w_a` + `b@…`, `w` + `a_b@…`), so
+    // the id only finds the invite: its own fields say whose it is.
     function invitePath(w, email) {
       return /databases/$(database)/documents/pending_assignments/$(w + '_' + email);
     }
 
     function invitedTo(w) {
-      return verified() && exists(invitePath(w, myEmail()));
+      return verified()
+        && exists(invitePath(w, myEmail()))
+        && get(invitePath(w, myEmail())).data.workspaceId == w
+        && get(invitePath(w, myEmail())).data.email == myEmail();
     }
 
     // [role] exists and holds nothing the caller lacks, so assigning it or

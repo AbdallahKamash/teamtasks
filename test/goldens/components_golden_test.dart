@@ -14,23 +14,23 @@ import 'golden.dart';
 
 /// Every section of the design gallery, which shows every component in every
 /// state.
-const _sections = <(String, Widget)>[
-  ('colour', ColourTokens()),
-  ('type', TypeTokens()),
-  ('space', SpaceTokens()),
-  ('icons', IconTokens()),
-  ('status', StatusSamples()),
-  ('people', PeopleSamples()),
-  ('metadata', MetadataSamples()),
-  ('buttons', ButtonSamples()),
-  ('fields', FieldSamples()),
-  ('choices', ChoiceSamples()),
-  ('rows', RowSamples()),
-  ('tabs', TabSamples()),
-  ('scaffold', ScaffoldSamples()),
-  ('overlays', OverlaySamples()),
-  ('banners', BannerSamples()),
-  ('states', StateSamples()),
+final _sections = <(String, Widget)>[
+  ('colour', const ColourTokens()),
+  ('type', const TypeTokens()),
+  ('space', const SpaceTokens()),
+  ('icons', const IconTokens()),
+  ('status', const StatusSamples()),
+  ('people', const PeopleSamples()),
+  ('metadata', MetadataSamples(now: DateTime(2026, 12, 22, 12))),
+  ('buttons', const ButtonSamples()),
+  ('fields', const FieldSamples()),
+  ('choices', const ChoiceSamples()),
+  ('rows', const RowSamples()),
+  ('tabs', const TabSamples()),
+  ('scaffold', const ScaffoldSamples()),
+  ('overlays', const OverlaySamples()),
+  ('banners', const BannerSamples()),
+  ('states', const StateSamples()),
 ];
 
 void main() {

@@ -458,6 +458,12 @@ abstract class AppLocalizations {
   /// **'Enter your full name so your team recognizes you.'**
   String get validationNameTooShortMessage;
 
+  /// No description provided for @validationNameTooLongTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is too long'**
+  String get validationNameTooLongTitle;
+
   /// No description provided for @validationPasswordTooShortTitle.
   ///
   /// In en, this message translates to:
@@ -5566,7 +5572,7 @@ abstract class AppLocalizations {
   /// No description provided for @pplPermWorkspaceEditDesc.
   ///
   /// In en, this message translates to:
-  /// **'Can change the name, description, color and logo.'**
+  /// **'Can change the name, description and color.'**
   String get pplPermWorkspaceEditDesc;
 
   /// No description provided for @pplPermWorkspaceDelete.
@@ -5590,7 +5596,7 @@ abstract class AppLocalizations {
   /// No description provided for @pplPermTasksAddDesc.
   ///
   /// In en, this message translates to:
-  /// **'Can create tasks, assign them to people who report to them, and reopen completed ones.'**
+  /// **'Can create tasks and assign them to people who report to them.'**
   String get pplPermTasksAddDesc;
 
   /// No description provided for @pplPermTasksEdit.

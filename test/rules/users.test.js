@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
-  collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc,
+  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc,
   updateDoc, where,
 } from 'firebase/firestore';
-import { as, createEnv, seed } from './helpers.js';
+import { anonymous, as, createEnv, seed } from './helpers.js';
 
 let env;
 beforeAll(async () => { env = await createEnv(); });
@@ -43,6 +43,14 @@ describe('users/{uid}', () => {
     const db = as(env, 'sam');
     await assertSucceeds(updateDoc(doc(db, 'users/sam'), { displayName: 'Samira', pfp: 'https://x.test/a.png' }));
     await assertFails(updateDoc(doc(db, 'users/sam'), { email: 'new@example.test' }));
+  });
+
+  it('lets the owner delete their profile, and nobody else', async () => {
+    await seed(env, (db) => setDoc(doc(db, 'users/sam'), profile('sam@example.test')));
+    await assertFails(deleteDoc(doc(as(env, 'alex'), 'users/sam')));
+    await assertFails(deleteDoc(doc(anonymous(env), 'users/sam')));
+    // Deleting an account that never verified its email removes it too.
+    await assertSucceeds(deleteDoc(doc(as(env, 'sam', { verified: false }), 'users/sam')));
   });
 
   it("keeps profiles private: no reading others, no listing by email", async () => {

@@ -205,6 +205,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'أدخل اسمك الكامل ليتعرّف عليك فريقك.';
 
   @override
+  String get validationNameTooLongTitle => 'الاسم طويل جدًا';
+
+  @override
   String get validationPasswordTooShortTitle => 'كلمة المرور قصيرة';
 
   @override
@@ -3344,8 +3347,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pplPermWorkspaceEdit => 'تعديل بيانات مساحة العمل';
 
   @override
-  String get pplPermWorkspaceEditDesc =>
-      'يمكنه تغيير الاسم والوصف واللون والشعار.';
+  String get pplPermWorkspaceEditDesc => 'يمكنه تغيير الاسم والوصف واللون.';
 
   @override
   String get pplPermWorkspaceDelete => 'حذف مساحة العمل';
@@ -3359,7 +3361,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pplPermTasksAddDesc =>
-      'يمكنه إنشاء المهام وإسنادها إلى من يتبعونه، وإعادة فتح المكتملة منها.';
+      'يمكنه إنشاء المهام وإسنادها إلى من يتبعونه.';
 
   @override
   String get pplPermTasksEdit => 'تعديل المهام';

@@ -5,6 +5,9 @@ import 'package:teamtasks/l10n/app_localizations.dart';
 
 /// Centralized input validation helpers returning user-facing localized errors.
 abstract final class ValidationService {
+  /// The longest name the security rules accept.
+  static const int maxNameLength = 80;
+
   static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
   static AppLocalizations _l10n(AppLocalizations? l10n) =>
@@ -64,6 +67,14 @@ abstract final class ValidationService {
       return AuthFailure(
         t.validationNameTooShortTitle,
         t.validationNameTooShortMessage,
+        const {AuthField.name},
+      );
+    }
+    // Checked before the account is created: the profile would be refused.
+    if (name.length > maxNameLength) {
+      return AuthFailure(
+        t.validationNameTooLongTitle,
+        t.stgTooLong(maxNameLength),
         const {AuthField.name},
       );
     }

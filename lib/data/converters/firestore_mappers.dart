@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:teamtasks/data/converters/firestore_dates.dart';
+import 'package:teamtasks/data/converters/user_converter.dart';
 import 'package:teamtasks/domain/models/notification_model.dart';
 import 'package:teamtasks/domain/models/pending_assignment_model.dart';
 import 'package:teamtasks/domain/models/task_model.dart';
@@ -32,5 +33,5 @@ extension FirestoreMappers on DocumentSnapshot<Map<String, dynamic>> {
   WorkspaceMemberModel toMember() =>
       WorkspaceMemberModel.fromJson(_json('uid'));
 
-  UserModel toUser() => UserModel.fromJson(_json('uid'));
+  UserModel toUser() => userFromFirestore(id, data() ?? const {});
 }

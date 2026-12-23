@@ -14,6 +14,13 @@ firebase deploy --only firestore:rules --project team-tasks-203
 
 The tests start their own Firestore emulator on port 8089 (`test/rules/firebase.json`), so they can run beside `tool/emulators.sh`.
 
+### Waiting to be deployed
+
+- **Joining a workspace** needs an invitation whose own `workspaceId` and `email` match. Before, only its id was checked, and an invitation from another workspace could have the same id, which let a stranger join with any role.
+- **Deleting an account** also deletes `users/{uid}`. Before, the rules refused, and the email stayed.
+
+Both work with every installed build.
+
 ## Rollback
 
 The Firebase console keeps every published ruleset. Open project `team-tasks-203`, then **Firestore Database → Rules**, open the history panel, pick the version to return to and publish it.

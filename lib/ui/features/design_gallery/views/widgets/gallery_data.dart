@@ -141,11 +141,14 @@ class PeopleSamples extends StatelessWidget {
 }
 
 class MetadataSamples extends StatelessWidget {
-  const MetadataSamples({super.key});
+  const MetadataSamples({super.key, this.now});
+
+  /// The moment the due dates are counted from: the current one if null.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final now = this.now ?? DateTime.now();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -11,7 +11,11 @@ UserModel userFromFirestore(
   String id,
   Map<String, dynamic> data, {
   MalformedHandler? onMalformed,
-}) => UserModel.fromJson({...withDates(data), 'uid': id});
+}) => UserModel.fromJson({
+  ...withDates(data),
+  'dob': dayFromTimestampOrNull(data['dob']),
+  'uid': id,
+});
 
 /// The whole document, without `uid`: the document id is the uid, and the
 /// security rules accept no other field.
@@ -19,6 +23,6 @@ Map<String, dynamic> userToFirestore(UserModel user) => {
   'email': user.email,
   'displayName': user.displayName,
   'pfp': user.pfp,
-  'dob': timestampOrNull(user.dob),
+  'dob': dayToTimestampOrNull(user.dob),
   'createdAt': timestampOrNull(user.createdAt),
 };

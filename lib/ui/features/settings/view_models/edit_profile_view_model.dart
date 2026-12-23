@@ -70,7 +70,7 @@ class EditProfileViewModel extends _$EditProfileViewModel {
   EditProfileUiState build() => const EditProfileUiState();
 
   /// The longest name and picture address the security rules accept.
-  static const int maxNameLength = 80;
+  static const int maxNameLength = ValidationService.maxNameLength;
   static const int maxPictureLength = 2048;
 
   static String? validateName(String? value, AppLocalizations l10n) =>
