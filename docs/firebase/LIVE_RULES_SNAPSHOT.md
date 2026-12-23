@@ -2,7 +2,7 @@
 
 ## Current
 
-The live ruleset is `firestore.rules` as of commit `74971ce`, deployed on 2026-12-22 together with `firestore.indexes.json` (indexes first, then rules). Before that the live rules were those of commit `34decaa`, deployed on 2026-12-14 to allow notification `params` (step 94); the first deploy was the same day, from `d135879` (guide step 68). Deploy changes with:
+The live ruleset is `firestore.rules` as of commit `4f3ae37`, deployed on 2026-12-23. Before that the live rules were those of commit `74971ce`, deployed on 2026-12-22 together with `firestore.indexes.json` (indexes first, then rules). Before those they were those of commit `34decaa`, deployed on 2026-12-14 to allow notification `params` (step 94); the first deploy was the same day, from `d135879` (guide step 68). Deploy changes with:
 
 ```bash
 cd test/rules && npm test
@@ -14,7 +14,7 @@ firebase deploy --only firestore:rules --project team-tasks-203
 
 The tests start their own Firestore emulator on port 8089 (`test/rules/firebase.json`), so they can run beside `tool/emulators.sh`.
 
-### Waiting to be deployed
+### What changed at the 2026-12-23 deploy
 
 - **Joining a workspace** needs an invitation whose own `workspaceId` and `email` match. Before, only its id was checked, and an invitation from another workspace could have the same id, which let a stranger join with any role.
 - **Deleting an account** also deletes `users/{uid}`. Before, the rules refused, and the email stayed.
