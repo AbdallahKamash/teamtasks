@@ -203,4 +203,4 @@ part of it without written permission from me. See [LICENSE](LICENSE).
 
 ## Author
 
-**Abdallah Kamash** — [@AbdallahKamash](https://github.com/AbdallahKamash)
+**Abdallah Kamash** — [@kmshiii](https://github.com/kmshiii)

@@ -37,7 +37,7 @@ The biggest risks found:
 
 ### Execution now: Phase 0, with a commit and push after every step
 
-Work happens on the branch `improve/phase-0-baseline`, created from `main` and pushed to `origin` (github.com/AbdallahKamash/teamtasks). Nothing is pushed to `main`. Each step below becomes its own commit, with a Conventional Commit message and the Co-Authored-By trailer, followed by `git push`. A step that changes no files gets no empty commit; the report will say so.
+Work happens on the branch `improve/phase-0-baseline`, created from `main` and pushed to `origin` (github.com/kmshiii/teamtasks). Nothing is pushed to `main`. Each step below becomes its own commit, with a Conventional Commit message and the Co-Authored-By trailer, followed by `git push`. A step that changes no files gets no empty commit; the report will say so.
 
 | Order | Guide step | What I'll do | Commit |
 |---|---|---|---|
